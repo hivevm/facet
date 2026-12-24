@@ -151,17 +151,16 @@ export class H5Select extends LitElement {
     e.stopPropagation();
   }
 
-  static styles = [fieldStyles(d, design.variants), css`
+  static styles = [fieldStyles(d, design.variants, design.colors), css`
     [part="field"] { anchor-name: --field; cursor: pointer; }
-    :host([disabled]) [part="field"] { cursor: default; }
-    .control { display: flex; align-items: center; padding-right: ${px(d.iconPadding + d.icon + 4)}; user-select: none; }
+    .control { display: flex; align-items: center; padding-right: ${px(d.padding + d.icon + d.iconGap)}; user-select: none; }
     .control span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    [part="label"] { max-width: calc(100% - ${px(d.padding + d.iconPadding + d.icon)}); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [part="label"] { max-width: calc(100% - ${px(2 * d.padding + d.icon + d.iconGap)}); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="icon"] {
-      position: absolute; top: 50%; right: ${px(d.iconPadding)}; width: ${px(d.icon)}; height: ${px(d.icon)};
-      transform: translateY(-50%); pointer-events: none; fill: var(--md-sys-color-on-surface-variant);
+      position: absolute; top: 50%; right: ${px(d.padding)}; width: ${px(d.icon)}; height: ${px(d.icon)};
+      transform: translateY(-50%); pointer-events: none; fill: ${color(design.colors.label)};
     }
-    .error [part="icon"] { fill: var(--md-sys-color-error); }
+    .error [part="icon"] { fill: ${color(design.colors.error)}; }
     [part="support"].empty { display: none; }
 
     /* The height limit leaves enough room either below or above the field. */

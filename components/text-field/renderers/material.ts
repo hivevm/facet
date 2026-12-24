@@ -79,7 +79,7 @@ export class H5TextField extends LitElement {
     this.internals.form?.requestSubmit();
   }
 
-  static styles = fieldStyles(design.sizes.default, design.variants);
+  static styles = fieldStyles(design.sizes.default, design.variants, design.colors);
 }
 
 customElements.define('h5-text-field', H5TextField);

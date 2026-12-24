@@ -4,5 +4,24 @@
     "off": { "track": "surface-container-highest", "handle": "outline", "outline": "outline" },
     "on":  { "track": "primary", "handle": "on-primary" }
   },
-  "minTouchTarget": 48
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Track", "part": "track", "side": "left", "ring": true },
+    { "name": "Handle", "part": "handle", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Track width", "size": "width", "from": "track.left", "to": "track.right", "side": "top" },
+    { "name": "Track height", "size": "height", "from": "track.top", "to": "track.bottom", "side": "left" },
+    { "name": "Handle", "size": "handle", "from": "handle.left", "to": "handle.right", "side": "bottom", "variants": ["off"] },
+    { "name": "Handle", "size": "handleSelected", "from": "handle.left", "to": "handle.right", "side": "bottom", "variants": ["on"] },
+    { "name": "State layer", "size": "stateLayer", "from": "state.left", "to": "state.right", "side": "bottom" },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.top", "to": "target.bottom", "side": "right" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Round state layer at 8 %, handle in on-surface-variant, or in primary-container when on",
+    "focused": "As hovered, state layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 %, handle grows to 28 px",
+    "disabled": "Track in on-surface at 12 %, handle in on-surface at 38 %, or in surface when on"
+  }
 }

@@ -1,10 +1,8 @@
-import './renderers/material';
 import '../button/renderers/material';
-import design from './spec/design.json';
-import { fieldDemo } from '../../catalog/field-demo';
+import { H5TextField } from './renderers/material';
+import { demo } from '../../catalog/demo';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
-const d = design.sizes.default;
 
 /** Mini factory. The metadata format is a placeholder. */
 type Meta = { type: 'h5-text-field' | 'h5-button'; id: string; props: Record<string, unknown>; text?: string; visibleWhenFilled?: string };
@@ -25,22 +23,11 @@ function build(host: Element, metas: Meta[]) {
   return made;
 }
 
-const field = build($('#stage'), [{ type: 'h5-text-field', id: 'name', props: { label: 'Name', supporting: 'First and last name', required: true, maxLength: 30 } }]).get('name');
 build($('#interplay'), [
   { type: 'h5-text-field', id: 'name', props: { label: 'Name', required: true } },
   { type: 'h5-button', id: 'save', props: { size: 's' }, text: 'Save', visibleWhenFilled: 'name' },
 ]);
 
-const px = (value: string) => parseFloat(value);
-fieldDemo({
-  field,
-  size: { height: d.height, radius: d.radius, left: d.padding, right: d.padding },
-  padding: (part) => {
-    const { paddingLeft, paddingRight } = getComputedStyle(part('input'));
-    return { left: px(paddingLeft), right: px(paddingRight) };
-  },
-  rows: (part) => [
-    ['Input font size', d.fontSize, px(getComputedStyle(part('input')).fontSize)],
-    ['Supporting text font size', d.supportSize, px(getComputedStyle(part('support')).fontSize)],
-  ],
-});
+const field = new H5TextField();
+Object.assign(field, { label: 'Name', value: 'Ada', supporting: 'First and last name', required: true, maxLength: 30 });
+demo(field);

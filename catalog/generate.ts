@@ -22,16 +22,31 @@ interface Behavior {
   keyboard: Record<string, string>;
   rules: string[];
 }
+interface Design {
+  variants: Record<string, Record<string, unknown>>;
+  colors?: Record<string, string>;
+  anatomy: { name: string }[];
+  states: Record<string, string>;
+}
 interface Section { id: string; title: string; html: string }
+interface Drawing { variant: string; html: string }
 interface Page {
   file: string;
   component: string;
   title: string;
   tag: string;
-  variants: Record<string, Record<string, unknown>>;
+  design: Design;
   behavior: Behavior;
   /** Sample of a variant for the "Types" section. Empty: not shown there. */
   sample: (variant: string) => string;
+  /** What the anatomy is drawn on. */
+  anatomy: Drawing[];
+  /** What the measurements are drawn on, if not the same. */
+  measured?: Drawing[];
+  /** Enlarges small components in both. */
+  zoom?: number;
+  /** More room for every sample. */
+  wide?: boolean;
   controls: string;
   accessibility: string;
   extra?: Section[];
@@ -57,11 +72,17 @@ const variants = (names: string[]) => select('variant', 'Variant', names.map((v)
 
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
 
+const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>';
+
+const F = ['filled', 'outlined'];
+const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
+
 const pages: Page[] = [
   {
     file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
-    variants: buttonDesign.variants, behavior: buttonBehavior,
+    design: buttonDesign, behavior: buttonBehavior,
     sample: (v) => `<h5-button variant="${v}">Save</h5-button>`,
+    anatomy: [iconButton('m')], measured: Object.keys(buttonDesign.sizes).map(iconButton),
     controls: `${select('size', 'Size', Object.keys(buttonDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="m"')}
   ${variants(Object.keys(buttonDesign.variants))}
   ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}`,
@@ -69,14 +90,16 @@ const pages: Page[] = [
   },
   {
     file: 'icon-button.html', component: 'icon-button', title: 'Icon button', tag: 'h5-icon-button',
-    variants: iconDesign.variants, behavior: iconBehavior,
+    design: iconDesign, behavior: iconBehavior,
+    anatomy: [{ variant: 'tonal', html: `<h5-icon-button variant="tonal" aria-label="Menu">${MENU_ICON}</h5-icon-button>` }], zoom: 2,
     sample: (v) => `<h5-icon-button variant="${v}" aria-label="${v}">${MENU_ICON}</h5-icon-button>`,
     controls: variants(Object.keys(iconDesign.variants)),
     accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
   },
   {
     file: 'segmented-button.html', component: 'segmented-button', title: 'Segmented button', tag: 'h5-segmented-button',
-    variants: segmentedDesign.variants, behavior: segmentedBehavior,
+    design: segmentedDesign, behavior: segmentedBehavior,
+    anatomy: [{ variant: 'selected', html: '<h5-segmented-button label="Example" value="1"><option value="1">Label</option><option value="2">Label</option></h5-segmented-button>' }], zoom: 1.5,
     sample: (v) => `<h5-segmented-button label="Size, ${v}" ${v === 'selected' ? 'value="s"' : ''}>
   <option value="s">S</option><option value="m">M</option></h5-segmented-button>`,
     controls: '',
@@ -84,8 +107,9 @@ const pages: Page[] = [
   },
   {
     file: 'text-field.html', component: 'text-field', title: 'Text field', tag: 'h5-text-field',
-    variants: fieldDesign.variants, behavior: fieldBehavior,
+    design: fieldDesign, behavior: fieldBehavior,
     sample: (v) => `<h5-text-field variant="${v}" label="Name"></h5-text-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-field variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-text-field>` })), wide: true,
     controls: variants(Object.keys(fieldDesign.variants)),
     accessibility: '',
     extra: [{
@@ -96,9 +120,11 @@ const pages: Page[] = [
   },
   {
     file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
-    variants: selectDesign.variants, behavior: selectBehavior,
+    design: selectDesign, behavior: selectBehavior,
     sample: (v) => (v === 'menu' ? '' : `<h5-select variant="${v}" label="Size" value="m">
   <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></h5-select>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-select variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-select>` })),
+      { variant: 'menu', html: '<h5-select class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-select>' }], wide: true,
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -106,7 +132,8 @@ const pages: Page[] = [
   },
   {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
-    variants: checkboxDesign.variants, behavior: checkboxBehavior,
+    design: checkboxDesign, behavior: checkboxBehavior,
+    anatomy: [{ variant: 'selected', html: '<h5-checkbox checked aria-label="Checkbox"></h5-checkbox>' }], zoom: 3,
     sample: (v) => {
       const attributes = ({ unselected: '', selected: 'checked', indeterminate: 'indeterminate' } as Record<string, string>)[v];
       return attributes === undefined ? '' : `<h5-checkbox aria-label="${v}" ${attributes}></h5-checkbox>`;
@@ -117,7 +144,8 @@ const pages: Page[] = [
   },
   {
     file: 'switch.html', component: 'switch', title: 'Switch', tag: 'h5-switch',
-    variants: switchDesign.variants, behavior: switchBehavior,
+    design: switchDesign, behavior: switchBehavior,
+    anatomy: ['off', 'on'].map((v) => ({ variant: v, html: `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>` })), zoom: 2,
     sample: (v) => `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>`,
     controls: '',
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
@@ -136,43 +164,72 @@ async function describe(component: string): Promise<{ intro: string; sections: S
   return { intro: Bun.markdown.html(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
 }
 
+/** Color roles of a variant. Other values, such as a shadow, are not colors. */
+const colorRows = (variant: string, roles: Record<string, unknown>) => Object.entries(roles)
+  .filter(([, role]) => typeof role === 'string')
+  .map(([element, role]) => [variant, esc(element), `<i class="swatch" style="background:var(--md-sys-color-${role})"></i>${code(role)}`]);
+
+/** States that are properties of the component. The others are added by spec.ts. */
+const inState = (sample: string, state: string) => {
+  const attribute = ({ disabled: 'disabled', error: 'error="Error message"' } as Record<string, string>)[state];
+  return attribute ? sample.replace(/<h5-[a-z-]+/, `$& ${attribute}`) : sample;
+};
+
+/** Components for spec.ts to draw on. */
+const drawings = (list: Drawing[], zoom = 1) => `<div class="drawings">${list.map((d) =>
+  `<figure><div class="canvas" inert data-variant="${d.variant}" data-zoom="${zoom}" style="--zoom: ${zoom}">${d.html}<svg class="spec" aria-hidden="true"></svg></div>${
+    list.length > 1 ? `<figcaption>${d.variant}</figcaption>` : ''}</figure>`).join('\n')}</div>`;
+
 async function component(page: Page): Promise<string> {
-  const { behavior } = page;
+  const { behavior, design } = page;
+  const names = Object.keys(design.variants).filter(page.sample);
   const { intro, sections: usage } = await describe(page.component);
   const sections: Section[] = [
     {
       id: 'demo', title: 'Interactive demo',
       html: `<div class="controls">
   ${page.controls}
-  ${toggle('h5-checkbox', 'disabled', 'Disabled')}
+  ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
   ${toggle('h5-switch', 'show', 'Show measurements', 'checked')}
 </div>
 <div class="scroll frame"><div id="stage"><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
     },
     {
       id: 'types', title: 'Types',
-      html: `<div class="types">${Object.keys(page.variants).filter(page.sample).map((v) =>
+      html: `<div class="types${page.wide ? ' wide' : ''}">${names.map((v) =>
         `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
     },
     ...usage,
     ...(page.extra ?? []),
     {
-      id: 'measurements', title: 'Anatomy and measurements',
-      html: `<svg id="drawing" class="spec" role="img" aria-label="Dimension drawing, values are listed in the table"></svg>
-<table><thead><tr><th>Measurement (px)</th><th>Specified</th><th>Measured</th><th></th></tr></thead><tbody id="table"></tbody></table>`,
+      id: 'anatomy', title: 'Anatomy',
+      html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+    },
+    {
+      id: 'color', title: 'Color',
+      html: `<p>Colors come from the roles ${code('--md-sys-color-*')} in ${code('theme/material.css')}.
+Choose a theme in the app bar or <a href="theme.html">configure your own</a>.</p>` +
+        table(['Variant', 'Element', 'Color role'], [
+          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(code(name), roles)),
+          ...colorRows('All variants', design.colors ?? {}),
+        ]),
+    },
+    {
+      id: 'states', title: 'States',
+      html: names.map((v) => `${names.length > 1 ? `<h3>${v}</h3>` : ''}
+<div class="types${page.wide ? ' wide' : ''}" inert>${Object.keys(design.states).map((state) =>
+        `<figure data-state="${state}">${inState(page.sample(v), state)}<figcaption>${state}</figcaption></figure>`).join('\n')}</div>`).join('\n') +
+        `<h3>Appearance</h3>` + entries(['State', 'Appearance'], design.states),
+    },
+    {
+      id: 'measurements', title: 'Measurements',
+      html: drawings(page.measured ?? page.anatomy, page.zoom) + `<p id="result"></p>
+<div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
+        (page.measured ?? page.anatomy).map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
     },
     {
       id: 'accessibility', title: 'Accessibility',
       html: page.accessibility + entries(['Key', 'Effect'], behavior.keyboard),
-    },
-    {
-      id: 'theming', title: 'Theming',
-      html: `<p>Colors come from the roles ${code('--md-sys-color-*')} in ${code('theme/material.css')}.
-Choose a theme in the app bar or <a href="theme.html">configure your own</a>.</p>` +
-        table(['Variant', 'Color roles'], Object.entries(page.variants).map(([name, roles]) => [
-          code(name),
-          Object.entries(roles).map(([k, v]) => `${esc(k)}: ${v === true ? 'yes' : code(v)}`).join('<br>'),
-        ])),
     },
     {
       id: 'api', title: 'API',
@@ -186,7 +243,8 @@ Choose a theme in the app bar or <a href="theme.html">configure your own</a>.</p
   return frame({
     file: page.file, title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
-    scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`],
+    data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
+    scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
   });
 }
 
@@ -252,7 +310,7 @@ ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(k
       },
       {
         id: 'preview', title: 'Preview',
-        html: `<div class="controls">${pages.flatMap((p) => Object.keys(p.variants).map(p.sample)).join('\n')}</div>`,
+        html: `<div class="controls">${pages.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n')}</div>`,
       },
       {
         id: 'roles', title: 'Color scheme',
@@ -277,8 +335,8 @@ const EARLY = `<script>try {
   if (s.css) document.head.append(Object.assign(document.createElement('style'), { id: 'theme-css', textContent: s.css }));
 } catch {}</script>`;
 
-interface Frame { file: string; title: string; intro: string; sections: Section[]; scripts: string[] }
-function frame({ file, title, intro, sections, scripts }: Frame): string {
+interface Frame { data?: string; file: string; title: string; intro: string; sections: Section[]; scripts: string[] }
+function frame({ data = '', file, title, intro, sections, scripts }: Frame): string {
   const link = (p: { file: string; title: string }) =>
     `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
   return `<!doctype html>
@@ -317,6 +375,7 @@ ${EARLY}
     <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
   </nav>
 </div>
+${data}
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
 }

@@ -4,5 +4,25 @@
     "selected":   { "container": "secondary-container", "label": "on-secondary-container", "outline": "outline" },
     "unselected": { "label": "on-surface", "outline": "outline" }
   },
-  "minTouchTarget": 48
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Container", "part": "selected|segment", "side": "left", "ring": true },
+    { "name": "Check mark (selected segment)", "part": "check", "side": "bottom" },
+    { "name": "Label text", "part": "label", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "selected.top", "to": "selected.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "selected.left", "to": "check.left", "side": "top", "zone": true },
+    { "name": "Gap", "size": "gap", "from": "check.right", "to": "selected label.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "selected label.right", "to": "selected.right", "side": "top", "zone": true },
+    { "name": "Check mark", "size": "icon", "from": "check.left", "to": "check.right", "side": "top" },
+    { "name": "Font size", "size": "fontSize", "part": "segment", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "State layer at 8 % in the label color, on the segment under the pointer",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 % in the label color, on the segment under the pointer",
+    "disabled": "Every segment at 38 % opacity"
+  }
 }

@@ -1,11 +1,30 @@
 {
   "type": "object",
-  "required": ["sizes", "variants"],
+  "required": ["sizes", "variants", "anatomy", "measurements", "states"],
   "properties": {
     "sizes": { "type": "object", "minProperties": 1, "additionalProperties": {
       "type": "object", "required": ["height", "padding"], "additionalProperties": { "type": "number", "minimum": 0 } } },
     "variants": { "type": "object", "minProperties": 1, "additionalProperties": {
       "type": "object", "additionalProperties": { "type": ["string", "boolean"], "pattern": "^[a-z-]+$" } } },
+    "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } },
+    "anatomy": { "type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["name", "part", "side"], "additionalProperties": false,
+      "properties": {
+        "name": { "type": "string" }, "part": { "type": "string" }, "side": { "enum": ["left", "right", "top", "bottom"] },
+        "at": { "type": "number", "minimum": 0, "maximum": 1 }, "ring": { "type": "boolean" },
+        "variants": { "type": "array", "items": { "type": "string" } } } } },
+    "measurements": { "type": "array", "minItems": 1, "items": {
+      "type": "object", "required": ["name", "size"], "additionalProperties": false,
+      "oneOf": [{ "required": ["from", "to", "side"] }, { "required": ["part", "style"] }],
+      "properties": {
+        "name": { "type": "string" }, "size": { "type": "string" },
+        "from": { "type": "string" }, "to": { "type": "string" }, "side": { "enum": ["left", "right", "top", "bottom"] },
+        "zone": { "type": "boolean" }, "across": { "type": "string" }, "part": { "type": "string" }, "style": { "type": "string" },
+        "variants": { "type": "array", "items": { "type": "string" } } } } },
+    "states": { "type": "object", "required": ["enabled"], "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "string" }, "hovered": { "type": "string" }, "focused": { "type": "string" },
+        "pressed": { "type": "string" }, "error": { "type": "string" }, "disabled": { "type": "string" } } },
     "minTouchTarget": { "type": "number" }
   }
 }

@@ -13,3 +13,12 @@ for (const component of ['button', 'icon-button', 'segmented-button', 'text-fiel
     });
   }
 }
+
+test('every measurement refers to a specified size', async () => {
+  for (const path of new Bun.Glob('components/*/spec/design.json').scanSync()) {
+    const design = await Bun.file(path).json();
+    for (const { size } of design.measurements) {
+      for (const values of Object.values<Record<string, number>>(design.sizes)) expect(values[size] ?? design[size]).toBeNumber();
+    }
+  }
+});

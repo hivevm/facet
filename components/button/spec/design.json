@@ -13,5 +13,25 @@
     "outlined": { "label": "on-surface-variant", "outline": "outline-variant" },
     "text":     { "label": "primary" }
   },
-  "minTouchTarget": 48
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Container", "part": "button", "side": "left", "ring": true },
+    { "name": "Icon (optional)", "part": "icon", "side": "top" },
+    { "name": "Label text", "part": "label", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "button.top", "to": "button.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "button.left", "to": "icon|label.left", "side": "top", "zone": true },
+    { "name": "Gap", "size": "gap", "from": "icon.right", "to": "label.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "label.right", "to": "button.right", "side": "top", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Font size", "size": "fontSize", "part": "button", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "State layer at 8 % in the label color",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 % in the label color",
+    "disabled": "Container in on-surface at 10 %, label and icon in on-surface at 38 %"
+  }
 }

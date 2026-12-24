@@ -6,5 +6,24 @@
     "tonal":    { "container": "secondary-container", "icon": "on-secondary-container" },
     "outlined": { "icon": "on-surface-variant", "outline": "outline" }
   },
-  "minTouchTarget": 48
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "icon.left", "side": "top", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Right padding", "size": "padding", "from": "icon.right", "to": "container.right", "side": "top", "zone": true },
+    { "name": "Width", "size": "height", "from": "container.left", "to": "container.right", "side": "bottom" },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.left", "to": "target.right", "side": "bottom" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "State layer at 8 % in the icon color",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 % in the icon color",
+    "disabled": "The whole component at 38 % opacity"
+  }
 }

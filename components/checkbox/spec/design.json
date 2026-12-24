@@ -6,5 +6,22 @@
     "indeterminate": { "container": "primary", "icon": "on-primary" },
     "error":         { "container": "error", "icon": "on-error", "outline": "error" }
   },
-  "minTouchTarget": 48
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Container", "size": "height", "from": "container.left", "to": "container.right", "side": "top" },
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "State layer", "size": "stateLayer", "from": "state.left", "to": "state.right", "side": "bottom" },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.left", "to": "target.right", "side": "bottom" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Round state layer at 8 %, in on-surface, or in primary when selected",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 %",
+    "disabled": "Container in on-surface at 38 %, icon in surface"
+  }
 }

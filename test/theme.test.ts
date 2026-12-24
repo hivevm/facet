@@ -15,7 +15,7 @@ test('baseline and computed themes define the same roles', () => {
 test('components use defined roles only', async () => {
   for (const component of ['button', 'icon-button', 'segmented-button', 'text-field', 'select', 'checkbox', 'switch']) {
     const design = await Bun.file(`components/${component}/spec/design.json`).json();
-    for (const variant of Object.values<Record<string, unknown>>(design.variants)) {
+    for (const variant of Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} })) {
       for (const role of Object.values(variant)) if (typeof role === 'string') expect(ROLES).toContain(role);
     }
   }

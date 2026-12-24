@@ -34,6 +34,7 @@ a { color: var(--md-sys-color-primary); }
 .toc li a:hover { text-decoration: underline; }
 .scrim { display: none; }
 .types { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 1rem; }
+.types.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
 .types :is(h5-text-field, h5-select) { max-width: 100%; }
@@ -52,9 +53,10 @@ a { color: var(--md-sys-color-primary); }
   .app-bar { gap: .5rem; white-space: nowrap; }
   /* Without check mark and reserve, so that the theme keeps enough room. */
   #mode::part(group) { grid-auto-columns: auto; }
-  #mode::part(segment) { padding: 0 12px; }
+  #mode::part(segment) { padding: 0 10px; }
   #mode::part(check) { display: none; }
   .brand { display: none; }
+  #theme::part(control) { padding-right: 44px; }
   #theme { flex: 0 1 8rem; }
   .body { padding: 0; }
   .pane { border-radius: 28px 28px 0 0; }
@@ -96,14 +98,29 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--md-sys-color
 #export { max-height: 24rem; overflow: auto; padding: 1rem; font-size: 13px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
 .scroll { overflow-x: auto; }
 .frame { margin: 1rem 0; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
-#stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 60px; }
-#overlay { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
-#drawing { display: block; width: 100%; margin: 0 auto 1rem; }
-.spec text { font-size: 12px; fill: var(--md-sys-color-on-surface); }
+#stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 90px; }
+.drawings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
+.drawings figure { display: flex; flex-direction: column; margin: 0; min-width: 0; }
+.drawings figcaption { padding-top: .5rem; text-align: center; }
+.canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
+  border-radius: 12px; background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
+.canvas > :not(svg) { zoom: var(--zoom); }
+.canvas > :is(h5-text-field, h5-select) { width: 210px; }
+.canvas > h5-select.open { width: 200px; }
+.canvas > h5-select.open::part(menu) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > .open::part(field), .canvas > .open::part(support) { display: none; }
+.canvas > .spec { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.legend { columns: 2; margin: 1rem 0; }
+.swatch { display: inline-block; width: 1.25rem; height: 1.25rem; margin-right: .5rem; vertical-align: middle;
+  border: 1px solid var(--md-sys-color-outline); border-radius: 50%; }
+#overlay { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.spec text { font-size: 13px; font-weight: 500; fill: var(--md-sys-color-on-surface); }
 .spec .dim { stroke: var(--md-sys-color-error); stroke-width: 1; }
-.spec .zone { fill: var(--md-sys-color-error); opacity: .16; }
-.spec .box { fill: none; stroke: var(--md-sys-color-error); stroke-dasharray: 2 2; }
-.spec .shape { fill: var(--md-sys-color-secondary-container); }
+.spec .dotted { fill: none; stroke: var(--md-sys-color-error); stroke-width: 1; stroke-dasharray: 1 2; }
+.spec .zone { fill: color-mix(in srgb, var(--md-sys-color-error) 60%, white); opacity: .35; }
+#anatomy .dotted { stroke: var(--md-sys-color-outline); }
+#anatomy .spec .leader { stroke: var(--md-sys-color-on-surface); }
+.spec .marker { fill: var(--md-sys-color-surface); stroke: var(--md-sys-color-on-surface); }
 table { border-collapse: collapse; width: 100%; }
 td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(--md-sys-color-outline-variant); }
 .bad { color: var(--md-sys-color-error); }

@@ -30,7 +30,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run build        # JavaScript in dist/ (no .d.ts yet)
 
 ## Structure
-- components/<name>/spec: behavior.json and design.json (including measurements)
+- components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<name>/behavior.ts: state, actions, reactions
 - components/<name>/renderers/material.ts: rendering with Lit
 - components/shared: common parts of similar components
