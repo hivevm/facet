@@ -10,6 +10,7 @@
     "./segmented-button": "./dist/segmented-button/material.js",
     "./text-field": "./dist/text-field/material.js",
     "./select": "./dist/select/material.js",
+    "./color-field": "./dist/color-field/material.js",
     "./checkbox": "./dist/checkbox/material.js",
     "./switch": "./dist/switch/material.js",
     "./theme.css": "./theme/material.css"

@@ -1,6 +1,6 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, text field, select, checkbox and switch in Material 3.
+Button, icon button, segmented button, text field, select, color field, checkbox and switch in Material 3.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).

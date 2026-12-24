@@ -13,6 +13,8 @@ import iconDesign from '../components/icon-button/spec/design.json';
 import iconBehavior from '../components/icon-button/spec/behavior.json';
 import segmentedDesign from '../components/segmented-button/spec/design.json';
 import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
+import colorDesign from '../components/color-field/spec/design.json';
+import colorBehavior from '../components/color-field/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
 
 interface Behavior {
@@ -146,6 +148,16 @@ const pages: Page[] = [
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
+  },
+  {
+    file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
+    design: colorDesign, behavior: colorBehavior, wide: true,
+    sample: (v) => (v === 'panel' ? '' : `<h5-color-field variant="${v}" label="Color" value="#6750a4"></h5-color-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-color-field variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-color-field>` })),
+      { variant: 'panel', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The sliders open as a dialog and take the focus. Each one announces its name and value.</p>',
   },
   {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
@@ -307,14 +319,13 @@ Saved themes can be selected on every page.</p>`,
         id: 'configure', title: 'Configure',
         html: `<form id="config">
   <div class="fields">
-    <div class="source"><label>Source color <input type="color" id="source"></label>
-      <h5-text-field id="source-hex" variant="filled" label="Hex value" required maxlength="7"></h5-text-field></div>
+    <h5-color-field id="source" label="Source color"></h5-color-field>
     ${select('style', 'Style', Object.entries(STYLES).map(([value, [label]]) => [value, label] as const))}
     ${select('contrast', 'Contrast', CONTRASTS.map(([label, level]) => [String(level), label] as const))}
   </div>
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
-      <input type="color" id="own-${key}-color" aria-label="${label(key)} color" disabled></div>`).join('\n')}
+      <h5-color-field id="own-${key}-color" label="${label(key)} color" disabled></h5-color-field></div>`).join('\n')}
   </div></fieldset>
   <h5-text-field id="name" variant="filled" label="Theme name" required maxlength="40"></h5-text-field>
   <div class="controls">

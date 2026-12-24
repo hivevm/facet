@@ -1,0 +1,61 @@
+import { expect, mock, test } from 'bun:test';
+import { ColorFieldBehavior, parseHex, toHex, toHsv } from '../components/color-field/behavior';
+
+const ZERO = { h: 0, s: 0, v: 0 };
+
+test('hex and HSV convert both ways', () => {
+  for (const hex of ['#000000', '#ffffff', '#ff0000', '#00ff00', '#0000ff', '#ffff00', '#00ffff', '#ff00ff', '#6750a4', '#93000a', '#808080', '#fe0102']) {
+    expect(toHex(toHsv(hex, ZERO))).toBe(hex);
+  }
+  expect(toHsv('#0000ff', ZERO)).toEqual({ h: 240, s: 100, v: 100 });
+  expect(toHex({ h: 360, s: 100, v: 100 })).toBe('#ff0000');
+});
+
+test('parseHex: optional #, upper case, nothing else', () => {
+  expect(parseHex(' 6750A4 ')).toBe('#6750a4');
+  for (const bad of ['', '#675', '#6750a', '#6750a4f', 'red', '#6750ag']) expect(parseHex(bad)).toBeUndefined();
+});
+
+test('typing: value and input only for complete colors, change on commit', () => {
+  const react = mock(), b = new ColorFieldBehavior(react);
+  const events = () => react.mock.calls.flat();
+  b.input('#ff');
+  expect(b.state).toMatchObject({ value: '#000000', text: '#ff', error: '' });
+  expect(events()).toEqual([]);
+  b.input('FF0000');
+  expect(b.state.value).toBe('#ff0000');
+  b.commit(); b.commit();
+  expect(b.state.text).toBe('#ff0000');
+  expect(events()).toEqual(['input', 'change']);
+});
+
+test('wrong format is shown after commit, reset clears it', () => {
+  const b = new ColorFieldBehavior();
+  b.input('#ff'); b.commit();
+  expect(b.state).toMatchObject({ value: '#000000', error: 'Format: #6750a4' });
+  b.reset('#000000');
+  expect(b.state).toMatchObject({ text: '#000000', error: '' });
+});
+
+test('sliders: hue and saturation survive grey and black', () => {
+  const b = new ColorFieldBehavior();
+  b.configure({ value: '#0000ff' });
+  b.pick({ v: 0 });
+  expect(b.state.value).toBe('#000000');
+  b.pick({ v: 100 });
+  expect(b.state.value).toBe('#0000ff');
+  b.pick({ s: 0 }); b.pick({ s: 100 });
+  expect(b.state.value).toBe('#0000ff');
+});
+
+test('own error first; disabled closes and does not react', () => {
+  const react = mock(), b = new ColorFieldBehavior(react);
+  b.configure({ customError: 'Taken' });
+  expect(b.state.error).toBe('Taken');
+  b.toggle();
+  b.configure({ disabled: true });
+  expect(b.state).toMatchObject({ open: false, error: '' });
+  b.toggle(); b.input('#ffffff'); b.pick({ v: 50 });
+  expect(b.state).toMatchObject({ open: false, value: '#000000' });
+  expect(react.mock.calls.flat()).toEqual([]);
+});

@@ -3,6 +3,8 @@ import { deleteTheme, isSaved, onThemeChange, saveTheme, selectedTheme, show } f
 import { BASELINE, OVERRIDES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
 import '../components/button/renderers/material';
 import type { H5Checkbox } from '../components/checkbox/renderers/material';
+import type { H5ColorField } from '../components/color-field/renderers/material';
+import '../components/color-field/renderers/material';
 import type { H5Select } from '../components/select/renderers/material';
 import type { H5TextField } from '../components/text-field/renderers/material';
 import '../components/text-field/renderers/material';
@@ -10,8 +12,7 @@ import '../components/text-field/renderers/material';
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');
 const name = $<H5TextField>('#name');
-const source = $<HTMLInputElement>('#source');
-const hex = $<H5TextField>('#source-hex');
+const source = $<H5ColorField>('#source');
 const style = $<H5Select>('#style');
 const contrast = $<H5Select>('#contrast');
 const status = $<HTMLElement>('#status');
@@ -19,7 +20,7 @@ const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
 const own = (key: Override) => ({
   on: $<H5Checkbox>(`#own-${key}`),
-  color: $<HTMLInputElement>(`#own-${key}-color`),
+  color: $<H5ColorField>(`#own-${key}-color`),
 });
 /** The page is generated with the baseline file as its export. */
 const baselineCss = output.textContent!;
@@ -72,10 +73,10 @@ function reset() {
   const config = theme ?? START;
   draft = false;
   shown = JSON.stringify(theme);
-  form.reset(); // Clears errors in the text fields.
+  form.reset(); // Clears errors in the fields.
   name.value = isSaved(config.name) ? config.name : '';
-  name.error = hex.error = '';
-  source.value = hex.value = config.source;
+  name.error = '';
+  source.value = config.source;
   style.value = config.style;
   contrast.value = String(config.contrast);
   for (const key of OVERRIDES) {
@@ -92,23 +93,15 @@ function reset() {
   swatches();
 }
 
-/** Checks that the text field does not know. */
+/** Check that the text field does not know. */
 function check(): boolean {
   name.error = isReserved(name.value.trim()) ? 'This name belongs to a preset' : '';
-  hex.error = /^#[0-9a-f]{6}$/i.test(hex.value) ? '' : 'Format: #6750a4';
-  return !name.error && !hex.error;
+  return !name.error;
 }
 
 form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
-  if (e.target === hex) {
-    if (hex.error) return;
-    source.value = hex.value;
-  } else if (e.target === source) {
-    hex.value = source.value;
-    check();
-  }
   for (const key of OVERRIDES) own(key).color.disabled = !own(key).on.checked;
   draft = true;
   output.textContent = show(read());

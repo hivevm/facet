@@ -37,7 +37,7 @@ a { color: var(--md-sys-color-primary); }
 .types.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
-.types :is(h5-text-field, h5-select) { max-width: 100%; }
+.types :is(h5-text-field, h5-select, h5-color-field) { max-width: 100%; }
 .controls h5-select { width: 10rem; }
 @media (max-width: 1200px) {
   #menu { display: inline-flex; }
@@ -66,14 +66,10 @@ a { color: var(--md-sys-color-primary); }
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .toggle { display: inline-flex; align-items: center; cursor: pointer; }
 .toggle h5-switch { margin-right: .75rem; }
-input { font: inherit; }
-button:focus-visible, input:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
+button:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1rem; }
-.source { display: flex; align-items: flex-start; gap: .75rem; }
-.source label { display: flex; flex-direction: column; gap: .25rem; white-space: nowrap; }
-.source h5-text-field { flex: none; width: 9rem; }
 #config > .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
-#config :is(h5-text-field, h5-select) { max-width: 100%; }
+#config :is(h5-text-field, h5-select, h5-color-field) { max-width: 100%; }
 #config > .controls { margin-top: .75rem; }
 fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
 .scheme { display: grid; grid-template-columns: 3fr 1fr; gap: 1.25rem; padding: 1rem;
@@ -105,9 +101,10 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--md-sys-color
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: 12px; background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
 .canvas > :not(svg) { zoom: var(--zoom); }
-.canvas > :is(h5-text-field, h5-select) { width: 210px; }
+.canvas > :is(h5-text-field, h5-select, h5-color-field) { width: 210px; }
 .canvas > h5-select.open { width: 200px; }
-.canvas > h5-select.open::part(menu) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > h5-color-field.open { width: 280px; }
+.canvas > h5-select.open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
 .canvas > .open::part(field), .canvas > .open::part(support) { display: none; }
 .canvas > .spec { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .legend { columns: 2; margin: 1rem 0; }
