@@ -64,6 +64,8 @@ a { color: var(--md-sys-color-primary); }
 
 /* Content of the component pages */
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+.toggle { display: inline-flex; align-items: center; cursor: pointer; }
+.toggle h5-switch { margin-right: .75rem; }
 select, input { font: inherit; }
 button:focus-visible, select:focus-visible, input:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1rem; }

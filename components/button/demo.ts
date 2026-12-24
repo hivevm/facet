@@ -126,6 +126,6 @@ async function update() {
 
 $('#size').replaceChildren(...Object.keys(design.sizes).map((s) => new Option(s.toUpperCase(), s, s === 'm', s === 'm')));
 $('#variant').replaceChildren(...Object.keys(design.variants).map((v) => new Option(v)));
-document.querySelectorAll('input, select').forEach((i) => i.addEventListener('change', update));
+$('#demo').addEventListener('change', update);
 addEventListener('resize', update);
 document.fonts.ready.then(update);

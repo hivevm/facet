@@ -1,0 +1,7 @@
+{
+  "state": { "checked": "boolean", "disabled": "boolean" },
+  "actions": { "toggle": "switch on or off (click, Space, label)", "reset": "reset to the initial value (attribute checked)" },
+  "reactions": { "input": "on every toggle", "change": "on every toggle, after input", "submit": "Enter submits the form" },
+  "keyboard": { "Tab": "focus", "Space": "toggle", "Enter": "submit" },
+  "rules": ["A disabled switch does not react"]
+}

@@ -1,6 +1,6 @@
 # HiveVM Facet
 
-First project: button and text field in Material 3.
+Button, text field, checkbox and switch in Material 3.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -33,6 +33,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 - components/<name>/spec: behavior.json and design.json (including measurements)
 - components/<name>/behavior.ts: state, actions, reactions
 - components/<name>/renderers/material.ts: rendering with Lit
+- components/shared: common parts of similar components
 - theme/material.css: the only place with color values (Material 3 baseline)
 - catalog/theme.ts: computes further themes from a source color, demo only
 - docs/adr: architecture decisions

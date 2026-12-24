@@ -5,5 +5,5 @@
     "strict": true, "skipLibCheck": true, "resolveJsonModule": true,
     "useDefineForClassFields": true, "noEmit": true
   },
-  "include": ["components", "catalog/*.ts", "test"]
+  "include": ["components", "catalog/*.ts", "test", "build.ts"]
 }

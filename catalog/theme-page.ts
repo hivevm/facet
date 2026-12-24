@@ -2,6 +2,7 @@
 import { deleteTheme, isSaved, onThemeChange, saveTheme, selectedTheme, show } from './shell';
 import { BASELINE, CONTRASTS, OVERRIDES, STYLES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
 import '../components/button/renderers/material';
+import type { H5Checkbox } from '../components/checkbox/renderers/material';
 import type { H5TextField } from '../components/text-field/renderers/material';
 import '../components/text-field/renderers/material';
 
@@ -16,7 +17,7 @@ const status = $<HTMLElement>('#status');
 const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
 const own = (key: Override) => ({
-  on: $<HTMLInputElement>(`#own-${key}`),
+  on: $<H5Checkbox>(`#own-${key}`),
   color: $<HTMLInputElement>(`#own-${key}-color`),
 });
 /** The page is generated with the baseline file as its export. */

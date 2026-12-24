@@ -3,6 +3,10 @@ import buttonDesign from '../components/button/spec/design.json';
 import buttonBehavior from '../components/button/spec/behavior.json';
 import fieldDesign from '../components/text-field/spec/design.json';
 import fieldBehavior from '../components/text-field/spec/behavior.json';
+import checkboxDesign from '../components/checkbox/spec/design.json';
+import checkboxBehavior from '../components/checkbox/spec/behavior.json';
+import switchDesign from '../components/switch/spec/design.json';
+import switchBehavior from '../components/switch/spec/behavior.json';
 import { OVERRIDES, PALETTES, ROLES, TONES } from './theme';
 
 interface Behavior {
@@ -20,7 +24,7 @@ interface Page {
   tag: string;
   variants: Record<string, Record<string, unknown>>;
   behavior: Behavior;
-  /** Sample of a variant for the "Types" section. */
+  /** Sample of a variant for the "Types" section. Empty: not shown there. */
   sample: (variant: string) => string;
   controls: string;
   accessibility: string;
@@ -35,6 +39,10 @@ const table = (head: string[], rows: string[][]) => `<div class="scroll"><table>
 const entries = (head: string[], data: Record<string, string>, format: (v: unknown) => string = esc) =>
   table(head, Object.entries(data).map(([k, v]) => [code(k), format(v)]));
 
+/** Label with one of our own controls. */
+const toggle = (tag: 'h5-checkbox' | 'h5-switch', id: string, label: string, attributes = '') =>
+  `<label class="toggle"><${tag} id="${id}" ${attributes}></${tag}>${label}</label>`;
+
 const pages: Page[] = [
   {
     file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
@@ -42,7 +50,7 @@ const pages: Page[] = [
     sample: (v) => `<h5-button variant="${v}">Save</h5-button>`,
     controls: `<label>Size <select id="size"></select></label>
   <label>Variant <select id="variant"></select></label>
-  <label><input type="checkbox" id="icon" checked> Icon</label>`,
+  ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}`,
     accessibility: `<p>Minimum touch target: ${buttonDesign.minTouchTarget} px</p>`,
   },
   {
@@ -56,6 +64,24 @@ const pages: Page[] = [
       html: `<p>Created from metadata. The button appears as soon as a name is entered.</p>
 <div id="interplay" class="controls"></div>`,
     }],
+  },
+  {
+    file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
+    variants: checkboxDesign.variants, behavior: checkboxBehavior,
+    sample: (v) => {
+      const attributes = ({ unselected: '', selected: 'checked', indeterminate: 'indeterminate' } as Record<string, string>)[v];
+      return attributes === undefined ? '' : `<h5-checkbox aria-label="${v}" ${attributes}></h5-checkbox>`;
+    },
+    controls: `${toggle('h5-checkbox', 'indeterminate', 'Indeterminate')}
+  ${toggle('h5-checkbox', 'required', 'Required')}`,
+    accessibility: `<p>Minimum touch target: ${checkboxDesign.minTouchTarget} px</p>`,
+  },
+  {
+    file: 'switch.html', component: 'switch', title: 'Switch', tag: 'h5-switch',
+    variants: switchDesign.variants, behavior: switchBehavior,
+    sample: (v) => `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>`,
+    controls: '',
+    accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
 ];
 
@@ -79,14 +105,14 @@ async function component(page: Page): Promise<string> {
       id: 'demo', title: 'Interactive demo',
       html: `<div class="controls">
   ${page.controls}
-  <label><input type="checkbox" id="disabled"> disabled</label>
-  <label><input type="checkbox" id="show" checked> Show measurements</label>
+  ${toggle('h5-checkbox', 'disabled', 'Disabled')}
+  ${toggle('h5-switch', 'show', 'Show measurements', 'checked')}
 </div>
 <div class="scroll frame"><div id="stage"><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
     },
     {
       id: 'types', title: 'Types',
-      html: `<div class="types">${Object.keys(page.variants).map((v) =>
+      html: `<div class="types">${Object.keys(page.variants).filter(page.sample).map((v) =>
         `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
     },
     ...usage,
@@ -173,7 +199,7 @@ Saved themes can be selected on every page.</p>`,
     <label>Contrast <select id="contrast"></select></label>
   </div>
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
-${OVERRIDES.map((key) => `    <div><label><input type="checkbox" id="own-${key}"> ${label(key)}</label>
+${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
       <input type="color" id="own-${key}-color" aria-label="${label(key)} color" disabled></div>`).join('\n')}
   </div></fieldset>
   <h5-text-field id="name" variant="filled" label="Theme name" required maxlength="40"></h5-text-field>

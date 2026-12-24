@@ -1,0 +1,10 @@
+{
+  "sizes": { "default": { "height": 18, "padding": 11, "icon": 18, "radius": 2, "outline": 2, "stateLayer": 40 } },
+  "variants": {
+    "unselected":    { "outline": "on-surface-variant" },
+    "selected":      { "container": "primary", "icon": "on-primary" },
+    "indeterminate": { "container": "primary", "icon": "on-primary" },
+    "error":         { "container": "error", "icon": "on-error", "outline": "error" }
+  },
+  "minTouchTarget": 48
+}

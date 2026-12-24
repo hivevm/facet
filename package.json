@@ -7,13 +7,15 @@
   "exports": {
     "./button": "./dist/button/material.js",
     "./text-field": "./dist/text-field/material.js",
+    "./checkbox": "./dist/checkbox/material.js",
+    "./switch": "./dist/switch/material.js",
     "./theme.css": "./theme/material.css"
   },
   "files": ["dist", "theme", "NOTICE"],
   "scripts": {
     "dev": "bun catalog/dev.ts",
-    "build:demo": "bun catalog/generate.ts && bun build ./catalog/.out/index.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/text-field.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/theme.html --compile --target=browser --outdir=catalog/dist",
-    "build": "bun build components/button/renderers/material.ts --outdir=dist/button --external lit && bun build components/text-field/renderers/material.ts --outdir=dist/text-field --external lit",
+    "build:demo": "bun build.ts demo",
+    "build": "bun build.ts",
     "test": "bun test",
     "typecheck": "bunx --bun tsc -p tsconfig.json"
   },

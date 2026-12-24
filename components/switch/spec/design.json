@@ -1,0 +1,8 @@
+{
+  "sizes": { "default": { "width": 52, "height": 32, "padding": 4, "outline": 2, "handle": 16, "handleSelected": 24, "handlePressed": 28, "stateLayer": 40 } },
+  "variants": {
+    "off": { "track": "surface-container-highest", "handle": "outline", "outline": "outline" },
+    "on":  { "track": "primary", "handle": "on-primary" }
+  },
+  "minTouchTarget": 48
+}

@@ -1,0 +1,7 @@
+{
+  "state": { "checked": "boolean", "indeterminate": "boolean", "required": "boolean", "disabled": "boolean", "touched": "boolean", "error": "string" },
+  "actions": { "toggle": "switch between checked and unchecked (click, Space, label)", "commit": "leave the checkbox", "reset": "reset to the initial value (attribute checked)" },
+  "reactions": { "input": "on every toggle", "change": "on every toggle, after input", "submit": "Enter submits the form" },
+  "keyboard": { "Tab": "focus", "Space": "toggle", "Enter": "submit" },
+  "rules": ["A toggle ends the indeterminate state", "Indeterminate is display only, the form value depends on checked", "A missing required check is shown only after the first toggle or commit", "A disabled checkbox does not react"]
+}

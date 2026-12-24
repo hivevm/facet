@@ -1,4 +1,6 @@
 /** Frame of the catalog pages: navigation in narrow windows, theme and light/dark selection. */
+import '../components/checkbox/renderers/material';
+import '../components/switch/renderers/material';
 import { BASELINE, PRESETS, parseTheme, toCss, type ThemeConfig } from './theme';
 
 const menu = document.querySelector<HTMLButtonElement>('#menu')!;
