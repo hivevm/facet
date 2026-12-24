@@ -12,7 +12,7 @@
   "files": ["dist", "theme", "NOTICE"],
   "scripts": {
     "dev": "bun catalog/dev.ts",
-    "build:demo": "bun catalog/generate.ts && bun build ./catalog/.out/index.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/text-field.html --compile --target=browser --outdir=catalog/dist",
+    "build:demo": "bun catalog/generate.ts && bun build ./catalog/.out/index.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/text-field.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/theme.html --compile --target=browser --outdir=catalog/dist",
     "build": "bun build components/button/renderers/material.ts --outdir=dist/button --external lit && bun build components/text-field/renderers/material.ts --outdir=dist/text-field --external lit",
     "test": "bun test",
     "typecheck": "bunx --bun tsc -p tsconfig.json"
@@ -21,6 +21,7 @@
     "lit": "^3"
   },
   "devDependencies": {
+    "@material/material-color-utilities": "^0.4.0",
     "@types/bun": "^1.5.0",
     "ajv": "^8.20.0",
     "typescript": "^5"

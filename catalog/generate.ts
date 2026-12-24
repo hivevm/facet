@@ -3,6 +3,7 @@ import buttonDesign from '../components/button/spec/design.json';
 import buttonBehavior from '../components/button/spec/behavior.json';
 import fieldDesign from '../components/text-field/spec/design.json';
 import fieldBehavior from '../components/text-field/spec/behavior.json';
+import { OVERRIDES, PALETTES, ROLES, TONES } from './theme';
 
 interface Behavior {
   state: Record<string, string>;
@@ -70,7 +71,7 @@ async function describe(component: string): Promise<{ intro: string; sections: S
   return { intro: Bun.markdown.html(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
 }
 
-async function render(page: Page): Promise<string> {
+async function component(page: Page): Promise<string> {
   const { behavior } = page;
   const { intro, sections: usage } = await describe(page.component);
   const sections: Section[] = [
@@ -101,7 +102,8 @@ async function render(page: Page): Promise<string> {
     },
     {
       id: 'theming', title: 'Theming',
-      html: `<p>Colors come from the roles ${code('--md-sys-color-*')} in ${code('theme/material.css')}.</p>` +
+      html: `<p>Colors come from the roles ${code('--md-sys-color-*')} in ${code('theme/material.css')}.
+Choose a theme in the app bar or <a href="theme.html">configure your own</a>.</p>` +
         table(['Variant', 'Color roles'], Object.entries(page.variants).map(([name, roles]) => [
           code(name),
           Object.entries(roles).map(([k, v]) => `${esc(k)}: ${v === true ? 'yes' : code(v)}`).join('<br>'),
@@ -116,43 +118,145 @@ async function render(page: Page): Promise<string> {
     },
   ];
 
+  return frame({
+    file: page.file, title: page.title, sections,
+    intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
+    scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`],
+  });
+}
+
+/** Text color role that belongs on a role used as background. */
+function textRole(role: string): string {
+  if (role === 'inverse-on-surface') return 'inverse-surface';
+  if (role === 'inverse-surface') return 'inverse-on-surface';
+  if (role === 'inverse-primary') return 'inverse-surface';
+  if (role === 'on-surface-variant' || role.startsWith('outline')) return role === 'outline-variant' ? 'on-surface' : 'surface';
+  if (role.startsWith('on-')) return role.slice(3);
+  if (role.startsWith('surface')) return 'on-surface';
+  return ROLES.includes(`on-${role}`) ? `on-${role}` : '';
+}
+
+async function theme(): Promise<string> {
+  const css = await Bun.file(new URL('../theme/material.css', import.meta.url)).text();
+  const variable = (role: string) => (role ? `var(--md-sys-color-${role})` : '#fff');
+  const label = (key: string) => key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
+  const cell = (role: string, size = '') => `<button type="button" class="cell ${size}" data-name="${label(role)}"
+  style="background:${variable(role)};color:${variable(textRole(role))}"><span>${label(role)}</span><code></code></button>`;
+  const row = (...roles: string[]) => `<div class="row">${roles.map((r) => cell(r, 'tall')).join('')}</div>`;
+  const accent = (n: string) => `<div class="stack">${cell(n, 'tall')}${cell(`on-${n}`)}<i></i>${cell(`${n}-container`, 'tall')}${cell(`on-${n}-container`)}</div>`;
+  /** Arrangement as in the Material Theme Builder. */
+  const scheme = `<div class="scheme"><h3 id="scheme-title">Scheme</h3>
+<div class="accents">${['primary', 'secondary', 'tertiary'].map(accent).join('\n')}</div>
+${accent('error')}
+<div class="stack">${row('surface-dim', 'surface', 'surface-bright')}<i></i>
+${row('surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest')}<i></i>
+<div class="row">${['on-surface', 'on-surface-variant', 'outline', 'outline-variant'].map((r) => cell(r)).join('')}</div></div>
+<div class="stack">${cell('inverse-surface', 'tall')}${cell('inverse-on-surface')}<i></i>${cell('inverse-primary')}<i></i>
+<div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>
+</div>`;
+  const palettes = PALETTES.map((name) => `<h3>${label(name)}</h3>
+<div class="palette" data-palette="${name}">${TONES.map((tone) =>
+    `<button type="button" class="cell" data-name="${label(name)} ${tone}" style="color:${tone >= 60 ? '#000' : '#fff'}">${tone}</button>`).join('')}</div>`).join('\n');
+  return frame({
+    file: 'theme.html', title: 'Theme', scripts: ['../theme-page.ts'],
+    intro: `<p>All color roles for light and dark are computed from one source color, following the
+<a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.
+Saved themes can be selected on every page.</p>`,
+    sections: [
+      {
+        id: 'configure', title: 'Configure',
+        html: `<form id="config">
+  <div class="fields">
+    <div class="source"><label>Source color <input type="color" id="source"></label>
+      <h5-text-field id="source-hex" variant="filled" label="Hex value" required maxlength="7"></h5-text-field></div>
+    <label>Style <select id="style"></select></label>
+    <label>Contrast <select id="contrast"></select></label>
+  </div>
+  <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
+${OVERRIDES.map((key) => `    <div><label><input type="checkbox" id="own-${key}"> ${label(key)}</label>
+      <input type="color" id="own-${key}-color" aria-label="${label(key)} color" disabled></div>`).join('\n')}
+  </div></fieldset>
+  <h5-text-field id="name" variant="filled" label="Theme name" required maxlength="40"></h5-text-field>
+  <div class="controls">
+    <h5-button type="submit">Save theme</h5-button>
+    <h5-button variant="outlined" id="discard">Discard changes</h5-button>
+    <h5-button variant="text" id="delete" hidden>Delete theme</h5-button>
+  </div>
+  <p id="status" role="status"></p>
+</form>`,
+      },
+      {
+        id: 'preview', title: 'Preview',
+        html: `<div class="controls">${pages.flatMap((p) => Object.keys(p.variants).map(p.sample)).join('\n')}</div>`,
+      },
+      {
+        id: 'roles', title: 'Color scheme',
+        html: `<p id="copied" role="status">Select a color to copy its hex value.</p>\n${scheme}`,
+      },
+      { id: 'palettes', title: 'Tonal palettes', html: palettes },
+      {
+        id: 'css', title: 'CSS export',
+        html: `<p>To make a theme available to everyone, replace ${code('theme/material.css')} with this file.</p>
+<div class="controls"><h5-button variant="tonal" id="copy">Copy CSS</h5-button> <h5-button variant="outlined" id="download">Download material.css</h5-button></div>
+<pre id="export" tabindex="0">${esc(css)}</pre>`,
+      },
+    ],
+  });
+}
+
+/** Applies the stored theme before the first paint, so that changing pages does not flash. See shell.ts.
+ * Runs in the body: only then is the theme placed after the bundled stylesheet and overrides it. */
+const EARLY = `<script>try {
+  const s = JSON.parse(localStorage.getItem('h5-catalog') || '{}');
+  if (s.mode) document.documentElement.style.colorScheme = s.mode;
+  if (s.css) document.head.append(Object.assign(document.createElement('style'), { id: 'theme-css', textContent: s.css }));
+} catch {}</script>`;
+
+interface Frame { file: string; title: string; intro: string; sections: Section[]; scripts: string[] }
+function frame({ file, title, intro, sections, scripts }: Frame): string {
+  const link = (p: { file: string; title: string }) =>
+    `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
   return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>h5 catalog: ${page.title}</title>
+<title>h5 catalog: ${title}</title>
 <link rel="stylesheet" href="../../theme/material.css">
 <link rel="stylesheet" href="../style.css">
 </head><body>
+${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
   <button type="button" id="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
   <a class="brand" href="index.html">HiveVM Facet</a>
-  <button type="button" id="theme">Theme: System</button>
+  <label class="theme"><span>Theme</span> <select id="theme"></select></label>
+  <div id="mode" class="modes" role="group" aria-label="Color mode">
+    <button type="button" value="light">Light</button><button type="button" value="dark">Dark</button><button type="button" value="light dark">System</button>
+  </div>
 </header>
 <div class="body">
-  <nav id="navigation" class="drawer" aria-label="Components">
+  <nav id="navigation" class="drawer" aria-label="Catalog">
     <h2>Components</h2>
-    <ul>${pages.map((p) =>
-      `<li><a href="${p.file}"${p === page ? ' aria-current="page"' : ''}>${p.title}</a></li>`).join('')}</ul>
+    <ul>${pages.map(link).join('')}</ul>
+    <h2>Theming</h2>
+    <ul>${link({ file: 'theme.html', title: 'Theme' })}</ul>
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
-    <h1>${page.title}</h1>
-    <p>${code(`<${page.tag}>`)}</p>
+    <h1>${title}</h1>
     ${intro}
     ${sections.map((s) => `<section id="${s.id}"><h2>${s.title}</h2>\n${s.html}</section>`).join('\n')}
   </div></main>
   <nav class="pane toc" aria-label="On this page">
     <p>On this page:</p>
-    <h2>${page.title}</h2>
+    <h2>${title}</h2>
     <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
   </nav>
 </div>
-<script type="module" src="../shell.ts"></script>
-<script type="module" src="../../components/${page.component}/demo.ts"></script>
+${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
 }
 
 for (const page of pages) {
-  await Bun.write(new URL(`./.out/${page.file}`, import.meta.url), await render(page));
+  await Bun.write(new URL(`./.out/${page.file}`, import.meta.url), await component(page));
 }
+await Bun.write(new URL('./.out/theme.html', import.meta.url), await theme());

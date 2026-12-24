@@ -33,15 +33,21 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 - components/<name>/spec: behavior.json and design.json (including measurements)
 - components/<name>/behavior.ts: state, actions, reactions
 - components/<name>/renderers/material.ts: rendering with Lit
-- theme/material.css: the only place with color values
+- theme/material.css: the only place with color values (Material 3 baseline)
+- catalog/theme.ts: computes further themes from a source color, demo only
 - docs/adr: architecture decisions
 
+## Themes
+Every catalog page lets you select a theme and switch between light, dark and system. The theme page
+configures your own: source color, style, contrast and optional own colors. Saved themes stay in the
+browser. To ship one, replace `theme/material.css` with the exported CSS.
+
 ## References
-- [Material Design 3](https://m3.material.io): design system, with specifications for
-  [buttons](https://m3.material.io/components/buttons/specs) and
-  [text fields](https://m3.material.io/components/text-fields/specs)
+- [Material Design 3](https://m3.material.io): design system
 - [Material Web on GitHub](https://github.com/material-components/material-web): Google's web components for Material 3
 - [Material Web catalog](https://material-web.dev): documentation and demos, model for the structure of our catalog
+- [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/): model for the theme page
+- [Material Color Utilities](https://github.com/material-foundation/material-color-utilities): computes the color roles
 
 ## License
 Apache License 2.0, see LICENSE and NOTICE. Contributions: see CONTRIBUTING.md.
