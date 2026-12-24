@@ -3,6 +3,7 @@ import './generate';
 
 const button = (await import('./.out/index.html')).default;
 const textField = (await import('./.out/text-field.html')).default;
+const select = (await import('./.out/select.html')).default;
 const checkbox = (await import('./.out/checkbox.html')).default;
 const switchPage = (await import('./.out/switch.html')).default;
 const theme = (await import('./.out/theme.html')).default;
@@ -12,7 +13,7 @@ const server = Bun.serve({
   development: true,
   routes: {
     '/': button, '/index.html': button, '/text-field.html': textField,
-    '/checkbox.html': checkbox, '/switch.html': switchPage, '/theme.html': theme,
+    '/select.html': select, '/checkbox.html': checkbox, '/switch.html': switchPage, '/theme.html': theme,
   },
 });
 console.log(`Catalog: ${server.url}`);

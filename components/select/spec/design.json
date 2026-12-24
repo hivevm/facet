@@ -1,0 +1,8 @@
+{
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 4, "indicator": 1, "indicatorFocus": 3, "icon": 24, "iconPadding": 12, "menuPadding": 8, "menuMaxHeight": 320, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14 } },
+  "variants": {
+    "filled":   { "container": "surface-container-highest", "outline": "on-surface-variant" },
+    "outlined": { "outline": "outline" },
+    "menu":     { "container": "surface-container", "text": "on-surface", "selected": "secondary-container", "selectedText": "on-secondary-container" }
+  }
+}

@@ -1,5 +1,6 @@
 import './renderers/material';
 import design from './spec/design.json';
+import type { H5Select } from '../select/renderers/material';
 
 type Size = keyof typeof design.sizes;
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
@@ -75,11 +76,11 @@ function measure(el: HTMLElement) {
 }
 
 async function update() {
-  const size = $<HTMLSelectElement>('#size').value as Size;
+  const size = $<H5Select>('#size').value as Size;
   const icon = $<HTMLInputElement>('#icon').checked;
   const button = create({
     size, icon, label: 'Save',
-    variant: $<HTMLSelectElement>('#variant').value,
+    variant: $<H5Select>('#variant').value,
     disabled: $<HTMLInputElement>('#disabled').checked,
   });
   const stage = $<HTMLElement>('#stage');
@@ -124,8 +125,6 @@ async function update() {
   }
 }
 
-$('#size').replaceChildren(...Object.keys(design.sizes).map((s) => new Option(s.toUpperCase(), s, s === 'm', s === 'm')));
-$('#variant').replaceChildren(...Object.keys(design.variants).map((v) => new Option(v)));
 $('#demo').addEventListener('change', update);
 addEventListener('resize', update);
 document.fonts.ready.then(update);

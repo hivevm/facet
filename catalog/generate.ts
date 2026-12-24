@@ -7,7 +7,9 @@ import checkboxDesign from '../components/checkbox/spec/design.json';
 import checkboxBehavior from '../components/checkbox/spec/behavior.json';
 import switchDesign from '../components/switch/spec/design.json';
 import switchBehavior from '../components/switch/spec/behavior.json';
-import { OVERRIDES, PALETTES, ROLES, TONES } from './theme';
+import selectDesign from '../components/select/spec/design.json';
+import selectBehavior from '../components/select/spec/behavior.json';
+import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
 
 interface Behavior {
   state: Record<string, string>;
@@ -43,13 +45,19 @@ const entries = (head: string[], data: Record<string, string>, format: (v: unkno
 const toggle = (tag: 'h5-checkbox' | 'h5-switch', id: string, label: string, attributes = '') =>
   `<label class="toggle"><${tag} id="${id}" ${attributes}></${tag}>${label}</label>`;
 
+/** Our own select. options: value and label. */
+const select = (id: string, label: string, options: (readonly [string, string])[], attributes = '') =>
+  `<h5-select id="${id}" label="${label}" ${attributes}>${options.map(([value, text]) =>
+    `<option value="${esc(value)}">${esc(text)}</option>`).join('')}</h5-select>`;
+const variants = (names: string[]) => select('variant', 'Variant', names.map((v) => [v, v] as const), `value="${names[0]}"`);
+
 const pages: Page[] = [
   {
     file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
     variants: buttonDesign.variants, behavior: buttonBehavior,
     sample: (v) => `<h5-button variant="${v}">Save</h5-button>`,
-    controls: `<label>Size <select id="size"></select></label>
-  <label>Variant <select id="variant"></select></label>
+    controls: `${select('size', 'Size', Object.keys(buttonDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="m"')}
+  ${variants(Object.keys(buttonDesign.variants))}
   ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}`,
     accessibility: `<p>Minimum touch target: ${buttonDesign.minTouchTarget} px</p>`,
   },
@@ -57,13 +65,23 @@ const pages: Page[] = [
     file: 'text-field.html', component: 'text-field', title: 'Text field', tag: 'h5-text-field',
     variants: fieldDesign.variants, behavior: fieldBehavior,
     sample: (v) => `<h5-text-field variant="${v}" label="Name"></h5-text-field>`,
-    controls: '<label>Variant <select id="variant"></select></label>',
+    controls: variants(Object.keys(fieldDesign.variants)),
     accessibility: '',
     extra: [{
       id: 'combination', title: 'Interplay',
       html: `<p>Created from metadata. The button appears as soon as a name is entered.</p>
 <div id="interplay" class="controls"></div>`,
     }],
+  },
+  {
+    file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
+    variants: selectDesign.variants, behavior: selectBehavior,
+    sample: (v) => (v === 'menu' ? '' : `<h5-select variant="${v}" label="Size" value="m">
+  <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></h5-select>`),
+    controls: `${variants(['filled', 'outlined'])}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
   },
   {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
@@ -195,8 +213,8 @@ Saved themes can be selected on every page.</p>`,
   <div class="fields">
     <div class="source"><label>Source color <input type="color" id="source"></label>
       <h5-text-field id="source-hex" variant="filled" label="Hex value" required maxlength="7"></h5-text-field></div>
-    <label>Style <select id="style"></select></label>
-    <label>Contrast <select id="contrast"></select></label>
+    ${select('style', 'Style', Object.entries(STYLES).map(([value, [label]]) => [value, label] as const))}
+    ${select('contrast', 'Contrast', CONTRASTS.map(([label, level]) => [String(level), label] as const))}
   </div>
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
@@ -254,7 +272,7 @@ ${EARLY}
 <header class="app-bar">
   <button type="button" id="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
   <a class="brand" href="index.html">HiveVM Facet</a>
-  <label class="theme"><span>Theme</span> <select id="theme"></select></label>
+  <h5-select id="theme" label="Theme"></h5-select>
   <div id="mode" class="modes" role="group" aria-label="Color mode">
     <button type="button" value="light">Light</button><button type="button" value="dark">Dark</button><button type="button" value="light dark">System</button>
   </div>

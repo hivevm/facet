@@ -1,6 +1,8 @@
 /** Frame of the catalog pages: navigation in narrow windows, theme and light/dark selection. */
 import '../components/checkbox/renderers/material';
 import '../components/switch/renderers/material';
+import '../components/select/renderers/material';
+import type { H5Select } from '../components/select/renderers/material';
 import { BASELINE, PRESETS, parseTheme, toCss, type ThemeConfig } from './theme';
 
 const menu = document.querySelector<HTMLButtonElement>('#menu')!;
@@ -32,7 +34,7 @@ function load(): State {
 }
 
 let state = load();
-const picker = document.querySelector<HTMLSelectElement>('#theme')!;
+const picker = document.querySelector<H5Select>('#theme')!;
 const modes = document.querySelectorAll<HTMLButtonElement>('#mode button');
 const listeners: (() => void)[] = [];
 

@@ -1,8 +1,9 @@
 /** Theme page: configure, preview, save and export a theme. */
 import { deleteTheme, isSaved, onThemeChange, saveTheme, selectedTheme, show } from './shell';
-import { BASELINE, CONTRASTS, OVERRIDES, STYLES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
+import { BASELINE, OVERRIDES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
 import '../components/button/renderers/material';
 import type { H5Checkbox } from '../components/checkbox/renderers/material';
+import type { H5Select } from '../components/select/renderers/material';
 import type { H5TextField } from '../components/text-field/renderers/material';
 import '../components/text-field/renderers/material';
 
@@ -11,8 +12,8 @@ const form = $<HTMLFormElement>('#config');
 const name = $<H5TextField>('#name');
 const source = $<HTMLInputElement>('#source');
 const hex = $<H5TextField>('#source-hex');
-const style = $<HTMLSelectElement>('#style');
-const contrast = $<HTMLSelectElement>('#contrast');
+const style = $<H5Select>('#style');
+const contrast = $<H5Select>('#contrast');
 const status = $<HTMLElement>('#status');
 const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
@@ -27,9 +28,6 @@ const START: ThemeConfig = { name: BASELINE, source: '#6750a4', style: 'tonal-sp
 /** Unsaved changes, and the selected theme they started from. */
 let draft = false;
 let shown: string | undefined;
-
-style.append(...Object.entries(STYLES).map(([value, [label]]) => new Option(label, value)));
-contrast.append(...CONTRASTS.map(([label, level]) => new Option(label, String(level))));
 
 function read(): ThemeConfig {
   const overrides: ThemeConfig['overrides'] = {};
