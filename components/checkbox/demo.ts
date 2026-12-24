@@ -1,10 +1,12 @@
-import { H5Checkbox } from './renderers/material';
-import { checked, demo } from '../../catalog/demo';
+import './renderers/material';
+import './renderers/compact';
+import type { CheckboxElement } from './element';
+import { checked, create, demo } from '../../catalog/demo';
 
-const checkbox = new H5Checkbox();
+const checkbox = create<CheckboxElement>();
 checkbox.ariaLabel = 'Demo';
 checkbox.checked = true;
-const indeterminate = document.querySelector<H5Checkbox>('#indeterminate')!;
+const indeterminate = document.querySelector<CheckboxElement>('#indeterminate')!;
 demo(checkbox, (changed) => {
   checkbox.required = checked('required');
   if (changed === indeterminate) checkbox.indeterminate = indeterminate.checked;

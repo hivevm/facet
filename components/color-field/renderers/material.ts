@@ -1,7 +1,7 @@
 import { LitElement, css, html } from 'lit';
 import design from '../spec/design.json';
 import { BLACK, ColorFieldBehavior, toHex, type Hsv } from '../behavior';
-import { color, px } from '../../shared/css';
+import { color, dropdown, px } from '../../shared/css';
 import { fieldStyles } from '../../shared/field';
 
 const d = design.sizes.default;
@@ -142,10 +142,8 @@ export class H5ColorField extends LitElement {
     [part="support"].empty { display: none; }
 
     [part="panel"] {
-      position-anchor: --field; position-area: block-end span-inline-end; justify-self: start;
-      position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-      box-sizing: border-box; inset: auto; margin: 4px 0; border: 0; padding: ${px(d.panelPadding)};
-      width: ${px(d.panelWidth)}; max-width: calc(100vw - 16px); max-height: calc(50dvh - ${px(d.height / 2 + 4)}); overflow-y: auto;
+      ${dropdown} padding: ${px(d.panelPadding)};
+      width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(d.height / 2 + 4)});
       border-radius: ${px(d.panelRadius)}; background: ${color(panel.container)}; color: ${color(panel.label)};
       box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15); font-size: ${px(d.labelSize)};
     }

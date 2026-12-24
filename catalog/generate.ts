@@ -3,13 +3,16 @@ import buttonDesign from '../components/button/spec/design.json';
 import buttonCompact from '../components/button/spec/design.compact.json';
 import buttonBehavior from '../components/button/spec/behavior.json';
 import fieldDesign from '../components/text-field/spec/design.json';
+import fieldCompact from '../components/text-field/spec/design.compact.json';
 import fieldBehavior from '../components/text-field/spec/behavior.json';
 import checkboxDesign from '../components/checkbox/spec/design.json';
+import checkboxCompact from '../components/checkbox/spec/design.compact.json';
 import checkboxBehavior from '../components/checkbox/spec/behavior.json';
 import switchDesign from '../components/switch/spec/design.json';
 import switchCompact from '../components/switch/spec/design.compact.json';
 import switchBehavior from '../components/switch/spec/behavior.json';
 import selectDesign from '../components/select/spec/design.json';
+import selectCompact from '../components/select/spec/design.compact.json';
 import selectBehavior from '../components/select/spec/behavior.json';
 import iconDesign from '../components/icon-button/spec/design.json';
 import iconCompact from '../components/icon-button/spec/design.compact.json';
@@ -211,12 +214,13 @@ function compact(component: string, design: Design, patch: Partial<Page> = {}): 
   const swap = (html: string) => html.replaceAll(base.tag, tag);
   const page: Page = {
     ...base, look: 'compact', file: `compact-${component}.html`, title: `Compact ${base.title.toLowerCase()}`, tag, design,
-    sample: (v) => swap(base.sample(v)), anatomy: base.anatomy.map((d) => ({ ...d, html: swap(d.html) })), measured: undefined,
+    sample: (v) => swap(base.sample(v)), anatomy: base.anatomy.filter((d) => d.variant !== 'filled').map((d) => ({ ...d, html: swap(d.html) })), measured: undefined,
+    controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
     accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
     ...patch,
   };
-  const samples = [base, page].map((p) => `<figure>${p.sample(Object.keys(p.design.variants).at(p.component === 'switch' ? 1 : 0)!)}<figcaption>${code(`<${p.tag}>`)}</figcaption></figure>`);
-  page.extra = [{
+  const samples = [base, page].map((p) => `<figure>${p.sample(Object.keys(p.design.variants).at(['checkbox', 'switch'].includes(p.component) ? 1 : 0)!)}<figcaption>${code(`<${p.tag}>`)}</figcaption></figure>`);
+  page.extra = [...(base.extra ?? []).map((s) => ({ ...s, html: swap(s.html) })), {
     id: 'compare', title: 'Same behavior, two designs',
     html: `<p>Both elements share behavior, properties, events, form support and keyboard. Sizes, colors and drawing are separate.
 See also <a href="${base.file}">${base.title}</a>.</p>\n<div class="types">${samples.join('\n')}</div>`,
@@ -235,6 +239,9 @@ const compacts: Page[] = [
     accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
+  compact('text-field', fieldCompact),
+  compact('select', selectCompact),
+  compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
 ];
 const pages = [...material, ...compacts];

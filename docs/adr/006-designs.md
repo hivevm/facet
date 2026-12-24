@@ -15,4 +15,7 @@ A component can have several designs. Material 3 is the first one, "compact" the
   that contain others, such as the clear button of the text field, keep their look. To change the design, change the import and the tag.
 - Variants may differ between designs. Properties of the behavior may not.
 - Colors have their own roles for each design. Compact does not follow Material themes.
-- A component gets an `element.ts` once it has a second design. So far: button, icon button, segmented button, switch.
+- Markup is part of the binding where it carries meaning, as in the text field. Designs then place its parts differently: the label
+  of the text field is inside the container in Material 3 and above it in compact. Where the markup is only visual, as in checkbox
+  and switch, every renderer has its own.
+- A component gets an `element.ts` once it has a second design. So far: all except color field and snackbar.

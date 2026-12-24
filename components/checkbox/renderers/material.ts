@@ -1,49 +1,13 @@
-import { css, html, unsafeCSS } from 'lit';
+import { css, html } from 'lit';
 import design from '../spec/design.json';
-import { CheckboxBehavior } from '../behavior';
-import { ToggleElement } from '../../shared/toggle-element';
+import { CheckboxElement } from '../element';
+import { color, px } from '../../shared/css';
 import { toggleStyles } from '../../shared/toggle-styles';
 
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
-const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
-const px = (n: number) => unsafeCSS(`${n}px`);
 
-export class H5Checkbox extends ToggleElement {
-  static properties = {
-    indeterminate: { type: Boolean },
-    required: { type: Boolean },
-  };
-  declare indeterminate: boolean;
-  declare required: boolean;
-  protected behavior = new CheckboxBehavior((reaction) => this.react(reaction));
-
-  constructor() {
-    super('checkbox');
-    this.indeterminate = false;
-    this.required = false;
-    this.addEventListener('blur', () => { this.behavior.commit(); this.requestUpdate(); });
-  }
-
-  protected push() {
-    this.behavior.configure({
-      checked: this.checked, disabled: this.disabled, indeterminate: this.indeterminate, required: this.required,
-    });
-  }
-  protected pull() {
-    super.pull();
-    this.indeterminate = this.behavior.state.indeterminate;
-  }
-
-  updated() {
-    super.updated();
-    if (this.indeterminate) this.internals.ariaChecked = 'mixed';
-    this.internals.ariaRequired = String(this.required);
-    this.internals.ariaInvalid = String(!!this.behavior.state.error);
-    const problem = this.disabled ? '' : this.behavior.problem;
-    this.internals.setValidity(problem ? { valueMissing: true } : {}, problem);
-  }
-
+export class H5Checkbox extends CheckboxElement {
   render() {
     const on = this.checked || this.indeterminate;
     return html`

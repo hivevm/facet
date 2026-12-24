@@ -5,10 +5,12 @@
   --h5-compact-on-surface: light-dark(#1f1f1e, #f0efec);
   --h5-compact-on-surface-muted: light-dark(#73726c, #a5a49d);
   --h5-compact-outline: light-dark(#e6e5e1, #45443f);
+  --h5-compact-outline-strong: light-dark(#8a8984, #7d7c76);
   --h5-compact-fill: light-dark(#e6e5e1, #33322f);
   --h5-compact-raised: light-dark(#ffffff, #575650);
   --h5-compact-accent: light-dark(#2f7de1, #4589e4);
   --h5-compact-accent-strong: #1f68c7;
   --h5-compact-on-accent: #ffffff;
+  --h5-compact-error: light-dark(#c5221f, #f28b82);
   --h5-compact-track: light-dark(#8a8984, #7d7c76);
 }

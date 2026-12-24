@@ -17,6 +17,9 @@
     "./compact/button": "./dist/button/renderers/compact.js",
     "./compact/icon-button": "./dist/icon-button/renderers/compact.js",
     "./compact/segmented-button": "./dist/segmented-button/renderers/compact.js",
+    "./compact/text-field": "./dist/text-field/renderers/compact.js",
+    "./compact/select": "./dist/select/renderers/compact.js",
+    "./compact/checkbox": "./dist/checkbox/renderers/compact.js",
     "./compact/switch": "./dist/switch/renderers/compact.js",
     "./theme.css": "./theme/material.css",
     "./compact.css": "./theme/compact.css"

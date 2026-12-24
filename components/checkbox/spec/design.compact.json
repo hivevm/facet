@@ -1,0 +1,27 @@
+{
+  "sizes": { "default": { "height": 16, "padding": 0, "icon": 16, "radius": 4, "outline": 1 } },
+  "variants": {
+    "unselected":    { "container": "surface", "outline": "outline-strong" },
+    "selected":      { "container": "accent", "icon": "on-accent" },
+    "indeterminate": { "container": "accent", "icon": "on-accent" },
+    "error":         { "container": "error", "icon": "surface", "outline": "error" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Container", "size": "height", "from": "container.left", "to": "container.right", "side": "top" },
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.left", "to": "target.right", "side": "bottom" },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Container 6 % darker",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "Container 12 % darker",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

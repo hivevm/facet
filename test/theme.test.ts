@@ -33,6 +33,7 @@ test('compact: text and controls have enough contrast in light and dark', () => 
   for (const [a, b, least] of [
     ['on-surface', 'surface', 4.5], ['on-surface-muted', 'surface', 4.5], ['on-surface', 'fill', 4.5], ['on-surface', 'raised', 4.5],
     ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3], ['track', 'surface', 3], ['accent', 'surface', 3],
+    ['outline-strong', 'surface', 3], ['error', 'surface', 4.5],
   ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(values(a)[mode]!, values(b)[mode]!)).toBeGreaterThan(least);
 });
 

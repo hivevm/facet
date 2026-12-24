@@ -1,15 +1,22 @@
 import '../button/renderers/material';
-import { H5TextField } from './renderers/material';
-import { checked, demo } from '../../catalog/demo';
+import '../button/renderers/compact';
+import './renderers/material';
+import './renderers/compact';
+import type { TextFieldElement } from './element';
+import { checked, create, demo } from '../../catalog/demo';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 
+const field = create<TextFieldElement>();
+/** Tags of the design this page shows. */
+const prefix = field.localName.replace('text-field', '');
+
 /** Mini factory. The metadata format is a placeholder. */
-type Meta = { type: 'h5-text-field' | 'h5-button'; id: string; props: Record<string, unknown>; text?: string; visibleWhenFilled?: string };
+type Meta = { type: 'text-field' | 'button'; id: string; props: Record<string, unknown>; text?: string; visibleWhenFilled?: string };
 function build(host: Element, metas: Meta[]) {
   const made = new Map<string, any>();
   for (const meta of metas) {
-    const el = document.createElement(meta.type) as any;
+    const el = document.createElement(prefix + meta.type) as any;
     Object.assign(el, meta.props);
     if (meta.text) el.textContent = meta.text;
     made.set(meta.id, el);
@@ -24,11 +31,10 @@ function build(host: Element, metas: Meta[]) {
 }
 
 build($('#interplay'), [
-  { type: 'h5-text-field', id: 'name', props: { label: 'Name', required: true } },
-  { type: 'h5-button', id: 'save', props: { size: 's' }, text: 'Save', visibleWhenFilled: 'name' },
+  { type: 'text-field', id: 'name', props: { label: 'Name', required: true } },
+  { type: 'button', id: 'save', props: { size: 's' }, text: 'Save', visibleWhenFilled: 'name' },
 ]);
 
-const field = new H5TextField();
 const icon = $('#anatomy [slot="leading-icon"]').cloneNode(true) as Element;
 Object.assign(field, { label: 'Address', value: 'facet', supporting: 'Address of your page', required: true });
 demo(field, () => {

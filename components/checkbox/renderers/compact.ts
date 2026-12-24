@@ -1,0 +1,43 @@
+import { css, html } from 'lit';
+import design from '../spec/design.compact.json';
+import { CheckboxElement } from '../element';
+import { px } from '../../shared/css';
+import { color, focusRing } from '../../shared/compact';
+
+const d = design.sizes.default;
+const { unselected, selected, error } = design.variants;
+
+export class H5CompactCheckbox extends CheckboxElement {
+  render() {
+    const on = this.checked || this.indeterminate;
+    return html`<span part="container" class="${on ? 'on' : ''} ${this.behavior.state.error ? 'error' : ''}">
+      <span part="target"></span>
+      <svg part="icon" viewBox="0 0 16 16" aria-hidden="true"><path d=${this.indeterminate ? 'M4 8h8' : 'M3.5 8.5l3 3 6-6.5'}></path></svg>
+    </span>`;
+  }
+
+  static styles = css`
+    :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+    [part="container"] { position: relative; box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; border-radius: ${px(d.radius)};
+      background: ${color(unselected.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(unselected.outline)}; }
+    [part="target"] { position: absolute; top: 50%; left: 50%; width: ${px(design.minTouchTarget)}; height: ${px(design.minTouchTarget)}; transform: translate(-50%, -50%); }
+    [part="icon"] { position: absolute; inset: 0; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: none; stroke: ${color(selected.icon)}; stroke-width: 2;
+      visibility: hidden; pointer-events: none; }
+    .on[part="container"] { background: ${color(selected.container)}; box-shadow: none; }
+    .on [part="icon"] { visibility: visible; }
+    .error[part="container"] { box-shadow: inset 0 0 0 ${px(d.outline)} ${color(error.outline)}; }
+    .error.on[part="container"] { background: ${color(error.container)}; }
+    .error [part="icon"] { stroke: ${color(error.icon)}; }
+    :host(:hover) [part="container"] { filter: brightness(.94); }
+    :host(:active) [part="container"] { filter: brightness(.88); }
+    :host(:focus-visible) [part="container"] { ${focusRing} }
+    :host([disabled]) { cursor: default; opacity: .45; }
+    :host([disabled]) [part="container"] { filter: none; }
+    @media (forced-colors: active) {
+      [part="container"] { border: 1px solid; }
+      [part="icon"] { inset: -1px; stroke: CanvasText; }
+    }
+  `;
+}
+
+customElements.define('h5-compact-checkbox', H5CompactCheckbox);

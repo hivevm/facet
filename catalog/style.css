@@ -38,7 +38,7 @@ a { color: var(--md-sys-color-primary); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
 .types figcaption { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.types :is(h5-text-field, h5-select, h5-color-field) { max-width: 100%; }
+.types :is(h5-text-field, h5-select, h5-color-field, h5-compact-text-field, h5-compact-select) { max-width: 100%; }
 .controls h5-select { width: 10rem; }
 @media (max-width: 1200px) {
   #menu { display: inline-flex; }
@@ -102,10 +102,10 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--md-sys-color
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: 12px; background: var(--md-sys-color-surface); border: 1px solid var(--md-sys-color-outline-variant); }
 .canvas > :not(svg) { zoom: var(--zoom); }
-.canvas > :is(h5-text-field, h5-select, h5-color-field) { width: 210px; }
-.canvas > h5-select.open { width: 200px; }
+.canvas > :is(h5-text-field, h5-select, h5-color-field, h5-compact-text-field, h5-compact-select) { width: 210px; }
+.canvas > :is(h5-select, h5-compact-select).open { width: 200px; }
 .canvas > h5-color-field.open { width: 280px; }
-.canvas > h5-select.open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > :is(h5-select, h5-compact-select).open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
 .canvas > .open::part(field), .canvas > .open::part(support) { display: none; }
 .canvas > .spec { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .legend { columns: 2; margin: 1rem 0; }

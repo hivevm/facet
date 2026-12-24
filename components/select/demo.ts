@@ -1,7 +1,9 @@
-import { H5Select } from './renderers/material';
-import { checked, demo } from '../../catalog/demo';
+import './renderers/material';
+import './renderers/compact';
+import type { SelectElement } from './element';
+import { checked, create, demo } from '../../catalog/demo';
 
-const field = new H5Select();
+const field = create<SelectElement>();
 Object.assign(field, { label: 'Fruit', value: 'apple', supporting: 'Type a letter to jump to an option' });
 field.innerHTML = `
   <optgroup label="Berries"><option value="blueberry">Blueberry</option><option value="raspberry">Raspberry</option>

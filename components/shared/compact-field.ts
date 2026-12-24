@@ -1,0 +1,50 @@
+import { css } from 'lit';
+import { px } from './css';
+import { color, font } from './compact';
+
+interface FieldSize {
+  height: number; padding: number; radius: number; outline: number; outlineFocus: number; fontSize: number; lineHeight: number;
+  labelSize: number; labelLineHeight: number; labelGap: number; supportSize: number; supportLineHeight: number; supportGap: number; icon: number;
+}
+interface FieldColors { input: string; label: string; supporting: string; container: string; outline: string; hover: string; focus: string; error: string }
+
+/**
+ * Compact frame of text field and select: label above the container, supporting text below. Same markup as the Material frame,
+ * see field.ts. The label is part of the field, so it is placed outside of it here.
+ */
+export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
+  :host { display: inline-block; width: 220px; font-family: ${font}; }
+  [part="field"] {
+    --line: ${color(c.outline)}; --width: ${px(d.outline)};
+    position: relative; display: flex; align-items: center; height: ${px(d.height)}; margin-top: ${px(d.labelLineHeight + d.labelGap)};
+    border-radius: ${px(d.radius)}; background: ${color(c.container)}; box-shadow: inset 0 0 0 var(--width) var(--line);
+  }
+  [part="field"]:has([part="label"]:empty) { margin-top: 0; }
+  [part="field"]:hover { --line: ${color(c.hover)}; }
+  [part="field"]:focus-within { --line: ${color(c.focus)}; --width: ${px(d.outlineFocus)}; }
+  [part="field"].error { --line: ${color(c.error)}; }
+
+  .control {
+    flex: 1; width: 0; min-width: 0; box-sizing: border-box; height: 100%; padding: 0 ${px(d.padding)}; border: 0; outline: 0; border-radius: inherit;
+    background: transparent; font: inherit; font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; color: ${color(c.input)};
+  }
+  [part="label"] {
+    position: absolute; left: 0; bottom: calc(100% + ${px(d.labelGap)}); max-width: 100%;
+    font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)};
+  }
+  [part="label"], .control span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  [part="support"], [part="counter"] {
+    padding-top: ${px(d.supportGap)}; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)};
+  }
+  [part="support"] { min-height: ${px(d.supportLineHeight)}; }
+  [part="support"].empty { min-height: 0; padding: 0; }
+  :is([part="support"], [part="counter"]).error { color: ${color(c.error)}; }
+  :host([disabled]) { opacity: .45; }
+  :host([disabled]) [part="field"] { pointer-events: none; }
+  /* Backgrounds and shadows are not shown there. */
+  @media (forced-colors: active) {
+    [part="field"] { outline: ${px(d.outline)} solid CanvasText; outline-offset: ${px(-d.outline)}; }
+    [part="field"]:focus-within { outline: ${px(d.outlineFocus)} solid Highlight; outline-offset: ${px(-d.outlineFocus)}; }
+  }
+`;
