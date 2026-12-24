@@ -50,6 +50,18 @@ export class H5Switch extends SwitchElement {
     }
     :host([disabled]) [part="handle"] { background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent); }
     :host([disabled]) .on [part="handle"] { background: var(--md-sys-color-surface); }
+    /* System colors instead of the theme, in every state. The outline is on top of the track, the focus ring stays around it. */
+    @media (forced-colors: active) {
+      [part="track"] { --line: ButtonText; forced-color-adjust: none; background: Canvas !important; box-shadow: none !important; outline-color: Highlight !important; }
+      [part="track"]::before { content: ""; position: absolute; inset: 0; border: ${px(d.outline)} solid var(--line); border-radius: inherit; }
+      [part="handle"] { background: var(--line) !important; }
+      .on[part="track"] { --line: Highlight; background: Highlight !important; }
+      .on [part="handle"] { background: HighlightText !important; }
+      :host([disabled]) [part="track"] { --line: GrayText; }
+      :host([disabled]) .on[part="track"] { background: GrayText !important; }
+      :host([disabled]) .on [part="handle"] { background: Canvas !important; }
+      [part="state"] { display: none; }
+    }
     @media (prefers-reduced-motion: reduce) { [part="track"], .position, [part="handle"] { transition: none; } }
   `];
 }

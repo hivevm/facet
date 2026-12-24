@@ -41,7 +41,11 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     button:disabled { cursor: default; opacity: .38; }
     button:disabled::after { display: none; }
     [part="check"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
-    @media (forced-colors: active) { button[aria-checked="true"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+    /* Backgrounds and shadows are not shown there. */
+    @media (forced-colors: active) {
+      button { outline: ${px(d.outline)} solid ButtonText; outline-offset: ${px(-d.outline)}; }
+      button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
   `;
 }
 
