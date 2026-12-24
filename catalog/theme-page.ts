@@ -74,7 +74,7 @@ function reset() {
   shown = JSON.stringify(theme);
   form.reset(); // Clears errors in the text fields.
   name.value = isSaved(config.name) ? config.name : '';
-  name.supporting = hex.supporting = '';
+  name.error = hex.error = '';
   source.value = hex.value = config.source;
   style.value = config.style;
   contrast.value = String(config.contrast);
@@ -92,18 +92,18 @@ function reset() {
   swatches();
 }
 
-/** Checks that the text field does not know. It has no error state for them yet, so they appear as supporting text. */
+/** Checks that the text field does not know. */
 function check(): boolean {
-  name.supporting = isReserved(name.value.trim()) ? 'This name belongs to a preset' : '';
-  hex.supporting = /^#[0-9a-f]{6}$/i.test(hex.value) ? '' : 'Format: #6750a4';
-  return !name.supporting && !hex.supporting;
+  name.error = isReserved(name.value.trim()) ? 'This name belongs to a preset' : '';
+  hex.error = /^#[0-9a-f]{6}$/i.test(hex.value) ? '' : 'Format: #6750a4';
+  return !name.error && !hex.error;
 }
 
 form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
   if (e.target === hex) {
-    if (hex.supporting) return;
+    if (hex.error) return;
     source.value = hex.value;
   } else if (e.target === source) {
     hex.value = source.value;

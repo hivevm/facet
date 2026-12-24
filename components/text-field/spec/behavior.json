@@ -1,7 +1,7 @@
 {
-  "state": { "value": "string", "required": "boolean", "maxLength": "number", "disabled": "boolean", "touched": "boolean", "error": "string" },
-  "actions": { "input": "set the value", "commit": "complete the input (blur, Enter)", "reset": "reset to the initial value" },
+  "state": { "value": "string", "required": "boolean", "maxLength": "number", "disabled": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
+  "actions": { "input": "set the value", "clear": "empty the field with its button", "commit": "complete the input (blur, Enter)", "reset": "reset to the initial value" },
   "reactions": { "input": "on every input", "change": "on commit, if changed", "submit": "Enter submits the form" },
-  "keyboard": { "Tab": "focus", "Enter": "commit and submit" },
-  "rules": ["Errors are shown only after the first commit", "A disabled field does not accept input"]
+  "keyboard": { "Tab": "focus, then the clear button", "Enter": "commit and submit" },
+  "rules": ["The clear button is only offered when there is a value and the field is not disabled", "The character counter appears as soon as there is a maximum length. Longer input is possible, but an error", "Prefix and suffix are not part of the value", "Built-in errors are shown only after the first commit", "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared", "A disabled field does not accept input"]
 }

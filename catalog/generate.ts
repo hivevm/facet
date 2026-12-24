@@ -74,6 +74,8 @@ const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18
 
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>';
 
+const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
+
 const F = ['filled', 'outlined'];
 const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
 
@@ -109,10 +111,25 @@ const pages: Page[] = [
     file: 'text-field.html', component: 'text-field', title: 'Text field', tag: 'h5-text-field',
     design: fieldDesign, behavior: fieldBehavior,
     sample: (v) => `<h5-text-field variant="${v}" label="Name"></h5-text-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-field variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-text-field>` })), wide: true,
-    controls: variants(Object.keys(fieldDesign.variants)),
-    accessibility: '',
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-field variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-text-field>` })).concat(
+      { variant: 'with icons', html: `<h5-text-field label="Label" value="Input" supporting="Supporting text" clearable>${SEARCH}</h5-text-field>` },
+      { variant: 'with prefix and suffix', html: '<h5-text-field label="Label" value="Input" prefix-text="$" suffix-text="/kg" maxlength="20"></h5-text-field>' }), wide: true,
+    controls: `${variants(Object.keys(fieldDesign.variants))}
+  ${toggle('h5-checkbox', 'icon', 'Leading icon', 'checked')}
+  ${toggle('h5-checkbox', 'clearable', 'Clear button', 'checked')}
+  ${toggle('h5-checkbox', 'affixes', 'Prefix and suffix')}
+  ${toggle('h5-checkbox', 'counter', 'Character counter', 'checked')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>Prefix, suffix, supporting text and character counter are read with the field. The counter is not announced while typing.</p>',
     extra: [{
+      id: 'additions', title: 'Icons, prefix, suffix and counter',
+      html: `<div class="types wide">${[
+        ['icon and clear button', `<h5-text-field label="Search" value="Facet" clearable>${SEARCH}</h5-text-field>`],
+        ['prefix', '<h5-text-field variant="outlined" label="Price" value="12.50" prefix-text="$"></h5-text-field>'],
+        ['suffix', '<h5-text-field variant="outlined" label="Weight" value="3" suffix-text="kg"></h5-text-field>'],
+        ['character counter', '<h5-text-field label="Title" value="Hello" maxlength="20"></h5-text-field>'],
+      ].map(([name, field]) => `<figure>${field}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
+    }, {
       id: 'combination', title: 'Interplay',
       html: `<p>Created from metadata. The button appears as soon as a name is entered.</p>
 <div id="interplay" class="controls"></div>`,

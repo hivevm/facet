@@ -1,6 +1,6 @@
 import '../button/renderers/material';
 import { H5TextField } from './renderers/material';
-import { demo } from '../../catalog/demo';
+import { checked, demo } from '../../catalog/demo';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 
@@ -29,5 +29,13 @@ build($('#interplay'), [
 ]);
 
 const field = new H5TextField();
-Object.assign(field, { label: 'Name', value: 'Ada', supporting: 'First and last name', required: true, maxLength: 30 });
-demo(field);
+const icon = $('#anatomy [slot="leading-icon"]').cloneNode(true) as Element;
+Object.assign(field, { label: 'Address', value: 'facet', supporting: 'Address of your page', required: true });
+demo(field, () => {
+  field.error = checked('error') ? 'This address is already taken' : '';
+  field.clearable = checked('clearable');
+  field.maxLength = checked('counter') ? 20 : 0;
+  field.prefixText = checked('affixes') ? 'www.' : '';
+  field.suffixText = checked('affixes') ? '.com' : '';
+  if (checked('icon')) field.append(icon); else icon.remove();
+});
