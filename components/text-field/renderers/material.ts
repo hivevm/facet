@@ -141,15 +141,14 @@ export class H5TextField extends LitElement {
 
     /* Without a value, the label is in their place. */
     .affix {
-      flex: none; visibility: hidden; padding: ${px(d.paddingOutlined)} 0; white-space: pre; cursor: text;
+      flex: none; visibility: hidden; padding: ${px(d.height - d.paddingBlock - d.lineHeight)} 0 ${px(d.paddingBlock)}; white-space: pre; cursor: text;
       font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; color: ${color(design.colors.affix)};
     }
     [part="field"]:is(:focus-within, .populated) .affix { visibility: visible; }
-    :host([variant="filled"]) .affix { padding-top: ${px(d.height - d.paddingBlock - d.lineHeight)}; padding-bottom: ${px(d.paddingBlock)}; }
-    :host([variant]) [part="prefix"] { padding-left: ${px(d.padding)}; }
-    :host([variant]) [part="prefix"] ~ .control { padding-left: ${px(d.affixGap)}; }
-    :host([variant]) [part="suffix"] { padding-right: ${px(d.padding)}; }
-    :host([variant]) .control:has(~ [part="suffix"]) { padding-right: ${px(d.affixGap)}; }
+    [part="prefix"] { padding-left: ${px(d.padding)}; }
+    [part="prefix"] ~ .control { padding-left: ${px(d.affixGap)}; }
+    [part="suffix"] { padding-right: ${px(d.padding)}; }
+    .control:has(~ [part="suffix"]) { padding-right: ${px(d.affixGap)}; }
 
     .below { display: flex; }
     [part="support"] { flex: 1; min-width: 0; }

@@ -153,6 +153,8 @@ export class H5Select extends LitElement {
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`
     [part="field"] { anchor-name: --field; cursor: pointer; }
+    /* No caret shows the focus here. */
+    :host([variant="filled"]) .control:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
     .control { display: flex; align-items: center; padding-right: ${px(d.padding + d.icon + d.iconGap)}; user-select: none; }
     .control span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="label"] { max-width: calc(100% - ${px(2 * d.padding + d.icon + d.iconGap)}); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -167,8 +169,8 @@ export class H5Select extends LitElement {
     [part="menu"] {
       position-anchor: --field; position-area: block-end span-inline-end; justify-self: start;
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;
-      box-sizing: border-box; inset: auto; margin: 0; border: 0; padding: ${px(d.menuPadding)} 0; overflow-y: auto;
-      min-width: anchor-size(width); max-width: calc(100vw - 16px); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2)});
+      box-sizing: border-box; inset: auto; margin: 4px 0; border: 0; padding: ${px(d.menuPadding)} 0; overflow-y: auto;
+      min-width: anchor-size(width); max-width: calc(100vw - 16px); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2 + 4)});
       border-radius: ${px(d.radius)}; background: ${color(menu.container)}; color: ${color(menu.text)};
       box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
       font-size: ${px(d.itemFontSize)}; font-weight: 500; text-align: left;

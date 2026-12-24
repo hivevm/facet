@@ -368,7 +368,7 @@ ${EARLY}
 <header class="app-bar">
   <h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button>
   <a class="brand" href="index.html">HiveVM Facet</a>
-  <h5-select id="theme" label="Theme"></h5-select>
+  <h5-select id="theme" variant="outlined" label="Theme"></h5-select>
   <h5-segmented-button id="mode" label="Color mode">
     <option value="light">Light</option><option value="dark">Dark</option><option value="light dark">System</option>
   </h5-segmented-button>

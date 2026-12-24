@@ -1,7 +1,7 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 4, "indicator": 1, "indicatorFocus": 3, "paddingBlock": 8, "paddingOutlined": 16, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 4, "icon": 24, "iconGap": 16, "affixGap": 2 } },
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconGap": 16, "affixGap": 2 } },
   "variants": {
-    "filled":   { "container": "surface-container-highest", "outline": "on-surface-variant" },
+    "filled":   { "container": "surface-container" },
     "outlined": { "outline": "outline" }
   },
   "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "icon": "on-surface-variant", "affix": "on-surface-variant", "focus": "primary", "error": "error" },
@@ -10,7 +10,6 @@
     { "name": "Label text", "part": "label", "side": "top" },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["filled", "outlined", "with icons"] },
-    { "name": "Active indicator", "part": "field", "side": "bottom", "ring": true, "at": 0.9, "variants": ["filled", "with icons"] },
     { "name": "Leading icon (optional)", "part": "leading", "side": "top" },
     { "name": "Trailing icon (optional)", "part": "trailing", "side": "top" },
     { "name": "Prefix (optional)", "part": "prefix", "side": "bottom" },
@@ -26,12 +25,10 @@
     { "name": "Gap to trailing icon", "size": "iconGap", "from": "suffix|input.content.right", "to": "trailing.left", "side": "top", "zone": true },
     { "name": "Trailing icon", "size": "icon", "from": "trailing.left", "to": "trailing.right", "side": "top" },
     { "name": "Right padding", "size": "padding", "from": "trailing|suffix|input.content.right", "to": "field.right", "side": "top", "zone": true },
-    { "name": "Top padding", "size": "paddingBlock", "from": "field.top", "to": "label.top", "side": "left", "zone": true, "variants": ["filled", "with icons", "with prefix and suffix"] },
-    { "name": "Bottom padding", "size": "paddingBlock", "from": "input.content.bottom", "to": "field.bottom", "side": "left", "zone": true, "variants": ["filled", "with icons", "with prefix and suffix"] },
-    { "name": "Top padding", "size": "paddingOutlined", "from": "field.top", "to": "input.content.top", "side": "left", "zone": true, "variants": ["outlined"] },
-    { "name": "Bottom padding", "size": "paddingOutlined", "from": "input.content.bottom", "to": "field.bottom", "side": "left", "zone": true, "variants": ["outlined"] },
+    { "name": "Top padding", "size": "paddingBlock", "from": "field.top", "to": "label.top", "side": "left", "zone": true },
+    { "name": "Bottom padding", "size": "paddingBlock", "from": "input.content.bottom", "to": "field.bottom", "side": "left", "zone": true },
     { "name": "Height", "size": "height", "from": "field.top", "to": "field.bottom", "side": "left" },
-    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right", "variants": ["filled", "with icons", "with prefix and suffix"] },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
     { "name": "Input line height", "size": "lineHeight", "from": "input.content.top", "to": "input.content.bottom", "side": "right" },
     { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right" },
     { "name": "Gap to supporting text", "size": "supportGap", "from": "field.bottom", "to": "support.content.top", "side": "right", "zone": true, "across": "support" },
@@ -47,9 +44,9 @@
   ],
   "states": {
     "enabled": "Default appearance. Without a value, the label takes the place of the input text",
-    "hovered": "filled: state layer at 8 % and indicator in the hover color. outlined: outline in the hover color",
-    "focused": "Label moves up, label and indicator or outline in the focus color, indicator 3 px",
-    "error": "Label, trailing icon, indicator or outline, message and character counter in the error color",
+    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color",
+    "focused": "Label moves up, label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color",
+    "error": "Label, trailing icon, outline, message and character counter in the error color",
     "disabled": "The whole component at 38 % opacity"
   }
 }
