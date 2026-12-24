@@ -1,0 +1,7 @@
+{
+  "state": { "disabled": "boolean", "type": "button | submit | reset" },
+  "actions": { "activate": "triggers the button (click, Enter, Space)" },
+  "reactions": { "click": "event after activate", "submit": "when type=submit", "reset": "when type=reset" },
+  "keyboard": { "Enter": "activate", "Space": "activate", "Tab": "focus" },
+  "rules": ["A disabled button does not react"]
+}

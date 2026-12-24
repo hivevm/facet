@@ -1,7 +1,8 @@
 import { LitElement, css, html, nothing } from 'lit';
 import design from '../spec/design.json';
-import { SelectBehavior, type SelectOption } from '../behavior';
+import { SelectBehavior } from '../behavior';
 import { color, fieldStyles, px } from '../../shared/field';
+import { observeOptions, readOptions, type Option } from '../../shared/options';
 
 const d = design.sizes.default;
 const { menu } = design.variants;
@@ -34,7 +35,7 @@ export class H5Select extends LitElement {
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });
-  private observer = new MutationObserver(() => this.readOptions());
+  private observer?: MutationObserver;
 
   constructor() {
     super();
@@ -49,24 +50,15 @@ export class H5Select extends LitElement {
 
   connectedCallback() {
     super.connectedCallback();
-    this.observer.observe(this, { childList: true, subtree: true, characterData: true, attributeFilter: ['value', 'label', 'disabled'] });
-    this.readOptions();
+    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
+    this.observer = observeOptions(this, read);
+    read();
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
-    this.observer.disconnect();
+    this.observer?.disconnect();
     this.behavior.close();
-  }
-
-  private readOptions() {
-    this.push();
-    this.behavior.configure({
-      options: [...this.querySelectorAll('option')].map((o) => {
-        const group = o.closest('optgroup');
-        return { value: o.value, label: o.label, group: group?.label ?? '', disabled: o.disabled || !!group?.disabled };
-      }),
-    });
   }
 
   /** Properties to behavior. */
@@ -124,7 +116,7 @@ export class H5Select extends LitElement {
       <div part="support" id="support" class="${error ? 'error' : ''} ${text || this.required ? '' : 'empty'}" aria-live="polite">${text}</div>`;
   }
 
-  private item(option: SelectOption, index: number) {
+  private item(option: Option, index: number) {
     return html`<div part="option" id="option-${index}" role="option" class=${index === this.behavior.state.active ? 'active' : ''}
       aria-selected=${index === this.behavior.selected} aria-disabled=${option.disabled}
       @click=${() => this.act(() => this.behavior.select(index))}>${option.label}</div>`;

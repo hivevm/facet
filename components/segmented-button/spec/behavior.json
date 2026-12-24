@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[]", "value": "string", "disabled": "boolean" },
+  "actions": { "select": "select a segment (click, Space)", "move": "select the next or previous segment", "reset": "reset to the initial value (attribute value)" },
+  "reactions": { "input": "on selection, if changed", "change": "on selection, if changed, after input" },
+  "keyboard": { "Tab": "focus the selected segment, otherwise the first one", "Arrow right, Arrow down": "select the next segment", "Arrow left, Arrow up": "select the previous segment", "Space, Enter": "select the focused segment" },
+  "rules": ["Exactly one segment can be selected, it cannot be deselected", "Without a matching value nothing is selected", "The arrow keys skip disabled segments and continue at the other end", "A disabled segmented button does not react"]
+}

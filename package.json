@@ -6,6 +6,8 @@
   "type": "module",
   "exports": {
     "./button": "./dist/button/material.js",
+    "./icon-button": "./dist/icon-button/material.js",
+    "./segmented-button": "./dist/segmented-button/material.js",
     "./text-field": "./dist/text-field/material.js",
     "./select": "./dist/select/material.js",
     "./checkbox": "./dist/checkbox/material.js",

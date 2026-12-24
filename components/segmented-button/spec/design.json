@@ -1,0 +1,8 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 12, "icon": 18, "gap": 8, "fontSize": 14, "outline": 1 } },
+  "variants": {
+    "selected":   { "container": "secondary-container", "label": "on-secondary-container", "outline": "outline" },
+    "unselected": { "label": "on-surface", "outline": "outline" }
+  },
+  "minTouchTarget": 48
+}

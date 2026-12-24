@@ -2,6 +2,8 @@
 import './generate';
 
 const button = (await import('./.out/index.html')).default;
+const iconButton = (await import('./.out/icon-button.html')).default;
+const segmentedButton = (await import('./.out/segmented-button.html')).default;
 const textField = (await import('./.out/text-field.html')).default;
 const select = (await import('./.out/select.html')).default;
 const checkbox = (await import('./.out/checkbox.html')).default;
@@ -12,7 +14,8 @@ const server = Bun.serve({
   port: 3001,
   development: true,
   routes: {
-    '/': button, '/index.html': button, '/text-field.html': textField,
+    '/': button, '/index.html': button, '/icon-button.html': iconButton, '/segmented-button.html': segmentedButton,
+    '/text-field.html': textField,
     '/select.html': select, '/checkbox.html': checkbox, '/switch.html': switchPage, '/theme.html': theme,
   },
 });

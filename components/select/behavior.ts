@@ -1,7 +1,8 @@
 /** State, actions and reactions. Without Lit, without DOM. */
-export interface SelectOption { value: string; label: string; group: string; disabled: boolean }
+import type { Option } from '../shared/options';
+
 export interface SelectState {
-  options: SelectOption[];
+  options: Option[];
   value: string;
   open: boolean;
   /** Index of the option that the keyboard is on while the menu is open, otherwise -1. */

@@ -2,10 +2,13 @@
 import '../components/checkbox/renderers/material';
 import '../components/switch/renderers/material';
 import '../components/select/renderers/material';
+import '../components/icon-button/renderers/material';
+import '../components/segmented-button/renderers/material';
+import type { H5SegmentedButton } from '../components/segmented-button/renderers/material';
 import type { H5Select } from '../components/select/renderers/material';
 import { BASELINE, PRESETS, parseTheme, toCss, type ThemeConfig } from './theme';
 
-const menu = document.querySelector<HTMLButtonElement>('#menu')!;
+const menu = document.querySelector<HTMLElement>('#menu')!;
 
 function openMenu(open: boolean) {
   document.body.classList.toggle('nav-open', open);
@@ -35,7 +38,7 @@ function load(): State {
 
 let state = load();
 const picker = document.querySelector<H5Select>('#theme')!;
-const modes = document.querySelectorAll<HTMLButtonElement>('#mode button');
+const mode = document.querySelector<H5SegmentedButton>('#mode')!;
 const listeners: (() => void)[] = [];
 
 /** Undefined for the baseline, which has fixed values. */
@@ -69,7 +72,7 @@ function render() {
   if (state.saved.length) picker.append(group('Saved', state.saved.map((t) => t.name)));
   picker.value = state.selected;
   document.documentElement.style.colorScheme = state.mode;
-  modes.forEach((b) => b.setAttribute('aria-pressed', String(b.value === state.mode)));
+  mode.value = state.mode;
   const css = show(selectedTheme());
   listeners.forEach((listener) => listener());
   return css;
@@ -92,7 +95,7 @@ export function deleteTheme(name: string) {
 }
 
 picker.addEventListener('change', () => change({ selected: picker.value }));
-modes.forEach((b) => b.addEventListener('click', () => change({ mode: b.value })));
+mode.addEventListener('change', () => change({ mode: mode.value }));
 addEventListener('storage', (e) => {
   if ((e as StorageEvent).key !== KEY) return;
   state = load();

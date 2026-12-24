@@ -43,5 +43,4 @@ fieldDemo({
     ['Input font size', d.fontSize, px(getComputedStyle(part('input')).fontSize)],
     ['Supporting text font size', d.supportSize, px(getComputedStyle(part('support')).fontSize)],
   ],
-  apply: () => {},
 });

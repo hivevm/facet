@@ -1,0 +1,10 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 8, "icon": 24, "outline": 1 } },
+  "variants": {
+    "standard": { "icon": "on-surface-variant" },
+    "filled":   { "container": "primary", "icon": "on-primary" },
+    "tonal":    { "container": "secondary-container", "icon": "on-secondary-container" },
+    "outlined": { "icon": "on-surface-variant", "outline": "outline" }
+  },
+  "minTouchTarget": 48
+}

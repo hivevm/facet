@@ -1,5 +1,5 @@
-/** Demo page of checkbox and switch: measures the real component and draws its dimensions. */
-import type { ToggleElement } from '../components/shared/toggle-element';
+/** Demo page of checkbox, switch and icon button: measures the real component and draws its dimensions. */
+import type { LitElement } from 'lit';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const NS = 'http://www.w3.org/2000/svg';
@@ -40,7 +40,7 @@ function dimensions(svg: SVGSVGElement, boxes: Box[]) {
 }
 
 /** parts: specified dimensions in the current state. */
-export function toggleDemo(el: ToggleElement, parts: () => Part[], apply: (target?: EventTarget | null) => void = () => {}) {
+export function toggleDemo(el: LitElement & { disabled: boolean }, parts: () => Part[], apply: (target?: EventTarget | null) => void = () => {}) {
   const stage = $<HTMLElement>('#stage');
   const label = document.createElement('label');
   label.append(el);

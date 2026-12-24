@@ -9,6 +9,10 @@ import switchDesign from '../components/switch/spec/design.json';
 import switchBehavior from '../components/switch/spec/behavior.json';
 import selectDesign from '../components/select/spec/design.json';
 import selectBehavior from '../components/select/spec/behavior.json';
+import iconDesign from '../components/icon-button/spec/design.json';
+import iconBehavior from '../components/icon-button/spec/behavior.json';
+import segmentedDesign from '../components/segmented-button/spec/design.json';
+import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
 
 interface Behavior {
@@ -51,6 +55,8 @@ const select = (id: string, label: string, options: (readonly [string, string])[
     `<option value="${esc(value)}">${esc(text)}</option>`).join('')}</h5-select>`;
 const variants = (names: string[]) => select('variant', 'Variant', names.map((v) => [v, v] as const), `value="${names[0]}"`);
 
+const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
+
 const pages: Page[] = [
   {
     file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
@@ -60,6 +66,21 @@ const pages: Page[] = [
   ${variants(Object.keys(buttonDesign.variants))}
   ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}`,
     accessibility: `<p>Minimum touch target: ${buttonDesign.minTouchTarget} px</p>`,
+  },
+  {
+    file: 'icon-button.html', component: 'icon-button', title: 'Icon button', tag: 'h5-icon-button',
+    variants: iconDesign.variants, behavior: iconBehavior,
+    sample: (v) => `<h5-icon-button variant="${v}" aria-label="${v}">${MENU_ICON}</h5-icon-button>`,
+    controls: variants(Object.keys(iconDesign.variants)),
+    accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
+  },
+  {
+    file: 'segmented-button.html', component: 'segmented-button', title: 'Segmented button', tag: 'h5-segmented-button',
+    variants: segmentedDesign.variants, behavior: segmentedBehavior,
+    sample: (v) => `<h5-segmented-button label="Size, ${v}" ${v === 'selected' ? 'value="s"' : ''}>
+  <option value="s">S</option><option value="m">M</option></h5-segmented-button>`,
+    controls: '',
+    accessibility: `<p>Minimum touch target: ${segmentedDesign.minTouchTarget} px. Announced as a group of radio buttons.</p>`,
   },
   {
     file: 'text-field.html', component: 'text-field', title: 'Text field', tag: 'h5-text-field',
@@ -270,12 +291,12 @@ function frame({ file, title, intro, sections, scripts }: Frame): string {
 ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
-  <button type="button" id="menu" aria-controls="navigation" aria-expanded="false">Menu</button>
+  <h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button>
   <a class="brand" href="index.html">HiveVM Facet</a>
   <h5-select id="theme" label="Theme"></h5-select>
-  <div id="mode" class="modes" role="group" aria-label="Color mode">
-    <button type="button" value="light">Light</button><button type="button" value="dark">Dark</button><button type="button" value="light dark">System</button>
-  </div>
+  <h5-segmented-button id="mode" label="Color mode">
+    <option value="light">Light</option><option value="dark">Dark</option><option value="light dark">System</option>
+  </h5-segmented-button>
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">

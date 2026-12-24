@@ -1,4 +1,4 @@
-/** Demo page of text field and select: measures the real component and draws its dimensions. */
+/** Demo page of text field, select and segmented button: measures the real component and draws its dimensions. */
 import type { LitElement } from 'lit';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
@@ -26,28 +26,31 @@ function dimensions(svg: SVGSVGElement, x: number, y: number, w: number, h: numb
 }
 
 interface Demo {
-  field: LitElement & { variant: string; disabled: boolean };
+  field: LitElement & { variant?: string; disabled: boolean };
+  /** Part that is measured. */
+  box?: string;
   /** Specified dimensions. */
   size: { height: number; radius: number; left: number; right: number };
   /** Measured side padding. */
   padding: (part: (name: string) => HTMLElement) => { left: number; right: number };
   /** Further measurements: name, specified, measured. */
   rows: (part: (name: string) => HTMLElement) => [string, number, number][];
-  apply: () => void;
+  apply?: () => void;
 }
 
-export function fieldDemo({ field, size, padding, rows, apply }: Demo) {
+export function fieldDemo({ field, box: outer = 'field', size, padding, rows, apply = () => {} }: Demo) {
   const stage = $<HTMLElement>('#stage');
   const part = (name: string) => field.shadowRoot!.querySelector<HTMLElement>(`[part="${name}"]`)!;
 
   async function update() {
-    field.variant = $<HTMLInputElement>('#variant').value;
+    const variant = document.querySelector<HTMLInputElement>('#variant');
+    if (variant) field.variant = variant.value;
     field.disabled = $<HTMLInputElement>('#disabled').checked;
     apply();
     await field.updateComplete;
     await new Promise(requestAnimationFrame);
 
-    const box = part('field').getBoundingClientRect();
+    const box = part(outer).getBoundingClientRect();
     const side = padding(part);
     const measured: [string, number, number][] = [
       ['Height', size.height, box.height],
