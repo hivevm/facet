@@ -1,17 +1,21 @@
 /** Generates the catalog pages. Structure modeled after https://material-web.dev */
 import buttonDesign from '../components/button/spec/design.json';
+import buttonCompact from '../components/button/spec/design.compact.json';
 import buttonBehavior from '../components/button/spec/behavior.json';
 import fieldDesign from '../components/text-field/spec/design.json';
 import fieldBehavior from '../components/text-field/spec/behavior.json';
 import checkboxDesign from '../components/checkbox/spec/design.json';
 import checkboxBehavior from '../components/checkbox/spec/behavior.json';
 import switchDesign from '../components/switch/spec/design.json';
+import switchCompact from '../components/switch/spec/design.compact.json';
 import switchBehavior from '../components/switch/spec/behavior.json';
 import selectDesign from '../components/select/spec/design.json';
 import selectBehavior from '../components/select/spec/behavior.json';
 import iconDesign from '../components/icon-button/spec/design.json';
+import iconCompact from '../components/icon-button/spec/design.compact.json';
 import iconBehavior from '../components/icon-button/spec/behavior.json';
 import segmentedDesign from '../components/segmented-button/spec/design.json';
+import segmentedCompact from '../components/segmented-button/spec/design.compact.json';
 import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
 import colorDesign from '../components/color-field/spec/design.json';
 import colorBehavior from '../components/color-field/spec/behavior.json';
@@ -32,6 +36,9 @@ interface Design {
   anatomy: { name: string }[];
   states: Record<string, string>;
 }
+type Look = 'material' | 'compact';
+const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-' };
+
 interface Section { id: string; title: string; html: string }
 interface Drawing { variant: string; html: string }
 interface Page {
@@ -39,6 +46,8 @@ interface Page {
   component: string;
   title: string;
   tag: string;
+  /** Which design the page shows. Default: material. */
+  look?: Look;
   design: Design;
   behavior: Behavior;
   /** Sample of a variant for the "Types" section. Empty: not shown there. */
@@ -83,7 +92,7 @@ const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true">
 const F = ['filled', 'outlined'];
 const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
 
-const pages: Page[] = [
+const material: Page[] = [
   {
     file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
     design: buttonDesign, behavior: buttonBehavior,
@@ -193,10 +202,50 @@ const pages: Page[] = [
   },
 ];
 
+const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
+
+/** Page of the compact design. Behavior and markup are those of the Material page, only the tag differs. */
+function compact(component: string, design: Design, patch: Partial<Page> = {}): Page {
+  const base = material.find((p) => p.component === component)!;
+  const tag = base.tag.replace('h5-', 'h5-compact-');
+  const swap = (html: string) => html.replaceAll(base.tag, tag);
+  const page: Page = {
+    ...base, look: 'compact', file: `compact-${component}.html`, title: `Compact ${base.title.toLowerCase()}`, tag, design,
+    sample: (v) => swap(base.sample(v)), anatomy: base.anatomy.map((d) => ({ ...d, html: swap(d.html) })), measured: undefined,
+    accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
+    ...patch,
+  };
+  const samples = [base, page].map((p) => `<figure>${p.sample(Object.keys(p.design.variants).at(p.component === 'switch' ? 1 : 0)!)}<figcaption>${code(`<${p.tag}>`)}</figcaption></figure>`);
+  page.extra = [{
+    id: 'compare', title: 'Same behavior, two designs',
+    html: `<p>Both elements share behavior, properties, events, form support and keyboard. Sizes, colors and drawing are separate.
+See also <a href="${base.file}">${base.title}</a>.</p>\n<div class="types">${samples.join('\n')}</div>`,
+  }];
+  return page;
+}
+
+const compacts: Page[] = [
+  compact('button', buttonCompact, {
+    anatomy: [{ variant: 'outlined', html: `<h5-compact-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-compact-button>` }], zoom: 2,
+    controls: `${variants(Object.keys(buttonCompact.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
+  }),
+  compact('icon-button', iconCompact, {
+    sample: () => `<h5-compact-icon-button aria-label="Close">${CLOSE}</h5-compact-icon-button>`,
+    anatomy: [{ variant: 'standard', html: `<h5-compact-icon-button aria-label="Close">${CLOSE}</h5-compact-icon-button>` }], zoom: 3, controls: '',
+    accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
+  }),
+  compact('segmented-button', segmentedCompact, { zoom: 2 }),
+  compact('switch', switchCompact, { zoom: 3 }),
+];
+const pages = [...material, ...compacts];
+
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
-async function describe(component: string): Promise<{ intro: string; sections: Section[] }> {
-  const url = new URL(`../components/${component}/${component}.md`, import.meta.url);
-  const [before, ...parts] = (await Bun.file(url).text()).split(/^## +/m);
+async function describe({ component, look, tag }: Page): Promise<{ intro: string; sections: Section[] }> {
+  const file = (name: string) => Bun.file(new URL(`../components/${component}/${name}.md`, import.meta.url));
+  const own = file(`${component}.${look}`);
+  // A design has its own description only where the usage differs.
+  const text = await own.exists() ? await own.text() : (await file(component).text()).replaceAll(`<${tag.replace('compact-', '')}`, `<${tag}`).replaceAll(`</${tag.replace('compact-', '')}`, `</${tag}`);
+  const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
     const id = title.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
@@ -206,9 +255,9 @@ async function describe(component: string): Promise<{ intro: string; sections: S
 }
 
 /** Color roles of a variant. Other values, such as a shadow, are not colors. */
-const colorRows = (variant: string, roles: Record<string, unknown>) => Object.entries(roles)
+const colorRows = (look: Look, variant: string, roles: Record<string, unknown>) => Object.entries(roles)
   .filter(([, role]) => typeof role === 'string')
-  .map(([element, role]) => [variant, esc(element), `<i class="swatch" style="background:var(--md-sys-color-${role})"></i>${code(role)}`]);
+  .map(([element, role]) => [variant, esc(element), `<i class="swatch" style="background:var(${COLORS[look]}${role})"></i>${code(role)}`]);
 
 /** States that are properties of the component. The others are added by spec.ts. */
 const inState = (sample: string, state: string) => {
@@ -222,9 +271,9 @@ const drawings = (list: Drawing[], zoom = 1) => `<div class="drawings">${list.ma
     list.length > 1 ? `<figcaption>${d.variant}</figcaption>` : ''}</figure>`).join('\n')}</div>`;
 
 async function component(page: Page): Promise<string> {
-  const { behavior, design } = page;
+  const { behavior, design, look = 'material' } = page;
   const names = Object.keys(design.variants).filter(page.sample);
-  const { intro, sections: usage } = await describe(page.component);
+  const { intro, sections: usage } = await describe(page);
   const sections: Section[] = [
     {
       id: 'demo', title: 'Interactive demo',
@@ -233,7 +282,7 @@ async function component(page: Page): Promise<string> {
   ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
   ${toggle('h5-switch', 'show', 'Show measurements', 'checked')}
 </div>
-<div class="scroll frame"><div id="stage"><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
+<div class="scroll frame"><div id="stage" data-tag="${page.tag}"><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
     },
     {
       id: 'types', title: 'Types',
@@ -248,11 +297,12 @@ async function component(page: Page): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code('--md-sys-color-*')} in ${code('theme/material.css')}.
-Choose a theme in the app bar or <a href="theme.html">configure your own</a>.</p>` +
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}.
+${look === 'material' ? 'Choose a theme in the app bar or <a href="theme.html">configure your own</a>.'
+          : 'They follow light and dark, but not the Material theme in the app bar.'}</p>` +
         table(['Variant', 'Element', 'Color role'], [
-          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(code(name), roles)),
-          ...colorRows('All variants', design.colors ?? {}),
+          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+          ...colorRows(look, 'All variants', design.colors ?? {}),
         ]),
     },
     {
@@ -350,7 +400,7 @@ ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(k
       },
       {
         id: 'preview', title: 'Preview',
-        html: `<div class="controls">${pages.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n')}</div>`,
+        html: `<div class="controls">${material.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n')}</div>`,
       },
       {
         id: 'roles', title: 'Color scheme',
@@ -384,6 +434,7 @@ function frame({ data = '', file, title, intro, sections, scripts }: Frame): str
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title}</title>
 <link rel="stylesheet" href="../../theme/material.css">
+<link rel="stylesheet" href="../../theme/compact.css">
 <link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
@@ -398,8 +449,10 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
-    <h2>Components</h2>
-    <ul>${pages.map(link).join('')}</ul>
+    <h2>Material 3</h2>
+    <ul>${material.map(link).join('')}</ul>
+    <h2>Compact</h2>
+    <ul>${compacts.map((p) => link({ ...p, title: material.find((m) => m.component === p.component)!.title })).join('')}</ul>
     <h2>Theming</h2>
     <ul>${link({ file: 'theme.html', title: 'Theme' })}</ul>
   </nav>

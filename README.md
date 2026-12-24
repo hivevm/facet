@@ -32,9 +32,11 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 - components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<name>/behavior.ts: state, actions, reactions
+- components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard), for components with several designs
 - components/<name>/renderers/material.ts: rendering with Lit
+- components/<name>/renderers/compact.ts, spec/design.compact.json: second design, for button, icon button, segmented button and switch
 - components/shared: common parts of similar components
-- theme/material.css: the only place with color values (Material 3 baseline)
+- theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/theme.ts: computes further themes from a source color, demo only
 - docs/adr: architecture decisions
 

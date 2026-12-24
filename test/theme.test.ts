@@ -12,13 +12,28 @@ test('baseline and computed themes define the same roles', () => {
   expect(names(toCss(teal))).toEqual(ROLES);
 });
 
+const compact = await Bun.file('theme/compact.css').text();
+
 test('components use defined roles only', async () => {
-  for (const component of ['button', 'icon-button', 'segmented-button', 'text-field', 'select', 'color-field', 'snackbar', 'checkbox', 'switch']) {
-    const design = await Bun.file(`components/${component}/spec/design.json`).json();
+  const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
+  for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
+    const roles = path.endsWith('compact.json') ? compactRoles : ROLES;
+    const design = await Bun.file(path).json();
     for (const variant of Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} })) {
-      for (const role of Object.values(variant)) if (typeof role === 'string') expect(ROLES).toContain(role);
+      for (const role of Object.values(variant)) if (typeof role === 'string') expect(roles).toContain(role);
     }
   }
+});
+
+test('compact: text and controls have enough contrast in light and dark', () => {
+  const values = (role: string) => {
+    const hex = [...compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.matchAll(/#[0-9a-f]{6}/g)].map((m) => tone(m[0]));
+    return [hex[0]!, hex.at(-1)!];
+  };
+  for (const [a, b, least] of [
+    ['on-surface', 'surface', 4.5], ['on-surface-muted', 'surface', 4.5], ['on-surface', 'fill', 4.5], ['on-surface', 'raised', 4.5],
+    ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3], ['track', 'surface', 3], ['accent', 'surface', 3],
+  ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(values(a)[mode]!, values(b)[mode]!)).toBeGreaterThan(least);
 });
 
 test('labels are readable in every style, contrast and mode', () => {

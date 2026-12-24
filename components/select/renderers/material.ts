@@ -1,7 +1,8 @@
 import { LitElement, css, html, nothing } from 'lit';
 import design from '../spec/design.json';
 import { SelectBehavior } from '../behavior';
-import { color, fieldStyles, px } from '../../shared/field';
+import { color, px } from '../../shared/css';
+import { fieldStyles } from '../../shared/field';
 import { observeOptions, readOptions, type Option } from '../../shared/options';
 
 const d = design.sizes.default;

@@ -1,7 +1,7 @@
-import { LitElement, css, html, unsafeCSS } from 'lit';
+import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
-import { IconButtonBehavior, type ButtonType } from '../behavior';
-import { color, px } from '../../shared/field';
+import { IconButtonElement } from '../element';
+import { color, px } from '../../shared/css';
 
 const d = design.sizes.default;
 const variantCss = Object.entries<{ container?: string; icon: string; outline?: string }>(design.variants).map(([name, v]) => `
@@ -11,45 +11,10 @@ const variantCss = Object.entries<{ container?: string; icon: string; outline?: 
     ${v.outline ? `box-shadow: inset 0 0 0 ${d.outline}px ${color(v.outline)};` : ''}
   }`).join('');
 
-/** The element itself is the button, so that aria attributes on it can refer to the page. */
-export class H5IconButton extends LitElement {
-  static formAssociated = true;
-  static properties = {
-    variant: { reflect: true },
-    disabled: { type: Boolean, reflect: true },
-    type: {},
-  };
+export class H5IconButton extends IconButtonElement {
   declare variant: keyof typeof design.variants;
-  declare disabled: boolean;
-  declare type: ButtonType;
 
-  private internals = this.attachInternals();
-  private behavior = new IconButtonBehavior((reaction) => {
-    if (reaction === 'submit') this.internals.form?.requestSubmit();
-    else this.internals.form?.reset();
-  });
-
-  constructor() {
-    super();
-    this.variant = 'standard';
-    this.disabled = false;
-    this.type = 'button';
-    this.internals.role = 'button';
-    this.addEventListener('click', (e) => {
-      this.behavior.configure({ disabled: this.disabled, type: this.type });
-      if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
-    this.addEventListener('keydown', (e) => {
-      if (e.key !== 'Enter' && e.key !== ' ') return;
-      e.preventDefault();
-      if (!e.repeat) this.click();
-    });
-  }
-
-  updated() {
-    this.tabIndex = this.disabled ? -1 : 0;
-    this.internals.ariaDisabled = String(this.disabled);
-  }
+  constructor() { super('standard'); }
 
   render() {
     return html`<span part="target"></span><span part="container"><span part="icon"><slot></slot></span></span>`;

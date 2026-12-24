@@ -1,0 +1,18 @@
+# ADR 006: Several designs
+Status: accepted (2026-12-24)
+
+A component can have several designs. Material 3 is the first one, "compact" the second one, for dense interfaces.
+
+| Layer | File | Per design |
+|---|---|---|
+| Behavior: state, actions, reactions | `behavior.ts`, `spec/behavior.json` | no |
+| Binding: properties, events, form, keyboard, ARIA and the markup that carries them | `element.ts` | no |
+| Drawing: styles, purely visual parts, registration | `renderers/<design>.ts` | yes |
+| Sizes, variants, anatomy, states | `spec/design.json` (Material 3), `spec/design.<design>.json` | yes |
+| Colors | `theme/<design>.css` | yes |
+
+- Every design has its own tag, for example `h5-switch` and `h5-compact-switch`. This way both work on one page, and components
+  that contain others, such as the clear button of the text field, keep their look. To change the design, change the import and the tag.
+- Variants may differ between designs. Properties of the behavior may not.
+- Colors have their own roles for each design. Compact does not follow Material themes.
+- A component gets an `element.ts` once it has a second design. So far: button, icon button, segmented button, switch.

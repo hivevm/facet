@@ -14,7 +14,12 @@
     "./snackbar": "./dist/snackbar/renderers/material.js",
     "./checkbox": "./dist/checkbox/renderers/material.js",
     "./switch": "./dist/switch/renderers/material.js",
-    "./theme.css": "./theme/material.css"
+    "./compact/button": "./dist/button/renderers/compact.js",
+    "./compact/icon-button": "./dist/icon-button/renderers/compact.js",
+    "./compact/segmented-button": "./dist/segmented-button/renderers/compact.js",
+    "./compact/switch": "./dist/switch/renderers/compact.js",
+    "./theme.css": "./theme/material.css",
+    "./compact.css": "./theme/compact.css"
   },
   "files": ["dist", "theme", "NOTICE"],
   "scripts": {

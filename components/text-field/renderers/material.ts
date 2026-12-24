@@ -1,7 +1,8 @@
 import { LitElement, css, html, nothing } from 'lit';
 import design from '../spec/design.json';
 import { TextFieldBehavior } from '../behavior';
-import { color, fieldStyles, px } from '../../shared/field';
+import { color, px } from '../../shared/css';
+import { fieldStyles } from '../../shared/field';
 import '../../icon-button/renderers/material';
 
 const d = design.sizes.default;

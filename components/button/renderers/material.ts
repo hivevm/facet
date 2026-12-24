@@ -1,6 +1,6 @@
-import { LitElement, css, html, unsafeCSS } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
-import { ButtonBehavior, type ButtonType } from '../behavior';
+import { ButtonElement } from '../element';
 
 type Variant = { container?: string; label: string; outline?: string; shadow?: boolean };
 
@@ -22,51 +22,14 @@ const variantCss = Object.entries(design.variants as Record<string, Variant>).ma
     ${v.shadow ? 'box-shadow: 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);' : ''}
   }`).join('');
 
-export class H5Button extends LitElement {
-  static formAssociated = true;
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
-  static properties = {
-    size: { reflect: true },
-    variant: { reflect: true },
-    disabled: { type: Boolean, reflect: true },
-    type: {},
-    hasIcon: { state: true },
-  };
+export class H5Button extends ButtonElement {
+  static properties = { size: { reflect: true } };
   declare size: keyof typeof design.sizes;
   declare variant: keyof typeof design.variants;
-  declare disabled: boolean;
-  declare type: ButtonType;
-  declare hasIcon: boolean;
-  private internals = this.attachInternals();
-
-  private behavior = new ButtonBehavior((reaction) => {
-    if (reaction === 'submit') this.internals.form?.requestSubmit();
-    else this.internals.form?.reset();
-  });
 
   constructor() {
-    super();
+    super('filled');
     this.size = 's';
-    this.variant = 'filled';
-    this.disabled = false;
-    this.type = 'button';
-    this.hasIcon = false;
-    this.addEventListener('click', (e) => {
-      this.behavior.configure({ disabled: this.disabled, type: this.type });
-      if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
-    }, true);
-  }
-
-  render() {
-    return html`
-      <button part="button" type="button" ?disabled=${this.disabled}>
-        <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
-        <span part="label"><slot></slot></span>
-      </button>`;
-  }
-
-  private onIcon(e: Event) {
-    this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0;
   }
 
   static styles = [css`

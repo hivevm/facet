@@ -37,6 +37,7 @@ a { color: var(--md-sys-color-primary); }
 .types.wide { grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
+.types figcaption { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
 .types :is(h5-text-field, h5-select, h5-color-field) { max-width: 100%; }
 .controls h5-select { width: 10rem; }
 @media (max-width: 1200px) {
@@ -92,7 +93,7 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--md-sys-color
 .palette { display: grid; grid-template-columns: repeat(18, 1fr); }
 .palette .cell { min-height: 80px; align-items: center; justify-content: center; padding: 0; }
 #export { max-height: 24rem; overflow: auto; padding: 1rem; font-size: 13px; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
-.scroll { overflow-x: auto; }
+.scroll, pre { overflow-x: auto; }
 .frame { margin: 1rem 0; border: 1px solid var(--md-sys-color-outline-variant); border-radius: 12px; }
 #stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 90px; }
 .drawings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }

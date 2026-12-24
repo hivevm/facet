@@ -1,0 +1,30 @@
+{
+  "sizes": { "default": { "height": 28, "segment": 24, "inset": 2, "padding": 10, "radius": 8, "fontSize": 13 } },
+  "variants": {
+    "selected":   { "container": "raised", "label": "on-surface" },
+    "unselected": { "label": "on-surface" }
+  },
+  "colors": { "container": "fill" },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Container", "part": "group", "side": "left", "ring": true },
+    { "name": "Selected segment", "part": "selected", "side": "top", "at": 0.15, "ring": true },
+    { "name": "Label text", "part": "label", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Container height", "size": "height", "from": "group.top", "to": "group.bottom", "side": "left" },
+    { "name": "Segment height", "size": "segment", "from": "selected.top", "to": "selected.bottom", "side": "right" },
+    { "name": "Inset", "size": "inset", "from": "group.left", "to": "selected.left", "side": "bottom", "zone": true },
+    { "name": "Left padding", "size": "padding", "from": "selected.left", "to": "selected label.left", "side": "top", "zone": true, "across": "selected" },
+    { "name": "Right padding", "size": "padding", "from": "selected label.right", "to": "selected.right", "side": "top", "zone": true, "across": "selected" },
+    { "name": "Corner radius", "size": "radius", "part": "group", "style": "border-top-left-radius" },
+    { "name": "Font size", "size": "fontSize", "part": "segment", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "6 % of the label color behind an unselected segment",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "12 % of the label color behind an unselected segment",
+    "disabled": "Every segment at 45 % opacity"
+  }
+}

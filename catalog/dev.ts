@@ -10,6 +10,10 @@ const colorField = (await import('./.out/color-field.html')).default;
 const snackbar = (await import('./.out/snackbar.html')).default;
 const checkbox = (await import('./.out/checkbox.html')).default;
 const switchPage = (await import('./.out/switch.html')).default;
+const compactButton = (await import('./.out/compact-button.html')).default;
+const compactIconButton = (await import('./.out/compact-icon-button.html')).default;
+const compactSegmentedButton = (await import('./.out/compact-segmented-button.html')).default;
+const compactSwitch = (await import('./.out/compact-switch.html')).default;
 const theme = (await import('./.out/theme.html')).default;
 
 const server = Bun.serve({
@@ -20,6 +24,8 @@ const server = Bun.serve({
     '/text-field.html': textField,
     '/select.html': select, '/color-field.html': colorField,
     '/snackbar.html': snackbar, '/checkbox.html': checkbox, '/switch.html': switchPage, '/theme.html': theme,
+    '/compact-button.html': compactButton, '/compact-icon-button.html': compactIconButton,
+    '/compact-segmented-button.html': compactSegmentedButton, '/compact-switch.html': compactSwitch,
   },
 });
 console.log(`Catalog: ${server.url}`);

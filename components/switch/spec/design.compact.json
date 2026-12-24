@@ -1,0 +1,27 @@
+{
+  "sizes": { "default": { "width": 32, "height": 18, "padding": 2, "handle": 14 } },
+  "variants": {
+    "off": { "track": "track", "handle": "on-accent" },
+    "on":  { "track": "accent", "handle": "on-accent" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Track", "part": "track", "side": "left", "ring": true },
+    { "name": "Handle", "part": "handle", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Track width", "size": "width", "from": "track.left", "to": "track.right", "side": "top" },
+    { "name": "Track height", "size": "height", "from": "track.top", "to": "track.bottom", "side": "left" },
+    { "name": "Handle", "size": "handle", "from": "handle.left", "to": "handle.right", "side": "bottom" },
+    { "name": "Padding", "size": "padding", "from": "track.left", "to": "handle.left", "side": "bottom", "variants": ["off"] },
+    { "name": "Padding", "size": "padding", "from": "handle.right", "to": "track.right", "side": "bottom", "variants": ["on"] },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.top", "to": "target.bottom", "side": "right" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Track 6 % darker",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "Track 12 % darker",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

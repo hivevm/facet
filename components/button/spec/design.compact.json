@@ -1,0 +1,30 @@
+{
+  "sizes": { "default": { "height": 32, "padding": 12, "icon": 16, "gap": 6, "outline": 1, "radius": 8, "fontSize": 14, "lineHeight": 20, "fontWeight": 400 } },
+  "variants": {
+    "outlined": { "container": "surface", "label": "on-surface", "outline": "outline" },
+    "filled":   { "container": "accent-strong", "label": "on-accent" },
+    "text":     { "label": "on-surface" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Container", "part": "button", "side": "left", "ring": true },
+    { "name": "Icon (optional)", "part": "icon", "side": "top" },
+    { "name": "Label text", "part": "label", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "button.top", "to": "button.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "button.left", "to": "icon|label.left", "side": "top", "zone": true },
+    { "name": "Gap", "size": "gap", "from": "icon.right", "to": "label.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "label.right", "to": "button.right", "side": "top", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Corner radius", "size": "radius", "part": "button", "style": "border-top-left-radius" },
+    { "name": "Font size", "size": "fontSize", "part": "button", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "6 % of the label color mixed into the container",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "12 % of the label color mixed into the container",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

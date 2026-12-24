@@ -1,7 +1,7 @@
 import { LitElement, css, html, nothing } from 'lit';
 import design from '../spec/design.json';
 import { DURATION, SnackbarBehavior } from '../behavior';
-import { color, px } from '../../shared/field';
+import { color, px } from '../../shared/css';
 import '../../button/renderers/material';
 import '../../icon-button/renderers/material';
 

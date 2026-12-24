@@ -1,7 +1,8 @@
-import { H5IconButton } from './renderers/material';
-import { demo } from '../../catalog/demo';
+import './renderers/material';
+import './renderers/compact';
+import { create, demo } from '../../catalog/demo';
 
-const button = new H5IconButton();
-button.ariaLabel = 'Menu';
+const button = create();
+button.ariaLabel = 'Demo';
 button.append(document.querySelector('#types svg')!.cloneNode(true));
 demo(button);

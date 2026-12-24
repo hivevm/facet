@@ -1,0 +1,48 @@
+/** Binding of the button: properties, events, form and semantics. A renderer adds the look. */
+import { LitElement, html, type PropertyDeclarations } from 'lit';
+import { ButtonBehavior, type ButtonType } from './behavior';
+
+export abstract class ButtonElement extends LitElement {
+  static formAssociated = true;
+  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static properties: PropertyDeclarations = {
+    variant: { reflect: true },
+    disabled: { type: Boolean, reflect: true },
+    type: {},
+    hasIcon: { state: true },
+  };
+  declare variant: string;
+  declare disabled: boolean;
+  declare type: ButtonType;
+  declare hasIcon: boolean;
+  private internals = this.attachInternals();
+
+  private behavior = new ButtonBehavior((reaction) => {
+    if (reaction === 'submit') this.internals.form?.requestSubmit();
+    else this.internals.form?.reset();
+  });
+
+  constructor(variant: string) {
+    super();
+    this.variant = variant;
+    this.disabled = false;
+    this.type = 'button';
+    this.hasIcon = false;
+    this.addEventListener('click', (e) => {
+      this.behavior.configure({ disabled: this.disabled, type: this.type });
+      if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    }, true);
+  }
+
+  render() {
+    return html`
+      <button part="button" type="button" ?disabled=${this.disabled}>
+        <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
+        <span part="label"><slot></slot></span>
+      </button>`;
+  }
+
+  private onIcon(e: Event) {
+    this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+}

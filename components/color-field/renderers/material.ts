@@ -1,7 +1,8 @@
 import { LitElement, css, html } from 'lit';
 import design from '../spec/design.json';
 import { BLACK, ColorFieldBehavior, toHex, type Hsv } from '../behavior';
-import { color, fieldStyles, px } from '../../shared/field';
+import { color, px } from '../../shared/css';
+import { fieldStyles } from '../../shared/field';
 
 const d = design.sizes.default;
 const { panel } = design.variants;

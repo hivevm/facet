@@ -1,83 +1,14 @@
-import { LitElement, css, html, nothing } from 'lit';
+import { css, html } from 'lit';
 import design from '../spec/design.json';
-import { SegmentedButtonBehavior } from '../behavior';
-import { color, px } from '../../shared/field';
-import { observeOptions, readOptions } from '../../shared/options';
+import { SegmentedButtonElement } from '../element';
+import { color, px } from '../../shared/css';
 
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
-/** Reads its segments from <option> children. */
-export class H5SegmentedButton extends LitElement {
-  static formAssociated = true;
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
-  static properties = {
-    label: {},
-    value: {},
-    disabled: { type: Boolean, reflect: true },
-  };
-  /** Name for screen readers. */
-  declare label: string;
-  declare value: string;
-  declare disabled: boolean;
-
-  private internals = this.attachInternals();
-  private behavior = new SegmentedButtonBehavior((reaction) => {
-    this.value = this.behavior.state.value;
-    this.requestUpdate();
-    if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
-  });
-  private observer?: MutationObserver;
-
-  constructor() {
-    super();
-    this.label = '';
-    this.value = '';
-    this.disabled = false;
-  }
-
-  connectedCallback() {
-    super.connectedCallback();
-    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
-    this.observer = observeOptions(this, read);
-    read();
-  }
-
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this.observer?.disconnect();
-  }
-
-  /** Properties to behavior. */
-  private push() {
-    const s = this.behavior.state;
-    if (s.value !== this.value || s.disabled !== this.disabled) this.behavior.configure({ value: this.value, disabled: this.disabled });
-  }
-
-  willUpdate() { this.push(); }
-  updated() { this.internals.setFormValue(this.value); }
-  formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
-
-  render() {
-    const { selected, entry, state } = this.behavior;
-    return html`<div part="group" role="radiogroup" aria-label=${this.label || nothing} aria-disabled=${this.disabled}>
-      ${state.options.map((option, i) => html`
-        <button part=${i === selected ? 'segment selected' : 'segment'} type="button" role="radio" aria-checked=${i === selected}
-          tabindex=${i === entry ? 0 : -1} ?disabled=${this.disabled || option.disabled}
-          @click=${() => { this.push(); this.behavior.select(i); }} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>
-          ${i === selected ? html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>` : nothing}
-          <span part="label">${option.label}</span>
-        </button>`)}
-    </div>`;
-  }
-
-  private onKey(e: KeyboardEvent, index: number) {
-    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, 1 | -1>)[e.key];
-    if (!step) return;
-    e.preventDefault();
-    this.push();
-    this.behavior.move(step, index);
-    this.renderRoot.querySelectorAll('button')[this.behavior.entry]?.focus();
+export class H5SegmentedButton extends SegmentedButtonElement {
+  protected mark() {
+    return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>`;
   }
 
   static styles = css`

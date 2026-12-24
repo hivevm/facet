@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
 import { CheckboxBehavior } from '../behavior';
-import { ToggleElement, toggleStyles } from '../../shared/toggle-element';
+import { ToggleElement } from '../../shared/toggle-element';
+import { toggleStyles } from '../../shared/toggle-styles';
 
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;

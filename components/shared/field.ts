@@ -1,4 +1,5 @@
-import { css, unsafeCSS } from 'lit';
+import { css } from 'lit';
+import { color, px } from './css';
 
 interface FieldSize {
   height: number; padding: number; paddingBlock: number; radius: number; outline: number; outlineFocus: number;
@@ -7,8 +8,6 @@ interface FieldSize {
 interface FieldVariants { filled: { container: string }; outlined: { outline: string } }
 interface FieldColors { input: string; label: string; supporting: string; hover: string; focus: string; error: string }
 
-export const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
-export const px = (n: number) => unsafeCSS(`${n}px`);
 
 /**
  * Frame of text field, select and color field: container, floating label, supporting text.

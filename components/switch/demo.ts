@@ -1,7 +1,9 @@
-import { H5Switch } from './renderers/material';
-import { demo } from '../../catalog/demo';
+import './renderers/material';
+import './renderers/compact';
+import type { SwitchElement } from './element';
+import { create, demo } from '../../catalog/demo';
 
-const el = new H5Switch();
+const el = create<SwitchElement>();
 el.ariaLabel = 'Demo';
 el.checked = true;
 const stage = document.querySelector<HTMLElement>('#stage')!;

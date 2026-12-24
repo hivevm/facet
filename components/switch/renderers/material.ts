@@ -1,18 +1,14 @@
 import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
-import { SwitchBehavior } from '../behavior';
-import { ToggleElement, toggleStyles } from '../../shared/toggle-element';
+import { SwitchElement } from '../element';
+import { toggleStyles } from '../../shared/toggle-styles';
 
 const d = design.sizes.default;
 const { off, on } = design.variants;
 const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
 const px = (n: number) => unsafeCSS(`${n}px`);
 
-export class H5Switch extends ToggleElement {
-  protected behavior = new SwitchBehavior((reaction) => this.react(reaction));
-
-  constructor() { super('switch'); }
-
+export class H5Switch extends SwitchElement {
   render() {
     return html`
       <div part="track" class=${this.checked ? 'on' : ''}>

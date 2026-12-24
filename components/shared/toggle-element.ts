@@ -1,8 +1,8 @@
-import { LitElement, css, unsafeCSS, type PropertyDeclarations } from 'lit';
+import { LitElement, type PropertyDeclarations } from 'lit';
 import type { ToggleBehavior, ToggleReaction } from './toggle';
 
 /**
- * Common part of the renderers for checkbox and switch. The element itself is the control:
+ * Common binding of checkbox and switch: properties, events, form and semantics. The element itself is the control:
  * it has the role and the focus, so that a surrounding label names and toggles it.
  */
 export abstract class ToggleElement extends LitElement {
@@ -64,20 +64,3 @@ export abstract class ToggleElement extends LitElement {
     this.requestUpdate();
   }
 }
-
-/** Touch target and state layer, centered on their parent. */
-export const toggleStyles = (stateLayer: number, touchTarget: number) => css`
-  :host { position: relative; display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none;
-    -webkit-tap-highlight-color: transparent; }
-  :host([disabled]) { cursor: default; }
-  [part="target"], [part="state"] { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
-  [part="target"] { min-width: 100%; width: ${unsafeCSS(touchTarget)}px; height: ${unsafeCSS(touchTarget)}px; }
-  [part="state"] {
-    width: ${unsafeCSS(stateLayer)}px; height: ${unsafeCSS(stateLayer)}px; border-radius: 50%; pointer-events: none;
-    background: var(--md-sys-color-on-surface); opacity: 0;
-  }
-  .on [part="state"] { background: var(--md-sys-color-primary); }
-  :host(:hover) [part="state"] { opacity: .08; }
-  :host(:focus-visible) [part="state"], :host(:active) [part="state"] { opacity: .1; }
-  :host([disabled]) [part="state"] { opacity: 0; }
-`;
