@@ -66,6 +66,11 @@ export class H5Button extends ButtonElement {
       color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
     }
     :host([disabled]) button::after { display: none; }
+    /* Backgrounds and shadows are not shown there. The text variant has no container. */
+    @media (forced-colors: active) {
+      :host(:not([variant="text"])) button { border: 1px solid ButtonText; }
+      :host([disabled]:not([variant="text"])) button { border-color: GrayText; }
+    }
   `];
 }
 
