@@ -1,6 +1,8 @@
 # ADR 006: Several designs
 Status: accepted (2026-12-24)
 
+Overview and steps for extending: [architecture.md](../architecture.md).
+
 A component can have several designs. Material 3 is the first one, "compact" the second one, for dense interfaces.
 
 | Layer | File | Per design |

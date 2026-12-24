@@ -1,6 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, text field, select, color field, snackbar, checkbox and switch in Material 3.
+Button, icon button, segmented button, text field, select, color field, snackbar, checkbox, switch, radio group, menu and dialog,
+in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -30,12 +31,14 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run build        # JavaScript in dist/ (no .d.ts yet)
 
 ## Structure
+How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
+
 - components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<name>/behavior.ts: state, actions, reactions
 - components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
 - components/<name>/renderers/material.ts: rendering with Lit
 - components/<name>/renderers/compact.ts, spec/design.compact.json: second design
-- components/shared: common parts of similar components
+- components/shared: common parts of similar components, for example of select and menu
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions

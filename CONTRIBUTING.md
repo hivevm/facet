@@ -12,6 +12,10 @@ Contributions are welcome. By submitting a contribution, you declare that:
 The demo and the documentation are always written in English. This includes the texts in
 `spec/*.json`, which appear in the demo, and code comments.
 
+## Architecture
+
+Read [docs/architecture.md](docs/architecture.md) before adding a component, a design or a variant. It contains the steps for each.
+
 ## Components in the catalog
 
 The catalog uses our own components wherever they exist, for example `h5-button` and `h5-text-field`.
