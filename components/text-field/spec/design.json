@@ -1,0 +1,7 @@
+{
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 4, "indicator": 1, "indicatorFocus": 3 } },
+  "variants": {
+    "filled":   { "container": "surface-container-highest", "outline": "on-surface-variant" },
+    "outlined": { "outline": "outline" }
+  }
+}

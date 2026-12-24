@@ -1,0 +1,28 @@
+{
+  "name": "@hivevm/facet",
+  "version": "0.1.0",
+  "license": "Apache-2.0",
+  "author": "Markus Brigl (https://github.com/mbrigl)",
+  "type": "module",
+  "exports": {
+    "./button": "./dist/button/material.js",
+    "./text-field": "./dist/text-field/material.js",
+    "./theme.css": "./theme/material.css"
+  },
+  "files": ["dist", "theme", "NOTICE"],
+  "scripts": {
+    "dev": "bun catalog/dev.ts",
+    "build:demo": "bun catalog/generate.ts && bun build ./catalog/.out/index.html --compile --target=browser --outdir=catalog/dist && bun build ./catalog/.out/text-field.html --compile --target=browser --outdir=catalog/dist",
+    "build": "bun build components/button/renderers/material.ts --outdir=dist/button --external lit && bun build components/text-field/renderers/material.ts --outdir=dist/text-field --external lit",
+    "test": "bun test",
+    "typecheck": "bunx --bun tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "lit": "^3"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.5.0",
+    "ajv": "^8.20.0",
+    "typescript": "^5"
+  }
+}

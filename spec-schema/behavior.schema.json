@@ -1,0 +1,11 @@
+{
+  "type": "object", "additionalProperties": false,
+  "required": ["state", "actions", "reactions", "keyboard", "rules"],
+  "properties": {
+    "state": { "type": "object", "additionalProperties": { "type": "string" } },
+    "actions": { "type": "object", "additionalProperties": { "type": "string" } },
+    "reactions": { "type": "object", "additionalProperties": { "type": "string" } },
+    "keyboard": { "type": "object", "additionalProperties": { "type": "string" } },
+    "rules": { "type": "array", "items": { "type": "string" } }
+  }
+}

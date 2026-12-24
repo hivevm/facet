@@ -1,0 +1,15 @@
+import { expect, test } from 'bun:test';
+import Ajv from 'ajv';
+import behaviorSchema from '../spec-schema/behavior.schema.json';
+import designSchema from '../spec-schema/design.schema.json';
+
+const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });
+for (const component of ['button', 'text-field']) {
+  for (const [name, schema] of [['behavior', behaviorSchema], ['design', designSchema]] as const) {
+    test(`${component}/${name}.json matches the schema`, async () => {
+      const data = await Bun.file(`components/${component}/spec/${name}.json`).json();
+      ajv.validate(schema, data);
+      expect(ajv.errors).toBeNull();
+    });
+  }
+}

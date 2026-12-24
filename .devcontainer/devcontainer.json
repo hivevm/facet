@@ -1,0 +1,17 @@
+{
+  "name": "h5-components",
+  "build": { "dockerfile": "Dockerfile" },
+  "remoteUser": "bun",
+  // The host's agent config directory. HOME is set on Linux and macOS, USERPROFILE on Windows;
+  // exactly one of the two is non-empty, so concatenating both yields the home directory on every
+  // host (the pattern the Dev Containers documentation recommends).
+  "mounts": [
+    "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/bun/.claude,type=bind,z"
+  ],
+  "postCreateCommand": "bun install --frozen-lockfile",
+  "forwardPorts": [3001],
+  "portsAttributes": { "3001": { "label": "h5 catalog", "onAutoForward": "notify" } },
+  "customizations": {
+    "vscode": { "extensions": ["oven.bun-vscode", "runem.lit-plugin", "anthropic.claude-code"] }
+  }
+}

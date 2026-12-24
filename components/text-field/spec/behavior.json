@@ -1,0 +1,7 @@
+{
+  "state": { "value": "string", "required": "boolean", "maxLength": "number", "disabled": "boolean", "touched": "boolean", "error": "string" },
+  "actions": { "input": "set the value", "commit": "complete the input (blur, Enter)", "reset": "reset to the initial value" },
+  "reactions": { "input": "on every input", "change": "on commit, if changed", "submit": "Enter submits the form" },
+  "keyboard": { "Tab": "focus", "Enter": "commit and submit" },
+  "rules": ["Errors are shown only after the first commit", "A disabled field does not accept input"]
+}

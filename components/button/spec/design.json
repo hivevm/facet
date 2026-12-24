@@ -1,0 +1,17 @@
+{
+  "sizes": {
+    "xs": { "height": 32,  "padding": 12, "icon": 20, "gap": 4,  "fontSize": 14, "lineHeight": 20, "fontWeight": 500 },
+    "s":  { "height": 40,  "padding": 16, "icon": 20, "gap": 8,  "fontSize": 14, "lineHeight": 20, "fontWeight": 500 },
+    "m":  { "height": 56,  "padding": 24, "icon": 24, "gap": 8,  "fontSize": 16, "lineHeight": 24, "fontWeight": 500 },
+    "l":  { "height": 96,  "padding": 48, "icon": 32, "gap": 12, "fontSize": 24, "lineHeight": 32, "fontWeight": 400 },
+    "xl": { "height": 136, "padding": 64, "icon": 40, "gap": 16, "fontSize": 32, "lineHeight": 40, "fontWeight": 400 }
+  },
+  "variants": {
+    "filled":   { "container": "primary", "label": "on-primary" },
+    "tonal":    { "container": "secondary-container", "label": "on-secondary-container" },
+    "elevated": { "container": "surface-container-low", "label": "primary", "shadow": true },
+    "outlined": { "label": "on-surface-variant", "outline": "outline-variant" },
+    "text":     { "label": "primary" }
+  },
+  "minTouchTarget": 48
+}

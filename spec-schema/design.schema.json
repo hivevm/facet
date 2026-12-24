@@ -1,0 +1,11 @@
+{
+  "type": "object",
+  "required": ["sizes", "variants"],
+  "properties": {
+    "sizes": { "type": "object", "minProperties": 1, "additionalProperties": {
+      "type": "object", "required": ["height", "padding"], "additionalProperties": { "type": "number", "minimum": 0 } } },
+    "variants": { "type": "object", "minProperties": 1, "additionalProperties": {
+      "type": "object", "additionalProperties": { "type": ["string", "boolean"], "pattern": "^[a-z-]+$" } } },
+    "minTouchTarget": { "type": "number" }
+  }
+}
