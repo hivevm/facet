@@ -1,0 +1,7 @@
+{
+  "state": { "headline": "string", "alert": "boolean", "open": "boolean", "returnValue": "string" },
+  "actions": { "show": "open the dialog: show()", "close": "close it: close(value), an action with a value, or Escape", "dismiss": "a press outside of the dialog" },
+  "reactions": { "closed": "event after every closing, how it was closed is in returnValue. Does not bubble" },
+  "keyboard": { "Tab": "next element, stays in the dialog", "Enter, Space": "activate the focused action", "Escape": "close without a decision" },
+  "rules": ["While it is open, the page behind it does not react", "On opening, the focus moves to the element with autofocus, otherwise the browser chooses one", "When it closes, the focus returns to where it was", "An action with the attribute value closes the dialog with this value, an action without does not close it", "Escape and a press outside close it with an empty returnValue", "With alert, a press outside does not close it"]
+}

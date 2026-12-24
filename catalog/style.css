@@ -148,6 +148,10 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 /* Samples stand in the page, only a snackbar outside of the content appears at the bottom of the window. */
 .content :is(h5-snackbar, h5-compact-snackbar) { display: block; max-width: 100%; }
 .content :is(h5-snackbar, h5-compact-snackbar)::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
+/* The same for a dialog, and for a menu with the class "open". */
+.content :is(h5-dialog, h5-compact-dialog) { display: block; max-width: 100%; }
+.content :is(h5-dialog, h5-compact-dialog)::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
+.content :is(h5-menu, h5-compact-menu).open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
 .swatch { display: inline-block; width: 1.25rem; height: 1.25rem; margin-right: .5rem; vertical-align: middle;
   border: 1px solid var(--line-strong); border-radius: 50%; }
 #overlay { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }

@@ -7,6 +7,14 @@ import type { CheckboxElement } from '../components/checkbox/element';
 import type { ColorFieldElement } from '../components/color-field/element';
 import '../components/color-field/renderers/material';
 import '../components/color-field/renderers/compact';
+import type { DialogElement } from '../components/dialog/element';
+import '../components/dialog/renderers/material';
+import '../components/dialog/renderers/compact';
+import type { MenuActionDetail } from '../components/menu/element';
+import '../components/menu/renderers/material';
+import '../components/menu/renderers/compact';
+import '../components/radio-group/renderers/material';
+import '../components/radio-group/renderers/compact';
 import type { SelectElement } from '../components/select/element';
 import type { TextFieldElement } from '../components/text-field/element';
 import '../components/text-field/renderers/material';
@@ -151,21 +159,29 @@ form.addEventListener('submit', (e) => {
   status.textContent = `Saved "${theme.name}" in this browser.`;
 });
 $('#discard').addEventListener('click', () => reset());
+const confirmDelete = $<DialogElement>('#confirm-delete');
+/** Theme that the dialog asks about. The selection can change in another tab in the meantime. */
+let doomed = '';
 remove.addEventListener('click', () => {
-  const theme = selectedTheme();
-  if (theme && confirm(`Delete the theme "${theme.name}"?`)) deleteTheme(theme.name);
+  doomed = selectedTheme()?.name ?? '';
+  $('#delete-name').textContent = doomed;
+  if (doomed) confirmDelete.show();
 });
+confirmDelete.addEventListener('closed', () => { if (confirmDelete.returnValue === 'delete') deleteTheme(doomed); });
 
-$('#copy').addEventListener('click', async () => {
+async function copyCss() {
   if (await copy(output.textContent!)) notify('CSS copied');
   else getSelection()!.selectAllChildren(output);
-});
-$('#download').addEventListener('click', () => {
+}
+function download() {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([output.textContent!], { type: 'text/css' }));
   link.download = themes.file;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href));
+}
+$('#export-menu').addEventListener('action', (e) => {
+  if ((e as CustomEvent<MenuActionDetail>).detail.value === 'copy') copyCss(); else download();
 });
 
 onThemeChange(() => {

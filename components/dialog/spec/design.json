@@ -1,0 +1,28 @@
+{
+  "sizes": { "default": { "padding": 24, "radius": 28, "minWidth": 280, "maxWidth": 560, "margin": 24, "headlineSize": 24, "headlineLineHeight": 32, "headlineGap": 16, "fontSize": 14, "lineHeight": 20, "actionsGap": 24, "gap": 8 } },
+  "variants": {
+    "dialog": { "container": "surface-container-high", "headline": "on-surface", "text": "on-surface-variant" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Headline", "part": "headline", "side": "top" },
+    { "name": "Content", "part": "content", "side": "right" },
+    { "name": "Actions", "part": "actions", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "headline.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "headline.right", "to": "container.right", "side": "top", "zone": true },
+    { "name": "Top padding", "size": "padding", "from": "container.top", "to": "headline.top", "side": "left", "zone": true },
+    { "name": "Headline line height", "size": "headlineLineHeight", "from": "headline.top", "to": "headline.bottom", "side": "right" },
+    { "name": "Gap to content", "size": "headlineGap", "from": "headline.bottom", "to": "content.top", "side": "left", "zone": true },
+    { "name": "Gap to actions", "size": "actionsGap", "from": "content.bottom", "to": "actions.top", "side": "left", "zone": true },
+    { "name": "Bottom padding", "size": "padding", "from": "actions.bottom", "to": "container.bottom", "side": "left", "zone": true },
+    { "name": "Gap between actions", "size": "gap", "part": "actions", "style": "column-gap" },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "headlineSize", "part": "headline", "style": "font-size" },
+    { "name": "Content font size", "size": "fontSize", "part": "content", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Appears in the middle of the window, the page behind it is darkened by 32 %. The states of its actions are those of the button"
+  }
+}

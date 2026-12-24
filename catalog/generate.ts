@@ -27,6 +27,15 @@ import colorBehavior from '../components/color-field/spec/behavior.json';
 import snackbarDesign from '../components/snackbar/spec/design.json';
 import snackbarCompact from '../components/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/snackbar/spec/behavior.json';
+import dialogDesign from '../components/dialog/spec/design.json';
+import dialogCompact from '../components/dialog/spec/design.compact.json';
+import dialogBehavior from '../components/dialog/spec/behavior.json';
+import menuDesign from '../components/menu/spec/design.json';
+import menuCompact from '../components/menu/spec/design.compact.json';
+import menuBehavior from '../components/menu/spec/behavior.json';
+import radioDesign from '../components/radio-group/spec/design.json';
+import radioCompact from '../components/radio-group/spec/design.compact.json';
+import radioBehavior from '../components/radio-group/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './themes/material';
 import { NEUTRALS } from './themes/compact';
 
@@ -208,6 +217,34 @@ const material: Page[] = ([
     controls: '',
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
+  {
+    file: 'radio-group.html', component: 'radio-group', title: 'Radio group', tag: 'h5-radio-group',
+    design: radioDesign, behavior: radioBehavior, wide: true,
+    anatomy: [{ variant: 'selected', html: '<h5-radio-group label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-radio-group>' }], zoom: 1.5,
+    sample: (v) => (v === 'error' ? '' : `<h5-radio-group label="Size" ${v === 'selected' ? 'value="s"' : ''}>
+  <option value="s">Small</option><option value="m">Medium</option></h5-radio-group>`),
+    controls: `${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
+  },
+  {
+    file: 'menu.html', component: 'menu', title: 'Menu', tag: 'h5-menu',
+    design: menuDesign, behavior: menuBehavior, wide: true,
+    // The class "open" shows a menu without a trigger in place, see style.css.
+    anatomy: [{ variant: 'menu', html: '<h5-menu class="open"><optgroup label="Group label"><option>Menu item</option><option>Menu item</option></optgroup></h5-menu>' }],
+    sample: () => '<h5-menu class="open"><option>Cut</option><option>Copy</option><option disabled>Paste</option></h5-menu>',
+    controls: '',
+    accessibility: '<p>The focus moves into the menu and returns to the trigger. The trigger announces that it opens a menu and whether it is open.</p>',
+  },
+  {
+    file: 'dialog.html', component: 'dialog', title: 'Dialog', tag: 'h5-dialog',
+    design: dialogDesign, behavior: dialogBehavior, wide: true,
+    anatomy: [{ variant: 'dialog', html: '<h5-dialog headline="Headline"><p>Supporting text</p><h5-button slot="actions" variant="text">Action</h5-button><h5-button slot="actions" variant="text">Action</h5-button></h5-dialog>' }],
+    sample: () => '<h5-dialog headline="Discard draft?"><p>Your changes are lost.</p><h5-button slot="actions" variant="text">Cancel</h5-button><h5-button slot="actions" variant="text">Discard</h5-button></h5-dialog>',
+    controls: `<h5-button id="show-dialog">Open dialog</h5-button>
+  ${toggle('h5-checkbox', 'alert', 'Alert')}`,
+    accessibility: '<p>Announced with its headline, with <code>alert</code> also with its content. The focus stays inside and returns when it closes.</p>',
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -242,6 +279,9 @@ const compacts: Page[] = [
   compact('snackbar', snackbarCompact),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
+  compact('radio-group', radioCompact, { zoom: 2 }),
+  compact('menu', menuCompact),
+  compact('dialog', dialogCompact),
 ];
 const pages: Record<Look, Page[]> = { material, compact: compacts };
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
@@ -368,6 +408,11 @@ async function theme(look: Look, { intro, fields, samples, scheme, extra = [] }:
   const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
   return frame({
     look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: ['../theme-page.ts'],
+    data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
+  <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
+  <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
+  <h5-button slot="actions" variant="text" value="delete">Delete</h5-button>
+</h5-dialog>`,
     intro: `${intro}\n<p>Saved themes can be selected on every page of the ${NAMES[look]} design.</p>`,
     sections: [
       {
@@ -392,7 +437,8 @@ ${fields}
       {
         id: 'css', title: 'CSS export',
         html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
-<div class="controls"><h5-button variant="outlined" id="copy">Copy CSS</h5-button> <h5-button variant="outlined" id="download">Download ${look}.css</h5-button></div>
+<div class="controls"><h5-menu id="export-menu"><h5-button slot="trigger" variant="outlined">Export</h5-button>
+  <option value="copy">Copy CSS</option><option value="download">Download ${look}.css</option></h5-menu></div>
 <pre id="export" tabindex="0">${esc(css)}</pre>`,
       },
     ],

@@ -1,5 +1,5 @@
 /** Binding of the button: properties, events, form and semantics. A renderer adds the look. */
-import { LitElement, html, type PropertyDeclarations } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { ButtonBehavior, type ButtonType } from './behavior';
 
 export abstract class ButtonElement extends LitElement {
@@ -10,11 +10,16 @@ export abstract class ButtonElement extends LitElement {
     disabled: { type: Boolean, reflect: true },
     type: {},
     hasIcon: { state: true },
+    popup: { attribute: 'aria-haspopup' },
+    expanded: { attribute: 'aria-expanded' },
   };
   declare variant: string;
   declare disabled: boolean;
   declare type: ButtonType;
   declare hasIcon: boolean;
+  /** Set by a menu that the button opens. Passed on, because the focus is on the button inside. */
+  declare popup: string | null;
+  declare expanded: string | null;
   private internals = this.attachInternals();
 
   private behavior = new ButtonBehavior((reaction) => {
@@ -36,7 +41,8 @@ export abstract class ButtonElement extends LitElement {
 
   render() {
     return html`
-      <button part="button" type="button" ?disabled=${this.disabled}>
+      <button part="button" type="button" ?disabled=${this.disabled}
+        aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing}>
         <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
         <span part="label"><slot></slot></span>
       </button>`;

@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[]", "open": "boolean", "active": "number", "disabled": "boolean" },
+  "actions": { "open": "open the menu: show(), or a click on the trigger", "close": "close it without choosing: close()", "move": "move the active item", "search": "go to the item that starts with the typed characters", "choose": "choose an item and close the menu" },
+  "reactions": { "action": "event when an item was chosen, with its value in detail.value" },
+  "keyboard": { "Enter, Space": "on the trigger: open; in the menu: choose the active item", "Arrow down, Arrow up": "on the trigger: open at the first or last item; in the menu: next or previous item", "Home, End": "first or last item", "Characters": "go to the item that starts with them", "Escape": "close, the focus returns to the trigger", "Tab": "close and move on from the trigger" },
+  "rules": ["Disabled items are skipped", "The menu keeps no value, the same item can be chosen again", "When the action is reported, the menu is closed and the focus is on the trigger", "It closes when the focus leaves it", "A disabled menu, or one without a selectable item, does not open"]
+}
