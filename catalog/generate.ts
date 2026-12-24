@@ -1,4 +1,5 @@
 /** Generates the catalog pages. Structure modeled after https://material-web.dev */
+import { rm } from 'node:fs/promises';
 import buttonDesign from '../components/button/spec/design.json';
 import buttonCompact from '../components/button/spec/design.compact.json';
 import buttonBehavior from '../components/button/spec/behavior.json';
@@ -26,7 +27,8 @@ import colorBehavior from '../components/color-field/spec/behavior.json';
 import snackbarDesign from '../components/snackbar/spec/design.json';
 import snackbarCompact from '../components/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/snackbar/spec/behavior.json';
-import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
+import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './themes/material';
+import { NEUTRALS } from './themes/compact';
 
 interface Behavior {
   state: Record<string, string>;
@@ -42,6 +44,7 @@ interface Design {
   states: Record<string, string>;
 }
 type Look = 'material' | 'compact';
+const NAMES = { material: 'Material', compact: 'Compact' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-' };
 
 interface Section { id: string; title: string; html: string }
@@ -51,8 +54,8 @@ interface Page {
   component: string;
   title: string;
   tag: string;
-  /** Which design the page shows. Default: material. */
-  look?: Look;
+  /** Which design the page shows. */
+  look: Look;
   design: Design;
   behavior: Behavior;
   /** Sample of a variant for the "Types" section. Empty: not shown there. */
@@ -97,9 +100,9 @@ const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true">
 const F = ['filled', 'outlined'];
 const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
 
-const material: Page[] = [
+const material: Page[] = ([
   {
-    file: 'index.html', component: 'button', title: 'Button', tag: 'h5-button',
+    file: 'button.html', component: 'button', title: 'Button', tag: 'h5-button',
     design: buttonDesign, behavior: buttonBehavior,
     sample: (v) => `<h5-button variant="${v}">Save</h5-button>`,
     anatomy: [iconButton('m')], measured: Object.keys(buttonDesign.sizes).map(iconButton),
@@ -205,40 +208,31 @@ const material: Page[] = [
     controls: '',
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
-];
+] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
 
-/** Page of the compact design. Behavior and markup are those of the Material page, only the tag differs. */
+/** Page of the compact design. Behavior and markup are those of the Material page, frame() turns the tags into compact ones. */
 function compact(component: string, design: Design, patch: Partial<Page> = {}): Page {
   const base = material.find((p) => p.component === component)!;
-  const tag = base.tag.replace('h5-', 'h5-compact-');
-  const swap = (html: string) => html.replaceAll(base.tag, tag);
-  const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled').map((d) => ({ ...d, html: swap(d.html) }));
-  const page: Page = {
-    ...base, look: 'compact', file: `compact-${component}.html`, title: `Compact ${base.title.toLowerCase()}`, tag, design,
-    sample: (v) => swap(base.sample(v)), anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
+  const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled');
+  return {
+    ...base, look: 'compact', file: `compact-${component}.html`, tag: base.tag.replace('h5-', 'h5-compact-'), design,
+    anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
     controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
     accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
     ...patch,
   };
-  const samples = [base, page].map((p) => `<figure>${p.sample(Object.keys(p.design.variants).at(['checkbox', 'switch'].includes(p.component) ? 1 : 0)!)}<figcaption>${code(`<${p.tag}>`)}</figcaption></figure>`);
-  page.extra = [...(base.extra ?? []).map((s) => ({ ...s, html: swap(s.html) })), {
-    id: 'compare', title: 'Same behavior, two designs',
-    html: `<p>Both elements share behavior, properties, events, form support and keyboard. Sizes, colors and drawing are separate.
-See also <a href="${base.file}">${base.title}</a>.</p>\n<div class="types">${samples.join('\n')}</div>`,
-  }];
-  return page;
 }
 
 const compacts: Page[] = [
   compact('button', buttonCompact, {
-    anatomy: [{ variant: 'outlined', html: `<h5-compact-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-compact-button>` }], measured: undefined, zoom: 2,
+    anatomy: [{ variant: 'outlined', html: `<h5-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` }], measured: undefined, zoom: 2,
     controls: `${variants(Object.keys(buttonCompact.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
   }),
   compact('icon-button', iconCompact, {
-    sample: () => `<h5-compact-icon-button aria-label="Close">${CLOSE}</h5-compact-icon-button>`,
-    anatomy: [{ variant: 'standard', html: `<h5-compact-icon-button aria-label="Close">${CLOSE}</h5-compact-icon-button>` }], zoom: 3, controls: '',
+    sample: () => `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>`,
+    anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3, controls: '',
     accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
@@ -249,7 +243,8 @@ const compacts: Page[] = [
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
 ];
-const pages = [...material, ...compacts];
+const pages: Record<Look, Page[]> = { material, compact: compacts };
+const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
 async function describe({ component, look, tag }: Page): Promise<{ intro: string; sections: Section[] }> {
@@ -283,7 +278,7 @@ const drawings = (list: Drawing[], zoom = 1) => `<div class="drawings">${list.ma
     list.length > 1 ? `<figcaption>${d.variant}</figcaption>` : ''}</figure>`).join('\n')}</div>`;
 
 async function component(page: Page): Promise<string> {
-  const { behavior, design, look = 'material' } = page;
+  const { behavior, design, look } = page;
   const names = Object.keys(design.variants).filter(page.sample);
   const { intro, sections: usage } = await describe(page);
   const sections: Section[] = [
@@ -310,8 +305,7 @@ async function component(page: Page): Promise<string> {
     {
       id: 'color', title: 'Color',
       html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}.
-${look === 'material' ? 'Choose a theme in the app bar or <a href="theme.html">configure your own</a>.'
-          : 'They follow light and dark, but not the Material theme in the app bar.'}</p>` +
+Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
           ...colorRows(look, 'All variants', design.colors ?? {}),
@@ -344,7 +338,8 @@ ${look === 'material' ? 'Choose a theme in the app bar or <a href="theme.html">c
   ];
 
   return frame({
-    file: page.file, title: page.title, sections,
+    look, file: page.file, other: pages[look === 'material' ? 'compact' : 'material'].find((p) => p.component === page.component)!.file,
+    title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
@@ -362,37 +357,69 @@ function textRole(role: string): string {
   return ROLES.includes(`on-${role}`) ? `on-${role}` : '';
 }
 
-async function theme(): Promise<string> {
-  const css = await Bun.file(new URL('../theme/material.css', import.meta.url)).text();
-  const variable = (role: string) => (role ? `var(--md-sys-color-${role})` : '#fff');
-  const label = (key: string) => key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
-  const cell = (role: string, size = '') => `<button type="button" class="cell ${size}" data-name="${label(role)}"
-  style="background:${variable(role)};color:${variable(textRole(role))}"><span>${label(role)}</span><code></code></button>`;
+const label = (key: string) => key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
+/** Field of a color scheme. text: role of the text on it. */
+const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-name="${label(role)}"
+  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><code></code></button>`;
+
+interface ThemePage { intro: string; fields: string; samples: string; scheme: string; extra?: Section[] }
+/** What the theme pages of all designs have in common. */
+async function theme(look: Look, { intro, fields, samples, scheme, extra = [] }: ThemePage): Promise<string> {
+  const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
+  return frame({
+    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: ['../theme-page.ts'],
+    intro: `${intro}\n<p>Saved themes can be selected on every page of the ${NAMES[look]} design.</p>`,
+    sections: [
+      {
+        id: 'configure', title: 'Configure',
+        html: `<form id="config">
+${fields}
+  <h5-text-field id="name" label="Theme name" required maxlength="40"></h5-text-field>
+  <div class="controls">
+    <h5-button type="submit" variant="filled">Save theme</h5-button>
+    <h5-button variant="outlined" id="discard">Discard changes</h5-button>
+    <h5-button variant="text" id="delete" hidden>Delete theme</h5-button>
+  </div>
+  <p id="status" role="status"></p>
+</form>`,
+      },
+      { id: 'preview', title: 'Preview', html: `<div class="controls">${samples}</div>` },
+      {
+        id: 'roles', title: 'Color scheme',
+        html: `<p>Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
+      },
+      ...extra,
+      {
+        id: 'css', title: 'CSS export',
+        html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
+<div class="controls"><h5-button variant="outlined" id="copy">Copy CSS</h5-button> <h5-button variant="outlined" id="download">Download ${look}.css</h5-button></div>
+<pre id="export" tabindex="0">${esc(css)}</pre>`,
+      },
+    ],
+  });
+}
+const samples = (look: Look) => pages[look].flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
+
+function materialTheme(): ThemePage {
+  const cell = (role: string, size = '') => colorCell('material', role, textRole(role), size);
   const row = (...roles: string[]) => `<div class="row">${roles.map((r) => cell(r, 'tall')).join('')}</div>`;
   const accent = (n: string) => `<div class="stack">${cell(n, 'tall')}${cell(`on-${n}`)}<i></i>${cell(`${n}-container`, 'tall')}${cell(`on-${n}-container`)}</div>`;
   /** Arrangement as in the Material Theme Builder. */
-  const scheme = `<div class="scheme"><h3 id="scheme-title">Scheme</h3>
-<div class="accents">${['primary', 'secondary', 'tertiary'].map(accent).join('\n')}</div>
+  const scheme = `<div class="accents">${['primary', 'secondary', 'tertiary'].map(accent).join('\n')}</div>
 ${accent('error')}
 <div class="stack">${row('surface-dim', 'surface', 'surface-bright')}<i></i>
 ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest')}<i></i>
 <div class="row">${['on-surface', 'on-surface-variant', 'outline', 'outline-variant'].map((r) => cell(r)).join('')}</div></div>
 <div class="stack">${cell('inverse-surface', 'tall')}${cell('inverse-on-surface')}<i></i>${cell('inverse-primary')}<i></i>
-<div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>
-</div>`;
+<div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>`;
   const palettes = PALETTES.map((name) => `<h3>${label(name)}</h3>
 <div class="palette" data-palette="${name}">${TONES.map((tone) =>
     `<button type="button" class="cell" data-name="${label(name)} ${tone}" style="color:${tone >= 60 ? '#000' : '#fff'}">${tone}</button>`).join('')}</div>`).join('\n');
-  return frame({
-    file: 'theme.html', title: 'Theme', scripts: ['../theme-page.ts'],
+  return {
+    scheme, samples: samples('material'),
     intro: `<p>All color roles for light and dark are computed from one source color, following the
-<a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.
-Saved themes can be selected on every page.</p>`,
-    sections: [
-      {
-        id: 'configure', title: 'Configure',
-        html: `<form id="config">
-  <div class="fields">
+<a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
+    fields: `  <div class="fields">
     <h5-color-field id="source" label="Source color"></h5-color-field>
     ${select('style', 'Style', Object.entries(STYLES).map(([value, [label]]) => [value, label] as const))}
     ${select('contrast', 'Contrast', CONTRASTS.map(([label, level]) => [String(level), label] as const))}
@@ -400,51 +427,63 @@ Saved themes can be selected on every page.</p>`,
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
       <h5-color-field id="own-${key}-color" label="${label(key)} color" disabled></h5-color-field></div>`).join('\n')}
-  </div></fieldset>
-  <h5-text-field id="name" variant="filled" label="Theme name" required maxlength="40"></h5-text-field>
-  <div class="controls">
-    <h5-button type="submit">Save theme</h5-button>
-    <h5-button variant="outlined" id="discard">Discard changes</h5-button>
-    <h5-button variant="text" id="delete" hidden>Delete theme</h5-button>
-  </div>
-  <p id="status" role="status"></p>
-</form>`,
-      },
-      {
-        id: 'preview', title: 'Preview',
-        html: `<div class="controls">${material.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n')}</div>`,
-      },
-      {
-        id: 'roles', title: 'Color scheme',
-        html: `<p>Select a color to copy its hex value.</p>\n${scheme}`,
-      },
-      { id: 'palettes', title: 'Tonal palettes', html: palettes },
-      {
-        id: 'css', title: 'CSS export',
-        html: `<p>To make a theme available to everyone, replace ${code('theme/material.css')} with this file.</p>
-<div class="controls"><h5-button variant="tonal" id="copy">Copy CSS</h5-button> <h5-button variant="outlined" id="download">Download material.css</h5-button></div>
-<pre id="export" tabindex="0">${esc(css)}</pre>`,
-      },
-    ],
-  });
+  </div></fieldset>`,
+    extra: [{ id: 'palettes', title: 'Tonal palettes', html: palettes }],
+  };
+}
+
+/** Compact has no primary, secondary and tertiary colors: one accent, the rest is gray. */
+function compactTheme(): ThemePage {
+  const row = (title: string, ...roles: [role: string, text: string][]) =>
+    `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('compact', role, text, 'tall')).join('')}</div></div>`;
+  return {
+    samples: samples('compact'),
+    intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
+The lightness of every role is fixed, so contrasts stay the same in every theme. The accent color is adjusted to it.</p>`,
+    fields: `  <div class="fields">
+    <h5-color-field id="accent" label="Accent color"></h5-color-field>
+    ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}
+  </div>`,
+    scheme: [
+      row('Accent', ['accent', 'on-accent'], ['accent-strong', 'on-accent'], ['on-accent', 'accent-strong']),
+      row('Surfaces', ['surface', 'on-surface'], ['raised', 'on-surface'], ['fill', 'on-surface']),
+      row('Text', ['on-surface', 'surface'], ['on-surface-muted', 'surface'], ['error', 'surface']),
+      row('Lines and controls', ['outline', 'on-surface'], ['outline-strong', 'on-accent'], ['track', 'on-accent']),
+    ].join('\n'),
+  };
 }
 
 /** Applies the stored theme before the first paint, so that changing pages does not flash. See shell.ts.
  * Runs in the body: only then is the theme placed after the bundled stylesheet and overrides it. */
 const EARLY = `<script>try {
-  const s = JSON.parse(localStorage.getItem('h5-catalog') || '{}');
-  if (s.mode) document.documentElement.style.colorScheme = s.mode;
-  if (s.css) document.head.append(Object.assign(document.createElement('style'), { id: 'theme-css', textContent: s.css }));
+  const s = JSON.parse(localStorage.getItem('h5-catalog') || '{}'), root = document.documentElement;
+  if (s.mode) root.style.colorScheme = s.mode;
+  const css = ((s.themes || { material: s })[root.dataset.design] || {}).css;
+  if (css) document.head.append(Object.assign(document.createElement('style'), { id: 'theme-css', textContent: css }));
 } catch {}</script>`;
 
-interface Frame { data?: string; file: string; title: string; intro: string; sections: Section[]; scripts: string[] }
-function frame({ data = '', file, title, intro, sections, scripts }: Frame): string {
+/** Start page: the first component in the design that was selected last. */
+const START = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>h5 catalog</title>
+<script>
+  let design;
+  try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
+  location.replace(design === 'compact' ? '${compacts[0]!.file}' : '${material[0]!.file}');
+</script></head><body><a href="${material[0]!.file}">HiveVM Facet</a></body></html>`;
+
+interface Frame {
+  look: Look; data?: string; file: string;
+  /** The same page in the other design. */
+  other: string;
+  title: string; intro: string; sections: Section[]; scripts: string[];
+}
+function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
   const link = (p: { file: string; title: string }) =>
     `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
-  return `<!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+  const html = `<!doctype html>
+<html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>h5 catalog: ${title}</title>
+<title>h5 catalog: ${title} (${NAMES[look]})</title>
 <link rel="stylesheet" href="../../theme/material.css">
 <link rel="stylesheet" href="../../theme/compact.css">
 <link rel="stylesheet" href="../style.css">
@@ -453,7 +492,10 @@ ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
   <h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button>
-  <a class="brand" href="index.html">HiveVM Facet</a>
+  <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
+  <h5-segmented-button id="design-switch" label="Design" data-other="${other}">
+    ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
+  </h5-segmented-button>
   <h5-select id="theme" variant="outlined" label="Theme"></h5-select>
   <h5-segmented-button id="mode" label="Color mode">
     <option value="light">Light</option><option value="dark">Dark</option><option value="light dark">System</option>
@@ -461,12 +503,10 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
-    <h2>Material 3</h2>
-    <ul>${material.map(link).join('')}</ul>
-    <h2>Compact</h2>
-    <ul>${compacts.map((p) => link({ ...p, title: material.find((m) => m.component === p.component)!.title })).join('')}</ul>
+    <h2>Components</h2>
+    <ul>${pages[look].map(link).join('')}</ul>
     <h2>Theming</h2>
-    <ul>${link({ file: 'theme.html', title: 'Theme' })}</ul>
+    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
@@ -484,9 +524,18 @@ ${EARLY}
 ${data}
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
+  // Same markup for all designs. Tags shown as code are escaped and not affected.
+  return look === 'compact' ? html.replace(/(<\/?)h5-(?!compact-)/g, '$1h5-compact-') : html;
 }
 
-for (const page of pages) {
-  await Bun.write(new URL(`./.out/${page.file}`, import.meta.url), await component(page));
-}
-await Bun.write(new URL('./.out/theme.html', import.meta.url), await theme());
+const files: Record<string, string> = {
+  'index.html': START,
+  [THEME_FILES.material]: await theme('material', materialTheme()),
+  [THEME_FILES.compact]: await theme('compact', compactTheme()),
+};
+for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
+// Pages of earlier versions would end up in the demo build.
+await rm(new URL('./.out/', import.meta.url), { recursive: true, force: true });
+for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
+
+export const fileNames = Object.keys(files);

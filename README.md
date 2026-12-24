@@ -37,13 +37,18 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 - components/<name>/renderers/compact.ts, spec/design.compact.json: second design
 - components/shared: common parts of similar components
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
-- catalog/theme.ts: computes further themes from a source color, demo only
+- catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
 ## Themes
-Every catalog page lets you select a theme and switch between light, dark and system. The theme page
-configures your own: source color, style, contrast and optional own colors. Saved themes stay in the
-browser. To ship one, replace `theme/material.css` with the exported CSS.
+The switch in the app bar shows the whole catalog in the Material or the compact design: components, measurements, colors and themes.
+Every page also lets you select a theme and switch between light, dark and system.
+
+Themes belong to a design. The theme page configures your own:
+- Material: source color, style, contrast and optional own colors
+- Compact: accent color and tint of the grays
+
+Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
 
 ## References
 - [Material Design 3](https://m3.material.io): design system

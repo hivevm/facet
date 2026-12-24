@@ -1,14 +1,27 @@
-/** Frame of the catalog pages: navigation in narrow windows, theme and light/dark selection. */
+/** Frame of the catalog pages: navigation in narrow windows, selection of design, theme and light/dark. */
 import '../components/checkbox/renderers/material';
+import '../components/checkbox/renderers/compact';
 import '../components/switch/renderers/material';
+import '../components/switch/renderers/compact';
 import '../components/select/renderers/material';
+import '../components/select/renderers/compact';
 import '../components/icon-button/renderers/material';
+import '../components/icon-button/renderers/compact';
 import '../components/segmented-button/renderers/material';
-import type { H5SegmentedButton } from '../components/segmented-button/renderers/material';
+import '../components/segmented-button/renderers/compact';
 import '../components/snackbar/renderers/material';
-import type { H5Snackbar } from '../components/snackbar/renderers/material';
-import type { H5Select } from '../components/select/renderers/material';
-import { BASELINE, PRESETS, parseTheme, toCss, type ThemeConfig } from './theme';
+import '../components/snackbar/renderers/compact';
+import type { SegmentedButtonElement } from '../components/segmented-button/element';
+import type { SnackbarElement } from '../components/snackbar/element';
+import type { SelectElement } from '../components/select/element';
+import { BASELINE, type NamedTheme, type ThemeSystem } from './themes/common';
+import { compactThemes } from './themes/compact';
+import { materialThemes } from './themes/material';
+
+/** Design of this page. Every page exists once per design, the frame included. */
+export const design = document.documentElement.dataset.design as 'material' | 'compact';
+/** Themes belong to a design: they have their own roles, settings and presets. */
+export const themes: ThemeSystem<NamedTheme> = { material: materialThemes, compact: compactThemes }[design] as ThemeSystem<any>;
 
 const menu = document.querySelector<HTMLElement>('#menu')!;
 
@@ -25,43 +38,56 @@ document.addEventListener('keydown', (e) => {
 });
 
 /** Tells people what just happened. */
-export const notify = (message: string) => document.querySelector<H5Snackbar>('#snackbar')!.show(message);
+export const notify = (message: string) => document.querySelector<SnackbarElement>('#snackbar')!.show(message);
 
-/** Also read by the inline script in generate.ts, which applies mode and css before the first paint. */
+/** Also read by the inline scripts in generate.ts: EARLY applies mode and css before the first paint, the start page uses design. */
 const KEY = 'h5-catalog';
 const MODES = ['light dark', 'light', 'dark'];
-interface State { mode: string; selected: string; saved: ThemeConfig[] }
+interface State { mode: string; selected: string; saved: NamedTheme[] }
 
-function load(): State {
+/** Everything in the storage, including the themes of the other design. */
+function stored(): { mode?: string; design?: string; themes: Record<string, any> } {
   let data: any;
   // Storage may be blocked, for example for files opened locally.
   try { data = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
-  const saved = (Array.isArray(data?.saved) ? data.saved : []).map(parseTheme).filter(Boolean) as ThemeConfig[];
-  const known = [...PRESETS, ...saved].some((t) => t.name === data?.selected);
-  return { mode: MODES.includes(data?.mode) ? data.mode : MODES[0]!, selected: known ? data.selected : BASELINE, saved };
+  // Before themes were kept per design, there were only those of Material.
+  const { mode, design, themes, selected, saved, css } = data ?? {};
+  return { mode, design, themes: themes ?? { material: { selected, saved, css } } };
+}
+function store(patch: object) {
+  try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), ...patch })); } catch {}
+}
+
+function load(): State {
+  const { mode, themes: all } = stored();
+  const own = all[design];
+  const saved = (Array.isArray(own?.saved) ? own.saved : []).map(themes.parse).filter(Boolean) as NamedTheme[];
+  const known = [...themes.presets, ...saved].some((t) => t.name === own?.selected);
+  return { mode: MODES.includes(mode!) ? mode! : MODES[0]!, selected: known ? own.selected : BASELINE, saved };
 }
 
 let state = load();
-const picker = document.querySelector<H5Select>('#theme')!;
-const mode = document.querySelector<H5SegmentedButton>('#mode')!;
+const picker = document.querySelector<SelectElement>('#theme')!;
+const mode = document.querySelector<SegmentedButtonElement>('#mode')!;
+const designs = document.querySelector<SegmentedButtonElement>('#design-switch')!;
 const listeners: (() => void)[] = [];
 
 /** Undefined for the baseline, which has fixed values. */
-export const selectedTheme = (): ThemeConfig | undefined =>
-  [...PRESETS, ...state.saved].find((t) => t.name === state.selected);
+export const selectedTheme = (): NamedTheme | undefined =>
+  [...themes.presets, ...state.saved].find((t) => t.name === state.selected);
 export const isSaved = (name: string) => state.saved.some((t) => t.name === name);
 /** Called after every change of theme or mode, also from other tabs. */
 export const onThemeChange = (listener: () => void) => { listeners.push(listener); };
 
 /** Shows a theme without selecting it. Undefined shows the baseline. */
-export function show(theme: ThemeConfig | undefined): string {
+export function show(theme: NamedTheme | undefined): string {
   let style = document.querySelector<HTMLStyleElement>('#theme-css');
   if (!style) {
     style = document.createElement('style');
     style.id = 'theme-css';
   }
   document.head.append(style); // Last, so that it overrides the baseline.
-  const css = theme ? toCss(theme) : '';
+  const css = theme ? themes.toCss(theme) : '';
   style.textContent = css;
   return css;
 }
@@ -73,11 +99,12 @@ function render() {
     el.append(...themes.map((name) => new Option(name, name)));
     return el;
   };
-  picker.replaceChildren(group('Presets', [BASELINE, ...PRESETS.map((t) => t.name)]));
+  picker.replaceChildren(group('Presets', [BASELINE, ...themes.presets.map((t) => t.name)]));
   if (state.saved.length) picker.append(group('Saved', state.saved.map((t) => t.name)));
   picker.value = state.selected;
   document.documentElement.style.colorScheme = state.mode;
   mode.value = state.mode;
+  designs.value = design;
   const css = show(selectedTheme());
   listeners.forEach((listener) => listener());
   return css;
@@ -86,10 +113,11 @@ function render() {
 function change(patch: Partial<State>) {
   state = { ...state, ...patch };
   const css = render();
-  try { localStorage.setItem(KEY, JSON.stringify({ ...state, css })); } catch {}
+  const { mode, selected, saved } = state;
+  store({ mode, themes: { ...stored().themes, [design]: { selected, saved, css } } });
 }
 
-export function saveTheme(theme: ThemeConfig) {
+export function saveTheme(theme: NamedTheme) {
   const saved = state.saved.some((t) => t.name === theme.name)
     ? state.saved.map((t) => (t.name === theme.name ? theme : t))
     : [...state.saved, theme];
@@ -101,9 +129,23 @@ export function deleteTheme(name: string) {
 
 picker.addEventListener('change', () => change({ selected: picker.value }));
 mode.addEventListener('change', () => change({ mode: mode.value }));
-addEventListener('storage', (e) => {
-  if ((e as StorageEvent).key !== KEY) return;
+/** Section at the top of the content. Empty at the start of the page. */
+function currentSection(): string {
+  const top = document.querySelector('#content')!.getBoundingClientRect().top + 80;
+  const section = [...document.querySelectorAll('#content section')].filter((s) => s.getBoundingClientRect().top <= top).at(-1);
+  return section ? `#${section.id}` : '';
+}
+/** Opens the same page, at the same section, in the other design. */
+designs.addEventListener('change', () => {
+  store({ design: designs.value });
+  location.href = designs.dataset.other + currentSection();
+});
+
+function refresh() {
   state = load();
   render();
-});
+}
+addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) refresh(); });
+// Going back can show the page as it was left, with the other design selected.
+addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) refresh(); });
 render();

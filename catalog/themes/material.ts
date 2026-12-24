@@ -1,5 +1,6 @@
-/** Color themes: computes all Material 3 color roles from one source color. No DOM. */
+/** Themes of the Material design: computes all Material 3 color roles from one source color. No DOM. */
 import { DynamicScheme, Hct, TonalPalette, Variant, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
+import { isHex, isReservedBy, rootCss, type ThemeSystem } from './common';
 
 export const STYLES = {
   'tonal-spot': ['Tonal spot', Variant.TONAL_SPOT],
@@ -44,17 +45,11 @@ export const ROLES: string[] = [
   'shadow', 'scrim',
 ];
 
-/** Fixed values from theme/material.css, not computed. */
-export const BASELINE = 'Baseline';
-
 const preset = (name: string, source: string): ThemeConfig =>
   ({ name, source, style: 'tonal-spot', contrast: 0, overrides: {} });
 export const PRESETS: ThemeConfig[] = [
   preset('Teal', '#006a6a'), preset('Green', '#386a20'), preset('Blue', '#0b57d0'), preset('Orange', '#8b5000'),
 ];
-
-export const isReserved = (name: string) =>
-  [BASELINE, ...PRESETS.map((p) => p.name)].some((n) => n.toLowerCase() === name.toLowerCase());
 
 /** Surfaces stay calm even if a strong neutral color is chosen. */
 const MAX_NEUTRAL_CHROMA = 12;
@@ -112,23 +107,14 @@ export function palettes(config?: ThemeConfig): Record<Palette, string[]> {
 export function toCss(config: ThemeConfig): string {
   const { source, style, contrast } = config;
   const own = Object.entries(config.overrides).map(([k, v]) => `, ${k} ${v}`).join('');
-  const lines = Object.entries(colors(config)).map(([role, [light, dark]]) =>
-    `  --md-sys-color-${role}: ${light === dark ? light : `light-dark(${light}, ${dark})`};`);
-  return `/* Material 3 scheme: source ${source}, style ${style}, contrast ${contrast}${own} */
-:root {
-  color-scheme: light dark;
-${lines.join('\n')}
+  return rootCss(`Material 3 scheme: source ${source}, style ${style}, contrast ${contrast}${own}`, '--md-sys-color-', colors(config));
 }
-`;
-}
-
-const isHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 
 /** Checks data of unknown origin, such as browser storage. */
 export function parseTheme(data: unknown): ThemeConfig | undefined {
   if (typeof data !== 'object' || data === null) return undefined;
   const { name, source, style, contrast, overrides } = data as Record<string, unknown>;
-  if (typeof name !== 'string' || !name.trim() || isReserved(name.trim()) || !isHex(source)) return undefined;
+  if (typeof name !== 'string' || !name.trim() || isReservedBy(PRESETS, name.trim()) || !isHex(source)) return undefined;
   if (typeof style !== 'string' || !Object.hasOwn(STYLES, style)) return undefined;
   if (!CONTRASTS.some(([, level]) => level === contrast)) return undefined;
   const own = (typeof overrides === 'object' && overrides !== null ? overrides : {}) as Record<string, unknown>;
@@ -137,3 +123,5 @@ export function parseTheme(data: unknown): ThemeConfig | undefined {
     overrides: Object.fromEntries(OVERRIDES.filter((k) => isHex(own[k])).map((k) => [k, own[k] as string])),
   };
 }
+
+export const materialThemes: ThemeSystem<ThemeConfig> = { file: 'material.css', presets: PRESETS, parse: parseTheme, toCss };

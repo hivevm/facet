@@ -1,43 +1,89 @@
-/** Theme page: configure, preview, save and export a theme. */
-import { deleteTheme, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show } from './shell';
-import { BASELINE, OVERRIDES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
-import '../components/button/renderers/material';
-import type { H5Checkbox } from '../components/checkbox/renderers/material';
-import type { H5ColorField } from '../components/color-field/renderers/material';
+/** Theme page: configure, preview, save and export a theme. The settings differ per design, see EDITORS. */
+import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show, themes } from './shell';
+import { BASELINE, isReservedBy, type NamedTheme } from './themes/common';
+import type { CompactTheme, Neutral } from './themes/compact';
+import { OVERRIDES, palettes, type Override, type Style, type ThemeConfig } from './themes/material';
+import type { CheckboxElement } from '../components/checkbox/element';
+import type { ColorFieldElement } from '../components/color-field/element';
 import '../components/color-field/renderers/material';
-import type { H5Select } from '../components/select/renderers/material';
-import type { H5TextField } from '../components/text-field/renderers/material';
+import '../components/color-field/renderers/compact';
+import type { SelectElement } from '../components/select/element';
+import type { TextFieldElement } from '../components/text-field/element';
 import '../components/text-field/renderers/material';
+import '../components/text-field/renderers/compact';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');
-const name = $<H5TextField>('#name');
-const source = $<H5ColorField>('#source');
-const style = $<H5Select>('#style');
-const contrast = $<H5Select>('#contrast');
+const name = $<TextFieldElement>('#name');
 const status = $<HTMLElement>('#status');
 const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
-const own = (key: Override) => ({
-  on: $<H5Checkbox>(`#own-${key}`),
-  color: $<H5ColorField>(`#own-${key}-color`),
-});
 /** The page is generated with the baseline file as its export. */
 const baselineCss = output.textContent!;
-const START: ThemeConfig = { name: BASELINE, source: '#6750a4', style: 'tonal-spot', contrast: 0, overrides: {} };
+
+/** Settings of a design. */
+interface Editor<T extends NamedTheme> {
+  /** Settings that come closest to the baseline. */
+  start: T;
+  read(name: string): T;
+  write(theme: T): void;
+  /** After every change of a setting. */
+  sync?(): void;
+  /** Shows what only this design has. Undefined: the baseline. */
+  draw?(theme: T | undefined): void;
+}
+
+function materialEditor(): Editor<ThemeConfig> {
+  const source = $<ColorFieldElement>('#source'), style = $<SelectElement>('#style'), contrast = $<SelectElement>('#contrast');
+  const own = (key: Override) => ({ on: $<CheckboxElement>(`#own-${key}`), color: $<ColorFieldElement>(`#own-${key}-color`) });
+  return {
+    start: { name: BASELINE, source: '#6750a4', style: 'tonal-spot', contrast: 0, overrides: {} },
+    read(name) {
+      const overrides: ThemeConfig['overrides'] = {};
+      for (const key of OVERRIDES) if (own(key).on.checked) overrides[key] = own(key).color.value;
+      return { name, source: source.value, style: style.value as Style, contrast: Number(contrast.value), overrides };
+    },
+    write(theme) {
+      source.value = theme.source;
+      style.value = theme.style;
+      contrast.value = String(theme.contrast);
+      for (const key of OVERRIDES) {
+        const { on, color } = own(key);
+        on.checked = key in theme.overrides;
+        color.disabled = !on.checked;
+        color.value = theme.overrides[key] ?? theme.source;
+      }
+    },
+    sync() { for (const key of OVERRIDES) own(key).color.disabled = !own(key).on.checked; },
+    draw(theme) {
+      for (const [palette, tones] of Object.entries(palettes(theme))) {
+        document.querySelectorAll<HTMLElement>(`[data-palette="${palette}"] .cell`).forEach((cell, i) => {
+          cell.style.background = tones[i]!;
+        });
+      }
+    },
+  };
+}
+
+function compactEditor(): Editor<CompactTheme> {
+  const accent = $<ColorFieldElement>('#accent'), neutral = $<SelectElement>('#neutral');
+  return {
+    start: { name: BASELINE, accent: '#2f7de1', neutral: 'warm' },
+    read: (name) => ({ name, accent: accent.value, neutral: neutral.value as Neutral }),
+    write(theme) {
+      accent.value = theme.accent;
+      neutral.value = theme.neutral;
+    },
+  };
+}
+
+const EDITORS = { material: materialEditor, compact: compactEditor };
+const editor = EDITORS[design]() as Editor<any>;
+const read = (): NamedTheme => editor.read(name.value.trim());
 
 /** Unsaved changes, and the selected theme they started from. */
 let draft = false;
 let shown: string | undefined;
-
-function read(): ThemeConfig {
-  const overrides: ThemeConfig['overrides'] = {};
-  for (const key of OVERRIDES) if (own(key).on.checked) overrides[key] = own(key).color.value;
-  return {
-    name: name.value.trim(), source: source.value, style: style.value as Style,
-    contrast: Number(contrast.value), overrides,
-  };
-}
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 /** Shows the scheme of the current mode, with the color values that are actually on screen. */
@@ -45,11 +91,7 @@ function swatches() {
   const mode = document.documentElement.style.colorScheme;
   const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   $('#scheme-title').textContent = dark ? 'Dark scheme' : 'Light scheme';
-  for (const [palette, tones] of Object.entries(palettes(draft ? read() : selectedTheme()))) {
-    document.querySelectorAll<HTMLElement>(`[data-palette="${palette}"] .cell`).forEach((cell, i) => {
-      cell.style.background = tones[i]!;
-    });
-  }
+  editor.draw?.(draft ? read() : selectedTheme());
   document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => {
     canvas.fillStyle = getComputedStyle(cell).backgroundColor;
     const value = String(canvas.fillStyle);
@@ -70,21 +112,13 @@ document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => cell.addEventL
 /** Selected theme into the form. Discards unsaved changes. */
 function reset() {
   const theme = selectedTheme();
-  const config = theme ?? START;
+  const config = theme ?? editor.start;
   draft = false;
   shown = JSON.stringify(theme);
   form.reset(); // Clears errors in the fields.
   name.value = isSaved(config.name) ? config.name : '';
   name.error = '';
-  source.value = config.source;
-  style.value = config.style;
-  contrast.value = String(config.contrast);
-  for (const key of OVERRIDES) {
-    const { on, color } = own(key);
-    on.checked = key in config.overrides;
-    color.disabled = !on.checked;
-    color.value = config.overrides[key] ?? config.source;
-  }
+  editor.write(config);
   remove.hidden = !isSaved(config.name);
   status.textContent = theme
     ? `Showing "${theme.name}".`
@@ -95,14 +129,14 @@ function reset() {
 
 /** Check that the text field does not know. */
 function check(): boolean {
-  name.error = isReserved(name.value.trim()) ? 'This name belongs to a preset' : '';
+  name.error = isReservedBy(themes.presets, name.value.trim()) ? 'This name belongs to a preset' : '';
   return !name.error;
 }
 
 form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
-  for (const key of OVERRIDES) own(key).color.disabled = !own(key).on.checked;
+  editor.sync?.();
   draft = true;
   output.textContent = show(read());
   status.textContent = 'Preview on this page only. Save the theme to use it on every page.';
@@ -129,7 +163,7 @@ $('#copy').addEventListener('click', async () => {
 $('#download').addEventListener('click', () => {
   const link = document.createElement('a');
   link.href = URL.createObjectURL(new Blob([output.textContent!], { type: 'text/css' }));
-  link.download = 'material.css';
+  link.download = themes.file;
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href));
 });

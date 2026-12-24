@@ -1,6 +1,8 @@
 import { expect, test } from 'bun:test';
 import { Contrast, Hct, argbFromHex } from '@material/material-color-utilities';
-import { CONTRASTS, PALETTES, PRESETS, ROLES, STYLES, TONES, colors, palettes, parseTheme, toCss, type Style } from '../catalog/theme';
+import { CONTRASTS, PALETTES, PRESETS, ROLES, STYLES, TONES, colors, palettes, parseTheme, toCss, type Style } from '../catalog/themes/material';
+
+import { COMPACT_PRESETS, COMPACT_ROLES, NEUTRALS, compactColors, compactThemes, type Neutral } from '../catalog/themes/compact';
 
 const baseline = await Bun.file('theme/material.css').text();
 const names = (css: string) => [...css.matchAll(/--md-sys-color-([a-z-]+):/g)].map((m) => m[1]!);
@@ -14,8 +16,9 @@ test('baseline and computed themes define the same roles', () => {
 
 const compact = await Bun.file('theme/compact.css').text();
 
+const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
+
 test('components use defined roles only', async () => {
-  const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
   for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
     const roles = path.endsWith('compact.json') ? compactRoles : ROLES;
     const design = await Bun.file(path).json();
@@ -25,16 +28,39 @@ test('components use defined roles only', async () => {
   }
 });
 
-test('compact: text and controls have enough contrast in light and dark', () => {
-  const values = (role: string) => {
-    const hex = [...compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.matchAll(/#[0-9a-f]{6}/g)].map((m) => tone(m[0]));
-    return [hex[0]!, hex.at(-1)!];
-  };
-  for (const [a, b, least] of [
+test('compact: baseline and computed themes define the same roles', () => {
+  expect(compactRoles).toEqual(COMPACT_ROLES);
+  const css = compactThemes.toCss(COMPACT_PRESETS[0]!);
+  expect([...css.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!)).toEqual(COMPACT_ROLES);
+});
+
+test('compact: text and controls have enough contrast in every theme, light and dark', () => {
+  const fixed = Object.fromEntries(COMPACT_ROLES.map((role) => {
+    const hex = [...compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);
+    return [role, [hex[0]!, hex.at(-1)!]];
+  }));
+  const accents = [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000'];
+  const computed = accents.flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })));
+  for (const theme of [fixed, ...computed]) for (const [a, b, least] of [
     ['on-surface', 'surface', 4.5], ['on-surface-muted', 'surface', 4.5], ['on-surface', 'fill', 4.5], ['on-surface', 'raised', 4.5],
     ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3], ['track', 'surface', 3], ['accent', 'surface', 3],
     ['outline-strong', 'surface', 3], ['error', 'surface', 4.5],
-  ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(values(a)[mode]!, values(b)[mode]!)).toBeGreaterThan(least);
+  ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!))).toBeGreaterThan(least);
+});
+
+test('compact: the baseline settings come close to the baseline file', () => {
+  const computed = compactColors({ name: '', accent: '#2f7de1', neutral: 'warm' });
+  for (const role of COMPACT_ROLES) {
+    const file = compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.match(/#[0-9a-f]{6}/g)!;
+    for (const [mode, hex] of [file[0]!, file.at(-1)!].entries()) expect(Math.abs(tone(computed[role]![mode]!) - tone(hex))).toBeLessThan(1);
+  }
+});
+
+test('compact: stored themes are checked', () => {
+  const theme = { name: 'Mine', accent: '#ff0000', neutral: 'cool' as const };
+  expect(compactThemes.parse(theme)).toEqual(theme);
+  for (const bad of [null, 'x', {}, { ...theme, name: 'baseline' }, { ...theme, name: 'Slate' }, { ...theme, accent: 'red' },
+    { ...theme, neutral: 'toString' }, teal]) expect(compactThemes.parse(bad)).toBeUndefined();
 });
 
 test('labels are readable in every style, contrast and mode', () => {
