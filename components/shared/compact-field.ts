@@ -4,12 +4,12 @@ import { color, font } from './compact';
 
 interface FieldSize {
   height: number; padding: number; radius: number; outline: number; outlineFocus: number; fontSize: number; lineHeight: number;
-  labelSize: number; labelLineHeight: number; labelGap: number; supportSize: number; supportLineHeight: number; supportGap: number; icon: number;
+  labelSize: number; labelLineHeight: number; labelGap: number; supportSize: number; supportLineHeight: number; supportGap: number;
 }
 interface FieldColors { input: string; label: string; supporting: string; container: string; outline: string; hover: string; focus: string; error: string }
 
 /**
- * Compact frame of text field and select: label above the container, supporting text below. Same markup as the Material frame,
+ * Compact frame of text field, select and color field: label above the container, supporting text below. Same markup as the Material frame,
  * see field.ts. The label is part of the field, so it is placed outside of it here.
  */
 export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`

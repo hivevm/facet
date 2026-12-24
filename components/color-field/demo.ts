@@ -1,6 +1,8 @@
-import { H5ColorField } from './renderers/material';
-import { checked, demo } from '../../catalog/demo';
+import './renderers/material';
+import './renderers/compact';
+import type { ColorFieldElement } from './element';
+import { checked, create, demo } from '../../catalog/demo';
 
-const field = new H5ColorField();
+const field = create<ColorFieldElement>();
 Object.assign(field, { label: 'Color', value: '#6750a4', supporting: 'Hex value, or use the color button' });
 demo(field, () => { field.error = checked('error') ? 'This color is already in use' : ''; });

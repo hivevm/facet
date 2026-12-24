@@ -21,8 +21,10 @@ import segmentedDesign from '../components/segmented-button/spec/design.json';
 import segmentedCompact from '../components/segmented-button/spec/design.compact.json';
 import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
 import colorDesign from '../components/color-field/spec/design.json';
+import colorCompact from '../components/color-field/spec/design.compact.json';
 import colorBehavior from '../components/color-field/spec/behavior.json';
 import snackbarDesign from '../components/snackbar/spec/design.json';
+import snackbarCompact from '../components/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/snackbar/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
 
@@ -212,9 +214,10 @@ function compact(component: string, design: Design, patch: Partial<Page> = {}): 
   const base = material.find((p) => p.component === component)!;
   const tag = base.tag.replace('h5-', 'h5-compact-');
   const swap = (html: string) => html.replaceAll(base.tag, tag);
+  const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled').map((d) => ({ ...d, html: swap(d.html) }));
   const page: Page = {
     ...base, look: 'compact', file: `compact-${component}.html`, title: `Compact ${base.title.toLowerCase()}`, tag, design,
-    sample: (v) => swap(base.sample(v)), anatomy: base.anatomy.filter((d) => d.variant !== 'filled').map((d) => ({ ...d, html: swap(d.html) })), measured: undefined,
+    sample: (v) => swap(base.sample(v)), anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
     controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
     accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
     ...patch,
@@ -230,7 +233,7 @@ See also <a href="${base.file}">${base.title}</a>.</p>\n<div class="types">${sam
 
 const compacts: Page[] = [
   compact('button', buttonCompact, {
-    anatomy: [{ variant: 'outlined', html: `<h5-compact-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-compact-button>` }], zoom: 2,
+    anatomy: [{ variant: 'outlined', html: `<h5-compact-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-compact-button>` }], measured: undefined, zoom: 2,
     controls: `${variants(Object.keys(buttonCompact.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
   }),
   compact('icon-button', iconCompact, {
@@ -241,6 +244,8 @@ const compacts: Page[] = [
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
   compact('text-field', fieldCompact),
   compact('select', selectCompact),
+  compact('color-field', colorCompact),
+  compact('snackbar', snackbarCompact),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
 ];

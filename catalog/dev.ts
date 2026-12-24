@@ -15,6 +15,8 @@ const compactIconButton = (await import('./.out/compact-icon-button.html')).defa
 const compactSegmentedButton = (await import('./.out/compact-segmented-button.html')).default;
 const compactTextField = (await import('./.out/compact-text-field.html')).default;
 const compactSelect = (await import('./.out/compact-select.html')).default;
+const compactColorField = (await import('./.out/compact-color-field.html')).default;
+const compactSnackbar = (await import('./.out/compact-snackbar.html')).default;
 const compactCheckbox = (await import('./.out/compact-checkbox.html')).default;
 const compactSwitch = (await import('./.out/compact-switch.html')).default;
 const theme = (await import('./.out/theme.html')).default;
@@ -30,6 +32,7 @@ const server = Bun.serve({
     '/compact-button.html': compactButton, '/compact-icon-button.html': compactIconButton,
     '/compact-segmented-button.html': compactSegmentedButton, '/compact-switch.html': compactSwitch,
     '/compact-text-field.html': compactTextField, '/compact-select.html': compactSelect, '/compact-checkbox.html': compactCheckbox,
+    '/compact-color-field.html': compactColorField, '/compact-snackbar.html': compactSnackbar,
   },
 });
 console.log(`Catalog: ${server.url}`);

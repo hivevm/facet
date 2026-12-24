@@ -1,0 +1,27 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 12, "fontSize": 14, "lineHeight": 20, "radius": 8, "gap": 8, "minWidth": 240, "maxWidth": 480, "margin": 16, "paddingClose": 6 } },
+  "variants": {
+    "message": { "container": "surface", "outline": "outline", "text": "on-surface" },
+    "action":  { "container": "surface", "outline": "outline", "text": "on-surface", "action": "on-surface", "icon": "on-surface-muted" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Supporting text", "part": "message", "side": "top" },
+    { "name": "Action (optional)", "part": "action", "side": "bottom" },
+    { "name": "Close button (with an action)", "part": "close", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "message.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "message.right", "to": "container.right", "side": "top", "zone": true, "variants": ["message"] },
+    { "name": "Gap to action", "size": "gap", "from": "message.right", "to": "action.left", "side": "top", "zone": true },
+    { "name": "Gap to close button", "size": "gap", "from": "action.right", "to": "close.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "paddingClose", "from": "close.right", "to": "container.right", "side": "top", "zone": true, "variants": ["action"] },
+    { "name": "Line height", "size": "lineHeight", "from": "message.content.top", "to": "message.content.bottom", "side": "right" },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" },
+    { "name": "Font size", "size": "fontSize", "part": "message", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Appears at the bottom of the window. The states of its buttons are those of the compact button and icon button"
+  }
+}
