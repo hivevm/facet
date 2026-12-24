@@ -1,0 +1,26 @@
+{
+  "sizes": { "default": { "height": 48, "padding": 16, "fontSize": 14, "lineHeight": 20, "radius": 4, "gap": 8, "minWidth": 344, "maxWidth": 672, "margin": 16, "paddingClose": 4 } },
+  "variants": {
+    "message": { "container": "inverse-surface", "text": "inverse-on-surface" },
+    "action":  { "container": "inverse-surface", "text": "inverse-on-surface", "action": "inverse-primary", "icon": "inverse-on-surface" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Supporting text", "part": "message", "side": "top" },
+    { "name": "Action (optional)", "part": "action", "side": "bottom" },
+    { "name": "Close button (with an action)", "part": "close", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "message.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "message.right", "to": "container.right", "side": "top", "zone": true, "variants": ["message"] },
+    { "name": "Gap to action", "size": "gap", "from": "message.right", "to": "action.left", "side": "top", "zone": true },
+    { "name": "Gap to close button", "size": "gap", "from": "action.right", "to": "close.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "paddingClose", "from": "close.right", "to": "container.right", "side": "top", "zone": true, "variants": ["action"] },
+    { "name": "Line height", "size": "lineHeight", "from": "message.content.top", "to": "message.content.bottom", "side": "right" },
+    { "name": "Font size", "size": "fontSize", "part": "message", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Appears at the bottom of the window. The states of its buttons are those of button and icon button"
+  }
+}

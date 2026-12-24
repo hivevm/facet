@@ -1,0 +1,7 @@
+{
+  "state": { "message": "string", "action": "string", "duration": "number (ms)", "open": "boolean" },
+  "actions": { "show": "show a message: show(message, { action, duration })", "close": "close it (close button, Escape)", "activate": "choose the action", "hold": "keep it open while the pointer or the focus is on it" },
+  "reactions": { "action": "event when the action was chosen, before closed", "closed": "event after every closing" },
+  "keyboard": { "Tab": "action, close button", "Enter, Space": "activate the focused button", "Escape": "close, when the focus is in the snackbar" },
+  "rules": ["Only one message is visible, a new one replaces it", "Without an action it closes after 4 seconds, or after duration", "With an action it has a close button and stays until someone closes it or chooses the action", "Showing it does not move the focus", "When it closes, a focus inside returns to where it came from"]
+}

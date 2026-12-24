@@ -5,6 +5,8 @@ import '../components/select/renderers/material';
 import '../components/icon-button/renderers/material';
 import '../components/segmented-button/renderers/material';
 import type { H5SegmentedButton } from '../components/segmented-button/renderers/material';
+import '../components/snackbar/renderers/material';
+import type { H5Snackbar } from '../components/snackbar/renderers/material';
 import type { H5Select } from '../components/select/renderers/material';
 import { BASELINE, PRESETS, parseTheme, toCss, type ThemeConfig } from './theme';
 
@@ -21,6 +23,9 @@ document.addEventListener('keydown', (e) => {
   openMenu(false);
   menu.focus();
 });
+
+/** Tells people what just happened. */
+export const notify = (message: string) => document.querySelector<H5Snackbar>('#snackbar')!.show(message);
 
 /** Also read by the inline script in generate.ts, which applies mode and css before the first paint. */
 const KEY = 'h5-catalog';

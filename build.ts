@@ -8,7 +8,7 @@ if (process.argv[2] === 'demo') {
   await $`bun catalog/generate.ts`;
   for (const page of scan('catalog/.out/*.html')) await $`bun build ./${page} --compile --target=browser --outdir=catalog/dist`;
 } else {
-  for (const renderer of scan('components/*/renderers/material.ts')) {
-    await $`bun build ${renderer} --outdir=dist/${renderer.split('/')[1]!} --external lit`;
-  }
+  await $`rm -rf dist`;
+  // One build for all: parts used by several components become shared files, so that each is registered only once.
+  await $`bun build ${scan('components/*/renderers/material.ts')} --outdir=dist --root=components --splitting --external lit`;
 }

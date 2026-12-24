@@ -4,7 +4,7 @@ import behaviorSchema from '../spec-schema/behavior.schema.json';
 import designSchema from '../spec-schema/design.schema.json';
 
 const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });
-for (const component of ['button', 'icon-button', 'segmented-button', 'text-field', 'select', 'color-field', 'checkbox', 'switch']) {
+for (const component of ['button', 'icon-button', 'segmented-button', 'text-field', 'select', 'color-field', 'snackbar', 'checkbox', 'switch']) {
   for (const [name, schema] of [['behavior', behaviorSchema], ['design', designSchema]] as const) {
     test(`${component}/${name}.json matches the schema`, async () => {
       const data = await Bun.file(`components/${component}/spec/${name}.json`).json();

@@ -1,5 +1,5 @@
 /** Theme page: configure, preview, save and export a theme. */
-import { deleteTheme, isSaved, onThemeChange, saveTheme, selectedTheme, show } from './shell';
+import { deleteTheme, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show } from './shell';
 import { BASELINE, OVERRIDES, isReserved, palettes, type Override, type Style, type ThemeConfig } from './theme';
 import '../components/button/renderers/material';
 import type { H5Checkbox } from '../components/checkbox/renderers/material';
@@ -64,7 +64,7 @@ async function copy(text: string): Promise<boolean> {
 }
 document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => cell.addEventListener('click', async () => {
   const { name, value } = cell.dataset;
-  $('#copied').textContent = `${name}: ${value}${await copy(value!) ? ' copied' : ''}`;
+  notify(await copy(value!) ? `${name} copied: ${value}` : `Could not copy ${name}: ${value}`);
 }));
 
 /** Selected theme into the form. Discards unsaved changes. */
@@ -123,7 +123,7 @@ remove.addEventListener('click', () => {
 });
 
 $('#copy').addEventListener('click', async () => {
-  if (await copy(output.textContent!)) status.textContent = 'CSS copied.';
+  if (await copy(output.textContent!)) notify('CSS copied');
   else getSelection()!.selectAllChildren(output);
 });
 $('#download').addEventListener('click', () => {

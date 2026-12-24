@@ -15,6 +15,8 @@ import segmentedDesign from '../components/segmented-button/spec/design.json';
 import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
 import colorDesign from '../components/color-field/spec/design.json';
 import colorBehavior from '../components/color-field/spec/behavior.json';
+import snackbarDesign from '../components/snackbar/spec/design.json';
+import snackbarBehavior from '../components/snackbar/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './theme';
 
 interface Behavior {
@@ -158,6 +160,16 @@ const pages: Page[] = [
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The sliders open as a dialog and take the focus. Each one announces its name and value.</p>',
+  },
+  {
+    file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
+    design: snackbarDesign, behavior: snackbarBehavior, wide: true,
+    sample: (v) => (v === 'action' ? '<h5-snackbar message="Theme deleted" action="Undo"></h5-snackbar>' : '<h5-snackbar message="Color copied"></h5-snackbar>'),
+    anatomy: [{ variant: 'action', html: '<h5-snackbar message="Supporting text" action="Action"></h5-snackbar>' }],
+    measured: [{ variant: 'message', html: '<h5-snackbar message="Supporting text"></h5-snackbar>' }, { variant: 'action', html: '<h5-snackbar message="Supporting text" action="Action"></h5-snackbar>' }],
+    controls: `<h5-button id="show-snackbar">Show snackbar</h5-button>
+  ${toggle('h5-checkbox', 'action', 'With action')}`,
+    accessibility: '<p>The message is announced without moving the focus. People who use the keyboard reach the buttons at the position of the element in the page.</p>',
   },
   {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
@@ -342,7 +354,7 @@ ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(k
       },
       {
         id: 'roles', title: 'Color scheme',
-        html: `<p id="copied" role="status">Select a color to copy its hex value.</p>\n${scheme}`,
+        html: `<p>Select a color to copy its hex value.</p>\n${scheme}`,
       },
       { id: 'palettes', title: 'Tonal palettes', html: palettes },
       {
@@ -403,6 +415,7 @@ ${EARLY}
     <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
   </nav>
 </div>
+<h5-snackbar id="snackbar"></h5-snackbar>
 ${data}
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
