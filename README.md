@@ -19,7 +19,8 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 
 1. Unpack the zip and open the folder in VS Code
 2. Choose "Reopen in Container"
-3. In the terminal: `bun run dev`, then open http://localhost:3001
+3. Press F5 to start the demo ("Demo" in "Run and Debug"); the browser opens by itself. Shift+F5 stops it.
+   Without VS Code: `bun run dev`, then open http://localhost:3001
 
 ## Commands
     bun run dev          # Catalog with demo (restart after changes to .md files)

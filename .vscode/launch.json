@@ -1,0 +1,14 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Demo",
+      "type": "node-terminal",
+      "request": "launch",
+      "command": "bun run dev",
+      "cwd": "${workspaceFolder}",
+      // Opens the browser as soon as the server is ready, also when VS Code forwards 3001 to another local port.
+      "serverReadyAction": { "pattern": "Catalog: (https?://\\S+)", "action": "openExternally" }
+    }
+  ]
+}
