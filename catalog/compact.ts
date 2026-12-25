@@ -9,6 +9,7 @@ import '../components/combobox/renderers/compact';
 import '../components/date-field/renderers/compact';
 import '../components/dialog/renderers/compact';
 import '../components/icon-button/renderers/compact';
+import '../components/list/renderers/compact';
 import '../components/menu/renderers/compact';
 import '../components/number-field/renderers/compact';
 import '../components/progress/renderers/compact';

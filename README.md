@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, time field, color field,
-checkbox, checkbox group, switch, radio group, slider, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
+checkbox, checkbox group, switch, radio group, slider, list, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -71,6 +71,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | slider | `value` (number) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
 | checkbox group | `value` (array) | `input`, then `change` |
+| list | `value`, `values` (array) | `input`, then `change` on selection |
 | chip | `selected` | `input`, then `change`; `remove` |
 | progress, badge | `value` | none |
 | menu | none | `action`, with `event.detail.value` |

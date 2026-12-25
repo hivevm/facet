@@ -72,6 +72,9 @@ import numberBehavior from '../components/number-field/spec/behavior.json';
 import checkboxGroupDesign from '../components/checkbox-group/spec/design.json';
 import checkboxGroupCompact from '../components/checkbox-group/spec/design.compact.json';
 import checkboxGroupBehavior from '../components/checkbox-group/spec/behavior.json';
+import listDesign from '../components/list/spec/design.json';
+import listCompact from '../components/list/spec/design.compact.json';
+import listBehavior from '../components/list/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -368,6 +371,18 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
   },
   {
+    file: 'list.html', component: 'list', title: 'List', tag: 'h5-list',
+    design: listDesign, behavior: listBehavior, wide: true,
+    anatomy: ['single', 'multiple'].map((v) => ({ variant: v, html: `<h5-list label="Label" ${v === 'multiple' ? 'multiple' : ''} supporting="Supporting text"><optgroup label="Subheader">
+  <option value="1" selected>Headline</option><option value="2" data-supporting="Supporting text">Headline</option></optgroup></h5-list>` })),
+    sample: (v) => `<h5-list aria-label="Plan, ${v}" ${v === 'multiple' ? 'multiple' : ''}>
+  <option value="free" selected>Free</option><option value="team" data-supporting="Up to 10 people">Team</option></h5-list>`,
+    controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${listDesign.minTouchTarget} px. The focus stays on the list, the active option is announced through it, with its second line.</p>`,
+  },
+  {
     file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
     design: tabsDesign, behavior: tabsBehavior, wide: true,
     anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
@@ -471,6 +486,7 @@ const compacts: Page[] = [
   compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
+  compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),
