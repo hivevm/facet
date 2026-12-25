@@ -4,11 +4,11 @@ import { TextFieldBehavior } from '../components/text-field/behavior';
 test('error only after commit', () => {
   const b = new TextFieldBehavior();
   b.configure({ required: true });
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
   b.commit();
-  expect(b.state.error).toBe('Required field');
+  expect(b.state.error).toEqual({ code: 'required' });
   b.input('Anna');
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
 });
 
 test('change only when the value changed, reset clears', () => {
@@ -22,7 +22,7 @@ test('change only when the value changed, reset clears', () => {
 test('maxLength and disabled', () => {
   const b = new TextFieldBehavior();
   b.configure({ maxLength: 2 }); b.input('abc'); b.commit();
-  expect(b.state.error).toBe('At most 2 characters');
+  expect(b.state.error).toEqual({ code: 'tooLong', max: 2 });
   b.configure({ disabled: true }); b.input('x');
   expect(b.state.value).toBe('abc');
 });
@@ -30,22 +30,22 @@ test('maxLength and disabled', () => {
 test('own error: shown immediately, before built-in errors, not when disabled', () => {
   const b = new TextFieldBehavior();
   b.configure({ required: true, customError: 'Taken' });
-  expect(b.state.error).toBe('Taken');
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Taken' });
   b.commit();
-  expect(b.state.error).toBe('Taken');
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Taken' });
   b.configure({ disabled: true });
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
   b.configure({ disabled: false, customError: '' });
-  expect(b.state.error).toBe('Required field');
+  expect(b.state.error).toEqual({ code: 'required' });
 });
 
 test('own error: stays on input and reset until it is cleared', () => {
   const b = new TextFieldBehavior();
   b.configure({ customError: 'Taken' });
   b.input('x'); b.reset();
-  expect(b.problem).toBe('Taken');
+  expect(b.problem).toEqual({ code: 'custom', message: 'Taken' });
   b.configure({ customError: '' });
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
 });
 
 test('clear: empties the field, change only on commit', () => {
@@ -55,7 +55,7 @@ test('clear: empties the field, change only on commit', () => {
   expect(b.canClear).toBe(true);
   b.clear();
   expect(b.state.value).toBe('');
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
   expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input']);
   b.commit();
   expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input', 'change']);

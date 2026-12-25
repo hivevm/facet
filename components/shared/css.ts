@@ -1,7 +1,6 @@
+/** Helpers for the styles of every design. Colors are per design: shared/material/css.ts, shared/compact/css.ts. */
 import { css, unsafeCSS } from 'lit';
 
-/** Color role of Material 3, see theme/material.css. */
-export const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
 export const px = (n: number) => unsafeCSS(`${n}px`);
 
 /** Places a popover below its field (anchor --field), or where there is room. The height is up to the renderer. */

@@ -2,21 +2,20 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { TextFieldElement } from '../element';
 import { px } from '../../shared/css';
-import { color } from '../../shared/compact';
-import { compactFieldStyles } from '../../shared/compact-field';
+import { color } from '../../shared/compact/css';
+import { icons } from '../../shared/compact/icons';
+import { compactFieldStyles } from '../../shared/compact/field';
 import '../../icon-button/renderers/compact';
 
 const d = design.sizes.default;
 
-export class H5CompactTextField extends TextFieldElement {
-  declare variant: keyof typeof design.variants;
-
+export class H5TextField extends TextFieldElement {
   constructor() { super('outlined'); }
 
   protected clearButton() {
-    return html`<h5-compact-icon-button part="clear" aria-label="Clear">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"></path></svg>
-    </h5-compact-icon-button>`;
+    return html`<h5-icon-button part="clear" aria-label=${this.texts.messages.clear}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${icons.close}</svg>
+    </h5-icon-button>`;
   }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
@@ -45,4 +44,4 @@ export class H5CompactTextField extends TextFieldElement {
   `];
 }
 
-customElements.define('h5-compact-text-field', H5CompactTextField);
+customElements.define('h5-text-field', H5TextField);

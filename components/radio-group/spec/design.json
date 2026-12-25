@@ -1,0 +1,37 @@
+{
+  "sizes": { "default": { "height": 48, "padding": 0, "container": 20, "outline": 2, "dot": 10, "stateLayer": 40, "gap": 12, "fontSize": 16, "lineHeight": 24, "labelSize": 14, "labelLineHeight": 20, "supportSize": 12, "supportLineHeight": 16 } },
+  "variants": {
+    "unselected": { "outline": "on-surface-variant" },
+    "selected":   { "outline": "primary" },
+    "error":      { "outline": "error" }
+  },
+  "colors": { "label": "on-surface-variant", "text": "on-surface", "supporting": "on-surface-variant" },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Radio button", "part": "container", "side": "left", "ring": true },
+    { "name": "Label text", "part": "text", "side": "right" },
+    { "name": "Group label", "part": "label", "side": "top" },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Radio button", "size": "container", "from": "container.left", "to": "container.right", "side": "top" },
+    { "name": "Dot", "size": "dot", "part": "dot", "style": "width" },
+    { "name": "State layer", "size": "stateLayer", "from": "state.left", "to": "state.right", "side": "bottom" },
+    { "name": "Gap to label text", "size": "gap", "from": "container.right", "to": "text.left", "side": "top", "zone": true, "across": "option" },
+    { "name": "Touch target, height", "size": "minTouchTarget", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Group label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
+    { "name": "Label text line height", "size": "lineHeight", "from": "text.top", "to": "text.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.top", "to": "support.bottom", "side": "right" },
+    { "name": "Outline", "size": "outline", "part": "container", "style": "border-top-width" },
+    { "name": "Label text font size", "size": "fontSize", "part": "text", "style": "font-size" },
+    { "name": "Group label font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Round state layer at 8 %, in on-surface, or in primary when selected",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 %",
+    "error": "Radio buttons, group label and message in the error color",
+    "disabled": "The whole component at 38 % opacity, also a single radio button"
+  }
+}

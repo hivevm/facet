@@ -1,7 +1,7 @@
 import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
 import { SwitchElement } from '../element';
-import { toggleStyles } from '../../shared/toggle-styles';
+import { toggleStyles } from '../../shared/material/toggle';
 
 const d = design.sizes.default;
 const { off, on } = design.variants;

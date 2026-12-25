@@ -20,12 +20,34 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
-test('every design has a renderer with a tag of its own', async () => {
-  const tags: string[] = [];
+test('every target is at least 24 px, as WCAG 2.5.8 requires (ADR 007)', async () => {
   for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
-    const [, component, look = 'material'] = path.match(/components\/(.*)\/spec\/design\.?(.*)\.json/)!;
-    const source = await Bun.file(`components/${component}/renderers/${look || 'material'}.ts`).text();
-    tags.push(source.match(/customElements\.define\('(.*?)'/)![1]!);
+    const design = await Bun.file(path).json();
+    const targets = [design.minTouchTarget, ...Object.values<Record<string, number>>(design.sizes).map((s) => s.minTouchTarget)];
+    for (const target of targets.filter((t) => t !== undefined)) expect(target).toBeGreaterThanOrEqual(24);
   }
-  expect(new Set(tags).size).toBe(tags.length);
+});
+
+test('every design has all components, with the same tags and class names', async () => {
+  const registered = async (design: string) => {
+    const found: Record<string, string> = {};
+    for (const path of new Bun.Glob(`components/*/renderers/${design}.ts`).scanSync()) {
+      found[path.split('/')[1]!] = /customElements\.define\((.*?)\)/.exec(await Bun.file(path).text())![1]!;
+    }
+    return found;
+  };
+  const material = await registered('material');
+  expect(Object.keys(material)).toHaveLength([...new Bun.Glob('components/*/element.ts').scanSync()].length);
+  expect(await registered('compact')).toEqual(material);
+});
+
+test('the catalog loads every component of a design', async () => {
+  for (const design of ['material', 'compact']) {
+    const source = await Bun.file(`catalog/${design}.ts`).text();
+    for (const path of new Bun.Glob(`components/*/renderers/${design}.ts`).scanSync()) expect(source).toContain(path.replace('.ts', ''));
+  }
+});
+
+test('styles are a list in every renderer, so that projects can add their own', async () => {
+  for (const path of new Bun.Glob('components/*/renderers/*.ts').scanSync()) expect(await Bun.file(path).text()).toContain('static styles = [');
 });

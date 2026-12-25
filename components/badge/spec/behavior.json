@@ -1,0 +1,7 @@
+{
+  "state": { "value": "string | null", "max": "number" },
+  "actions": {},
+  "reactions": {},
+  "keyboard": {},
+  "rules": ["Without a value there is no badge, an empty value is a dot", "A number above max is shortened, for example to 999+", "A screen reader reads the label, otherwise the value. A dot without a label is not announced", "It surrounds an icon or stands alone in the text"]
+}

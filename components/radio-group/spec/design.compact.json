@@ -1,0 +1,37 @@
+{
+  "sizes": { "default": { "height": 24, "padding": 0, "container": 16, "outline": 1, "dot": 6, "gap": 8, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4 } },
+  "variants": {
+    "unselected": { "container": "surface", "outline": "outline-strong" },
+    "selected":   { "container": "accent", "dot": "on-accent" },
+    "error":      { "container": "error", "dot": "surface", "outline": "error" }
+  },
+  "colors": { "label": "on-surface", "text": "on-surface", "supporting": "on-surface-muted" },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Radio button", "part": "container", "side": "left", "ring": true },
+    { "name": "Label text", "part": "text", "side": "right" },
+    { "name": "Group label", "part": "label", "side": "top" },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Radio button", "size": "container", "from": "container.left", "to": "container.right", "side": "top" },
+    { "name": "Dot", "size": "dot", "part": "dot", "style": "width" },
+    { "name": "Gap to label text", "size": "gap", "from": "container.right", "to": "text.left", "side": "top", "zone": true, "across": "option" },
+    { "name": "Target size, height", "size": "minTouchTarget", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Group label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
+    { "name": "Gap to group label", "size": "labelGap", "from": "label.bottom", "to": "option.top", "side": "left", "zone": true, "across": "label" },
+    { "name": "Label text line height", "size": "lineHeight", "from": "text.top", "to": "text.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right" },
+    { "name": "Outline", "size": "outline", "part": "container", "style": "border-top-width" },
+    { "name": "Label text font size", "size": "fontSize", "part": "text", "style": "font-size" },
+    { "name": "Group label font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Radio button 6 % darker",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "Radio button 12 % darker",
+    "error": "Radio buttons and message in the error color",
+    "disabled": "The whole component at 45 % opacity, also a single radio button"
+  }
+}

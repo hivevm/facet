@@ -1,0 +1,22 @@
+/** All components in the compact design. A page loads one design only, because the tags are the same. */
+import '../components/badge/renderers/compact';
+import '../components/button/renderers/compact';
+import '../components/checkbox/renderers/compact';
+import '../components/chip/renderers/compact';
+import '../components/color-field/renderers/compact';
+import '../components/date-field/renderers/compact';
+import '../components/dialog/renderers/compact';
+import '../components/icon-button/renderers/compact';
+import '../components/menu/renderers/compact';
+import '../components/progress/renderers/compact';
+import '../components/radio-group/renderers/compact';
+import '../components/segmented-button/renderers/compact';
+import '../components/select/renderers/compact';
+import '../components/slider/renderers/compact';
+import '../components/snackbar/renderers/compact';
+import '../components/switch/renderers/compact';
+import '../components/tabs/renderers/compact';
+import '../components/text-area/renderers/compact';
+import '../components/text-field/renderers/compact';
+import '../components/time-field/renderers/compact';
+import '../components/tooltip/renderers/compact';

@@ -20,7 +20,7 @@ test('typing: value and input only for complete colors, change on commit', () =>
   const react = mock(), b = new ColorFieldBehavior(react);
   const events = () => react.mock.calls.flat();
   b.input('#ff');
-  expect(b.state).toMatchObject({ value: '#000000', text: '#ff', error: '' });
+  expect(b.state).toMatchObject({ value: '#000000', text: '#ff', error: null });
   expect(events()).toEqual([]);
   b.input('FF0000');
   expect(b.state.value).toBe('#ff0000');
@@ -32,9 +32,9 @@ test('typing: value and input only for complete colors, change on commit', () =>
 test('wrong format is shown after commit, reset clears it', () => {
   const b = new ColorFieldBehavior();
   b.input('#ff'); b.commit();
-  expect(b.state).toMatchObject({ value: '#000000', error: 'Format: #6750a4' });
+  expect(b.state).toMatchObject({ value: '#000000', error: { code: 'format' } });
   b.reset('#000000');
-  expect(b.state).toMatchObject({ text: '#000000', error: '' });
+  expect(b.state).toMatchObject({ text: '#000000', error: null });
 });
 
 test('sliders: hue and saturation survive grey and black', () => {
@@ -51,10 +51,10 @@ test('sliders: hue and saturation survive grey and black', () => {
 test('own error first; disabled closes and does not react', () => {
   const react = mock(), b = new ColorFieldBehavior(react);
   b.configure({ customError: 'Taken' });
-  expect(b.state.error).toBe('Taken');
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Taken' });
   b.toggle();
   b.configure({ disabled: true });
-  expect(b.state).toMatchObject({ open: false, error: '' });
+  expect(b.state).toMatchObject({ open: false, error: null });
   b.toggle(); b.input('#ffffff'); b.pick({ v: 50 });
   expect(b.state).toMatchObject({ open: false, value: '#000000' });
   expect(react.mock.calls.flat()).toEqual([]);

@@ -1,0 +1,141 @@
+/** Texts of the components: English, and the table of further languages. Without Lit, without DOM: shared/texts.ts picks the language. */
+import type { DateFields } from './picker';
+import type { Problem } from './problem';
+
+/** Every text that a component shows or gives to screen readers. Functions receive the details that the text contains. */
+export interface Messages {
+  /** Errors, see Problem. */
+  required: string;
+  tooLong: (max: number) => string;
+  /** example: a value in the expected format, for example 9:30 AM or DD/MM/YYYY. */
+  format: (example: string) => string;
+  before: (limit: string) => string;
+  after: (limit: string) => string;
+  /** Placeholders of day, month and year in the format of a date field. The order and separators come from the locale. */
+  dateFields: DateFields;
+
+  /** Buttons of several components. */
+  clear: string;
+  close: string;
+  cancel: string;
+  ok: string;
+  /** Button that removes a chip, with its label. */
+  remove: (label: string) => string;
+
+  chooseDate: string;
+  selectDate: string;
+  /** Headline of the date dialog while no day is chosen. */
+  selectedDate: string;
+  previousMonth: string;
+  nextMonth: string;
+  previousYear: string;
+  nextYear: string;
+  month: string;
+  year: string;
+
+  /** Button of a time field that opens the list of times. */
+  showTimes: string;
+  chooseTime: string;
+  selectTime: string;
+  enterTime: string;
+  /** Name of the list of times, if the field has no label. */
+  time: string;
+  hour: string;
+  minute: string;
+  /** Group of the buttons for AM and PM. */
+  halfOfDay: string;
+  useClock: string;
+  typeTime: string;
+
+  chooseColor: string;
+  /** Name of the color panel, if the field has no label. */
+  color: string;
+  hue: string;
+  saturation: string;
+  brightness: string;
+}
+
+export const en: Messages = {
+  required: 'Required field',
+  tooLong: (max) => `At most ${max} characters`,
+  format: (example) => `Format: ${example}`,
+  before: (limit) => `Not before ${limit}`,
+  after: (limit) => `Not after ${limit}`,
+  dateFields: { day: 'DD', month: 'MM', year: 'YYYY' },
+
+  clear: 'Clear',
+  close: 'Close',
+  cancel: 'Cancel',
+  ok: 'OK',
+  remove: (label) => `Remove ${label}`,
+
+  chooseDate: 'Choose date',
+  selectDate: 'Select date',
+  selectedDate: 'Selected date',
+  previousMonth: 'Previous month',
+  nextMonth: 'Next month',
+  previousYear: 'Previous year',
+  nextYear: 'Next year',
+  month: 'Month',
+  year: 'Year',
+
+  showTimes: 'Show times',
+  chooseTime: 'Choose time',
+  selectTime: 'Select time',
+  enterTime: 'Enter time',
+  time: 'Time',
+  hour: 'Hour',
+  minute: 'Minute',
+  halfOfDay: 'Half of the day',
+  useClock: 'Use the clock',
+  typeTime: 'Type the time',
+
+  chooseColor: 'Choose color',
+  color: 'Color',
+  hue: 'Hue',
+  saturation: 'Saturation',
+  brightness: 'Brightness',
+};
+
+/** Texts per language, in lowercase: de, de-at. */
+const tables = new Map<string, Partial<Messages>>();
+const merged = new Map<string, Messages>();
+const listeners = new Set<() => void>();
+
+/**
+ * Adds or changes the texts of a language, for example 'de' or 'de-AT'. Missing texts come from the base language (de for de-AT),
+ * then from English. Components on the page show the new texts at once.
+ */
+export function defineMessages(lang: string, messages: Partial<Messages>) {
+  const key = lang.toLowerCase();
+  tables.set(key, { ...tables.get(key), ...messages });
+  merged.clear();
+  for (const listener of listeners) listener();
+}
+
+/** All texts of a language, see defineMessages. */
+export function messagesFor(lang: string): Messages {
+  const key = lang.toLowerCase();
+  let messages = merged.get(key);
+  if (!messages) merged.set(key, messages = { ...en, ...tables.get('en'), ...tables.get(key.split('-')[0]!), ...tables.get(key) });
+  return messages;
+}
+
+/** Calls listener after every change of the texts. Returns the function that stops it. */
+export function onMessages(listener: () => void): () => void {
+  listeners.add(listener);
+  return () => { listeners.delete(listener); };
+}
+
+/** Text of a problem, empty without one. example: of the format, for the code format. */
+export function describe(problem: Problem | null, messages: Messages, example = ''): string {
+  switch (problem?.code) {
+    case undefined: return '';
+    case 'custom': return problem.message;
+    case 'required': return messages.required;
+    case 'tooLong': return messages.tooLong(problem.max);
+    case 'format': return messages.format(example);
+    case 'before': return messages.before(problem.limit);
+    case 'after': return messages.after(problem.limit);
+  }
+}

@@ -1,0 +1,26 @@
+{
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 6, "fontSize": 14, "lineHeight": 20, "indicator": 2, "divider": 1, "panelPadding": 12 } },
+  "variants": {
+    "tabs": { "active": "on-surface", "inactive": "on-surface-muted", "indicator": "accent", "divider": "outline" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Container", "part": "list", "side": "left", "ring": true },
+    { "name": "Label text", "part": "label", "side": "top" },
+    { "name": "Active indicator", "part": "indicator", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "selected.top", "to": "selected.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "selected.left", "to": "selected label.left", "side": "top", "zone": true, "across": "selected" },
+    { "name": "Right padding", "size": "padding", "from": "selected label.right", "to": "selected.right", "side": "top", "zone": true, "across": "selected" },
+    { "name": "Active indicator", "size": "indicator", "from": "indicator.top", "to": "indicator.bottom", "side": "right" },
+    { "name": "Font size", "size": "fontSize", "part": "tab", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "6 % of the label color",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "12 % of the label color",
+    "disabled": "Every tab at 45 % opacity"
+  }
+}

@@ -5,7 +5,7 @@ type Demo = LitElement & { variant?: string; size?: string; disabled?: boolean }
 const control = (id: string) => document.querySelector<HTMLInputElement>(`#demo #${id}`);
 export const checked = (id: string) => !!control(id)?.checked;
 
-/** The component of this page. Every design of a component has its own tag, the demo is the same for all. */
+/** The component of this page. Tag and demo are the same in every design. */
 export const create = <T extends LitElement = LitElement>() =>
   document.createElement(document.querySelector<HTMLElement>('#stage')!.dataset.tag!) as T;
 

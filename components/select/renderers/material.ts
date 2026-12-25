@@ -1,15 +1,17 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { SelectElement } from '../element';
-import { color, dropdown, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
+import { px } from '../../shared/css';
+import { icons } from '../../shared/material/icons';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
+import { menuStyles } from '../../shared/material/menu';
 
 const d = design.sizes.default;
 const { menu } = design.variants;
 
 export class H5Select extends SelectElement {
-  declare variant: 'filled' | 'outlined';
-
+  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp };
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`
@@ -25,27 +27,12 @@ export class H5Select extends SelectElement {
     }
     .error [part="icon"] { fill: ${color(design.colors.error)}; }
     [part="support"].empty { display: none; }
-
+  `, menuStyles(d, menu), css`
     /* The height limit leaves enough room either below or above the field. */
-    [part="menu"] {
-      ${dropdown} padding: ${px(d.menuPadding)} 0;
-      min-width: anchor-size(width); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2 + 4)});
-      border-radius: ${px(d.radius)}; background: ${color(menu.container)}; color: ${color(menu.text)};
-      box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
-      font-size: ${px(d.itemFontSize)}; font-weight: 500; text-align: left;
-    }
-    [part="option"], [part="group"] { display: flex; align-items: center; padding: 0 ${px(d.itemPadding)}; white-space: nowrap; }
-    [part="option"] { position: relative; height: ${px(d.itemHeight)}; cursor: pointer; }
-    [part="group"] { height: 32px; font-size: ${px(d.labelSize)}; color: var(--md-sys-color-on-surface-variant); }
+    [part="menu"] { min-width: anchor-size(width); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2 + 4)}); }
     [part="option"][aria-selected="true"] { background: ${color(menu.selected)}; color: ${color(menu.selectedText)}; }
-    [part="option"][aria-disabled="true"] { cursor: default; opacity: .38; }
-    [part="option"]::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; }
-    [part="option"]:not([aria-disabled="true"]):hover::after { opacity: .08; }
     [part="option"].active::after { opacity: .1; }
-    @media (forced-colors: active) {
-      [part="menu"] { border: 1px solid CanvasText; }
-      [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    @media (forced-colors: active) { [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; } }
   `];
 }
 

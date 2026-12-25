@@ -1,0 +1,27 @@
+{
+  "sizes": { "default": { "height": 28, "padding": 6, "radius": 8, "menuPadding": 4, "menuMaxHeight": 280, "minWidth": 96, "itemHeight": 28, "itemPadding": 6, "itemFontSize": 14, "itemRadius": 4, "labelSize": 12 } },
+  "variants": {
+    "menu": { "container": "surface", "outline": "outline", "text": "on-surface", "group": "on-surface-muted", "active": "fill" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "menu", "side": "left", "ring": true, "at": 0.75 },
+    { "name": "Menu item", "part": "option", "side": "right" },
+    { "name": "Group label (optional)", "part": "group", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Top padding", "size": "menuPadding", "from": "menu.top", "to": "group|option.top", "side": "left", "zone": true, "across": "menu" },
+    { "name": "Left padding", "size": "menuPadding", "from": "menu.left", "to": "option.left", "side": "top", "zone": true, "across": "menu" },
+    { "name": "Item height", "size": "itemHeight", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Item, left padding", "size": "itemPadding", "from": "option.left", "to": "option.content.left", "side": "bottom", "zone": true, "across": "menu" },
+    { "name": "Item, right padding", "size": "itemPadding", "from": "option.content.right", "to": "option.right", "side": "bottom", "zone": true, "across": "menu" },
+    { "name": "Corner radius", "size": "radius", "part": "menu", "style": "border-top-left-radius" },
+    { "name": "Item corner radius", "size": "itemRadius", "part": "option", "style": "border-top-left-radius" },
+    { "name": "Item font size", "size": "itemFontSize", "part": "option", "style": "font-size" },
+    { "name": "Group label font size", "size": "labelSize", "part": "group", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Same look as the list of a select. A disabled item at 45 % opacity",
+    "hovered": "6 % of the text color",
+    "focused": "Container in fill, for keyboard focus only"
+  }
+}

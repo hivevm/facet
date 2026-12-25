@@ -1,0 +1,156 @@
+# Architecture
+
+Facet separates what a component does from how it looks. Every component has one implementation of its behavior.
+Each design (Material 3, compact) only adds a renderer on top.
+
+This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above all
+[ADR 001](adr/001-behavior-and-renderers.md) and [ADR 006](adr/006-designs.md). Every component meets WCAG 2.2 AA in every design,
+see [ADR 007](adr/007-accessibility.md).
+
+## Layers
+
+```mermaid
+flowchart BT
+  behavior["Behavior<br>behavior.ts<br>state, actions, reactions"]
+  element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA"]
+  material["Material renderer<br>&lt;h5-select&gt;"]
+  compact["Compact renderer<br>&lt;h5-select&gt;"]
+  element -->|uses| behavior
+  material -->|extends| element
+  compact -->|extends| element
+  materialSpec["design.json<br>+ theme/material.css"] -.-> material
+  compactSpec["design.compact.json<br>+ theme/compact.css"] -.-> compact
+```
+
+| Layer | File in `components/<name>/` | Knows | Shared by all designs |
+|---|---|---|---|
+| Behavior | `behavior.ts`, described in `spec/behavior.json` | neither Lit nor the DOM | yes |
+| Binding | `element.ts` | the behavior, Lit, the browser | yes |
+| Renderer | `renderers/<design>.ts` | the binding and its own design specification | no |
+| Design specification | `spec/design.json` (Material), `spec/design.<design>.json` | color roles by name | no |
+| Theme | `theme/<design>.css` (not per component) | color values | no |
+| Texts | `shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
+
+Dependencies point in one direction only: a behavior never knows its element, an element never knows its designs.
+`test/architecture.test.ts` checks every import:
+
+| A file of the layer | may import |
+|---|---|
+| Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
+| Binding: `element.ts`, `dialog.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
+| Neutral look: `frame.ts`, `shared/css.ts` | neutral looks, Lit |
+| Design: `renderers/<design>.ts`, `shared/<design>/` | all of the above, and only its own design and specification |
+| Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
+
+### What happens on a key press
+1. The binding receives the event and calls an action of the behavior, for example `move(1)`.
+2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
+3. The binding updates its properties, dispatches the reaction as an event and renders again.
+4. The styles of the renderer show the new state.
+
+## Packages
+
+The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,
+so a project chooses the design on installation and its code does not depend on it. See [ADR 003](adr/003-package.md).
+
+Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design: `<name>/behavior`, `<name>/element`
+and, for date field and time field, `<name>/dialog`. They register no tag. Other projects build their own designs or components on them,
+in the same way as a renderer here. `test/architecture.test.ts` checks that only renderers register tags.
+
+Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its actions, see "Extend a component" in the README.
+
+## Texts
+
+Behaviors report problems as codes (`shared/problem.ts`), bindings write them and every other text with `protected texts`,
+in the language of the page. All texts are in `shared/messages.ts`, projects add languages with `defineMessages` from `@hivevm/facet/messages`.
+See [ADR 008](adr/008-texts.md). A new text goes into `Messages` and `en`, never into a behavior, a binding or a renderer.
+
+## Shared parts
+
+`components/shared` contains what is the same in every design. What belongs to one design is in `shared/<design>/`.
+
+Components that behave alike share a base class:
+
+| Shared part | Used by | Contains |
+|---|---|---|
+| `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
+| `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |
+| `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
+| `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
+| `choice-field.ts` | segmented button, radio group | adds the form to a choice |
+| `list.ts` | select, menu | open list: active option, moving, searching by typing |
+| `option.ts`, `options.ts` | select, menu, segmented button, radio group, tabs | an option, and reading it from `<option>` children |
+
+Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
+adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
+
+Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
+and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
+Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
+
+Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
+`collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.
+Icons are drawn in a box of 24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the windows in which
+the calendar opens as a modal dialog, from `modalBelow` in its specification. `test/architecture.test.ts` checks that behaviors, bindings
+and neutral looks contain no icons and no sizes of windows.
+
+## Design or variant?
+
+- A **design** is a complete look with its own color roles, theme and package, for example compact.
+- A **variant** is an alternative within a design, for example `filled` and `outlined`. It is selected with the property `variant`.
+
+Tags, properties, their values and events are the same in every design. The allowed values of `variant` are therefore in `element.ts`.
+Where a design has no look of its own for one of them, its renderer shows the closest one.
+
+## Extending
+
+### Add a variant to a design
+1. Add the value to the type of `variant` in `element.ts`.
+2. Add it to `variants` in the design specification, with its color roles.
+3. Add styles to the renderer, if the generated ones are not enough.
+4. Check how the other designs show it, and add it to the table in the README if they show it like another one.
+
+### Add a design
+1. Create `theme/<design>.css` with its color roles, for light and dark.
+   Test their contrasts in `test/theme.test.ts` (ADR 007).
+2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`,
+   the icons in `components/shared/<design>/icons.ts`.
+   The renderer extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag and class name as the other designs.
+3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in `test/architecture.test.ts`,
+   and a list of its components, `catalog/<design>.ts`.
+4. Extend the catalog, see the limits below.
+
+A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
+
+```ts
+export class H5Menu extends MenuElement {
+  static styles = [compactMenuStyles(sizes, colors), css`…`];
+}
+customElements.define('h5-menu', H5Menu);
+```
+
+### Add a component
+1. Check whether a shared part already covers its behavior.
+2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
+3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
+   Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
+   Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
+4. Add specification and renderer for every design.
+5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts` and `catalog/compact.ts`.
+   The build finds the entry points by itself.
+6. Use it in the catalog, where it replaces something native or built by hand.
+7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
+
+`bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags,
+the imports between the layers, contrasts in every theme and target sizes of at least 24 px.
+The section "Measurements" of each catalog page compares the rendered component with its specification.
+
+## Limits
+
+- **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot replace them. Where a design needs its own
+  markup, the binding offers a method for it, for example `clearButton()` of the text field, `mark()` of the segmented button or
+  `circle()` of the radio group. Icons are given by the renderer, see above.
+- **A page shows one design only.** Two designs cannot register the same tag.
+- **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
+- **The catalog knows exactly two designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/style.css` name them, and the switch in the
+  app bar leads to "the other one". A third design requires changes there. The components themselves are not affected.

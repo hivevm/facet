@@ -1,6 +1,6 @@
 /** Themes of the Material design: computes all Material 3 color roles from one source color. No DOM. */
-import { DynamicScheme, Hct, TonalPalette, Variant, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
-import { isHex, isReservedBy, rootCss, type ThemeSystem } from './common';
+import { DynamicScheme, Hct, MaterialDynamicColors, TonalPalette, type DynamicColor, Variant, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
+import { isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
 
 export const STYLES = {
   'tonal-spot': ['Tonal spot', Variant.TONAL_SPOT],
@@ -74,40 +74,59 @@ function scheme(config: ThemeConfig, isDark: boolean): DynamicScheme {
   });
 }
 
+const camel = (role: string) => role.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+
 /** Role name to [light, dark]. */
 export function colors(config: ThemeConfig): Record<string, [light: string, dark: string]> {
   const light = scheme(config, false) as unknown as Record<string, number>;
   const dark = scheme(config, true) as unknown as Record<string, number>;
   return Object.fromEntries(ROLES.map((role) => {
-    const key = role.replace(/-(\w)/g, (_, c: string) => c.toUpperCase());
+    const key = camel(role);
     return [role, [hexFromArgb(light[key]!), hexFromArgb(dark[key]!)]];
   }));
 }
 
-export const PALETTES = ['primary', 'secondary', 'tertiary', 'neutral', 'neutral-variant'] as const;
+export const PALETTES = ['primary', 'secondary', 'tertiary', 'error', 'neutral', 'neutral-variant'] as const;
 export type Palette = (typeof PALETTES)[number];
-export const TONES = [100, 99, 98, 95, 90, 80, 70, 60, 50, 40, 35, 30, 25, 20, 15, 10, 5, 0];
+
+const own = (s: DynamicScheme): Record<Palette, TonalPalette> => ({
+  primary: s.primaryPalette, secondary: s.secondaryPalette, tertiary: s.tertiaryPalette, error: s.errorPalette,
+  neutral: s.neutralPalette, 'neutral-variant': s.neutralVariantPalette,
+});
+
+const dynamic = new MaterialDynamicColors() as unknown as Record<string, () => DynamicColor>;
+/** Role name to the palette and tone of its color in [light, dark]. */
+export function references(config: ThemeConfig): Record<string, [light: string, dark: string]> {
+  const schemes = [scheme(config, false), scheme(config, true)] as const;
+  return Object.fromEntries(ROLES.map((role) => {
+    const color = dynamic[camel(role)]!();
+    const [light, dark] = schemes.map((s) => {
+      const used = color.palette(s), name = PALETTES.find((p) => own(s)[p] === used)!;
+      return reference(name, color.getTone(s));
+    });
+    return [role, [light!, dark!]];
+  }));
+}
 
 /** Tone 40 of the baseline palettes. The tones between Google's fixed values are computed from it. */
 const BASELINE_KEYS: Record<Palette, string> = {
-  primary: '#6750a4', secondary: '#625b71', tertiary: '#7d5260', neutral: '#605d64', 'neutral-variant': '#605d66',
+  primary: '#6750a4', secondary: '#625b71', tertiary: '#7d5260', error: '#b3261e', neutral: '#605d64', 'neutral-variant': '#605d66',
 };
 
-/** Colors of every palette in the order of TONES. Without a config: the baseline. */
-export function palettes(config?: ThemeConfig): Record<Palette, string[]> {
-  const s = config && scheme(config, false);
-  const source: Record<Palette, TonalPalette> = s ? {
-    primary: s.primaryPalette, secondary: s.secondaryPalette, tertiary: s.tertiaryPalette,
-    neutral: s.neutralPalette, 'neutral-variant': s.neutralVariantPalette,
-  } : Object.fromEntries(PALETTES.map((p) => [p, TonalPalette.fromInt(argbFromHex(BASELINE_KEYS[p]))])) as Record<Palette, TonalPalette>;
-  return Object.fromEntries(PALETTES.map((p) => [p, TONES.map((tone) => hexFromArgb(source[p].tone(tone)))])) as Record<Palette, string[]>;
+/** Without a config: the baseline. */
+export function palettes(config?: ThemeConfig): Record<Palette, (tone: number) => string> {
+  const s = config && own(scheme(config, false));
+  return Object.fromEntries(PALETTES.map((name) => {
+    const palette = s ? s[name] : TonalPalette.fromInt(argbFromHex(BASELINE_KEYS[name]));
+    return [name, (tone: number) => hexFromArgb(palette.tone(tone))];
+  })) as Record<Palette, (tone: number) => string>;
 }
 
 /** A complete theme file in the format of theme/material.css. */
 export function toCss(config: ThemeConfig): string {
   const { source, style, contrast } = config;
-  const own = Object.entries(config.overrides).map(([k, v]) => `, ${k} ${v}`).join('');
-  return rootCss(`Material 3 scheme: source ${source}, style ${style}, contrast ${contrast}${own}`, '--md-sys-color-', colors(config));
+  const extra = Object.entries(config.overrides).map(([k, v]) => `, ${k} ${v}`).join('');
+  return rootCss(`Material 3 scheme: source ${source}, style ${style}, contrast ${contrast}${extra}`, '--md-sys-color-', colors(config), references(config));
 }
 
 /** Checks data of unknown origin, such as browser storage. */
@@ -124,4 +143,4 @@ export function parseTheme(data: unknown): ThemeConfig | undefined {
   };
 }
 
-export const materialThemes: ThemeSystem<ThemeConfig> = { file: 'material.css', presets: PRESETS, parse: parseTheme, toCss };
+export const materialThemes: ThemeSystem<ThemeConfig> = { file: 'material.css', presets: PRESETS, parse: parseTheme, toCss, palettes };

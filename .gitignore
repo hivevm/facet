@@ -2,3 +2,4 @@ node_modules/
 dist/
 catalog/.out/
 catalog/dist/
+*.tgz

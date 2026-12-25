@@ -1,0 +1,18 @@
+/** Icons of the material design (Material Symbols), in a box of 24 × 24. Renderers hand them to the bindings, which name them by their meaning. */
+import { svg, type SVGTemplateResult } from 'lit';
+
+const icon = (path: string): SVGTemplateResult => svg`<path d=${path}></path>`;
+
+export const icons = {
+  arrowDown: icon('M7 10l5 5 5-5z'),
+  arrowUp: icon('M7 14l5-5 5 5z'),
+  previous: icon('M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z'),
+  next: icon('M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z'),
+  check: icon('M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'),
+  close: icon('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z'),
+  /** Clear a field. */
+  cancel: icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.6-13L12 10.6 8.4 7 7 8.4 10.6 12 7 15.6 8.4 17l3.6-3.6 3.6 3.6 1.4-1.4-3.6-3.6L17 8.4z'),
+  calendar: icon('M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'),
+  clock: icon('M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z'),
+  keyboard: icon('M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 12H4V7h16v10zm-9-9h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-3 0h2v2H5zm0-3h2v2H5zm3 6h8v2H8zm6-3h2v2h-2zm0-3h2v2h-2zm3 3h2v2h-2zm0-3h2v2h-2z'),
+};

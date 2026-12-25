@@ -1,0 +1,22 @@
+{
+  "sizes": { "default": { "small": 6, "height": 16, "padding": 4, "fontSize": 11, "overlapX": 12, "overlapY": 14 } },
+  "variants": {
+    "small": { "container": "error" },
+    "large": { "container": "error", "text": "on-error" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "badge", "side": "left", "ring": true },
+    { "name": "Text", "part": "badge", "side": "bottom", "variants": ["large"] }
+  ],
+  "measurements": [
+    { "name": "Diameter", "size": "small", "from": "small.left", "to": "small.right", "side": "top", "variants": ["small"] },
+    { "name": "Height", "size": "height", "from": "large.top", "to": "large.bottom", "side": "left", "variants": ["large"] },
+    { "name": "Left padding", "size": "padding", "from": "large.left", "to": "large.content.left", "side": "top", "zone": true, "variants": ["large"] },
+    { "name": "Right padding", "size": "padding", "from": "large.content.right", "to": "large.right", "side": "top", "zone": true, "variants": ["large"] },
+    { "name": "Smallest width", "size": "height", "part": "large", "style": "min-width", "variants": ["large"] },
+    { "name": "Font size", "size": "fontSize", "part": "large", "style": "font-size", "variants": ["large"] }
+  ],
+  "states": {
+    "enabled": "On an icon, a dot sits in the corner. A text covers 12 px of its width and 14 px of its height"
+  }
+}

@@ -1,0 +1,15 @@
+/** What is wrong with a value, as a code with its details. The binding turns it into text, see messages.ts. Without Lit, without DOM. */
+export type Problem =
+  /** Set by the application. Shown as it is. */
+  | { code: 'custom'; message: string }
+  | { code: 'required' }
+  /** More characters than allowed. */
+  | { code: 'tooLong'; max: number }
+  /** The text cannot be read as a value. The binding adds an example of the format. */
+  | { code: 'format' }
+  /** limit: the earliest or latest allowed value, written for the reader. */
+  | { code: 'before'; limit: string }
+  | { code: 'after'; limit: string };
+
+/** The own error of the application, if it set one. */
+export const custom = (message: string): Problem | null => (message ? { code: 'custom', message } : null);

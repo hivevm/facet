@@ -1,7 +1,12 @@
 /** Binding of the select: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { SelectBehavior } from './behavior';
+import { reveal } from '../shared/reveal';
+import { Texts } from '../shared/texts';
 import { observeOptions, readOptions, type Option } from '../shared/options';
+
+/** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
+export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
 
 /** Reads its options from <option> and <optgroup> children. */
 export abstract class SelectElement extends LitElement {
@@ -16,7 +21,8 @@ export abstract class SelectElement extends LitElement {
     required: { type: Boolean },
     disabled: { type: Boolean, reflect: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare label: string;
   declare supporting: string;
   /** Own error message. Shown immediately, makes the select invalid until it is cleared. */
@@ -25,15 +31,20 @@ export abstract class SelectElement extends LitElement {
   declare required: boolean;
   declare disabled: boolean;
 
+  /** Icons of the design, see SelectIcons. */
+  protected abstract readonly icons: SelectIcons;
+
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   private internals = this.attachInternals();
-  private behavior = new SelectBehavior((reaction) => {
+  protected behavior = new SelectBehavior((reaction) => {
     this.value = this.behavior.state.value;
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });
   private observer?: MutationObserver;
 
-  constructor(variant: string) {
+  constructor(variant: SelectElement['variant']) {
     super();
     this.variant = variant;
     this.label = '';
@@ -68,20 +79,14 @@ export abstract class SelectElement extends LitElement {
   willUpdate() { this.push(); }
 
   updated() {
-    const problem = this.disabled ? '' : this.behavior.problem;
+    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem);
     this.internals.setFormValue(this.value);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.find('control'));
 
     const { open, active } = this.behavior.state;
     const list = this.find('menu');
     if (this.isConnected && open !== list.matches(':popover-open')) list.togglePopover(open);
-    const item = open && this.renderRoot.querySelector<HTMLElement>(`#option-${active}`);
-    if (!item) return;
-    // Not scrollIntoView: that would also scroll the page.
-    const padding = parseFloat(getComputedStyle(list).paddingTop);
-    const top = item.offsetTop - padding, bottom = item.offsetTop + item.offsetHeight + padding;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    if (open) reveal(list, this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
   }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
@@ -90,7 +95,7 @@ export abstract class SelectElement extends LitElement {
 
   render() {
     const { error, open, active, options } = this.behavior.state;
-    const text = error || this.supporting;
+    const text = this.texts.problem(error) || this.supporting;
     const selected = options[this.behavior.selected];
     const groups = options.map((o) => o.group).filter((g, i, all) => i === 0 || g !== all[i - 1]);
     let index = 0;
@@ -101,7 +106,7 @@ export abstract class SelectElement extends LitElement {
           aria-labelledby="label" aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}><span>${selected?.label}</span></div>
         <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
-        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${open ? 'M7 14l5-5 5 5z' : 'M7 10l5 5 5-5z'}></path></svg>
+        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${open ? this.icons.collapse : this.icons.expand}</svg>
       </div>
       <div part="menu" id="menu" role="listbox" aria-labelledby="label" popover="manual" @mousedown=${(e: Event) => e.preventDefault()}>
         ${groups.map((group) => {

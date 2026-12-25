@@ -1,16 +1,4 @@
 /** Frame of the catalog pages: navigation in narrow windows, selection of design, theme and light/dark. */
-import '../components/checkbox/renderers/material';
-import '../components/checkbox/renderers/compact';
-import '../components/switch/renderers/material';
-import '../components/switch/renderers/compact';
-import '../components/select/renderers/material';
-import '../components/select/renderers/compact';
-import '../components/icon-button/renderers/material';
-import '../components/icon-button/renderers/compact';
-import '../components/segmented-button/renderers/material';
-import '../components/segmented-button/renderers/compact';
-import '../components/snackbar/renderers/material';
-import '../components/snackbar/renderers/compact';
 import type { SegmentedButtonElement } from '../components/segmented-button/element';
 import type { SnackbarElement } from '../components/snackbar/element';
 import type { SelectElement } from '../components/select/element';

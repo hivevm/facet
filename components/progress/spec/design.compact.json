@@ -1,0 +1,20 @@
+{
+  "sizes": { "default": { "thickness": 4, "gap": 0, "diameter": 20, "circleThickness": 2 } },
+  "variants": {
+    "linear": { "active": "accent", "track": "fill" },
+    "circular": { "active": "accent", "track": "fill" }
+  },
+  "anatomy": [
+    { "name": "Active indicator", "part": "active", "side": "left", "ring": true, "variants": ["linear"] },
+    { "name": "Track", "part": "track", "side": "right", "ring": true, "variants": ["linear"] },
+    { "name": "Circle: active indicator and track", "part": "circle", "side": "left", "ring": true, "variants": ["circular"] }
+  ],
+  "measurements": [
+    { "name": "Thickness", "size": "thickness", "from": "active.top", "to": "active.bottom", "side": "left", "variants": ["linear"] },
+    { "name": "Diameter", "size": "diameter", "from": "circle.left", "to": "circle.right", "side": "top", "variants": ["circular"] },
+    { "name": "Thickness of the circle", "size": "circleThickness", "part": "active", "style": "stroke-width", "variants": ["circular"] }
+  ],
+  "states": {
+    "enabled": "Default appearance. Without a value, the active indicator moves. With reduced motion it fades in and out instead"
+  }
+}

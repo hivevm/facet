@@ -1,6 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, text field, select, color field, snackbar, checkbox and switch in Material 3.
+Button, icon button, segmented button, chip, text field, text area, select, date field, time field, color field, checkbox, switch,
+radio group, slider, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -14,7 +15,251 @@ A facet is one of several faces of the same body. That is how the library is bui
 Note: There are other projects named Facet, including a web component library by Pulumi.
 The name is therefore always used together with HiveVM. A trademark check is still pending.
 
-## Getting started
+## Using Facet
+The components are custom elements. They work in every framework and without one: import them once, set data as properties, listen to events.
+
+### Install
+There is one package per design. Choose the design by the package file you install, everything else in your project is the same.
+Facet is not on npm yet, so build the files first:
+
+```sh
+# in this repository: creates one file per design
+bun run pack
+# in your project (or npm install)
+bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
+# or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
+```
+
+Import the theme once, and every component that you use. The import registers its tag:
+
+```js
+import '@hivevm/facet/theme.css';
+import '@hivevm/facet/text-field';   // <h5-text-field>
+import '@hivevm/facet/select';       // <h5-select>
+```
+
+Both packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
+it replaces the first one, and your code stays as it is. A project has one design at a time.
+
+Both designs accept the same values. Compact has fewer looks and shows the closest one:
+
+| Component | Value | In compact |
+|---|---|---|
+| button | `variant="tonal"`, `"elevated"` | like `outlined` |
+| button | `size` | one size |
+| icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
+| text field, text area, select, date field, time field, color field | `variant="filled"` | like `outlined` |
+| chip | `variant="elevated"` | like `outlined` |
+| tabs | `variant="secondary"` | like `primary` |
+| time field | `mode` | no effect, there is no dialog |
+
+Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
+
+A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+
+Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in both designs and every theme: keyboard, screen readers,
+contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
+
+### Bind data
+| Component | Property | Events |
+|---|---|---|
+| text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
+| select, radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| slider | `value` (number) | `input` while dragging, `change` on release |
+| checkbox, switch | `checked` | `input`, then `change` |
+| chip | `selected` | `input`, then `change`; `remove` |
+| progress, badge | `value` | none |
+| menu | none | `action`, with `event.detail.value` |
+| dialog | `returnValue`, after `show()` | `closed` |
+| snackbar | none, open it with `show("Saved")` | `action`, `closed` |
+
+```js
+const field = document.querySelector('h5-text-field');
+field.value = user.name;                                             // data to field
+field.addEventListener('change', () => { user.name = field.value; }); // field to data
+```
+
+Setting a property does not trigger an event. The value of date and time fields always has the format `2025-05-14` or `14:30`,
+regardless of how it is shown. It is empty while the input is not complete.
+
+**Lists** are `<option>` children. They can change at any time:
+
+```js
+select.replaceChildren(...countries.map(({ name, code }) => new Option(name, code)));
+```
+
+**Forms** treat the fields like native ones, with `name`, `required`, validation, reset and `FormData`:
+
+```html
+<form>
+  <h5-text-field name="name" label="Name" required></h5-text-field>
+  <h5-date-field name="arrival" label="Arrival" min="2025-05-01"></h5-date-field>
+  <h5-button type="submit">Save</h5-button>
+</form>
+```
+
+**Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
+
+### Languages
+The components show their own texts, such as "Required field", "Cancel" or the names of buttons for screen readers, in the language
+of the page: the `lang` of the component or of the closest element around it, otherwise the language of the browser. English is built in.
+Add other languages once, before or after the components are shown:
+
+```js
+import { defineMessages } from '@hivevm/facet/messages';
+
+defineMessages('de', {
+  required: 'Pflichtfeld',
+  tooLong: (max) => `Höchstens ${max} Zeichen`,
+  format: (example) => `Format: ${example}`,
+  dateFields: { day: 'TT', month: 'MM', year: 'JJJJ' },
+  cancel: 'Abbrechen',
+  // …
+});
+defineMessages('de-CH', { /* only what differs from de */ });
+```
+
+Missing texts come from the base language (`de` for `de-CH`), then from English, and `defineMessages('en', …)` changes the English ones.
+With TypeScript, `Messages` names every text. Dates, times and numbers are written by `Intl` in the format of the locale, that needs no table.
+
+### React
+From version 19 on. `onInput` and `onChange` work as usual:
+
+```jsx
+<h5-text-field label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+<h5-checkbox aria-label="Active" checked={active} onChange={(e) => setActive(e.currentTarget.checked)} />
+<h5-select label="Country" value={code} onChange={(e) => setCode(e.currentTarget.value)}>
+  {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+</h5-select>
+```
+
+With TypeScript, add this file once, for example as `facet.d.ts`. It covers all components that you import:
+
+```ts
+import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+
+type Facet = {
+  [Tag in keyof HTMLElementTagNameMap as Tag extends `h5-${string}` ? Tag : never]:
+    DetailedHTMLProps<HTMLAttributes<HTMLElementTagNameMap[Tag]>, HTMLElementTagNameMap[Tag]>
+    & Partial<Omit<HTMLElementTagNameMap[Tag], keyof HTMLElement>> & { name?: string };
+};
+declare module 'react' {
+  namespace JSX { interface IntrinsicElements extends Facet {} }
+}
+```
+
+### Vue
+Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => tag.startsWith('h5-')` in `compilerOptions`
+([Vue documentation](https://vuejs.org/guide/extras/web-components.html)).
+
+```html
+<h5-text-field label="Name" v-model="name"></h5-text-field>
+<h5-checkbox aria-label="Active" :checked="active" @change="active = $event.target.checked"></h5-checkbox>
+<h5-select label="Country" :value="code" @change="code = $event.target.value">
+  <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
+</h5-select>
+```
+
+### Angular
+Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
+
+```html
+<h5-text-field label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-text-field>
+```
+
+### Svelte
+From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the property and listen to the event:
+
+```svelte
+<h5-text-field label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-text-field>
+<h5-checkbox aria-label="Active" checked={active} onchange={(e) => (active = e.currentTarget.checked)}></h5-checkbox>
+<h5-select label="Country" value={code} onchange={(e) => (code = e.currentTarget.value)}>
+  {#each countries as c (c.code)}<option value={c.code}>{c.name}</option>{/each}
+</h5-select>
+```
+
+### TypeScript
+Types are part of the package. Importing a component also makes its tag known:
+
+```ts
+import '@hivevm/facet/slider';
+import type { MenuActionDetail } from '@hivevm/facet/menu';
+
+const slider = document.querySelector('h5-slider')!;   // H5Slider
+slider.value = 40;
+```
+
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below.
+
+### Extend a component
+For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
+
+```ts
+import { H5TextField } from '@hivevm/facet/text-field';
+
+export class EmailField extends H5TextField {
+  constructor() {
+    super();
+    this.label = 'Email';
+    this.addEventListener('change', () => {
+      this.error = !this.value || this.value.includes('@') ? '' : 'Not an email address';
+    });
+  }
+}
+customElements.define('my-email-field', EmailField);
+
+// TypeScript only: makes the tag known
+declare global {
+  interface HTMLElementTagNameMap { 'my-email-field': EmailField }
+}
+```
+
+To change styles, add your own to those of the component. This needs Lit in your project (`bun add lit`):
+
+```ts
+import { css } from 'lit';
+import { H5Button } from '@hivevm/facet/button';
+
+export class SaveButton extends H5Button {
+  static styles = [...H5Button.styles, css`button { border-radius: 4px; }`];
+}
+customElements.define('my-save-button', SaveButton);
+```
+
+A subclass can also use the behavior of the component, `this.behavior`: its `state` and its actions, for example `select(index)` of the select.
+
+```ts
+import { H5Select } from '@hivevm/facet/select';
+
+export class CountrySelect extends H5Select {
+  get isOpen() { return this.behavior.state.open; }
+}
+```
+
+For a look of your own, which does not start from the design you installed, extend the binding `<name>/element`. It has the behavior,
+properties, events, form, keyboard, ARIA and markup, but no styles and no icons. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
+
+```ts
+import { css, svg } from 'lit';
+import { SelectElement } from '@hivevm/facet/select/element';
+
+export class MySelect extends SelectElement {
+  static styles = [css`[part="field"] { border: 1px solid; }`];
+  // Drawn in a box of 24 × 24. The type names the icons a binding needs, here SelectIcons.
+  protected readonly icons = { expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` };
+  constructor() { super('outlined'); } // the default variant
+}
+customElements.define('my-select', MySelect);
+```
+
+The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for example `SelectBehavior` for your own element or for tests.
+
+- Rely on properties, events, public methods such as `show()`, on `behavior` and on `texts`. Everything else marked `protected` or `private` can change with any version.
+- Errors of a behavior are codes, for example `{ code: 'required' }`. `this.texts.problem(error)` writes them in the language of the page,
+  `this.texts.messages` has every other text.
+- Your own styles depend on the design, because the parts inside a component can differ. Check them again after changing the design.
+
+## Developing Facet
 Prerequisites: Docker or Podman and an editor with dev container support.
 
 1. Unpack the zip and open the folder in VS Code
@@ -27,15 +272,19 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun test             # Behavior and specification
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
-    bun run build        # JavaScript in dist/ (no .d.ts yet)
+    bun run build        # Packages of both designs in dist/
+    bun run pack         # The same, and their package files (.tgz) in this folder
 
 ## Structure
+How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
+
 - components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<name>/behavior.ts: state, actions, reactions
 - components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
 - components/<name>/renderers/material.ts: rendering with Lit
 - components/<name>/renderers/compact.ts, spec/design.compact.json: second design
-- components/shared: common parts of similar components
+- components/shared: common parts of similar components, for example of select and menu; shared/material and shared/compact: looks of one design
+- build.ts: builds one package per design, including its package.json
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
@@ -47,6 +296,12 @@ Every page also lets you select a theme and switch between light, dark and syste
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
 - Compact: accent color and tint of the grays
+
+Every color is a tone of a tonal palette. The theme page shows which one, and the CSS names it behind each color:
+
+```css
+--md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
+```
 
 Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
 

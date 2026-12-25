@@ -10,17 +10,18 @@ export abstract class IconButtonElement extends LitElement {
     disabled: { type: Boolean, reflect: true },
     type: {},
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'standard' | 'filled' | 'tonal' | 'outlined';
   declare disabled: boolean;
   declare type: ButtonType;
 
   private internals = this.attachInternals();
-  private behavior = new IconButtonBehavior((reaction) => {
+  protected behavior = new IconButtonBehavior((reaction) => {
     if (reaction === 'submit') this.internals.form?.requestSubmit();
     else this.internals.form?.reset();
   });
 
-  constructor(variant: string) {
+  constructor(variant: IconButtonElement['variant']) {
     super();
     this.variant = variant;
     this.disabled = false;

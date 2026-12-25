@@ -35,7 +35,8 @@ class Canvas {
 
   get component() { return this.root.querySelector<LitElement & { variant?: string; size?: string }>(':scope > :not(svg)')!; }
   get variant() { return this.root.dataset.variant ?? this.component.variant ?? ''; }
-  get size() { return design.sizes[this.component.size ?? 'default']!; }
+  /** A design with one size only accepts the others, but does not specify them. */
+  get size() { return design.sizes[this.component.size ?? 'default'] ?? design.sizes.default!; }
   applies(entry: { variants?: string[] }) { return !entry.variants || entry.variants.includes(this.variant); }
 
   /** Visible part. "a b": b in a, "a|b": the first one that exists. */
@@ -126,7 +127,8 @@ function drawMeasurements(c: Canvas): Value[] {
     const side = m.side!, [a, b] = m.edges!;
     const horizontal = side === 'top' || side === 'bottom', sign = side === 'top' || side === 'left' ? -1 : 1;
     const across = c.box((m.across && c.find(m.across)) || container);
-    if (m.zone) {
+    // While the page loads or something moves, edges can be in the wrong order for a moment.
+    if (m.zone && b.value > a.value) {
       c.add('rect', horizontal
         ? { x: a.value, y: across.top, width: b.value - a.value, height: across.bottom - across.top, class: 'zone' }
         : { x: across.left, y: a.value, width: across.right - across.left, height: b.value - a.value, class: 'zone' });

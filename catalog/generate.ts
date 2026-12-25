@@ -27,8 +27,45 @@ import colorBehavior from '../components/color-field/spec/behavior.json';
 import snackbarDesign from '../components/snackbar/spec/design.json';
 import snackbarCompact from '../components/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/snackbar/spec/behavior.json';
-import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './themes/material';
-import { NEUTRALS } from './themes/compact';
+import dialogDesign from '../components/dialog/spec/design.json';
+import dialogCompact from '../components/dialog/spec/design.compact.json';
+import dialogBehavior from '../components/dialog/spec/behavior.json';
+import menuDesign from '../components/menu/spec/design.json';
+import menuCompact from '../components/menu/spec/design.compact.json';
+import menuBehavior from '../components/menu/spec/behavior.json';
+import radioDesign from '../components/radio-group/spec/design.json';
+import radioCompact from '../components/radio-group/spec/design.compact.json';
+import radioBehavior from '../components/radio-group/spec/behavior.json';
+import areaDesign from '../components/text-area/spec/design.json';
+import areaCompact from '../components/text-area/spec/design.compact.json';
+import areaBehavior from '../components/text-area/spec/behavior.json';
+import tabsDesign from '../components/tabs/spec/design.json';
+import tabsCompact from '../components/tabs/spec/design.compact.json';
+import tabsBehavior from '../components/tabs/spec/behavior.json';
+import tooltipDesign from '../components/tooltip/spec/design.json';
+import tooltipCompact from '../components/tooltip/spec/design.compact.json';
+import tooltipBehavior from '../components/tooltip/spec/behavior.json';
+import progressDesign from '../components/progress/spec/design.json';
+import progressCompact from '../components/progress/spec/design.compact.json';
+import progressBehavior from '../components/progress/spec/behavior.json';
+import badgeDesign from '../components/badge/spec/design.json';
+import badgeCompact from '../components/badge/spec/design.compact.json';
+import badgeBehavior from '../components/badge/spec/behavior.json';
+import sliderDesign from '../components/slider/spec/design.json';
+import sliderCompact from '../components/slider/spec/design.compact.json';
+import sliderBehavior from '../components/slider/spec/behavior.json';
+import chipDesign from '../components/chip/spec/design.json';
+import chipCompact from '../components/chip/spec/design.compact.json';
+import chipBehavior from '../components/chip/spec/behavior.json';
+import dateDesign from '../components/date-field/spec/design.json';
+import dateCompact from '../components/date-field/spec/design.compact.json';
+import dateBehavior from '../components/date-field/spec/behavior.json';
+import timeDesign from '../components/time-field/spec/design.json';
+import timeCompact from '../components/time-field/spec/design.compact.json';
+import timeBehavior from '../components/time-field/spec/behavior.json';
+import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
+import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
+import { label } from './themes/common';
 
 interface Behavior {
   state: Record<string, string>;
@@ -79,7 +116,7 @@ const table = (head: string[], rows: string[][]) => `<div class="scroll"><table>
 <thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('\n')}</tbody></table></div>`;
 const entries = (head: string[], data: Record<string, string>, format: (v: unknown) => string = esc) =>
-  table(head, Object.entries(data).map(([k, v]) => [code(k), format(v)]));
+  (Object.keys(data).length ? table(head, Object.entries(data).map(([k, v]) => [code(k), format(v)])) : '<p>None.</p>');
 
 /** Label with one of our own controls. */
 const toggle = (tag: 'h5-checkbox' | 'h5-switch', id: string, label: string, attributes = '') =>
@@ -98,6 +135,7 @@ const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.
 const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
 
 const F = ['filled', 'outlined'];
+const LOCALES: (readonly [string, string])[] = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['de', 'German'], ['ja', 'Japanese']];
 const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
 
 const material: Page[] = ([
@@ -157,6 +195,16 @@ const material: Page[] = ([
     }],
   },
   {
+    file: 'text-area.html', component: 'text-area', title: 'Text area', tag: 'h5-text-area',
+    design: areaDesign, behavior: areaBehavior, wide: true,
+    sample: (v) => `<h5-text-area variant="${v}" label="Comment" rows="2"></h5-text-area>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-area variant="${v}" label="Label" value="Input" supporting="Supporting text" maxlength="99"></h5-text-area>` })),
+    controls: `${variants(Object.keys(areaDesign.variants))}
+  ${toggle('h5-checkbox', 'counter', 'Character counter')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>Supporting text and character counter are read with the field. The counter is not announced while typing.</p>',
+  },
+  {
     file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
     design: selectDesign, behavior: selectBehavior,
     sample: (v) => (v === 'menu' ? '' : `<h5-select variant="${v}" label="Size" value="m">
@@ -167,6 +215,31 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
+  },
+  {
+    file: 'date-field.html', component: 'date-field', title: 'Date field', tag: 'h5-date-field',
+    design: dateDesign, behavior: dateBehavior, wide: true,
+    sample: (v) => (v === 'calendar' ? '' : `<h5-date-field variant="${v}" label="Date" value="2025-05-14"></h5-date-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-date-field variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-date-field>` })),
+      { variant: 'calendar', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year. Days are 48 px apart, enough for touch.</p>',
+  },
+  {
+    file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
+    design: timeDesign, behavior: timeBehavior, wide: true,
+    sample: (v) => (['menu', 'dial', 'input'].includes(v) ? '' : `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
+      { variant: 'dial', html: '<h5-time-field class="open" label="Label" value="14:30" locale="en-US"></h5-time-field>' },
+      { variant: 'input', html: '<h5-time-field class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-time-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The time can be typed in the field, set on the dial with the arrow keys, or typed in the dialog. The dial is announced as a slider for hours, then minutes.</p>',
   },
   {
     file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
@@ -189,6 +262,34 @@ const material: Page[] = ([
     accessibility: '<p>The message is announced without moving the focus. People who use the keyboard reach the buttons at the position of the element in the page.</p>',
   },
   {
+    file: 'slider.html', component: 'slider', title: 'Slider', tag: 'h5-slider',
+    design: sliderDesign, behavior: sliderBehavior, wide: true,
+    // The class "open" shows the value, see style.css.
+    anatomy: [{ variant: 'slider', html: '<h5-slider label="Label" value="40"></h5-slider>' }, { variant: 'with value', html: '<h5-slider class="open" label="Label" value="40"></h5-slider>' }],
+    sample: () => '<h5-slider label="Volume" value="40"></h5-slider>',
+    controls: toggle('h5-checkbox', 'steps', 'Steps of 10'),
+    accessibility: `<p>Minimum touch target: ${sliderDesign.minTouchTarget} px. Announced with label, value and unit.</p>`,
+  },
+  {
+    file: 'chip.html', component: 'chip', title: 'Chip', tag: 'h5-chip',
+    design: chipDesign, behavior: chipBehavior, zoom: 1.5,
+    anatomy: [{ variant: 'plain', html: '<h5-chip>Label</h5-chip>' }, { variant: 'with icon and remove button', html: `<h5-chip removable>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-chip>` }],
+    sample: (v) => `<h5-chip variant="${v}" selectable>Vegan</h5-chip>`,
+    controls: `${variants(Object.keys(chipDesign.variants))}
+  ${toggle('h5-checkbox', 'selectable', 'Selectable', 'checked')}
+  ${toggle('h5-checkbox', 'removable', 'Removable')}
+  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
+    accessibility: `<p>Minimum touch target: ${chipDesign.minTouchTarget} px. A selectable chip is announced as pressed or not pressed.</p>`,
+    extra: [{
+      id: 'kinds', title: 'Kinds',
+      html: `<div class="types">${[
+        ['action', '<h5-chip>Add to calendar</h5-chip>'],
+        ['filter', '<h5-chip selectable selected>Vegan</h5-chip>'],
+        ['input', '<h5-chip removable>anna@example.com</h5-chip>'],
+      ].map(([name, chip]) => `<figure>${chip}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
+    }],
+  },
+  {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
     design: checkboxDesign, behavior: checkboxBehavior,
     anatomy: [{ variant: 'selected', html: '<h5-checkbox checked aria-label="Checkbox"></h5-checkbox>' }], zoom: 3,
@@ -208,16 +309,84 @@ const material: Page[] = ([
     controls: '',
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
+  {
+    file: 'radio-group.html', component: 'radio-group', title: 'Radio group', tag: 'h5-radio-group',
+    design: radioDesign, behavior: radioBehavior, wide: true,
+    anatomy: [{ variant: 'selected', html: '<h5-radio-group label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-radio-group>' }], zoom: 1.5,
+    sample: (v) => (v === 'error' ? '' : `<h5-radio-group label="Size" ${v === 'selected' ? 'value="s"' : ''}>
+  <option value="s">Small</option><option value="m">Medium</option></h5-radio-group>`),
+    controls: `${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
+  },
+  {
+    file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
+    design: tabsDesign, behavior: tabsBehavior, wide: true,
+    anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
+    sample: (v) => `<h5-tabs variant="${v}" label="Example, ${v}"><option value="day">Day</option><option value="week">Week</option></h5-tabs>`,
+    controls: variants(Object.keys(tabsDesign.variants)),
+    accessibility: `<p>Minimum touch target: ${tabsDesign.minTouchTarget} px. Every tab names its content.</p>`,
+  },
+  {
+    file: 'tooltip.html', component: 'tooltip', title: 'Tooltip', tag: 'h5-tooltip',
+    design: tooltipDesign, behavior: tooltipBehavior,
+    // The class "open" shows a tooltip without an element in place, see style.css.
+    anatomy: [{ variant: 'plain', html: '<h5-tooltip class="open" text="Supporting text"></h5-tooltip>' }], zoom: 2,
+    sample: () => '<h5-tooltip class="open" text="Edit"></h5-tooltip>',
+    controls: '',
+    accessibility: '<p>Its text is the description of the element. It can be closed without moving pointer or focus.</p>',
+  },
+  {
+    file: 'badge.html', component: 'badge', title: 'Badge', tag: 'h5-badge',
+    design: badgeDesign, behavior: badgeBehavior,
+    anatomy: [{ variant: 'small', html: '<h5-badge value=""></h5-badge>' }, { variant: 'large', html: '<h5-badge value="99"></h5-badge>' }], zoom: 3,
+    sample: (v) => `<h5-icon-button aria-label="Menu, ${v}"><h5-badge value="${v === 'small' ? '' : '3'}">${MENU_ICON}</h5-badge></h5-icon-button>`,
+    controls: '<h5-text-field id="value" label="Value" value="3" supporting="Empty: a dot"></h5-text-field>',
+    accessibility: '<p>Color alone does not say what is new. Describe it in the label.</p>',
+  },
+  {
+    file: 'progress.html', component: 'progress', title: 'Progress', tag: 'h5-progress',
+    design: progressDesign, behavior: progressBehavior,
+    anatomy: [{ variant: 'linear', html: '<h5-progress aria-label="Example" value="40"></h5-progress>' }, { variant: 'circular', html: '<h5-progress variant="circular" aria-label="Example" value="40"></h5-progress>' }], zoom: 2,
+    sample: (v) => `<h5-progress variant="${v}" aria-label="${v}" value="40"></h5-progress>`,
+    controls: `${variants(Object.keys(progressDesign.variants))}
+  <h5-slider id="value" label="Value" value="40" unit=" %"></h5-slider>
+  ${toggle('h5-checkbox', 'unknown', 'Without a value')}`,
+    accessibility: '<p>Announced as a progress bar with its value in percent.</p>',
+    extra: [{
+      id: 'indeterminate', title: 'Without a value',
+      html: `<div class="types">${['linear', 'circular'].map((v) => `<figure><h5-progress variant="${v}" aria-label="Loading, ${v}"></h5-progress><figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
+    }],
+  },
+  {
+    file: 'menu.html', component: 'menu', title: 'Menu', tag: 'h5-menu',
+    design: menuDesign, behavior: menuBehavior, wide: true,
+    // The class "open" shows a menu without a trigger in place, see style.css.
+    anatomy: [{ variant: 'menu', html: '<h5-menu class="open"><optgroup label="Group label"><option>Menu item</option><option>Menu item</option></optgroup></h5-menu>' }],
+    sample: () => '<h5-menu class="open"><option>Cut</option><option>Copy</option><option disabled>Paste</option></h5-menu>',
+    controls: '',
+    accessibility: '<p>The focus moves into the menu and returns to the trigger. The trigger announces that it opens a menu and whether it is open.</p>',
+  },
+  {
+    file: 'dialog.html', component: 'dialog', title: 'Dialog', tag: 'h5-dialog',
+    design: dialogDesign, behavior: dialogBehavior, wide: true,
+    anatomy: [{ variant: 'dialog', html: '<h5-dialog headline="Headline"><p>Supporting text</p><h5-button slot="actions" variant="text">Action</h5-button><h5-button slot="actions" variant="text">Action</h5-button></h5-dialog>' }],
+    sample: () => '<h5-dialog headline="Discard draft?"><p>Your changes are lost.</p><h5-button slot="actions" variant="text">Cancel</h5-button><h5-button slot="actions" variant="text">Discard</h5-button></h5-dialog>',
+    controls: `<h5-button id="show-dialog">Open dialog</h5-button>
+  ${toggle('h5-checkbox', 'alert', 'Alert')}`,
+    accessibility: '<p>Announced with its headline, with <code>alert</code> also with its content. The focus stays inside and returns when it closes.</p>',
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
 
-/** Page of the compact design. Behavior and markup are those of the Material page, frame() turns the tags into compact ones. */
+const page = (component: string) => material.find((p) => p.component === component)!;
+/** Page of the compact design. Tag, behavior and markup are those of the Material page. */
 function compact(component: string, design: Design, patch: Partial<Page> = {}): Page {
-  const base = material.find((p) => p.component === component)!;
+  const base = page(component);
   const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled');
   return {
-    ...base, look: 'compact', file: `compact-${component}.html`, tag: base.tag.replace('h5-', 'h5-compact-'), design,
+    ...base, look: 'compact', file: `compact-${component}.html`, design,
     anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
     controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
     accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
@@ -237,21 +406,43 @@ const compacts: Page[] = [
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
   compact('text-field', fieldCompact),
+  compact('text-area', areaCompact),
   compact('select', selectCompact),
+  compact('date-field', dateCompact),
+  compact('time-field', timeCompact, {
+    anatomy: [{ variant: 'outlined', html: '<h5-time-field label="Label" value="14:30" supporting="Supporting text"></h5-time-field>' },
+      { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
+  }),
   compact('color-field', colorCompact),
   compact('snackbar', snackbarCompact),
+  compact('slider', sliderCompact),
+  compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
+  compact('radio-group', radioCompact, { zoom: 2 }),
+  compact('tabs', tabsCompact, {
+    zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
+  }),
+  compact('tooltip', tooltipCompact, { accessibility: page('tooltip').accessibility }),
+  compact('badge', badgeCompact, { accessibility: page('badge').accessibility }),
+  compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
+  compact('menu', menuCompact),
+  compact('dialog', dialogCompact),
 ];
 const pages: Record<Look, Page[]> = { material, compact: compacts };
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
-async function describe({ component, look, tag }: Page): Promise<{ intro: string; sections: Section[] }> {
+async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
+  /** Without the variants that the design does not have. */
+  const translate = (text: string) => (look === 'material' ? text : text.split('\n').filter((line) => {
+    const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
+    return !variant || !(variant in page(component).design.variants) || variant in design.variants;
+  }).join('\n'));
   const file = (name: string) => Bun.file(new URL(`../components/${component}/${name}.md`, import.meta.url));
   const own = file(`${component}.${look}`);
   // A design has its own description only where the usage differs.
-  const text = await own.exists() ? await own.text() : (await file(component).text()).replaceAll(`<${tag.replace('compact-', '')}`, `<${tag}`).replaceAll(`</${tag.replace('compact-', '')}`, `</${tag}`);
+  const text = await own.exists() ? await own.text() : translate(await file(component).text());
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -326,7 +517,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     },
     {
       id: 'accessibility', title: 'Accessibility',
-      html: page.accessibility + entries(['Key', 'Effect'], behavior.keyboard),
+      html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
     },
     {
       id: 'api', title: 'API',
@@ -342,7 +533,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
-    scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
+    scripts: [`../${look}.ts`, '../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
   });
 }
 
@@ -357,17 +548,21 @@ function textRole(role: string): string {
   return ROLES.includes(`on-${role}`) ? `on-${role}` : '';
 }
 
-const label = (key: string) => key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
-/** Field of a color scheme. text: role of the text on it. */
-const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-name="${label(role)}"
-  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><code></code></button>`;
+/** Field of a color scheme. text: role of the text on it. theme-page.ts adds palette, tone and value. */
+const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-role="${role}" data-name="${label(role)}"
+  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><span class="origin"><code></code><small></small></span></button>`;
 
-interface ThemePage { intro: string; fields: string; samples: string; scheme: string; extra?: Section[] }
+interface ThemePage { intro: string; fields: string; samples: string; scheme: string; palettes: readonly string[]; about: string }
 /** What the theme pages of all designs have in common. */
-async function theme(look: Look, { intro, fields, samples, scheme, extra = [] }: ThemePage): Promise<string> {
+async function theme(look: Look, { intro, fields, samples, scheme, palettes, about }: ThemePage): Promise<string> {
   const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
   return frame({
-    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: ['../theme-page.ts'],
+    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
+    data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
+  <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
+  <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
+  <h5-button slot="actions" variant="text" value="delete">Delete</h5-button>
+</h5-dialog>`,
     intro: `${intro}\n<p>Saved themes can be selected on every page of the ${NAMES[look]} design.</p>`,
     sections: [
       {
@@ -386,13 +581,19 @@ ${fields}
       { id: 'preview', title: 'Preview', html: `<div class="controls">${samples}</div>` },
       {
         id: 'roles', title: 'Color scheme',
-        html: `<p>Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
+        html: `<p>Every color is a tone of a <a href="#palettes">tonal palette</a>, shown at the bottom right. Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
       },
-      ...extra,
+      {
+        id: 'palettes', title: 'Tonal palettes',
+        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). The marked tones are used in the current light or dark mode.</p>
+${
+          palettes.map((name) => `<h3>${label(name)}</h3>\n<div class="palette" data-palette="${name}"></div>`).join('\n')}`,
+      },
       {
         id: 'css', title: 'CSS export',
         html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
-<div class="controls"><h5-button variant="outlined" id="copy">Copy CSS</h5-button> <h5-button variant="outlined" id="download">Download ${look}.css</h5-button></div>
+<div class="controls"><h5-menu id="export-menu"><h5-button slot="trigger" variant="outlined">Export</h5-button>
+  <option value="copy">Copy CSS</option><option value="download">Download ${look}.css</option></h5-menu></div>
 <pre id="export" tabindex="0">${esc(css)}</pre>`,
       },
     ],
@@ -412,11 +613,9 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
 <div class="row">${['on-surface', 'on-surface-variant', 'outline', 'outline-variant'].map((r) => cell(r)).join('')}</div></div>
 <div class="stack">${cell('inverse-surface', 'tall')}${cell('inverse-on-surface')}<i></i>${cell('inverse-primary')}<i></i>
 <div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>`;
-  const palettes = PALETTES.map((name) => `<h3>${label(name)}</h3>
-<div class="palette" data-palette="${name}">${TONES.map((tone) =>
-    `<button type="button" class="cell" data-name="${label(name)} ${tone}" style="color:${tone >= 60 ? '#000' : '#fff'}">${tone}</button>`).join('')}</div>`).join('\n');
   return {
-    scheme, samples: samples('material'),
+    scheme, samples: samples('material'), palettes: PALETTES,
+    about: 'The palettes are computed from the source color, or from your own colors. Shown are the steps of ten, some surfaces use tones in between.',
     intro: `<p>All color roles for light and dark are computed from one source color, following the
 <a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
     fields: `  <div class="fields">
@@ -428,7 +627,6 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
       <h5-color-field id="own-${key}-color" label="${label(key)} color" disabled></h5-color-field></div>`).join('\n')}
   </div></fieldset>`,
-    extra: [{ id: 'palettes', title: 'Tonal palettes', html: palettes }],
   };
 }
 
@@ -437,9 +635,10 @@ function compactTheme(): ThemePage {
   const row = (title: string, ...roles: [role: string, text: string][]) =>
     `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('compact', role, text, 'tall')).join('')}</div></div>`;
   return {
-    samples: samples('compact'),
+    samples: samples('compact'), palettes: COMPACT_PALETTES,
+    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error is the same in all themes.',
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
-The lightness of every role is fixed, so contrasts stay the same in every theme. The accent color is adjusted to it.</p>`,
+Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.</p>`,
     fields: `  <div class="fields">
     <h5-color-field id="accent" label="Accent color"></h5-color-field>
     ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}
@@ -480,18 +679,17 @@ interface Frame {
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
   const link = (p: { file: string; title: string }) =>
     `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../theme/material.css">
-<link rel="stylesheet" href="../../theme/compact.css">
+<link rel="stylesheet" href="../../theme/${look}.css">
 <link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
-  <h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button>
+  <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
   <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
   <h5-segmented-button id="design-switch" label="Design" data-other="${other}">
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
@@ -524,8 +722,6 @@ ${EARLY}
 ${data}
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
-  // Same markup for all designs. Tags shown as code are escaped and not affected.
-  return look === 'compact' ? html.replace(/(<\/?)h5-(?!compact-)/g, '$1h5-compact-') : html;
 }
 
 const files: Record<string, string> = {

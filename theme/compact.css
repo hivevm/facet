@@ -1,16 +1,17 @@
-/* The only place with color values of the compact design */
+/* The only place with color values of the compact design. Computed from accent #2f7de1 and warm neutrals */
+/* Behind each color: its tonal palette and tone, in light and dark */
 :root {
   color-scheme: light dark;
-  --h5-compact-surface: light-dark(#ffffff, #1f1f1e);
-  --h5-compact-on-surface: light-dark(#1f1f1e, #f0efec);
-  --h5-compact-on-surface-muted: light-dark(#73726c, #a5a49d);
-  --h5-compact-outline: light-dark(#e6e5e1, #45443f);
-  --h5-compact-outline-strong: light-dark(#8a8984, #7d7c76);
-  --h5-compact-fill: light-dark(#e6e5e1, #33322f);
-  --h5-compact-raised: light-dark(#ffffff, #575650);
-  --h5-compact-accent: light-dark(#2f7de1, #4589e4);
-  --h5-compact-accent-strong: #1f68c7;
-  --h5-compact-on-accent: #ffffff;
-  --h5-compact-error: light-dark(#c5221f, #f28b82);
-  --h5-compact-track: light-dark(#8a8984, #7d7c76);
+  --h5-compact-surface: light-dark(#ffffff, #1c1c18); /* neutral 100, neutral 10 */
+  --h5-compact-on-surface: light-dark(#1c1c18, #e5e2db); /* neutral 10, neutral 90 */
+  --h5-compact-on-surface-muted: light-dark(#5f5e59, #adaba5); /* neutral 40, neutral 70 */
+  --h5-compact-outline: light-dark(#e5e2db, #474742); /* neutral 90, neutral 30 */
+  --h5-compact-outline-strong: light-dark(#92918a, #787771); /* neutral 60, neutral 50 */
+  --h5-compact-fill: light-dark(#e5e2db, #31312c); /* neutral 90, neutral 20 */
+  --h5-compact-raised: light-dark(#ffffff, #5f5e59); /* neutral 100, neutral 40 */
+  --h5-compact-accent: light-dark(#2476da, #4890f6); /* accent 50, accent 60 */
+  --h5-compact-accent-strong: #005db7; /* accent 40 */
+  --h5-compact-on-accent: #ffffff; /* accent 100 */
+  --h5-compact-error: light-dark(#ba1a1a, #ff897d); /* error 40, error 70 */
+  --h5-compact-track: light-dark(#92918a, #787771); /* neutral 60, neutral 50 */
 }

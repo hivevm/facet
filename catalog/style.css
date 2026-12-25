@@ -31,7 +31,7 @@ a { color: var(--accent); }
 .app-bar { display: flex; align-items: center; gap: 1rem; height: var(--bar); padding: 0 var(--gap); }
 .brand { font-size: 1.375rem; color: inherit; text-decoration: none; }
 #theme { width: 12rem; min-width: 0; margin-left: auto; }
-#menu { display: none; }
+#menu-tooltip { display: none; }
 .skip { position: absolute; left: 1rem; top: -4rem; z-index: 20; padding: .5rem 1rem; background: var(--pane); }
 .skip:focus { top: .75rem; }
 .body { display: flex; gap: var(--gap); height: calc(100dvh - var(--bar)); padding: 0 var(--gap) var(--gap) 0; }
@@ -60,10 +60,10 @@ a { color: var(--accent); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--line); border-radius: var(--box-radius); }
 .types figcaption { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.types :is(h5-text-field, h5-select, h5-color-field, h5-compact-text-field, h5-compact-select, h5-compact-color-field) { max-width: 100%; }
-.controls :is(h5-select, h5-compact-select) { width: 10rem; }
+.types :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { max-width: 100%; }
+.controls h5-select { width: 10rem; }
 @media (max-width: 1200px) {
-  #menu { display: inline-flex; }
+  #menu-tooltip { display: inline-flex; }
   .body { padding-left: var(--gap); }
   .drawer { position: fixed; inset: var(--bar) auto 0 0; z-index: 12; width: 280px; visibility: hidden;
     background: var(--page); border-radius: 0 var(--pane-radius) var(--pane-radius) 0; }
@@ -91,12 +91,12 @@ a { color: var(--accent); }
 /* Content of the component pages */
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
 .toggle { display: inline-flex; align-items: center; cursor: pointer; }
-.toggle h5-compact-checkbox { margin-right: .5rem; }
-.toggle :is(h5-switch, h5-compact-switch) { margin-right: .75rem; }
+[data-design="compact"] .toggle h5-checkbox { margin-right: .5rem; }
+.toggle h5-switch { margin-right: .75rem; }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1rem; }
 #config > .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
-#config :is(h5-text-field, h5-select, h5-color-field, h5-compact-text-field, h5-compact-select, h5-compact-color-field) { max-width: 100%; }
+#config :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { max-width: 100%; }
 #config > .controls { margin-top: .75rem; }
 /* Labels stand above the fields there. */
 [data-design="compact"] :is(.controls, .app-bar) { align-items: end; }
@@ -121,33 +121,54 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 .cell { display: flex; flex-direction: column; justify-content: space-between; min-width: 0; min-height: 40px; padding: .6rem;
   border: 0; font-family: inherit; font-size: .75rem; font-weight: 500; line-height: 1.25; text-align: left; cursor: pointer; }
 .cell.tall { min-height: 88px; }
+.cell .origin { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; column-gap: .5rem; }
+.cell small { margin-left: auto; font-size: .6875rem; font-weight: 400; }
+.cell small::first-letter { text-transform: uppercase; }
 .cell code { display: none; }
 .cell.tall code { display: block; opacity: 0; }
 .cell:hover code, .cell:focus-visible code { opacity: 1; }
 .cell:focus-visible { z-index: 1; }
-.palette { display: grid; grid-template-columns: repeat(18, 1fr); }
+.palette { display: grid; grid-template-columns: repeat(11, 1fr); }
 .palette .cell { min-height: 80px; align-items: center; justify-content: center; padding: 0; }
+.palette .used { font-weight: 700; }
+.palette .used::after { content: ""; width: 6px; height: 6px; margin-top: 4px; border-radius: 50%; background: currentColor; }
 #export { max-height: 24rem; overflow: auto; padding: 1rem; font-size: 13px; border: 1px solid var(--line); border-radius: var(--box-radius); }
 .scroll, pre { overflow-x: auto; }
 .frame { margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--box-radius); }
 #stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 90px; }
 .drawings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
+/* A dialog needs the whole width, so that the dimension lines fit beside it. */
+[data-design="material"] .drawings figure:has(> .canvas > :is(h5-date-field, h5-time-field).open) { grid-column: 1 / -1; }
 .drawings figure { display: flex; flex-direction: column; margin: 0; min-width: 0; }
 .drawings figcaption { padding-top: .5rem; text-align: center; }
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: var(--box-radius); background: var(--pane); border: 1px solid var(--line); }
 .canvas > :not(svg) { zoom: var(--zoom); }
-.canvas > :is(h5-text-field, h5-select, h5-color-field, h5-compact-text-field, h5-compact-select, h5-compact-color-field) { width: 210px; }
-.canvas > :is(h5-select, h5-compact-select).open { width: 200px; }
-.canvas > h5-color-field.open { width: 280px; }
-.canvas > h5-compact-color-field.open { width: 220px; }
-.canvas > :is(h5-select, h5-compact-select).open::part(menu), .canvas > :is(h5-color-field, h5-compact-color-field).open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { width: 210px; }
+.canvas > h5-select.open { width: 200px; }
+[data-design="material"] .canvas > h5-color-field.open { width: 280px; }
+[data-design="compact"] .canvas > h5-color-field.open { width: 220px; }
+.canvas > h5-select.open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > :is(h5-date-field, h5-time-field).open { width: auto; }
+.canvas > :is(h5-date-field, h5-time-field).open::part(panel), .canvas > h5-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
+.canvas > h5-time-field.open::part(menu) { min-width: 160px; }
+.canvas > h5-progress[variant="linear"] { width: 120px; }
+.canvas > h5-slider { width: 210px; }
 .canvas > .open::part(field), .canvas > .open::part(support) { display: none; }
 .canvas > .spec { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 .legend { columns: 2; margin: 1rem 0; }
 /* Samples stand in the page, only a snackbar outside of the content appears at the bottom of the window. */
-.content :is(h5-snackbar, h5-compact-snackbar) { display: block; max-width: 100%; }
-.content :is(h5-snackbar, h5-compact-snackbar)::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
+.content h5-snackbar { display: block; max-width: 100%; }
+.content h5-snackbar::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
+.types figure > h5-progress[variant="linear"], .types figure > h5-tabs { width: 100%; }
+/* The same for a dialog, and for menu, tooltip and the value of a slider with the class "open". */
+.content h5-dialog { display: block; max-width: 100%; }
+.content h5-dialog::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
+.content h5-menu.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
+.content h5-tooltip.open::part(tooltip) { display: block; position: static; margin: 0; }
+.content h5-slider.open::part(value) { display: block; }
+/* Room for the value above it. */
+:is(.canvas, [data-state]) > h5-slider { margin-top: 48px; }
 .swatch { display: inline-block; width: 1.25rem; height: 1.25rem; margin-right: .5rem; vertical-align: middle;
   border: 1px solid var(--line-strong); border-radius: 50%; }
 #overlay { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -164,6 +185,5 @@ td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(-
 [hidden] { display: none !important; }
 @media (max-width: 600px) {
   .scheme { grid-template-columns: 1fr; }
-  .palette { grid-template-columns: repeat(9, 1fr); }
   .palette .cell { min-height: 48px; }
 }

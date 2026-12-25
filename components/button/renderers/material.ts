@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
-import { ButtonElement } from '../element';
+import { ButtonElement, type ButtonVariant } from '../element';
 
 type Variant = { container?: string; label: string; outline?: string; shadow?: boolean };
 
@@ -14,7 +14,8 @@ const sizeCss = Object.entries(design.sizes).map(([name, s]) => `
     --h5-button-font-weight: ${s.fontWeight};
   }`).join('');
 
-const variantCss = Object.entries(design.variants as Record<string, Variant>).map(([name, v]) => `
+const variants: Record<ButtonVariant, Variant> = design.variants;
+const variantCss = Object.entries(variants).map(([name, v]) => `
   :host([variant="${name}"]) button {
     background: ${v.container ? color(v.container) : 'transparent'};
     color: ${color(v.label)};
@@ -23,14 +24,7 @@ const variantCss = Object.entries(design.variants as Record<string, Variant>).ma
   }`).join('');
 
 export class H5Button extends ButtonElement {
-  static properties = { size: { reflect: true } };
-  declare size: keyof typeof design.sizes;
-  declare variant: keyof typeof design.variants;
-
-  constructor() {
-    super('filled');
-    this.size = 's';
-  }
+  constructor() { super('filled'); }
 
   static styles = [css`
     :host { display: inline-block; vertical-align: middle; }
@@ -65,6 +59,8 @@ export class H5Button extends ButtonElement {
       background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
       color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
     }
+    :host([disabled]:is([variant="text"], [variant="outlined"])) button { background: transparent; }
+    :host([disabled][variant="outlined"]) button { box-shadow: inset 0 0 0 1px ${unsafeCSS(color(design.variants.outlined.outline))}; }
     :host([disabled]) button::after { display: none; }
     /* Backgrounds and shadows are not shown there. The text variant has no container. */
     @media (forced-colors: active) {

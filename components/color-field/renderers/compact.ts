@@ -2,8 +2,8 @@ import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.compact.json';
 import { ColorFieldElement } from '../element';
 import { dropdown, px } from '../../shared/css';
-import { color, focusRing } from '../../shared/compact';
-import { compactFieldStyles } from '../../shared/compact-field';
+import { color, focusRing } from '../../shared/compact/css';
+import { compactFieldStyles } from '../../shared/compact/field';
 
 const d = design.sizes.default;
 const { panel } = design.variants;
@@ -20,9 +20,7 @@ const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz
   [part="slider"]::${handle} { ${thumb} }
   [part="slider"]:focus-visible::${handle} { ${focusRing} }`).join('');
 
-export class H5CompactColorField extends ColorFieldElement {
-  declare variant: 'outlined';
-
+export class H5ColorField extends ColorFieldElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
@@ -56,4 +54,4 @@ export class H5CompactColorField extends ColorFieldElement {
   `, unsafeCSS(parts)];
 }
 
-customElements.define('h5-compact-color-field', H5CompactColorField);
+customElements.define('h5-color-field', H5ColorField);

@@ -2,17 +2,17 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { SwitchElement } from '../element';
 import { px } from '../../shared/css';
-import { color, focusRing } from '../../shared/compact';
+import { color, focusRing } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { off, on } = design.variants;
 
-export class H5CompactSwitch extends SwitchElement {
+export class H5Switch extends SwitchElement {
   render() {
     return html`<div part="track" class=${this.checked ? 'on' : ''}><span part="target"></span><span part="handle"></span></div>`;
   }
 
-  static styles = css`
+  static styles = [css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
     [part="track"] { position: relative; box-sizing: border-box; width: ${px(d.width)}; height: ${px(d.height)};
       border-radius: ${px(d.height / 2)}; background: ${color(off.track)}; transition: background .15s; }
@@ -32,7 +32,7 @@ export class H5CompactSwitch extends SwitchElement {
       .on [part="handle"] { background: Highlight; }
     }
     @media (prefers-reduced-motion: reduce) { [part="track"], [part="handle"] { transition: none; } }
-  `;
+  `];
 }
 
-customElements.define('h5-compact-switch', H5CompactSwitch);
+customElements.define('h5-switch', H5Switch);

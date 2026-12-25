@@ -1,0 +1,118 @@
+/** Checks the layers of docs/architecture.md: which file may import which. */
+import { expect, test } from 'bun:test';
+import { dirname, relative, resolve } from 'node:path';
+import { tmpdir } from 'node:os';
+
+const root = resolve(import.meta.dir, '..');
+const DESIGNS = ['material', 'compact'];
+const files = [...new Bun.Glob('components/**/*.ts').scanSync({ cwd: root })].sort();
+const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
+
+/** Relative imports as paths from the root (without extension for .ts), and packages. */
+function imports(file: string) {
+  const local: string[] = [], packages: string[] = [];
+  for (const [, spec] of sources[file]!.matchAll(/(?:from |import\(?)\s*['"]([^'"]+)['"]/g)) {
+    if (spec!.startsWith('.')) local.push(relative(root, resolve(root, dirname(file), spec!)));
+    else packages.push(spec!);
+  }
+  return { local, packages };
+}
+const tsFile = (path: string) => (path.endsWith('.json') ? path : `${path}.ts`);
+
+/** Behaviors: every behavior.ts, every file that says it has no Lit and no DOM, and everything they import. */
+const behaviors = new Set<string>();
+const visit = (file: string) => {
+  if (behaviors.has(file) || !(file in sources)) return;
+  behaviors.add(file);
+  for (const path of imports(file).local) visit(tsFile(path));
+};
+for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.includes('Without Lit, without DOM')) visit(file);
+
+type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
+function layer(path: string): Layer {
+  const [top, component, ...rest] = path.split('/');
+  const name = rest.join('/');
+  if (top !== 'components' || name === 'demo.ts') return 'catalog';
+  if (name === 'spec/design.json') return 'spec:material';
+  const spec = /^spec\/design\.(\w+)\.json$/.exec(name);
+  if (spec) return `spec:${spec[1]}`;
+  if (name === 'spec/behavior.json') return 'spec:behavior';
+  const renderer = /^renderers\/(\w+)\.ts$/.exec(name);
+  if (renderer) return `design:${renderer[1]}`;
+  if (component === 'shared' && DESIGNS.includes(rest[0]!)) return `design:${rest[0]}`;
+  if (behaviors.has(path)) return 'behavior';
+  if (name === 'frame.ts' || path === 'components/shared/css.ts') return 'look';
+  return 'binding';
+}
+
+/** What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a design. */
+const allowed = (from: Layer): Layer[] => {
+  if (from === 'behavior') return ['behavior'];
+  if (from === 'binding') return ['behavior', 'binding'];
+  if (from === 'look') return ['look'];
+  if (from.startsWith('design:')) { const d = from.slice(7); return ['behavior', 'binding', 'look', `design:${d}`, `spec:${d}`]; }
+  return ['behavior', 'binding', 'look', 'catalog', ...DESIGNS.flatMap((d) => [`design:${d}`, `spec:${d}`] as Layer[]), 'spec:behavior'];
+};
+
+test('every design is known to this test', () => {
+  const found = new Set(files.map((f) => /\/renderers\/(\w+)\.ts$/.exec(f)?.[1]).filter(Boolean));
+  expect([...found].sort()).toEqual([...DESIGNS].sort());
+});
+
+test('every import follows the direction of the layers', () => {
+  const wrong: string[] = [];
+  for (const file of files) {
+    const from = layer(file);
+    for (const path of imports(file).local) {
+      const to = layer(tsFile(path));
+      if (!allowed(from).includes(to)) wrong.push(`${file} (${from}) imports ${path} (${to})`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('behaviors use no package, only bindings and looks use Lit', () => {
+  const wrong: string[] = [];
+  for (const file of files) {
+    const allowedPackages = layer(file) === 'behavior' ? [] : layer(file) === 'catalog' ? null : ['lit'];
+    if (!allowedPackages) continue;
+    for (const p of imports(file).packages) if (!allowedPackages.some((a) => p === a || p.startsWith(`${a}/`))) wrong.push(`${file} imports ${p}`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+test('only renderers register tags, so behaviors and bindings can be imported on their own', () => {
+  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && sources[f]!.includes('customElements.define'));
+  expect(wrong).toEqual([]);
+});
+
+test('icons and breakpoints belong to the designs', () => {
+  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
+  expect(wrong).toEqual([]);
+});
+
+test('texts are only in shared/messages.ts', () => {
+  // Names for screen readers, text in templates, messages that are returned, and texts in place of a missing label.
+  const text = /aria-(label|valuetext)="[A-Za-z]|>[A-Z][a-z]+( [a-z]+)*<|return [`'][A-Z][a-z]+ |\|\| '[A-Z]|\? '[A-Z][a-z]+[ ']/;
+  const wrong = files.filter((f) => layer(f) !== 'catalog' && f !== 'components/shared/messages.ts').flatMap((f) => sources[f]!.split('\n')
+    .filter((line) => !/^\s*(\/\*|\*|\/\/)/.test(line) && text.test(line)).map((line) => `${f}: ${line.trim()}`));
+  expect(wrong).toEqual([]);
+});
+
+test('every binding gives subclasses access to its behavior', () => {
+  const wrong = files.filter((f) => /\bprivate (readonly )?behavior\b/.test(sources[f]!));
+  expect(wrong).toEqual([]);
+});
+
+test('behaviors compile without the DOM', async () => {
+  const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
+  // Timers are not part of ECMAScript, but every runtime has them.
+  await Bun.write(`${dir}/timers.d.ts`, 'declare function setTimeout(handler: () => void, ms?: number): number;\ndeclare function clearTimeout(id?: number): void;\n');
+  await Bun.write(`${dir}/tsconfig.json`, JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022'], types: [], strict: true, noEmit: true, skipLibCheck: true },
+    files: [`${dir}/timers.d.ts`, ...[...behaviors].map((f) => `${root}/${f}`)],
+  }));
+  const run = Bun.spawnSync(['bunx', '--bun', 'tsc', '-p', `${dir}/tsconfig.json`], { cwd: root });
+  expect(run.stdout.toString()).toBe('');
+  expect(run.exitCode).toBe(0);
+}, 60_000);

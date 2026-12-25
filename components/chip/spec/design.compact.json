@@ -1,0 +1,33 @@
+{
+  "sizes": { "default": { "height": 24, "padding": 8, "iconPadding": 6, "gap": 4, "icon": 14, "radius": 6, "outline": 1, "fontSize": 13 } },
+  "variants": {
+    "outlined": { "outline": "outline-strong" }
+  },
+  "colors": { "label": "on-surface", "icon": "on-surface-muted", "selected": "fill", "selectedLabel": "on-surface" },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon or check mark (optional)", "part": "icon", "side": "bottom" },
+    { "name": "Label text", "part": "label", "side": "top" },
+    { "name": "Remove button (optional)", "part": "remove", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "label.left", "side": "top", "zone": true, "variants": ["plain"] },
+    { "name": "Right padding", "size": "padding", "from": "label.right", "to": "container.right", "side": "top", "zone": true, "variants": ["plain"] },
+    { "name": "Left padding with an icon", "size": "iconPadding", "from": "container.left", "to": "icon.left", "side": "top", "zone": true, "variants": ["with icon and remove button"] },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top", "variants": ["with icon and remove button"] },
+    { "name": "Gap to icon", "size": "gap", "from": "icon.right", "to": "label.left", "side": "top", "zone": true, "variants": ["with icon and remove button"] },
+    { "name": "Gap to remove button", "size": "gap", "from": "label.right", "to": "remove.content.left", "side": "top", "zone": true, "variants": ["with icon and remove button"] },
+    { "name": "Right padding with a remove button", "size": "iconPadding", "from": "remove.content.right", "to": "container.right", "side": "top", "zone": true, "variants": ["with icon and remove button"] },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" },
+    { "name": "Font size", "size": "fontSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Selected: filled, with a check mark",
+    "hovered": "6 % of the label color",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "12 % of the label color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { px } from './css';
-import { color, font } from './compact';
+import { px } from '../css';
+import { color, font } from './css';
 
 interface FieldSize {
   height: number; padding: number; radius: number; outline: number; outlineFocus: number; fontSize: number; lineHeight: number;

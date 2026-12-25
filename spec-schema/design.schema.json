@@ -3,7 +3,7 @@
   "required": ["sizes", "variants", "anatomy", "measurements", "states"],
   "properties": {
     "sizes": { "type": "object", "minProperties": 1, "additionalProperties": {
-      "type": "object", "required": ["height", "padding"], "additionalProperties": { "type": "number", "minimum": 0 } } },
+      "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } } },
     "variants": { "type": "object", "minProperties": 1, "additionalProperties": {
       "type": "object", "additionalProperties": { "type": ["string", "boolean"], "pattern": "^[a-z-]+$" } } },
     "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } },

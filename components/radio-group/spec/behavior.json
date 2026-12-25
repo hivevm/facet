@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[]", "value": "string", "required": "boolean", "disabled": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
+  "actions": { "select": "select a radio button (click, Space)", "move": "select the next or previous radio button", "commit": "leave the group", "reset": "reset to the initial value (attribute value)" },
+  "reactions": { "input": "on selection, if changed", "change": "on selection, if changed, after input", "submit": "Enter submits the form" },
+  "keyboard": { "Tab": "focus the selected radio button, or the first one", "Arrow keys": "select the next or previous radio button, continue at the other end", "Space": "select the focused radio button", "Enter": "submit" },
+  "rules": ["Disabled radio buttons are skipped", "Without a matching value nothing is selected, the first radio button is not selected automatically", "A selection can be changed, but not removed", "A missing required selection is shown only after leaving the group", "An own error (property error) is shown immediately, takes precedence and makes the group invalid until it is cleared", "A disabled group does not react"]
+}
