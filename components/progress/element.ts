@@ -18,7 +18,7 @@ export abstract class ProgressElement extends LitElement {
   declare max: number;
 
   private internals = this.attachInternals();
-  private behavior = new ProgressBehavior();
+  protected behavior = new ProgressBehavior();
 
   constructor(private circle: Circle) {
     super();

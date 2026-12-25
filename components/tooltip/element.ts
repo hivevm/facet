@@ -7,7 +7,7 @@ export abstract class TooltipElement extends LitElement {
   static properties: PropertyDeclarations = { text: {} };
   declare text: string;
 
-  private behavior = new TooltipBehavior(() => this.sync());
+  protected behavior = new TooltipBehavior(() => this.sync());
   /** Element whose description comes from here. */
   private described?: Element;
   private readonly onEscape = (e: KeyboardEvent) => { if (e.key === 'Escape') this.behavior.dismiss(); };

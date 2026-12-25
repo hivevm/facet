@@ -14,7 +14,7 @@ export abstract class SnackbarElement extends LitElement {
   declare duration: number;
 
   private returnTo: HTMLElement | null = null;
-  private behavior = new SnackbarBehavior((reaction) => {
+  protected behavior = new SnackbarBehavior((reaction) => {
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });

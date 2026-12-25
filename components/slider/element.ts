@@ -26,7 +26,7 @@ export abstract class SliderElement extends LitElement {
   declare disabled: boolean;
 
   private internals = this.attachInternals();
-  private behavior = new SliderBehavior((reaction) => {
+  protected behavior = new SliderBehavior((reaction) => {
     this.value = this.behavior.state.value;
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));

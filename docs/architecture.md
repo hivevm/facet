@@ -52,6 +52,12 @@ Dependencies point in one direction only: a behavior never knows its element, an
 The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,
 so a project chooses the design on installation and its code does not depend on it. See [ADR 003](adr/003-package.md).
 
+Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design: `<name>/behavior`, `<name>/element`
+and, for date field and time field, `<name>/dialog`. They register no tag. Other projects build their own designs or components on them,
+in the same way as a renderer here. `test/architecture.test.ts` checks that only renderers register tags.
+
+Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its actions, see "Extend a component" in the README.
+
 ## Shared parts
 
 `components/shared` contains what is the same in every design. What belongs to one design is in `shared/<design>/`.

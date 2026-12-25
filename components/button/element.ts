@@ -31,7 +31,7 @@ export abstract class ButtonElement extends LitElement {
   declare description: string | null;
   private internals = this.attachInternals();
 
-  private behavior = new ButtonBehavior((reaction) => {
+  protected behavior = new ButtonBehavior((reaction) => {
     if (reaction === 'submit') this.internals.form?.requestSubmit();
     else this.internals.form?.reset();
   });

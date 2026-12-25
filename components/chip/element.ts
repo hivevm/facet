@@ -27,7 +27,7 @@ export abstract class ChipElement extends LitElement {
   private internals = this.attachInternals();
   /** Chip that gets the focus when this one is removed. */
   private heir?: HTMLElement | null;
-  private behavior = new ChipBehavior((reaction) => {
+  protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;
     this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });

@@ -24,7 +24,7 @@ export abstract class ColorFieldElement extends LitElement {
   declare disabled: boolean;
 
   private internals = this.attachInternals();
-  private behavior = new ColorFieldBehavior((reaction) => {
+  protected behavior = new ColorFieldBehavior((reaction) => {
     this.value = this.behavior.state.value;
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));

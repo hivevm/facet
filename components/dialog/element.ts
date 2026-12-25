@@ -17,7 +17,7 @@ export abstract class DialogElement extends LitElement {
 
   /** Whether the current press started outside. Selecting text beyond the edge must not close the dialog. */
   private outside = false;
-  private behavior = new DialogBehavior((reaction) => {
+  protected behavior = new DialogBehavior((reaction) => {
     // At once: when closed is reported, the focus is back.
     this.sync();
     // Does not bubble, like the native event close. Otherwise a dialog would also report those inside of it.

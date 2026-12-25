@@ -204,7 +204,33 @@ export class SaveButton extends H5Button {
 customElements.define('my-save-button', SaveButton);
 ```
 
-- Rely on properties, events and public methods such as `show()`. Everything marked `protected` or `private` can change with any version.
+A subclass can also use the behavior of the component, `this.behavior`: its `state` and its actions, for example `select(index)` of the select.
+
+```ts
+import { H5Select } from '@hivevm/facet/select';
+
+export class CountrySelect extends H5Select {
+  get isOpen() { return this.behavior.state.open; }
+}
+```
+
+For a look of your own, which does not start from the design you installed, extend the binding `<name>/element`. It has the behavior,
+properties, events, form, keyboard, ARIA and markup, but no styles. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
+
+```ts
+import { css } from 'lit';
+import { SelectElement } from '@hivevm/facet/select/element';
+
+export class MySelect extends SelectElement {
+  static styles = [css`[part="field"] { border: 1px solid; }`];
+  constructor() { super('outlined'); } // the default variant
+}
+customElements.define('my-select', MySelect);
+```
+
+The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for example `SelectBehavior` for your own element or for tests.
+
+- Rely on properties, events, public methods such as `show()`, and on `behavior`. Everything else marked `protected` or `private` can change with any version.
 - Your own styles depend on the design, because the parts inside a component can differ. Check them again after changing the design.
 
 ## Developing Facet

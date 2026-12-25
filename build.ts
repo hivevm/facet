@@ -7,6 +7,11 @@ import { $, Glob } from 'bun';
 import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact'];
+/**
+ * Entry points of a component without a design, besides its renderer: <name>/behavior, <name>/element and, where a design
+ * confirms a choice, <name>/dialog. They register no tag, so other projects can build their own designs and components on them.
+ */
+const PARTS = ['behavior', 'element', 'dialog'];
 const scan = (pattern: string) => [...new Glob(pattern).scanSync({ cwd: import.meta.dir, dot: true })].sort();
 $.cwd(import.meta.dir);
 
@@ -20,15 +25,15 @@ if (process.argv[2] === 'demo') {
 }
 
 async function buildPackage(design: string) {
-  const out = `dist/${design}`, renderers = scan(`components/*/renderers/${design}.ts`);
+  const out = `dist/${design}`, renderers = scan(`components/*/renderers/${design}.ts`), parts = scan(`components/*/{${PARTS}}.ts`);
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
-    extends: '../tsconfig.json', include: [`../components/*/renderers/${design}.ts`],
+    extends: '../tsconfig.json', include: [...renderers, ...parts].map((file) => `../${file}`),
     compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../components', outDir: design, types: [] },
   }));
   await Promise.all([
     // One build for all: parts used by several components become shared files, so that each is registered only once.
-    $`bun build ${renderers} --outdir=${out} --root=components --splitting --external lit`,
+    $`bun build ${renderers} ${parts} --outdir=${out} --root=components --splitting --external lit`,
     $`bunx --bun tsc -p ${config}`,
   ]);
   for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
@@ -36,7 +41,11 @@ async function buildPackage(design: string) {
   const entries = renderers.map((file) => file.split('/')[1]!);
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
     name, version, license, author, type: 'module',
-    exports: { ...Object.fromEntries(entries.map((entry) => [`./${entry}`, `./${entry}/renderers/${design}.js`])), './theme.css': './theme.css' },
+    exports: {
+      ...Object.fromEntries(entries.map((entry) => [`./${entry}`, `./${entry}/renderers/${design}.js`])),
+      ...Object.fromEntries(parts.map((file) => file.slice('components/'.length, -'.ts'.length)).map((part) => [`./${part}`, `./${part}.js`])),
+      './theme.css': './theme.css',
+    },
     dependencies,
   }, null, 2)}\n`);
   await $`cp theme/${design}.css ${out}/theme.css && cp README.md LICENSE NOTICE ${out}`;

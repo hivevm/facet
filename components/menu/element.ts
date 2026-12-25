@@ -12,7 +12,7 @@ export abstract class MenuElement extends LitElement {
   };
   declare disabled: boolean;
 
-  private behavior = new MenuBehavior((reaction, value) => {
+  protected behavior = new MenuBehavior((reaction, value) => {
     this.requestUpdate();
     // At once: when the action is reported, the menu is closed and the focus is back. A dialog opened by it returns the focus there.
     this.sync();

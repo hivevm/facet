@@ -28,7 +28,7 @@ export abstract class SelectElement extends LitElement {
   declare disabled: boolean;
 
   private internals = this.attachInternals();
-  private behavior = new SelectBehavior((reaction) => {
+  protected behavior = new SelectBehavior((reaction) => {
     this.value = this.behavior.state.value;
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));

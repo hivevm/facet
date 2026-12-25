@@ -16,7 +16,7 @@ export abstract class IconButtonElement extends LitElement {
   declare type: ButtonType;
 
   private internals = this.attachInternals();
-  private behavior = new IconButtonBehavior((reaction) => {
+  protected behavior = new IconButtonBehavior((reaction) => {
     if (reaction === 'submit') this.internals.form?.requestSubmit();
     else this.internals.form?.reset();
   });

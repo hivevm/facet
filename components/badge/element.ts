@@ -17,7 +17,7 @@ export abstract class BadgeElement extends LitElement {
   declare label: string;
   declare attached: boolean;
 
-  private behavior = new BadgeBehavior();
+  protected behavior = new BadgeBehavior();
 
   constructor() {
     super();

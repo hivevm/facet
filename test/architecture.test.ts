@@ -81,6 +81,16 @@ test('behaviors use no package, only bindings and looks use Lit', () => {
   expect(wrong).toEqual([]);
 });
 
+test('only renderers register tags, so behaviors and bindings can be imported on their own', () => {
+  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && sources[f]!.includes('customElements.define'));
+  expect(wrong).toEqual([]);
+});
+
+test('every binding gives subclasses access to its behavior', () => {
+  const wrong = files.filter((f) => /\bprivate (readonly )?behavior\b/.test(sources[f]!));
+  expect(wrong).toEqual([]);
+});
+
 test('behaviors compile without the DOM', async () => {
   const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
   // Timers are not part of ECMAScript, but every runtime has them.
