@@ -65,7 +65,8 @@ export class H5Button extends ButtonElement {
       background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
       color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
     }
-    :host([disabled][variant="text"]) button { background: transparent; }
+    :host([disabled]:is([variant="text"], [variant="outlined"])) button { background: transparent; }
+    :host([disabled][variant="outlined"]) button { box-shadow: inset 0 0 0 1px ${unsafeCSS(color(design.variants.outlined.outline))}; }
     :host([disabled]) button::after { display: none; }
     /* Backgrounds and shadows are not shown there. The text variant has no container. */
     @media (forced-colors: active) {
