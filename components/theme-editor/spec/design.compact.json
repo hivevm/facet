@@ -1,0 +1,33 @@
+{
+  "sizes": {
+    "default": { "width": 480, "gap": 12, "rowGap": 8, "fieldWidth": 200, "toneHeight": 28, "fieldHeight": 32, "fieldTop": 20, "button": 28, "toneRadius": 6, "labelSize": 14, "labelLineHeight": 20, "labelGap": 8, "actionsGap": 12, "icon": 16 }
+  },
+  "variants": {
+    "editor": { "text": "on-surface", "tone-outline": "outline" }
+  },
+  "colors": { "label": "on-surface" },
+  "minTouchTarget": 28,
+  "anatomy": [
+    { "name": "Headline (optional)", "part": "label", "side": "top" },
+    { "name": "Color field of a palette", "part": "field", "side": "left" },
+    { "name": "Tones of the palette", "part": "tones", "side": "top" },
+    { "name": "Reset button of a palette", "part": "reset", "side": "right" },
+    { "name": "Reset all colors", "part": "reset-all", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height of the tones", "size": "toneHeight", "from": "tones.top", "to": "tones.bottom", "side": "right" },
+    { "name": "Gap between field and tones", "size": "gap", "from": "field.right", "to": "tones.left", "side": "bottom", "zone": true },
+    { "name": "Corner radius of the tones", "size": "toneRadius", "part": "tones", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": { "enabled": "Every palette with its color field, its tones from 100 to 0 and a button that resets it. Changes apply to the page at once", "focused": "The focused field or button shows its own focus indicator", "disabled": "Fields and buttons are disabled, the tones stay visible" },
+  "scheme": {
+    "prefix": "--h5-compact-",
+    "palettes": {
+      "accent": { "key": "accent" },
+      "neutral": { "key": "on-surface-muted", "maxChroma": 10 },
+      "error": { "key": "error" }
+    },
+    "roles": { "surface": ["neutral", 100, 10], "on-surface": ["neutral", 10, 90], "on-surface-muted": ["neutral", 40, 70], "outline": ["neutral", 90, 30], "outline-strong": ["neutral", 60, 50], "fill": ["neutral", 90, 20], "raised": ["neutral", 100, 40], "accent": ["accent", 50, 60], "accent-strong": ["accent", 40, 40], "on-accent": ["accent", 100, 100], "error": ["error", 40, 70], "track": ["neutral", 60, 50] }
+  }
+}

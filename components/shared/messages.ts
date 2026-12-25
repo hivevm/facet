@@ -83,6 +83,15 @@ export interface Messages {
   /** Name of the list of chosen files. */
   chosenFiles: string;
 
+  /** Tonal palettes of the theme editor, by their name in the design. Without a text, the name itself. */
+  palettes: Record<string, string>;
+  /** Supporting text of a palette with an own color, and of one with the color of the theme. */
+  ownColor: string;
+  themeColor: string;
+  /** Button that gives a palette the colors of the theme again, with its name. */
+  resetColor: (palette: string) => string;
+  resetColors: string;
+
   /** Data table: checkbox in the header, shown without rows, pages. rowRange: the rows on the page, already written as numbers. */
   selectAll: string;
   noRows: string;
@@ -152,6 +161,15 @@ export const en: Messages = {
   dropFile: 'or drop it here',
   dropFiles: 'or drop them here',
   chosenFiles: 'Chosen files',
+
+  palettes: {
+    primary: 'Primary', secondary: 'Secondary', tertiary: 'Tertiary', error: 'Error', neutral: 'Neutral', 'neutral-variant': 'Neutral variant',
+    accent: 'Accent',
+  },
+  ownColor: 'Own color',
+  themeColor: 'Color of the theme',
+  resetColor: (palette) => `Reset ${palette}`,
+  resetColors: 'Reset all colors',
 
   selectAll: 'Select all rows',
   noRows: 'No data',

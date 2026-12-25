@@ -90,6 +90,9 @@ import treeBehavior from '../components/tree/spec/behavior.json';
 import tableDesign from '../components/data-table/spec/design.json';
 import tableCompact from '../components/data-table/spec/design.compact.json';
 import tableBehavior from '../components/data-table/spec/behavior.json';
+import themeEditorDesign from '../components/theme-editor/spec/design.json';
+import themeEditorCompact from '../components/theme-editor/spec/design.compact.json';
+import themeEditorBehavior from '../components/theme-editor/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -516,6 +519,20 @@ Headers announce their sort order, rows whether they are selected.</p>`,
   ${toggle('h5-checkbox', 'alert', 'Alert')}`,
     accessibility: '<p>Announced with its headline, with <code>alert</code> also with its content. The focus stays inside and returns when it closes.</p>',
   },
+  {
+    file: 'theme-editor.html', component: 'theme-editor', title: 'Theme editor', tag: 'h5-theme-editor',
+    design: themeEditorDesign, behavior: themeEditorBehavior, wide: true,
+    // Without own colors, the samples change nothing on the page.
+    anatomy: [{ variant: 'editor', html: '<h5-theme-editor label="Headline"></h5-theme-editor>' }],
+    sample: () => '<h5-theme-editor aria-label="Theme"></h5-theme-editor>',
+    controls: toggle('h5-checkbox', 'page', 'Apply to the whole page'),
+    accessibility: `<p>Minimum touch target: ${themeEditorDesign.minTouchTarget} px. The palettes are a group named by the headline, every field and button names its palette.
+Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
+    extra: [{
+      id: 'css', title: 'CSS of the own colors',
+      html: '<p>Changes in the demo give this file. Load it after the theme file, or store <code>value</code> and set it again.</p>\n<pre id="theme-css" tabindex="0"></pre>',
+    }],
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -577,6 +594,7 @@ const compacts: Page[] = [
   compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
+  compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
 const pages: Record<Look, Page[]> = { material, compact: compacts };
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
@@ -748,7 +766,8 @@ ${
     ],
   });
 }
-const samples = (look: Look) => pages[look].flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
+/** The theme editor is left out: the theme page has its own settings. */
+const samples = (look: Look) => pages[look].filter((p) => p.component !== 'theme-editor').flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
 
 function materialTheme(): ThemePage {
   const cell = (role: string, size = '') => colorCell('material', role, textRole(role), size);

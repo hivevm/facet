@@ -80,6 +80,7 @@ Components that behave alike share a base class:
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
 | `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
 | `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
+| `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
 Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
 adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.

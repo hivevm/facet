@@ -26,6 +26,7 @@ import '../components/switch/renderers/material';
 import '../components/tabs/renderers/material';
 import '../components/text-area/renderers/material';
 import '../components/text-field/renderers/material';
+import '../components/theme-editor/renderers/material';
 import '../components/time-field/renderers/material';
 import '../components/tooltip/renderers/material';
 import '../components/tree/renderers/material';

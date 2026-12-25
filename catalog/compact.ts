@@ -26,6 +26,7 @@ import '../components/switch/renderers/compact';
 import '../components/tabs/renderers/compact';
 import '../components/text-area/renderers/compact';
 import '../components/text-field/renderers/compact';
+import '../components/theme-editor/renderers/compact';
 import '../components/time-field/renderers/compact';
 import '../components/tooltip/renderers/compact';
 import '../components/tree/renderers/compact';

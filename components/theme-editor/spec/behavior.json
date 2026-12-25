@@ -1,0 +1,17 @@
+{
+  "state": { "scheme": "{ prefix, palettes: { [name]: { key, maxChroma } }, roles: { [role]: [palette, light, dark] } }", "colors": "{ [palette]: string }", "disabled": "boolean" },
+  "actions": { "choose": "give a palette an own color; done: the choice is completed", "reset": "a palette, or all of them, takes the colors of the theme again", "commit": "complete the changes" },
+  "reactions": { "input": "while an own color changes, also on reset", "change": "when a choice is completed or a palette is reset, if the own colors differ from the last change" },
+  "keyboard": { "Tab": "from color field to reset button, palette by palette, then to the button that resets all", "Keys of the color field": "see color field" },
+  "rules": [
+    "The palettes are those of the design: six in Material (primary, secondary, tertiary, error, neutral, neutral variant), three in compact (accent, neutral, error)",
+    "An own color yields a tonal palette with its hue and chroma, in tones from 0 to 100. Every color role takes the tone of its palette that the theme file names, in light and dark",
+    "The tones stay those of the theme, so the contrasts between the roles stay as well. Where a tone cannot show the chroma, the chroma is reduced",
+    "The neutral palettes keep their chroma low, also if a strong color is chosen",
+    "A palette without an own color keeps the colors of the theme file. Its field shows tone 40 of a palette computed from the color of its key role",
+    "The roles of the own colors are set on the target at once, by default the root of the page, and removed again on reset",
+    "value contains the own colors only. Setting it applies them without reporting a change",
+    "css is a file to load after the theme file, with the roles of the own colors",
+    "A disabled editor does not react"
+  ]
+}
