@@ -1,15 +1,22 @@
 /** Date field whose calendar is confirmed: with menus for month and year, beside the field or, in narrow windows, as a modal dialog. */
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 import type { Choice, View } from './behavior';
-import { DAY, DateFieldElement } from './element';
+import { DAY, DateFieldElement, type DateFieldIcons } from './element';
 
 const NAMES = { months: 'Month', years: 'Year' };
+
+/** Icons of the design, in a box of 24 × 24. menu: on the buttons for month and year, chosen: at the selected month or year. */
+export interface DateDialogIcons extends DateFieldIcons { menu: SVGTemplateResult; chosen: SVGTemplateResult }
 
 export abstract class DateDialogElement extends DateFieldElement {
   /** Buttons to cancel and confirm, with the design of the renderer. */
   protected abstract actions(cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
 
-  protected blocks() { return matchMedia('(max-width: 599px)').matches; }
+  protected abstract readonly icons: DateDialogIcons;
+  /** Media query of the windows in which the calendar opens as a modal dialog. From the design. */
+  protected abstract readonly narrow: string;
+
+  protected blocks() { return matchMedia(this.narrow).matches; }
 
   protected popup() {
     const b = this.behavior, { view, draft, open } = b.state, { modal } = this;
@@ -33,14 +40,14 @@ export abstract class DateDialogElement extends DateFieldElement {
     const b = this.behavior, expanded = b.state.view === view;
     return html`<button part="menu-button" type="button" data-view=${view} aria-label=${`${NAMES[view]}: ${text}`} aria-expanded=${expanded} aria-controls="choices"
       ?disabled=${b.state.view !== 'days' && !expanded} @click=${() => { if (expanded) this.back(); else { b.show(view); this.follow = SELECTED; } }}>${text}
-      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m7 10 5 5 5-5z"></path></svg></button>`;
+      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">${this.icons.menu}</svg></button>`;
   }
 
   private list(view: Exclude<View, 'days'>, choices: Choice[]) {
     return html`<div part="choices" id="choices" class=${view} role="listbox" aria-label=${NAMES[view]} @keydown=${this.onListKey}>
       ${choices.map(({ value, label, selected, disabled }) => html`<button part="choice ${selected ? 'chosen' : ''}" type="button" role="option"
         aria-selected=${selected} tabindex=${selected ? 0 : -1} ?disabled=${disabled}
-        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>${label}</button>`)}</div>`;
+        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.icons.chosen}</svg>${label}</button>`)}</div>`;
   }
 
   /** To the days. The focus returns to the button that opened the list. */

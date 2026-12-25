@@ -3,6 +3,7 @@ import design from '../spec/design.json';
 import { TextFieldElement } from '../element';
 import { px } from '../../shared/css';
 import { color } from '../../shared/material/css';
+import { icons } from '../../shared/material/icons';
 import { fieldStyles } from '../../shared/material/field';
 import '../../icon-button/renderers/material';
 
@@ -13,7 +14,7 @@ export class H5TextField extends TextFieldElement {
 
   protected clearButton() {
     return html`<h5-icon-button part="clear" aria-label="Clear">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm3.6-13L12 10.6 8.4 7 7 8.4 10.6 12 7 15.6 8.4 17l3.6-3.6 3.6 3.6 1.4-1.4-3.6-3.6L17 8.4z"></path></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${icons.cancel}</svg>
     </h5-icon-button>`;
   }
 

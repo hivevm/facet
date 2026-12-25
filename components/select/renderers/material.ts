@@ -2,6 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { SelectElement } from '../element';
 import { px } from '../../shared/css';
+import { icons } from '../../shared/material/icons';
 import { color } from '../../shared/material/css';
 import { fieldStyles } from '../../shared/material/field';
 import { menuStyles } from '../../shared/material/menu';
@@ -10,6 +11,7 @@ const d = design.sizes.default;
 const { menu } = design.variants;
 
 export class H5Select extends SelectElement {
+  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp };
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`

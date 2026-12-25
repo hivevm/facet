@@ -77,9 +77,15 @@ Components that behave alike share a base class:
 Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
 adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
 
-Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `field.ts`, `picker-field.ts`
+Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
 and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
+
+Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
+`collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.
+Icons are drawn in a box of 24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the windows in which
+the calendar opens as a modal dialog, from `modalBelow` in its specification. `test/architecture.test.ts` checks that behaviors, bindings
+and neutral looks contain no icons and no sizes of windows.
 
 ## Design or variant?
 
@@ -100,8 +106,9 @@ Where a design has no look of its own for one of them, its renderer shows the cl
 ### Add a design
 1. Create `theme/<design>.css` with its color roles, for light and dark.
    Test their contrasts in `test/theme.test.ts` (ADR 007).
-2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`.
-   The renderer extends the class from `element.ts` and registers the same tag and class name as the other designs.
+2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`,
+   the icons in `components/shared/<design>/icons.ts`.
+   The renderer extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag and class name as the other designs.
 3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in `test/architecture.test.ts`,
    and a list of its components, `catalog/<design>.ts`.
 4. Extend the catalog, see the limits below.
@@ -134,7 +141,7 @@ The section "Measurements" of each catalog page compares the rendered component 
 
 - **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot replace them. Where a design needs its own
   markup, the binding offers a method for it, for example `clearButton()` of the text field, `mark()` of the segmented button or
-  `circle()` of the radio group. Some parts have no such method yet, for example the arrow of the select.
+  `circle()` of the radio group. Icons are given by the renderer, see above.
 - **A page shows one design only.** Two designs cannot register the same tag.
 - **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
 - **The catalog knows exactly two designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/style.css` name them, and the switch in the

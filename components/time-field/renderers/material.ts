@@ -2,6 +2,7 @@ import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { TimeDialogElement } from '../dialog';
 import { px } from '../../shared/css';
+import { icons } from '../../shared/material/icons';
 import { color } from '../../shared/material/css';
 import { fieldStyles } from '../../shared/material/field';
 import { pickerFieldStyles } from '../../shared/material/picker-field';
@@ -10,15 +11,15 @@ import '../../icon-button/renderers/material';
 
 const d = design.sizes.default;
 const { dial, input } = design.variants;
-const KEYBOARD = 'M20 5H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2zm0 12H4V7h16v10zm-9-9h2v2h-2zm0 3h2v2h-2zM8 8h2v2H8zm0 3h2v2H8zm-3 0h2v2H5zm0-3h2v2H5zm3 6h8v2H8zm6-3h2v2h-2zm0-3h2v2h-2zm3 3h2v2h-2zm0-3h2v2h-2z';
 
 export class H5TimeField extends TimeDialogElement {
+  protected readonly icons = { open: icons.clock };
   constructor() { super('filled'); }
 
   protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean, toggle: () => void) {
     const typed = this.mode === 'input';
     return pickerActions(cancel, confirm, canConfirm, html`<h5-icon-button part="mode" aria-label=${typed ? 'Use the clock' : 'Type the time'} @click=${toggle}>
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d=${typed ? this.icon : KEYBOARD}></path></svg></h5-icon-button>`);
+      <svg viewBox="0 0 24 24" aria-hidden="true">${typed ? icons.clock : icons.keyboard}</svg></h5-icon-button>`);
   }
 
   static styles = [fieldStyles(d, design.variants, design.colors), pickerFieldStyles(d, design.colors), pickerDialogStyles(d, dial), css`

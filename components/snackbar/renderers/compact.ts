@@ -3,6 +3,7 @@ import design from '../spec/design.compact.json';
 import { SnackbarElement } from '../element';
 import { snackbarFrame } from '../frame';
 import { color, font } from '../../shared/compact/css';
+import { icons } from '../../shared/compact/icons';
 import '../../button/renderers/compact';
 import '../../icon-button/renderers/compact';
 
@@ -13,7 +14,7 @@ export class H5Snackbar extends SnackbarElement {
 
   protected closeButton() {
     return html`<h5-icon-button part="close" aria-label="Close">
-      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"></path></svg>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${icons.close}</svg>
     </h5-icon-button>`;
   }
 

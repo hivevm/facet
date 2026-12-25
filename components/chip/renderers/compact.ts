@@ -3,12 +3,14 @@ import design from '../spec/design.compact.json';
 import { ChipElement } from '../element';
 import { chipFrame } from '../frame';
 import { px } from '../../shared/css';
+import { icons } from '../../shared/compact/icons';
 import { color, focusRing, font, tint } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { colors: c, variants: { outlined } } = design;
 
 export class H5Chip extends ChipElement {
+  protected readonly icons = { selected: icons.check, remove: icons.close };
   constructor() { super('outlined'); }
 
   static styles = [chipFrame(d), css`

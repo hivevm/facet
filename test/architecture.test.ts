@@ -86,6 +86,11 @@ test('only renderers register tags, so behaviors and bindings can be imported on
   expect(wrong).toEqual([]);
 });
 
+test('icons and breakpoints belong to the designs', () => {
+  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
+  expect(wrong).toEqual([]);
+});
+
 test('every binding gives subclasses access to its behavior', () => {
   const wrong = files.filter((f) => /\bprivate (readonly )?behavior\b/.test(sources[f]!));
   expect(wrong).toEqual([]);

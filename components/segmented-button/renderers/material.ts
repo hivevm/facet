@@ -3,13 +3,14 @@ import design from '../spec/design.json';
 import { SegmentedButtonElement } from '../element';
 import { px } from '../../shared/css';
 import { color } from '../../shared/material/css';
+import { icons } from '../../shared/material/icons';
 
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
 export class H5SegmentedButton extends SegmentedButtonElement {
   protected mark() {
-    return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>`;
+    return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true">${icons.check}</svg>`;
   }
 
   static styles = [css`

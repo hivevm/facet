@@ -16,7 +16,6 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
   declare step: number;
 
   protected behavior = new TimeFieldBehavior((reaction) => this.react(reaction));
-  protected readonly icon = 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm.5-13H11v6l5.2 3.2.8-1.3-4.5-2.7V7z';
   protected readonly action = 'Choose time';
   protected readonly kind = 'dialog';
 

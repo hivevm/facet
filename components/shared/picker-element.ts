@@ -1,7 +1,10 @@
 /** Common binding of date field and time field: properties, events, form, the input with its button, opening and closing. */
-import { LitElement, html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { PickerBehavior, PickerConfig, PickerState, Reaction } from './picker';
+
+/** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar or the times. */
+export interface PickerIcons { open: SVGTemplateResult }
 
 export abstract class PickerElement<S extends PickerState = PickerState> extends LitElement {
   static formAssociated = true;
@@ -126,8 +129,9 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
       @pointerdown=${(e: PointerEvent) => { this.outside = this.modal && isOutside(e); }}
       @click=${(e: MouseEvent) => { if (this.outside && isOutside(e)) this.behavior.close(); }}>${content}</dialog>`;
   }
-  /** Path of the icon on the button, and what the button does. */
-  protected abstract readonly icon: string;
+  /** Icons of the design, see PickerIcons. */
+  protected abstract readonly icons: PickerIcons;
+  /** What the button does. */
   protected abstract readonly action: string;
   /** Further attributes of input and button: kind of the popup, and the option the keyboard is on. */
   protected abstract readonly kind: 'dialog' | 'listbox';
@@ -148,7 +152,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
         <button part="button" type="button" aria-label=${this.action} tabindex=${combo ? -1 : 0}
           aria-haspopup=${this.kind} aria-expanded=${open} aria-controls="popup"
           ?disabled=${this.disabled} @mousedown=${(e: Event) => { if (combo) e.preventDefault(); }} @click=${this.onButton} @keydown=${this.onEscape}>
-          <svg part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${this.icon}></path></svg></button>
+          <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>
       </div>
       ${this.popup()}
       <div part="support" id="support" class="${error ? 'error' : ''} ${error || this.supporting || this.required ? '' : 'empty'}" aria-live="polite">${error || this.supporting}</div>`;

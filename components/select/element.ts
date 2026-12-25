@@ -1,8 +1,11 @@
 /** Binding of the select: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { SelectBehavior } from './behavior';
 import { reveal } from '../shared/reveal';
 import { observeOptions, readOptions, type Option } from '../shared/options';
+
+/** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
+export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
 
 /** Reads its options from <option> and <optgroup> children. */
 export abstract class SelectElement extends LitElement {
@@ -26,6 +29,9 @@ export abstract class SelectElement extends LitElement {
   declare value: string;
   declare required: boolean;
   declare disabled: boolean;
+
+  /** Icons of the design, see SelectIcons. */
+  protected abstract readonly icons: SelectIcons;
 
   private internals = this.attachInternals();
   protected behavior = new SelectBehavior((reaction) => {
@@ -97,7 +103,7 @@ export abstract class SelectElement extends LitElement {
           aria-labelledby="label" aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}><span>${selected?.label}</span></div>
         <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
-        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d=${open ? 'M7 14l5-5 5 5z' : 'M7 10l5 5 5-5z'}></path></svg>
+        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${open ? this.icons.collapse : this.icons.expand}</svg>
       </div>
       <div part="menu" id="menu" role="listbox" aria-labelledby="label" popover="manual" @mousedown=${(e: Event) => e.preventDefault()}>
         ${groups.map((group) => {

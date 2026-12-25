@@ -1,14 +1,17 @@
 /** Binding of the date field: adds the calendar to the common part with the time field. A press on a day chooses it. With confirmation: dialog.ts. A renderer adds the look. */
-import { html, nothing, type TemplateResult } from 'lit';
+import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { DateFieldBehavior, type DateFieldState, type Day } from './behavior';
-import { PickerElement } from '../shared/picker-element';
+import { PickerElement, type PickerIcons } from '../shared/picker-element';
 
 /** The day that the keyboard is on. */
 export const DAY = '[part~="day"][tabindex="0"]';
 
+/** Icons of the design, in a box of 24 × 24. previous and next: buttons to the month or year before and after. */
+export interface DateFieldIcons extends PickerIcons { previous: SVGTemplateResult; next: SVGTemplateResult }
+
 export abstract class DateFieldElement extends PickerElement<DateFieldState> {
   protected behavior = new DateFieldBehavior((reaction) => this.react(reaction));
-  protected readonly icon = 'M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z';
+  protected abstract readonly icons: DateFieldIcons;
   protected readonly action = 'Choose date';
   protected readonly kind = 'dialog';
   /** What gets the focus after the next update. It follows the active day, but not while someone presses the buttons for the month. */
@@ -43,10 +46,10 @@ export abstract class DateFieldElement extends PickerElement<DateFieldState> {
 
   /** Button to the previous (-1) or next (1) month, or year (-12, 12). */
   protected page(months: number, name: string) {
-    const path = months < 0 ? 'M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z' : 'M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z';
+    const icon = months < 0 ? this.icons.previous : this.icons.next;
     // Not disabled at the limits: the focus would be lost.
     return html`<button part="month" type="button" aria-label=${name} aria-disabled=${!this.behavior.canMove(months)}
-      @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true"><path d=${path}></path></svg></button>`;
+      @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
   }
 
   private day({ date, day, disabled, outside }: Day, selected: boolean) {

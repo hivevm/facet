@@ -1,6 +1,9 @@
 /** Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A renderer adds the look. */
-import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ChipBehavior } from './behavior';
+
+/** Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected, remove: on the button that removes the chip. */
+export interface ChipIcons { selected: SVGTemplateResult; remove: SVGTemplateResult }
 
 export abstract class ChipElement extends LitElement {
   static formAssociated = true;
@@ -27,6 +30,8 @@ export abstract class ChipElement extends LitElement {
   private internals = this.attachInternals();
   /** Chip that gets the focus when this one is removed. */
   private heir?: HTMLElement | null;
+  /** Icons of the design, see ChipIcons. */
+  protected abstract readonly icons: ChipIcons;
   protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;
     this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
@@ -69,14 +74,14 @@ export abstract class ChipElement extends LitElement {
   render() {
     const { pressable } = this.behavior, selected = this.selectable && this.selected;
     const content = html`
-      ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>` : nothing}
+      ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.selected}</svg>` : nothing}
       <span part="icon" ?hidden=${selected || !this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
       <span part="label"><slot @slotchange=${() => this.requestUpdate()}></slot></span>`;
     return html`<div part="container" class="${selected ? 'selected' : ''} ${selected || this.hasIcon ? 'with-icon' : ''} ${this.removable ? 'removable' : ''}">
       ${pressable ? html`<button part="action" type="button" ?disabled=${this.disabled} aria-pressed=${this.selectable ? String(selected) : nothing}
         @click=${this.onPress}>${content}</button>` : html`<span part="action">${content}</span>`}
       ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label="Remove ${this.textContent!.trim()}" @click=${this.onRemove}>
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"></path></svg></button>` : nothing}
+        <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.remove}</svg></button>` : nothing}
     </div>`;
   }
 

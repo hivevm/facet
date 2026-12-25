@@ -24,4 +24,6 @@ A component can have several designs. Material 3 is the first one, "compact" the
 - Markup is part of the binding where it carries meaning, as in the text field. Designs then place its parts differently: the label
   of the text field is inside the container in Material 3 and above it in compact. Where the markup is only visual, as in checkbox
   and switch, every renderer has its own.
+- Icons and sizes of windows belong to the design (added 2026-12-25). A binding names the icons it needs by their meaning,
+  the renderer gives them from `shared/<design>/icons.ts`. The same for the breakpoint at which the date field opens as a modal dialog.
 - A component gets an `element.ts` once it has a second design. By now, all have one.

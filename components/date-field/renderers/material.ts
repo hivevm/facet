@@ -2,6 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { DateDialogElement } from '../dialog';
 import { dropdown, px } from '../../shared/css';
+import { icons } from '../../shared/material/icons';
 import { color } from '../../shared/material/css';
 import { fieldStyles } from '../../shared/material/field';
 import { pickerFieldStyles } from '../../shared/material/picker-field';
@@ -13,6 +14,8 @@ const { calendar } = design.variants;
 const DAYS = 7 * d.cell;
 
 export class H5DateField extends DateDialogElement {
+  protected readonly icons = { open: icons.calendar, previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };
+  protected readonly narrow = `(width < ${d.modalBelow}px)`;
   constructor() { super('filled'); }
 
   protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean) { return pickerActions(cancel, confirm, canConfirm); }
