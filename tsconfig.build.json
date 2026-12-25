@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": { "noEmit": false, "declaration": true, "emitDeclarationOnly": true, "rootDir": "components", "outDir": "dist", "types": [] },
+  "include": ["components/*/renderers/*.ts"]
+}

@@ -6,6 +6,8 @@ import { menuStyles } from '../../shared/menu';
 
 const d = design.sizes.default;
 
+export type { MenuActionDetail } from '../element';
+
 export class H5Menu extends MenuElement {
   static styles = [menuStyles(d, design.variants.menu), css`
     :host { display: inline-block; vertical-align: middle; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }

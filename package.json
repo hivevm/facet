@@ -55,6 +55,7 @@
     "dev": "bun catalog/dev.ts",
     "build:demo": "bun build.ts demo",
     "build": "bun build.ts",
+    "prepack": "bun run build",
     "test": "bun test",
     "typecheck": "bunx --bun tsc -p tsconfig.json"
   },

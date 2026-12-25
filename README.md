@@ -15,7 +15,130 @@ A facet is one of several faces of the same body. That is how the library is bui
 Note: There are other projects named Facet, including a web component library by Pulumi.
 The name is therefore always used together with HiveVM. A trademark check is still pending.
 
-## Getting started
+## Using Facet
+The components are custom elements. They work in every framework and without one: import them once, set data as properties, listen to events.
+
+### Install
+Facet is not on npm yet. Build a package file and add it to your project:
+
+```sh
+# in this repository
+bun pm pack
+# in your project (or npm install)
+bun add ../facet/hivevm-facet-0.1.0.tgz
+```
+
+Import the theme once, and every component that you use. The import registers its tag:
+
+```js
+import '@hivevm/facet/theme.css';
+import '@hivevm/facet/text-field';   // <h5-text-field>
+import '@hivevm/facet/select';       // <h5-select>
+```
+
+For the compact design, import `@hivevm/facet/compact.css` and `@hivevm/facet/compact/select`. The tag is `<h5-compact-select>`, properties and events are the same.
+
+A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+
+### Bind data
+| Component | Property | Events |
+|---|---|---|
+| text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
+| select, radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| slider | `value` (number) | `input` while dragging, `change` on release |
+| checkbox, switch | `checked` | `input`, then `change` |
+| chip | `selected` | `input`, then `change`; `remove` |
+| progress, badge | `value` | none |
+| menu | none | `action`, with `event.detail.value` |
+| dialog | `returnValue`, after `show()` | `closed` |
+| snackbar | none, open it with `show("Saved")` | `action`, `closed` |
+
+```js
+const field = document.querySelector('h5-text-field');
+field.value = user.name;                                             // data to field
+field.addEventListener('change', () => { user.name = field.value; }); // field to data
+```
+
+Setting a property does not trigger an event. The value of date and time fields always has the format `2025-05-14` or `14:30`,
+regardless of how it is shown. It is empty while the input is not complete.
+
+**Lists** are `<option>` children. They can change at any time:
+
+```js
+select.replaceChildren(...countries.map(({ name, code }) => new Option(name, code)));
+```
+
+**Forms** treat the fields like native ones, with `name`, `required`, validation, reset and `FormData`:
+
+```html
+<form>
+  <h5-text-field name="name" label="Name" required></h5-text-field>
+  <h5-date-field name="arrival" label="Arrival" min="2025-05-01"></h5-date-field>
+  <h5-button type="submit">Save</h5-button>
+</form>
+```
+
+**Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
+
+### React
+From version 19 on. `onInput` and `onChange` work as usual:
+
+```jsx
+<h5-text-field label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+<h5-checkbox aria-label="Active" checked={active} onChange={(e) => setActive(e.currentTarget.checked)} />
+<h5-select label="Country" value={code} onChange={(e) => setCode(e.currentTarget.value)}>
+  {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
+</h5-select>
+```
+
+With TypeScript, add this file once, for example as `facet.d.ts`. It covers all components that you import:
+
+```ts
+import type { DetailedHTMLProps, HTMLAttributes } from 'react';
+
+type Facet = {
+  [Tag in keyof HTMLElementTagNameMap as Tag extends `h5-${string}` ? Tag : never]:
+    DetailedHTMLProps<HTMLAttributes<HTMLElementTagNameMap[Tag]>, HTMLElementTagNameMap[Tag]>
+    & Partial<Omit<HTMLElementTagNameMap[Tag], keyof HTMLElement>> & { name?: string };
+};
+declare module 'react' {
+  namespace JSX { interface IntrinsicElements extends Facet {} }
+}
+```
+
+### Vue
+Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => tag.startsWith('h5-')` in `compilerOptions`
+([Vue documentation](https://vuejs.org/guide/extras/web-components.html)).
+
+```html
+<h5-text-field label="Name" v-model="name"></h5-text-field>
+<h5-checkbox aria-label="Active" :checked="active" @change="active = $event.target.checked"></h5-checkbox>
+<h5-select label="Country" :value="code" @change="code = $event.target.value">
+  <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
+</h5-select>
+```
+
+### Angular
+Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
+
+```html
+<h5-text-field label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-text-field>
+```
+
+### TypeScript
+Types are part of the package. Importing a component also makes its tag known:
+
+```ts
+import '@hivevm/facet/slider';
+import type { MenuActionDetail } from '@hivevm/facet/menu';
+
+const slider = document.querySelector('h5-slider')!;   // H5Slider
+slider.value = 40;
+```
+
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below.
+
+## Developing Facet
 Prerequisites: Docker or Podman and an editor with dev container support.
 
 1. Unpack the zip and open the folder in VS Code
@@ -28,7 +151,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun test             # Behavior and specification
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
-    bun run build        # JavaScript in dist/ (no .d.ts yet)
+    bun run build        # JavaScript and types in dist/
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).

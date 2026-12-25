@@ -8,6 +8,8 @@ import { compactMenuStyles } from '../../shared/compact-menu';
 const d = design.sizes.default;
 const { menu } = design.variants;
 
+export type { MenuActionDetail } from '../element';
+
 export class H5CompactMenu extends MenuElement {
   static styles = [compactMenuStyles(d, menu), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }
