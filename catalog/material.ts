@@ -2,12 +2,15 @@
 import '../components/badge/renderers/material';
 import '../components/button/renderers/material';
 import '../components/checkbox/renderers/material';
+import '../components/checkbox-group/renderers/material';
 import '../components/chip/renderers/material';
 import '../components/color-field/renderers/material';
+import '../components/combobox/renderers/material';
 import '../components/date-field/renderers/material';
 import '../components/dialog/renderers/material';
 import '../components/icon-button/renderers/material';
 import '../components/menu/renderers/material';
+import '../components/number-field/renderers/material';
 import '../components/progress/renderers/material';
 import '../components/radio-group/renderers/material';
 import '../components/segmented-button/renderers/material';

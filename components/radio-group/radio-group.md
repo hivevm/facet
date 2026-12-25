@@ -3,7 +3,7 @@ Radio buttons let people choose one of a few options. All options are visible.
 
 ## Usage
 - Use it for about two to six options that people should compare, or with longer labels. For short labels, a segmented button takes less space, for many options, use a select.
-- For several choices at once, use checkboxes.
+- For several choices at once, use a checkbox group.
 - Every group needs a label.
 - Preselect the most common option. Leave the selection empty only if people have to decide themselves, then set `required`.
 
