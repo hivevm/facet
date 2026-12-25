@@ -1,7 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, time field, color field,
-checkbox, checkbox group, switch, radio group, slider, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
+Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
+checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -48,7 +48,7 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | button | `variant="tonal"`, `"elevated"` | like `outlined` |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
-| text field, text area, number field, select, combobox, date field, time field, color field | `variant="filled"` | like `outlined` |
+| text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 | time field | `mode` | no effect, there is no dialog |
@@ -64,12 +64,17 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | Component | Property | Events |
 |---|---|---|
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
+| date range field | `start`, `end` | `input` while typing or choosing, `change` when completed or when the end is chosen |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
-| combobox | `value` | `input`, then `change` on selection or when left |
-| select, radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
+| select | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection |
+| radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
 | slider | `value` (number) | `input` while dragging, `change` on release |
+| range slider | `start`, `end` (numbers) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
 | checkbox group | `value` (array) | `input`, then `change` |
+| file field | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
+| list | `value`, `values` (array) | `input`, then `change` on selection |
 | chip | `selected` | `input`, then `change`; `remove` |
 | progress, badge | `value` | none |
 | menu | none | `action`, with `event.detail.value` |

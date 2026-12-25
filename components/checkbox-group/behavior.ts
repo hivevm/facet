@@ -1,5 +1,5 @@
 /** State, actions and reactions. Without Lit, without DOM. See spec/behavior.json. */
-import type { Option } from '../shared/option';
+import { toggled, type Option } from '../shared/option';
 import { custom, type Problem } from '../shared/problem';
 
 export interface CheckboxGroupState {
@@ -40,11 +40,7 @@ export class CheckboxGroupBehavior {
   toggle(index: number) {
     const option = this.state.options[index];
     if (this.state.disabled || !option || option.disabled) return;
-    const on = new Set(this.state.value);
-    if (on.has(option.value)) on.delete(option.value); else on.add(option.value);
-    const known = this.state.options.map((o) => o.value);
-    const value = [...known.filter((v) => on.has(v)), ...[...on].filter((v) => !known.includes(v))];
-    this.update({ value, touched: true });
+    this.update({ value: toggled(this.state.options, this.state.value, option.value), touched: true });
     this.notify('input');
     this.notify('change');
   }

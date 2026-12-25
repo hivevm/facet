@@ -78,8 +78,8 @@ Components that behave alike share a base class:
 | `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
-| `list.ts` | select, menu, combobox | open list: active option, moving, searching by typing |
-| `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, tabs | an option, and reading it from `<option>` children |
+| `list.ts` | select, menu, combobox, list | open list: active option, moving, searching by typing |
+| `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tabs | an option, and reading it from `<option>` children |
 
 Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
 adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
@@ -87,6 +87,7 @@ adds what Material confirms with OK, the compact design uses the plain binding, 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
 and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
+The date range field reuses the date field: two of its behaviors for the inputs, a third for the calendar, and its `frame.ts`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
 `collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.

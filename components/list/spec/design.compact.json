@@ -1,0 +1,36 @@
+{
+  "sizes": { "default": { "height": 28, "twoLineHeight": 44, "padding": 6, "listPadding": 4, "gap": 8, "radius": 8, "itemRadius": 4, "fontSize": 14, "lineHeight": 20, "supportingSize": 12, "supportingLineHeight": 16, "groupHeight": 28, "groupSize": 12, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16 } },
+  "variants": {
+    "list": { "container": "surface", "outline": "outline-strong", "text": "on-surface", "supporting": "on-surface-muted", "active": "fill", "check": "accent" }
+  },
+  "colors": { "label": "on-surface", "group": "on-surface-muted", "focus": "accent", "supporting": "on-surface-muted", "error": "error" },
+  "minTouchTarget": 28,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "list", "side": "left", "ring": true },
+    { "name": "Group label", "part": "group", "side": "right" },
+    { "name": "Headline", "part": "headline", "side": "right" },
+    { "name": "Supporting text of an item (optional)", "part": "supporting", "side": "right" },
+    { "name": "Check mark", "part": "mark", "side": "right" },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Item height, one line", "size": "height", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "List, top padding", "size": "listPadding", "from": "list.top", "to": "group.top", "side": "left", "zone": true, "across": "list" },
+    { "name": "Item, left padding", "size": "padding", "from": "option.left", "to": "headline.left", "side": "top", "zone": true, "across": "option" },
+    { "name": "Item, right padding", "size": "padding", "from": "mark.right", "to": "option.right", "side": "top", "zone": true, "across": "option" },
+    { "name": "Check mark", "size": "icon", "from": "mark.left", "to": "mark.right", "side": "top" },
+    { "name": "Gap to label", "size": "labelGap", "from": "label.bottom", "to": "list.top", "side": "right", "zone": true },
+    { "name": "Corner radius", "size": "radius", "part": "list", "style": "border-top-left-radius" },
+    { "name": "Item corner radius", "size": "itemRadius", "part": "option", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "fontSize", "part": "headline", "style": "font-size" },
+    { "name": "Supporting text font size", "size": "supportingSize", "part": "supporting", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. A check mark shows the selected items",
+    "hovered": "Item: 6 % of the text color",
+    "focused": "Outline of 2 px in accent around the list. Active item: container in fill",
+    "error": "Outline and message in the error color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

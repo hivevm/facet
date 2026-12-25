@@ -1,0 +1,28 @@
+{
+  "sizes": { "default": { "height": 24, "track": 4, "handle": 16, "handleWidth": 16, "gap": 0, "valueHeight": 24, "valuePadding": 8, "valueGap": 4, "fontSize": 12 } },
+  "variants": {
+    "slider": { "active": "accent", "inactive": "track", "handle": "accent", "value": "on-surface", "valueText": "surface" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Inactive track", "part": "track", "side": "bottom", "at": 0.5 },
+    { "name": "Handle", "part": "handle", "side": "top", "variants": ["slider"] },
+    { "name": "Active track", "part": "active", "side": "bottom", "at": 0.5 },
+    { "name": "Value", "part": "value", "side": "top", "variants": ["with value"] }
+  ],
+  "measurements": [
+    { "name": "Track height", "size": "track", "from": "active.top", "to": "active.bottom", "side": "right" },
+    { "name": "Handle height", "size": "handle", "from": "handle.top", "to": "handle.bottom", "side": "left" },
+    { "name": "Handle width", "size": "handleWidth", "from": "handle.left", "to": "handle.right", "side": "bottom" },
+    { "name": "Target height", "size": "height", "from": "slider.top", "to": "slider.bottom", "side": "left" },
+    { "name": "Value, height", "size": "valueHeight", "from": "value.top", "to": "value.bottom", "side": "right", "variants": ["with value"] },
+    { "name": "Gap to value", "size": "valueGap", "from": "value.bottom", "to": "handle.top", "side": "right", "zone": true, "across": "value", "variants": ["with value"] },
+    { "name": "Value, font size", "size": "fontSize", "part": "value", "style": "font-size", "variants": ["with value"] }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "focused": "Focus ring of 2 px in accent on the handle, for keyboard focus only, and its value above it",
+    "pressed": "The value appears above the handle",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

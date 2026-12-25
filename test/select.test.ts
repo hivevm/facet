@@ -93,3 +93,40 @@ test('errors: required only after commit, own error first, reset clears', () => 
   b.reset('');
   expect(b.state).toMatchObject({ value: '', error: null });
 });
+
+test('multiple: select toggles, keeps the menu open and the order of the options, reports every change', () => {
+  const react = mock(), b = create(react);
+  b.configure({ multiple: true });
+  b.open(); b.select(4); b.select(1);
+  expect(b.state).toMatchObject({ values: ['banana', 'mango'], value: 'banana', open: true, active: 1 });
+  expect(b.isSelected(4)).toBe(true);
+  b.select(4);
+  expect(b.state.values).toEqual(['banana']);
+  expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input', 'change', 'input', 'change', 'input', 'change']);
+  b.select(0);
+  expect(b.state.values).toEqual(['banana']);
+});
+
+test('multiple: value selects only this option, values wins, without multiple only the first one stays', () => {
+  const b = create();
+  b.configure({ multiple: true, values: ['mango', 'x', 'banana', 'mango'] });
+  expect(b.state).toMatchObject({ values: ['banana', 'mango', 'x'], value: 'banana' });
+  b.configure({ value: 'blueberry' });
+  expect(b.state.values).toEqual(['blueberry']);
+  b.configure({ values: ['mango', 'banana'] });
+  b.configure({ multiple: false });
+  expect(b.state).toMatchObject({ values: ['banana'], value: 'banana' });
+  b.configure({ values: [] });
+  expect(b.state).toMatchObject({ values: [], value: '' });
+});
+
+test('multiple: required needs one value, reset takes a list', () => {
+  const b = create();
+  b.configure({ multiple: true, required: true });
+  b.commit();
+  expect(b.state.error).toEqual({ code: 'required' });
+  b.open(); b.select(1);
+  expect(b.state.error).toBeNull();
+  b.reset(['mango', 'blueberry']);
+  expect(b.state).toMatchObject({ values: ['blueberry', 'mango'], touched: false, open: false });
+});

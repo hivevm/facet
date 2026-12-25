@@ -19,3 +19,18 @@ Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They ca
 ```
 
 Colors, item height and field dimensions follow the Material 3 tokens. The maximum menu height is our own choice.
+
+## Several options
+With `multiple`, people select several options. The menu stays open, Enter or Space selects or deselects the active option, and the field
+shows the selected options, separated by commas. `values` has all of them, `value` the first one. As with a native select, `<option selected>`
+are selected at first, and every selected option is an entry of its own in the form.
+
+```html
+<h5-select label="Toppings" name="toppings" multiple>
+  <option value="cheese" selected>Cheese</option>
+  <option value="olives">Olives</option>
+  <option value="onions" selected>Onions</option>
+</h5-select>
+```
+
+For a few options that people should see at once, use a checkbox group.

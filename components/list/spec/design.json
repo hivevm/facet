@@ -1,0 +1,38 @@
+{
+  "sizes": { "default": { "height": 56, "twoLineHeight": 72, "padding": 16, "paddingBlock": 8, "gap": 16, "radius": 12, "fontSize": 16, "lineHeight": 24, "supportingSize": 14, "supportingLineHeight": 20, "groupHeight": 48, "groupSize": 14, "labelSize": 14, "labelLineHeight": 20, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "box": 18, "outline": 2, "boxRadius": 2, "icon": 18 } },
+  "variants": {
+    "single":   { "container": "surface", "text": "on-surface", "supporting": "on-surface-variant", "selected": "secondary-container", "selectedText": "on-secondary-container" },
+    "multiple": { "container": "surface", "text": "on-surface", "box": "on-surface-variant", "checked": "primary", "check": "on-primary" }
+  },
+  "colors": { "label": "on-surface-variant", "group": "on-surface-variant", "focus": "secondary", "supporting": "on-surface-variant", "error": "error" },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "list", "side": "left", "ring": true },
+    { "name": "Subheader", "part": "group", "side": "right" },
+    { "name": "Headline", "part": "headline", "side": "right" },
+    { "name": "Supporting text of an item (optional)", "part": "supporting", "side": "right" },
+    { "name": "Checkbox", "part": "mark", "side": "right", "variants": ["multiple"] },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Item height, one line", "size": "height", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "option.left", "to": "headline.left", "side": "top", "zone": true, "across": "option" },
+    { "name": "Subheader height", "size": "groupHeight", "from": "group.top", "to": "group.bottom", "side": "left" },
+    { "name": "Headline line height", "size": "lineHeight", "from": "headline.top", "to": "headline.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportingLineHeight", "from": "supporting.top", "to": "supporting.bottom", "side": "right" },
+    { "name": "Checkbox", "size": "box", "from": "mark.left", "to": "mark.right", "side": "top", "variants": ["multiple"] },
+    { "name": "Right padding", "size": "padding", "from": "mark.right", "to": "option.right", "side": "top", "zone": true, "across": "option", "variants": ["multiple"] },
+    { "name": "Corner radius", "size": "radius", "part": "list", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "fontSize", "part": "headline", "style": "font-size" },
+    { "name": "Supporting text font size", "size": "supportingSize", "part": "supporting", "style": "font-size" },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. One line 56 px, with supporting text 72 px. single: the selected item in secondary-container. multiple: a checkbox at the end of every item",
+    "hovered": "State layer at 8 % of the text color",
+    "focused": "The active item: state layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "error": "Label, checkboxes and message in the error color",
+    "disabled": "The whole component at 38 % opacity, also a single item"
+  }
+}

@@ -114,3 +114,64 @@ test('disabled: does not open, ignores typing, closes when it becomes so', () =>
   b.input('a'); b.open(); b.select(0);
   expect(b.state).toMatchObject({ open: false, text: '', value: '' });
 });
+
+test('multiple: an option is added or removed, the input is emptied, the list stays open with all options', () => {
+  const react = mock(), b = create(react);
+  b.configure({ multiple: true });
+  b.input('man');
+  b.select();
+  expect(b.state).toMatchObject({ values: ['mango'], value: 'mango', text: '', open: true });
+  expect(labels(b)).toHaveLength(5);
+  b.select(0);
+  expect(b.state.values).toEqual(['apple', 'mango']);
+  b.select(4);
+  expect(b.state.values).toEqual(['apple']);
+  expect(events(react)).toEqual(['input', 'change', 'input', 'change', 'input', 'change']);
+});
+
+test('multiple: take() adds the option with the typed label, with free also an own text, and empties the input', () => {
+  const b = create();
+  b.configure({ multiple: true });
+  b.input('banana');
+  expect([b.take(), b.state.values, b.state.text]).toEqual([true, ['banana'], '']);
+  b.input('kiwi');
+  expect([b.take(), b.state.values, b.state.text]).toEqual([false, ['banana'], 'kiwi']);
+  b.configure({ free: true });
+  expect([b.take(), b.state.values, b.state.text]).toEqual([true, ['banana', 'kiwi'], '']);
+  expect(b.labels).toEqual(['Banana', 'kiwi']);
+});
+
+test('multiple: leaving with a text that is none of the options keeps it as an error, remove takes a value out', () => {
+  const react = mock(), b = create(react);
+  b.configure({ multiple: true, values: ['mango', 'apple'], required: true });
+  expect(b.state).toMatchObject({ values: ['apple', 'mango'], text: '' });
+  b.input('kiwi');
+  expect(b.problem).toBeNull();
+  b.commit();
+  expect(b.state).toMatchObject({ values: ['apple', 'mango'], text: 'kiwi', error: { code: 'notInList' } });
+  b.clear(); b.commit();
+  expect(b.state.error).toBeNull();
+  b.remove('apple'); b.remove('mango');
+  expect(b.state).toMatchObject({ values: [], value: '', error: { code: 'required' } });
+  expect(events(react)).toEqual(['input', 'change', 'input', 'change']);
+});
+
+test('multiple: value chooses only this value, turning multiple off keeps the first one, reset takes a list', () => {
+  const b = create();
+  b.configure({ multiple: true, values: ['mango', 'apple'] });
+  b.configure({ value: 'banana' });
+  expect(b.state.values).toEqual(['banana']);
+  b.configure({ values: ['mango', 'apple'] });
+  b.configure({ multiple: false });
+  expect(b.state).toMatchObject({ values: ['apple'], value: 'apple', text: 'Apple' });
+  b.configure({ multiple: true });
+  b.reset(['mango', 'banana']);
+  expect(b.state).toMatchObject({ values: ['banana', 'mango'], text: '', touched: false });
+});
+
+test('turning multiple on empties the input, the value stays', () => {
+  const b = create();
+  b.configure({ value: 'mango' });
+  b.configure({ multiple: true });
+  expect(b.state).toMatchObject({ values: ['mango'], text: '' });
+});

@@ -1,10 +1,10 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 20, "iconGap": 8, "menuPadding": 4, "menuMaxHeight": 280, "itemHeight": 28, "itemPadding": 6, "itemFontSize": 14, "itemRadius": 4 } },
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 20, "iconGap": 8, "menuPadding": 4, "menuMaxHeight": 280, "itemHeight": 28, "itemPadding": 6, "itemFontSize": 14, "itemRadius": 4, "chipHeight": 20, "chipRadius": 4, "chipGap": 4, "chipIcon": 16 } },
   "variants": {
     "outlined": { "container": "surface", "outline": "outline-strong" },
     "menu":     { "container": "surface", "outline": "outline", "text": "on-surface", "group": "on-surface-muted", "active": "fill" }
   },
-  "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "icon": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error" },
+  "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "icon": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error", "chip": "fill", "chipText": "on-surface" },
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["outlined"] },
     { "name": "Label text", "part": "label", "side": "top", "variants": ["outlined"] },
@@ -12,7 +12,8 @@
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined"] },
     { "name": "Trailing icon", "part": "button", "side": "top", "variants": ["outlined"] },
     { "name": "Menu", "part": "menu", "side": "left", "ring": true, "at": 0.75, "variants": ["menu"] },
-    { "name": "Menu item", "part": "option", "side": "right", "variants": ["menu"] }
+    { "name": "Menu item", "part": "option", "side": "right", "variants": ["menu"] },
+    { "name": "Chosen value", "part": "chip", "side": "top", "variants": ["multiple"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["outlined"] },
@@ -35,7 +36,9 @@
     { "name": "Menu item, left padding", "size": "itemPadding", "from": "option.left", "to": "option.content.left", "side": "bottom", "zone": true, "across": "menu", "variants": ["menu"] },
     { "name": "Menu item, right padding", "size": "itemPadding", "from": "option.content.right", "to": "option.right", "side": "bottom", "zone": true, "across": "menu", "variants": ["menu"] },
     { "name": "Menu item corner radius", "size": "itemRadius", "part": "option", "style": "border-top-left-radius", "variants": ["menu"] },
-    { "name": "Menu item font size", "size": "itemFontSize", "part": "option", "style": "font-size", "variants": ["menu"] }
+    { "name": "Menu item font size", "size": "itemFontSize", "part": "option", "style": "font-size", "variants": ["menu"] },
+    { "name": "Chosen value, height", "size": "chipHeight", "from": "chip.top", "to": "chip.bottom", "side": "left", "variants": ["multiple"] },
+    { "name": "Chosen value, corner radius", "size": "chipRadius", "part": "chip", "style": "border-top-left-radius", "variants": ["multiple"] }
   ],
   "states": {
     "enabled": "Default appearance. The label always stands above the field. In the menu, a check mark shows the selected option",

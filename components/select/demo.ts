@@ -10,6 +10,7 @@ field.innerHTML = `
     <option value="banana">Banana</option><option value="cherry">Cherry</option><option value="mango">Mango</option>
     <option value="pear">Pear</option></optgroup>`;
 demo(field, () => {
+  field.multiple = checked('multiple');
   field.required = checked('required');
   field.error = checked('error') ? 'This fruit is not in season' : '';
 });

@@ -11,10 +11,15 @@ export interface Messages {
   format: (example: string) => string;
   before: (limit: string) => string;
   after: (limit: string) => string;
+  /** The end of a range is before its start. */
+  order: string;
   notInList: string;
   tooSmall: (limit: string) => string;
   tooLarge: (limit: string) => string;
   step: (step: string) => string;
+  fileType: (name: string) => string;
+  fileSize: (name: string, limit: string) => string;
+  oneFile: string;
   /** Placeholders of day, month and year in the format of a date field. The order and separators come from the locale. */
   dateFields: DateFields;
 
@@ -25,6 +30,8 @@ export interface Messages {
   ok: string;
   /** Button that removes a chip, with its label. */
   remove: (label: string) => string;
+  /** The chosen values of a combobox with multiple, as a list, for screen readers. */
+  chosen: (labels: string) => string;
 
   chooseDate: string;
   selectDate: string;
@@ -36,6 +43,11 @@ export interface Messages {
   nextYear: string;
   month: string;
   year: string;
+  /** Button of a date range field that opens the calendar. */
+  chooseDates: string;
+  /** Names of the two inputs of a date range field. */
+  startDate: string;
+  endDate: string;
 
   /** Button of a time field that opens the list of times. */
   showTimes: string;
@@ -57,6 +69,19 @@ export interface Messages {
   hue: string;
   saturation: string;
   brightness: string;
+
+  /** Handles of a range slider, with its label if it has one. */
+  rangeStart: (label: string) => string;
+  rangeEnd: (label: string) => string;
+
+  /** Button of a file field that opens the choice of files, with one file or several. */
+  chooseFile: string;
+  chooseFiles: string;
+  /** Beside that button, in the area that takes dropped files. */
+  dropFile: string;
+  dropFiles: string;
+  /** Name of the list of chosen files. */
+  chosenFiles: string;
 }
 
 export const en: Messages = {
@@ -65,10 +90,14 @@ export const en: Messages = {
   format: (example) => `Format: ${example}`,
   before: (limit) => `Not before ${limit}`,
   after: (limit) => `Not after ${limit}`,
+  order: 'The end is before the start',
   notInList: 'Choose one of the options',
   tooSmall: (limit) => `At least ${limit}`,
   tooLarge: (limit) => `At most ${limit}`,
   step: (step) => `In steps of ${step}`,
+  fileType: (name) => `${name}: this type of file is not accepted`,
+  fileSize: (name, limit) => `${name} is larger than ${limit}`,
+  oneFile: 'Choose only one file',
   dateFields: { day: 'DD', month: 'MM', year: 'YYYY' },
 
   clear: 'Clear',
@@ -76,6 +105,7 @@ export const en: Messages = {
   cancel: 'Cancel',
   ok: 'OK',
   remove: (label) => `Remove ${label}`,
+  chosen: (labels) => `Chosen: ${labels}`,
 
   chooseDate: 'Choose date',
   selectDate: 'Select date',
@@ -86,6 +116,9 @@ export const en: Messages = {
   nextYear: 'Next year',
   month: 'Month',
   year: 'Year',
+  chooseDates: 'Choose dates',
+  startDate: 'Start date',
+  endDate: 'End date',
 
   showTimes: 'Show times',
   chooseTime: 'Choose time',
@@ -103,6 +136,15 @@ export const en: Messages = {
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',
+
+  rangeStart: (label) => (label ? `${label}, minimum` : 'Minimum'),
+  rangeEnd: (label) => (label ? `${label}, maximum` : 'Maximum'),
+
+  chooseFile: 'Choose file',
+  chooseFiles: 'Choose files',
+  dropFile: 'or drop it here',
+  dropFiles: 'or drop them here',
+  chosenFiles: 'Chosen files',
 };
 
 /** Texts per language, in lowercase: de, de-at. */
@@ -145,9 +187,13 @@ export function describe(problem: Problem | null, messages: Messages, example = 
     case 'format': return messages.format(example);
     case 'before': return messages.before(problem.limit);
     case 'after': return messages.after(problem.limit);
+    case 'order': return messages.order;
     case 'notInList': return messages.notInList;
     case 'tooSmall': return messages.tooSmall(problem.limit);
     case 'tooLarge': return messages.tooLarge(problem.limit);
     case 'step': return messages.step(problem.step);
+    case 'fileType': return messages.fileType(problem.name);
+    case 'fileSize': return messages.fileSize(problem.name, problem.limit);
+    case 'oneFile': return messages.oneFile;
   }
 }
