@@ -20,6 +20,14 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
+test('every target is at least 24 px, as WCAG 2.5.8 requires (ADR 007)', async () => {
+  for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
+    const design = await Bun.file(path).json();
+    const targets = [design.minTouchTarget, ...Object.values<Record<string, number>>(design.sizes).map((s) => s.minTouchTarget)];
+    for (const target of targets.filter((t) => t !== undefined)) expect(target).toBeGreaterThanOrEqual(24);
+  }
+});
+
 test('every design has all components, with the same tags and class names', async () => {
   const registered = async (design: string) => {
     const found: Record<string, string> = {};

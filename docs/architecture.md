@@ -4,7 +4,8 @@ Facet separates what a component does from how it looks. Every component has one
 Each design (Material 3, compact) only adds a renderer on top.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above all
-[ADR 001](adr/001-behavior-and-renderers.md) and [ADR 006](adr/006-designs.md).
+[ADR 001](adr/001-behavior-and-renderers.md) and [ADR 006](adr/006-designs.md). Every component meets WCAG 2.2 AA in every design,
+see [ADR 007](adr/007-accessibility.md).
 
 ## Layers
 
@@ -92,6 +93,7 @@ Where a design has no look of its own for one of them, its renderer shows the cl
 
 ### Add a design
 1. Create `theme/<design>.css` with its color roles, for light and dark.
+   Test their contrasts in `test/theme.test.ts` (ADR 007).
 2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`.
    The renderer extends the class from `element.ts` and registers the same tag and class name as the other designs.
 3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in `test/architecture.test.ts`,
@@ -111,13 +113,15 @@ customElements.define('h5-menu', H5Menu);
 1. Check whether a shared part already covers its behavior.
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
 3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
+   Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
 4. Add specification and renderer for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts` and `catalog/compact.ts`.
    The build finds the entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
+7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
 
-`bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags
-and the imports between the layers.
+`bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags,
+the imports between the layers, contrasts in every theme and target sizes of at least 24 px.
 The section "Measurements" of each catalog page compares the rendered component with its specification.
 
 ## Limits

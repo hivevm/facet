@@ -57,6 +57,9 @@ Without a `variant`, each design uses its own default: a button is `filled` in M
 
 A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
 
+Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in both designs and every theme: keyboard, screen readers,
+contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
+
 ### Bind data
 | Component | Property | Events |
 |---|---|---|
