@@ -32,6 +32,6 @@
     "hovered": "State layer at 8 % in the label color",
     "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
     "pressed": "State layer at 10 % in the label color",
-    "disabled": "Container in on-surface at 10 %, label and icon in on-surface at 38 %"
+    "disabled": "Container in on-surface at 10 %, label and icon in on-surface at 38 %. text: no container"
   }
 }
