@@ -18,7 +18,13 @@ export type Problem =
   | { code: 'tooSmall'; limit: string }
   | { code: 'tooLarge'; limit: string }
   /** The number is not a multiple of the step, counted from the minimum. step: written for the reader. */
-  | { code: 'step'; step: string };
+  | { code: 'step'; step: string }
+  /** A file that accept does not allow. name: of the file. */
+  | { code: 'fileType'; name: string }
+  /** A file larger than allowed. limit: the largest size, written for the reader. */
+  | { code: 'fileSize'; name: string; limit: string }
+  /** Several files for a field that takes one. */
+  | { code: 'oneFile' };
 
 /** The own error of the application, if it set one. */
 export const custom = (message: string): Problem | null => (message ? { code: 'custom', message } : null);

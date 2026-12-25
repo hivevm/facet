@@ -17,6 +17,9 @@ export interface Messages {
   tooSmall: (limit: string) => string;
   tooLarge: (limit: string) => string;
   step: (step: string) => string;
+  fileType: (name: string) => string;
+  fileSize: (name: string, limit: string) => string;
+  oneFile: string;
   /** Placeholders of day, month and year in the format of a date field. The order and separators come from the locale. */
   dateFields: DateFields;
 
@@ -70,6 +73,15 @@ export interface Messages {
   /** Handles of a range slider, with its label if it has one. */
   rangeStart: (label: string) => string;
   rangeEnd: (label: string) => string;
+
+  /** Button of a file field that opens the choice of files, with one file or several. */
+  chooseFile: string;
+  chooseFiles: string;
+  /** Beside that button, in the area that takes dropped files. */
+  dropFile: string;
+  dropFiles: string;
+  /** Name of the list of chosen files. */
+  chosenFiles: string;
 }
 
 export const en: Messages = {
@@ -83,6 +95,9 @@ export const en: Messages = {
   tooSmall: (limit) => `At least ${limit}`,
   tooLarge: (limit) => `At most ${limit}`,
   step: (step) => `In steps of ${step}`,
+  fileType: (name) => `${name}: this type of file is not accepted`,
+  fileSize: (name, limit) => `${name} is larger than ${limit}`,
+  oneFile: 'Choose only one file',
   dateFields: { day: 'DD', month: 'MM', year: 'YYYY' },
 
   clear: 'Clear',
@@ -124,6 +139,12 @@ export const en: Messages = {
 
   rangeStart: (label) => (label ? `${label}, minimum` : 'Minimum'),
   rangeEnd: (label) => (label ? `${label}, maximum` : 'Maximum'),
+
+  chooseFile: 'Choose file',
+  chooseFiles: 'Choose files',
+  dropFile: 'or drop it here',
+  dropFiles: 'or drop them here',
+  chosenFiles: 'Chosen files',
 };
 
 /** Texts per language, in lowercase: de, de-at. */
@@ -171,5 +192,8 @@ export function describe(problem: Problem | null, messages: Messages, example = 
     case 'tooSmall': return messages.tooSmall(problem.limit);
     case 'tooLarge': return messages.tooLarge(problem.limit);
     case 'step': return messages.step(problem.step);
+    case 'fileType': return messages.fileType(problem.name);
+    case 'fileSize': return messages.fileSize(problem.name, problem.limit);
+    case 'oneFile': return messages.oneFile;
   }
 }

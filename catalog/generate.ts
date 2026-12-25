@@ -78,6 +78,9 @@ import numberBehavior from '../components/number-field/spec/behavior.json';
 import checkboxGroupDesign from '../components/checkbox-group/spec/design.json';
 import checkboxGroupCompact from '../components/checkbox-group/spec/design.compact.json';
 import checkboxGroupBehavior from '../components/checkbox-group/spec/behavior.json';
+import fileDesign from '../components/file-field/spec/design.json';
+import fileCompact from '../components/file-field/spec/design.compact.json';
+import fileBehavior from '../components/file-field/spec/behavior.json';
 import listDesign from '../components/list/spec/design.json';
 import listCompact from '../components/list/spec/design.compact.json';
 import listBehavior from '../components/list/spec/behavior.json';
@@ -382,6 +385,18 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${checkboxGroupDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
   },
   {
+    file: 'file-field.html', component: 'file-field', title: 'File field', tag: 'h5-file-field',
+    design: fileDesign, behavior: fileBehavior, wide: true,
+    // demo.ts adds files to the fields with data-files, they cannot be written in HTML.
+    anatomy: [{ variant: 'zone', html: '<h5-file-field label="Label" supporting="Supporting text" multiple></h5-file-field>' },
+      { variant: 'file', html: '<h5-file-field data-files label="Label" multiple></h5-file-field>' }],
+    sample: (v) => (v === 'dragging' ? '' : `<h5-file-field label="Attachments" multiple ${v === 'file' ? 'data-files' : ''}></h5-file-field>`),
+    controls: `${toggle('h5-checkbox', 'multiple', 'Several files', 'checked')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. Every remove button names its file, and the focus stays in the list after removing one.</p>`,
+  },
+  {
     file: 'switch.html', component: 'switch', title: 'Switch', tag: 'h5-switch',
     design: switchDesign, behavior: switchBehavior,
     anatomy: ['off', 'on'].map((v) => ({ variant: v, html: `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>` })), zoom: 2,
@@ -515,6 +530,7 @@ const compacts: Page[] = [
   compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),
+  compact('file-field', fileCompact),
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),

@@ -9,6 +9,7 @@ import '../components/combobox/renderers/material';
 import '../components/date-field/renderers/material';
 import '../components/date-range-field/renderers/material';
 import '../components/dialog/renderers/material';
+import '../components/file-field/renderers/material';
 import '../components/icon-button/renderers/material';
 import '../components/list/renderers/material';
 import '../components/menu/renderers/material';
