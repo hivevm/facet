@@ -9,6 +9,7 @@ Status: accepted (2026-12-24, changed 2026-12-25: tonal palettes in every design
   Material has six palettes: primary, secondary, tertiary, error, neutral and neutral variant. Compact has three: accent, neutral and error.
 - Theme files name palette and tone behind each color, for example `/* primary 40, primary 80 */` for light and dark. The theme page reads
   them from there. Tones are rounded: with a higher contrast or some styles, Material computes tones in between.
+- Compact uses steps of ten only, so every color is found in the palettes shown. Material also prescribes tones in between, such as neutral 98.
 - The tones of the compact roles are the same in all themes, so contrasts are kept. `theme/compact.css` is computed like any other theme.
 - Further themes are computed with `@material/material-color-utilities`, in the catalog only.
   The library is a development dependency and not part of the package.

@@ -585,7 +585,7 @@ ${fields}
       },
       {
         id: 'palettes', title: 'Tonal palettes',
-        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). Shown are the steps of ten, colors can also use tones in between. The marked ones are used in the current light or dark mode.</p>
+        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). The marked tones are used in the current light or dark mode.</p>
 ${
           palettes.map((name) => `<h3>${label(name)}</h3>\n<div class="palette" data-palette="${name}"></div>`).join('\n')}`,
       },
@@ -615,7 +615,7 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
 <div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>`;
   return {
     scheme, samples: samples('material'), palettes: PALETTES,
-    about: 'The palettes are computed from the source color, or from your own colors.',
+    about: 'The palettes are computed from the source color, or from your own colors. Shown are the steps of ten, some surfaces use tones in between.',
     intro: `<p>All color roles for light and dark are computed from one source color, following the
 <a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
     fields: `  <div class="fields">

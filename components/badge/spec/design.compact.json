@@ -1,7 +1,7 @@
 {
   "sizes": { "default": { "small": 6, "height": 14, "padding": 4, "fontSize": 10, "overlapX": 8, "overlapY": 8 } },
   "variants": {
-    "small": { "container": "accent-strong" },
+    "small": { "container": "accent" },
     "large": { "container": "accent-strong", "text": "on-accent" }
   },
   "anatomy": [

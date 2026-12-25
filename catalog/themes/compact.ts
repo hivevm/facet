@@ -16,20 +16,23 @@ export interface CompactTheme { name: string; accent: string; neutral: Neutral }
 export const COMPACT_PALETTES = ['accent', 'neutral', 'error'] as const;
 type Palette = (typeof COMPACT_PALETTES)[number];
 
-/** Palette and tone of every role in light and dark, in the order of theme/compact.css. The same in all themes, so contrasts are kept. */
+/**
+ * Palette and tone of every role in light and dark, in the order of theme/compact.css. Always steps of ten.
+ * The same in all themes, so contrasts are kept: white text needs tone 40 or less, at 50 it has a contrast of 4.48 only.
+ */
 const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> = {
-  surface: ['neutral', 100, 12],
-  'on-surface': ['neutral', 12, 94],
-  'on-surface-muted': ['neutral', 48, 67],
-  outline: ['neutral', 91, 29],
-  'outline-strong': ['neutral', 57, 52],
-  fill: ['neutral', 91, 21],
-  raised: ['neutral', 100, 37],
-  accent: ['accent', 53, 57],
-  'accent-strong': ['accent', 45, 45],
+  surface: ['neutral', 100, 10],
+  'on-surface': ['neutral', 10, 90],
+  'on-surface-muted': ['neutral', 40, 70],
+  outline: ['neutral', 90, 30],
+  'outline-strong': ['neutral', 60, 50],
+  fill: ['neutral', 90, 20],
+  raised: ['neutral', 100, 40],
+  accent: ['accent', 50, 60],
+  'accent-strong': ['accent', 40, 40],
   'on-accent': ['accent', 100, 100],
-  error: ['error', 43, 69],
-  track: ['neutral', 57, 52],
+  error: ['error', 40, 70],
+  track: ['neutral', 60, 50],
 };
 export const COMPACT_ROLES = Object.keys(SOURCES);
 

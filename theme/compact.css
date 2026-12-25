@@ -2,16 +2,16 @@
 /* Behind each color: its tonal palette and tone, in light and dark */
 :root {
   color-scheme: light dark;
-  --h5-compact-surface: light-dark(#ffffff, #20201c); /* neutral 100, neutral 12 */
-  --h5-compact-on-surface: light-dark(#20201c, #f0eee6); /* neutral 12, neutral 94 */
-  --h5-compact-on-surface-muted: light-dark(#73726c, #a5a39d); /* neutral 48, neutral 67 */
-  --h5-compact-outline: light-dark(#e8e5de, #454540); /* neutral 91, neutral 29 */
-  --h5-compact-outline-strong: light-dark(#8a8983, #7d7c76); /* neutral 57, neutral 52 */
-  --h5-compact-fill: light-dark(#e8e5de, #33332e); /* neutral 91, neutral 21 */
-  --h5-compact-raised: light-dark(#ffffff, #585752); /* neutral 100, neutral 37 */
-  --h5-compact-accent: light-dark(#307ee2, #3f89ed); /* accent 53, accent 57 */
-  --h5-compact-accent-strong: #0469cc; /* accent 45 */
+  --h5-compact-surface: light-dark(#ffffff, #1c1c18); /* neutral 100, neutral 10 */
+  --h5-compact-on-surface: light-dark(#1c1c18, #e5e2db); /* neutral 10, neutral 90 */
+  --h5-compact-on-surface-muted: light-dark(#5f5e59, #adaba5); /* neutral 40, neutral 70 */
+  --h5-compact-outline: light-dark(#e5e2db, #474742); /* neutral 90, neutral 30 */
+  --h5-compact-outline-strong: light-dark(#92918a, #787771); /* neutral 60, neutral 50 */
+  --h5-compact-fill: light-dark(#e5e2db, #31312c); /* neutral 90, neutral 20 */
+  --h5-compact-raised: light-dark(#ffffff, #5f5e59); /* neutral 100, neutral 40 */
+  --h5-compact-accent: light-dark(#2476da, #4890f6); /* accent 50, accent 60 */
+  --h5-compact-accent-strong: #005db7; /* accent 40 */
   --h5-compact-on-accent: #ffffff; /* accent 100 */
-  --h5-compact-error: light-dark(#c52421, #ff8578); /* error 43, error 69 */
-  --h5-compact-track: light-dark(#8a8983, #7d7c76); /* neutral 57, neutral 52 */
+  --h5-compact-error: light-dark(#ba1a1a, #ff897d); /* error 40, error 70 */
+  --h5-compact-track: light-dark(#92918a, #787771); /* neutral 60, neutral 50 */
 }

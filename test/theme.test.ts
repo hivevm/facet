@@ -54,6 +54,10 @@ test('compact: the theme file is the computed baseline', () => {
   expect(declarations(compact)).toBe(declarations(compactThemes.toCss(COMPACT_BASELINE)));
 });
 
+test('compact: every color is a tone that the palettes show', () => {
+  for (const { references } of Object.values(readCss(compact))) for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
+});
+
 test('theme files name palette and tone of every color, and they are right', () => {
   const themes = [
     { css: baseline, roles: ROLES, palettes: palettes(), names: PALETTES, exact: false },
