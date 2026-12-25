@@ -1,7 +1,8 @@
 import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { SegmentedButtonElement } from '../element';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;

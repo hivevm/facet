@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { TextAreaElement } from '../element';
 import { px } from '../../shared/css';
-import { compactFieldStyles } from '../../shared/compact-field';
+import { compactFieldStyles } from '../../shared/compact/field';
 import { textAreaFrame } from '../frame';
 
 const d = design.sizes.default;

@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { SnackbarElement } from '../element';
 import { snackbarFrame } from '../frame';
-import { color, font } from '../../shared/compact';
+import { color, font } from '../../shared/compact/css';
 import '../../button/renderers/compact';
 import '../../icon-button/renderers/compact';
 

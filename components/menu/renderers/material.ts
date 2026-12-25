@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { MenuElement } from '../element';
 import { px } from '../../shared/css';
-import { menuStyles } from '../../shared/menu';
+import { menuStyles } from '../../shared/material/menu';
 
 const d = design.sizes.default;
 

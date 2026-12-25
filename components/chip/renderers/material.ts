@@ -2,7 +2,8 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { ChipElement } from '../element';
 import { chipFrame } from '../frame';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const { colors: c, variants: { outlined, elevated } } = design;

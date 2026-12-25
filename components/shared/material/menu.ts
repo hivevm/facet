@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { color, dropdown, px } from './css';
+import { dropdown, px } from '../css';
+import { color } from './css';
 
 interface MenuSize { radius: number; menuPadding: number; itemHeight: number; itemPadding: number; itemFontSize: number; labelSize: number }
 interface MenuColors { container: string; text: string }

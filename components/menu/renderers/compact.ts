@@ -2,8 +2,8 @@ import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { MenuElement } from '../element';
 import { px } from '../../shared/css';
-import { color, font } from '../../shared/compact';
-import { compactMenuStyles } from '../../shared/compact-menu';
+import { color, font } from '../../shared/compact/css';
+import { compactMenuStyles } from '../../shared/compact/menu';
 
 const d = design.sizes.default;
 const { menu } = design.variants;

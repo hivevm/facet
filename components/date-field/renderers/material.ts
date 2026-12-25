@@ -1,10 +1,11 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { DateDialogElement } from '../dialog';
-import { color, dropdown, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
-import { pickerFieldStyles } from '../../shared/picker-field';
-import { pickerActions, pickerDialogStyles } from '../../shared/picker-dialog';
+import { dropdown, px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
+import { pickerFieldStyles } from '../../shared/material/picker-field';
+import { pickerActions, pickerDialogStyles } from '../../shared/material/picker-dialog';
 
 const d = design.sizes.default;
 const { calendar } = design.variants;

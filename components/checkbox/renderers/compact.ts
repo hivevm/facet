@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { CheckboxElement } from '../element';
 import { px } from '../../shared/css';
-import { color, focusRing } from '../../shared/compact';
+import { color, focusRing } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;

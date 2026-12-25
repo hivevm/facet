@@ -228,7 +228,7 @@ How the parts work together, and how to add a design or a component: [docs/archi
 - components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
 - components/<name>/renderers/material.ts: rendering with Lit
 - components/<name>/renderers/compact.ts, spec/design.compact.json: second design
-- components/shared: common parts of similar components, for example of select and menu
+- components/shared: common parts of similar components, for example of select and menu; shared/material and shared/compact: looks of one design
 - build.ts: builds one package per design, including its package.json
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only

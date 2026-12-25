@@ -1,9 +1,10 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { SelectElement } from '../element';
-import { color, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
-import { menuStyles } from '../../shared/menu';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
+import { menuStyles } from '../../shared/material/menu';
 
 const d = design.sizes.default;
 const { menu } = design.variants;

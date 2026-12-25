@@ -1,6 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
-import { color, px } from './css';
-import '../button/renderers/material';
+import { px } from '../css';
+import { color } from './css';
+import '../../button/renderers/material';
 
 interface DialogSize { dialogRadius: number }
 interface DialogColors { container: string }

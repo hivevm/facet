@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { SegmentedButtonElement } from '../element';
 import { px } from '../../shared/css';
-import { color, focusRing, font, tint } from '../../shared/compact';
+import { color, focusRing, font, tint } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;

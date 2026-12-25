@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { px } from './css';
-import { color, focusRing, tint } from './compact';
+import { px } from '../css';
+import { color, focusRing, tint } from './css';
 
 interface PickerSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 

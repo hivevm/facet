@@ -2,7 +2,8 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { SliderElement } from '../element';
 import { sliderFrame } from '../frame';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const { slider } = design.variants;

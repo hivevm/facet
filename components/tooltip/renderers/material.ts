@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { TooltipElement } from '../element';
 import { tooltipFrame } from '../frame';
-import { color } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const { container, text } = design.variants.plain;
 

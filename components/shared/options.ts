@@ -1,5 +1,6 @@
-/** Choice of a component, for example of a select. */
-export interface Option { value: string; label: string; group: string; disabled: boolean }
+import type { Option } from './option';
+
+export type { Option };
 
 /** Reads the <option> children (also in <optgroup>) of an element. selector: for elements with other content that may contain options. */
 export const readOptions = (host: Element, selector = 'option'): Option[] => [...host.querySelectorAll<HTMLOptionElement>(selector)].map((o) => {

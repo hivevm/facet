@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { IconButtonElement } from '../element';
 import { px } from '../../shared/css';
-import { color, focusRing, tint } from '../../shared/compact';
+import { color, focusRing, tint } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 

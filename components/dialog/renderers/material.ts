@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { DialogElement } from '../element';
 import { dialogFrame } from '../frame';
-import { color } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const { container, headline, text } = design.variants.dialog;
 

@@ -1,5 +1,5 @@
 /** Open list with one active option: common part of select and menu. Without Lit, without DOM. */
-import type { Option } from './options';
+import type { Option } from './option';
 
 export interface ListState {
   options: Option[];

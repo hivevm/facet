@@ -3,7 +3,7 @@ import design from '../spec/design.compact.json';
 import { SliderElement } from '../element';
 import { sliderFrame } from '../frame';
 import { px } from '../../shared/css';
-import { color, focusRing, font } from '../../shared/compact';
+import { color, focusRing, font } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { slider } = design.variants;

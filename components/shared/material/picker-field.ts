@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { color, px } from './css';
+import { px } from '../css';
+import { color } from './css';
 
 interface PickerSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 

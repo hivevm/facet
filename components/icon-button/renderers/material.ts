@@ -1,7 +1,8 @@
 import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
 import { IconButtonElement } from '../element';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const variantCss = Object.entries<{ container?: string; icon: string; outline?: string }>(design.variants).map(([name, v]) => `

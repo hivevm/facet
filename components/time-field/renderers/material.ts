@@ -1,10 +1,11 @@
 import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { TimeDialogElement } from '../dialog';
-import { color, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
-import { pickerFieldStyles } from '../../shared/picker-field';
-import { pickerActions, pickerDialogStyles } from '../../shared/picker-dialog';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
+import { pickerFieldStyles } from '../../shared/material/picker-field';
+import { pickerActions, pickerDialogStyles } from '../../shared/material/picker-dialog';
 import '../../icon-button/renderers/material';
 
 const d = design.sizes.default;

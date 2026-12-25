@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { BadgeElement } from '../element';
 import { badgeFrame } from '../frame';
-import { color } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const { small, large } = design.variants;
 

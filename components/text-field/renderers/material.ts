@@ -1,8 +1,9 @@
 import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { TextFieldElement } from '../element';
-import { color, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
 import '../../icon-button/renderers/material';
 
 const d = design.sizes.default;

@@ -2,7 +2,8 @@ import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
 import { TabsElement } from '../element';
 import { tabsFrame } from '../frame';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const variantCss = Object.entries(design.variants).map(([name, v]) => `

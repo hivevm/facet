@@ -1,8 +1,9 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { ColorFieldElement } from '../element';
-import { color, dropdown, px } from '../../shared/css';
-import { fieldStyles } from '../../shared/field';
+import { dropdown, px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { fieldStyles } from '../../shared/material/field';
 
 const d = design.sizes.default;
 const { panel } = design.variants;

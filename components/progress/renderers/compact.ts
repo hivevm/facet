@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { ProgressElement } from '../element';
 import { progressFrame } from '../frame';
-import { color } from '../../shared/compact';
+import { color } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { linear, circular } = design.variants;

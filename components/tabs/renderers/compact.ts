@@ -3,7 +3,7 @@ import design from '../spec/design.compact.json';
 import { TabsElement } from '../element';
 import { tabsFrame } from '../frame';
 import { px } from '../../shared/css';
-import { color, font, tint } from '../../shared/compact';
+import { color, font, tint } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { tabs } = design.variants;

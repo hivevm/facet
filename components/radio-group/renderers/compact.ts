@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import design from '../spec/design.compact.json';
 import { RadioGroupElement } from '../element';
 import { px } from '../../shared/css';
-import { color, focusRing, font } from '../../shared/compact';
+import { color, focusRing, font } from '../../shared/compact/css';
 
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;

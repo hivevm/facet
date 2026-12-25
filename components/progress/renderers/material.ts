@@ -2,7 +2,8 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { ProgressElement } from '../element';
 import { progressFrame } from '../frame';
-import { color, px } from '../../shared/css';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
 
 const d = design.sizes.default;
 const { linear, circular } = design.variants;

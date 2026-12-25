@@ -2,10 +2,10 @@ import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { TimeFieldElement } from '../element';
 import { px } from '../../shared/css';
-import { color } from '../../shared/compact';
-import { compactFieldStyles } from '../../shared/compact-field';
-import { compactMenuStyles } from '../../shared/compact-menu';
-import { compactPickerFieldStyles } from '../../shared/compact-picker-field';
+import { color } from '../../shared/compact/css';
+import { compactFieldStyles } from '../../shared/compact/field';
+import { compactMenuStyles } from '../../shared/compact/menu';
+import { compactPickerFieldStyles } from '../../shared/compact/picker-field';
 
 const d = design.sizes.default;
 const { menu } = design.variants;

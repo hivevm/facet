@@ -1,8 +1,9 @@
 import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { CheckboxElement } from '../element';
-import { color, px } from '../../shared/css';
-import { toggleStyles } from '../../shared/toggle-styles';
+import { px } from '../../shared/css';
+import { color } from '../../shared/material/css';
+import { toggleStyles } from '../../shared/material/toggle';
 
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;

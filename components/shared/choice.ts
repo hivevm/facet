@@ -1,5 +1,5 @@
 /** One choice out of several visible options: common part of segmented button, radio group and tabs. Without Lit, without DOM. */
-import type { Option } from './options';
+import type { Option } from './option';
 
 export interface ChoiceState { options: Option[]; value: string; disabled: boolean }
 export type Reaction = 'input' | 'change';
