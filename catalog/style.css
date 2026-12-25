@@ -132,8 +132,14 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 .frame { margin: 1rem 0; border: 1px solid var(--line); border-radius: var(--box-radius); }
 #stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 90px; }
 .drawings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
+/* A dialog needs the whole width, so that the dimension lines fit beside it. */
+.drawings figure:has(> .canvas > :is(h5-date-field, h5-time-field).open) { grid-column: 1 / -1; }
 .drawings figure { display: flex; flex-direction: column; margin: 0; min-width: 0; }
+/* A dialog needs the whole width, so that the dimension lines fit beside it. */
+.drawings figure:has(> .canvas > :is(h5-date-field, h5-time-field).open) { grid-column: 1 / -1; }
 .drawings figcaption { padding-top: .5rem; text-align: center; }
+/* A dialog needs the whole width, so that the dimension lines fit beside it. */
+.drawings figure:has(> .canvas > :is(h5-date-field, h5-time-field).open) { grid-column: 1 / -1; }
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: var(--box-radius); background: var(--pane); border: 1px solid var(--line); }
 .canvas > :not(svg) { zoom: var(--zoom); }
@@ -143,8 +149,8 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 .canvas > h5-compact-color-field.open { width: 220px; }
 .canvas > :is(h5-select, h5-compact-select).open::part(menu), .canvas > :is(h5-color-field, h5-compact-color-field).open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
 .canvas > :is(h5-date-field, h5-compact-date-field, h5-time-field, h5-compact-time-field).open { width: auto; }
-.canvas > :is(h5-date-field, h5-compact-date-field).open::part(panel), .canvas > :is(h5-time-field, h5-compact-time-field).open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
-.canvas > :is(h5-time-field, h5-compact-time-field).open::part(menu) { min-width: 160px; }
+.canvas > :is(h5-date-field, h5-compact-date-field, h5-time-field).open::part(panel), .canvas > h5-compact-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
+.canvas > h5-compact-time-field.open::part(menu) { min-width: 160px; }
 .canvas > :is(h5-progress, h5-compact-progress)[variant="linear"] { width: 120px; }
 .canvas > :is(h5-slider, h5-compact-slider) { width: 210px; }
 .canvas > .open::part(field), .canvas > .open::part(support) { display: none; }

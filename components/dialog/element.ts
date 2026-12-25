@@ -1,6 +1,7 @@
 /** Binding of the dialog: properties, methods, events, focus, ARIA and the markup that carries them. A renderer adds the look. */
 import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { DialogBehavior } from './behavior';
+import { isOutside } from '../shared/outside';
 
 /** The native <dialog> keeps the focus inside, blocks the page behind it and returns the focus. */
 export abstract class DialogElement extends LitElement {
@@ -56,7 +57,7 @@ export abstract class DialogElement extends LitElement {
   render() {
     return html`<dialog part="container" role=${this.alert ? 'alertdialog' : nothing} aria-labelledby="headline" aria-describedby=${this.alert ? 'content' : nothing}
       @cancel=${this.onCancel} @close=${() => this.close()}
-      @pointerdown=${(e: PointerEvent) => { this.outside = this.isOutside(e); }} @click=${this.onClick}>
+      @pointerdown=${(e: PointerEvent) => { this.outside = isOutside(e); }} @click=${this.onClick}>
       <h2 part="headline" id="headline">${this.headline}</h2>
       <div part="content" id="content"><slot></slot></div>
       <div part="actions" ?hidden=${!this.hasActions} @click=${this.onAction}><slot name="actions" @slotchange=${this.onSlot}></slot></div>
@@ -71,16 +72,10 @@ export abstract class DialogElement extends LitElement {
   }
 
   private onClick(e: MouseEvent) {
-    if (!this.outside || !this.isOutside(e)) return;
+    if (!this.outside || !isOutside(e)) return;
     this.outside = false;
     this.behavior.configure({ alert: this.alert });
     this.behavior.dismiss();
-  }
-
-  /** The area around a dialog belongs to it, so only the position tells the difference. */
-  private isOutside(e: MouseEvent) {
-    const box = e.currentTarget as HTMLElement, r = box.getBoundingClientRect();
-    return e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom);
   }
 
   /** An action with a value closes the dialog, one without does not. */

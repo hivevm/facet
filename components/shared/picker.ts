@@ -97,9 +97,15 @@ export abstract class PickerBehavior<S extends PickerState = PickerState> {
 
   /** Error message, regardless of whether it is shown yet. */
   get problem(): string {
-    const { value, text, min, max, required, customError } = this.state;
+    const { value, text, required, customError } = this.state;
     if (customError) return customError;
     if (!value) return text.trim() ? `Format: ${this.hint}` : required ? 'Required field' : '';
+    return this.beyond(value);
+  }
+
+  /** Message for a value that is not within the limits. */
+  beyond(value: string): string {
+    const { min, max } = this.state;
     if (min && value < min) return `Not before ${this.format(min)}`;
     if (max && value > max) return `Not after ${this.format(max)}`;
     return '';
@@ -107,8 +113,7 @@ export abstract class PickerBehavior<S extends PickerState = PickerState> {
 
   /** Whether a value is within the limits. */
   protected allowed(value: string): boolean {
-    const { min, max } = this.state;
-    return !(min && value < min) && !(max && value > max);
+    return !this.beyond(value);
   }
 
   private change(value: string, text: string) {

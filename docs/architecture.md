@@ -51,7 +51,10 @@ Components that behave alike share a base class in `components/shared`:
 | `list.ts` | select, menu | open list: active option, moving, searching by typing |
 | `options.ts` | select, menu, segmented button, radio group, tabs | reads `<option>` children |
 
-Looks are shared within a design: `field.ts`, `picker-field.ts`, `menu.ts` and `toggle-styles.ts` for Material, `compact-field.ts`,
+Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
+adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
+
+Looks are shared within a design: `field.ts`, `picker-field.ts`, `picker-dialog.ts`, `menu.ts` and `toggle-styles.ts` for Material, `compact-field.ts`,
 `compact-picker-field.ts`, `compact-menu.ts` and `compact.ts` for compact. Where only the sizes differ between designs, a component
 has a `frame.ts`, for example dialog, slider and chip.
 

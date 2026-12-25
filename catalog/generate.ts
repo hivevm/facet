@@ -225,19 +225,20 @@ const material: Page[] = ([
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year.</p>',
+    accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year. Days are 48 px apart, enough for touch.</p>',
   },
   {
     file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
     design: timeDesign, behavior: timeBehavior, wide: true,
-    sample: (v) => (v === 'menu' ? '' : `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`),
+    sample: (v) => (['menu', 'dial', 'input'].includes(v) ? '' : `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`),
     anatomy: [...F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
-      { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
+      { variant: 'dial', html: '<h5-time-field class="open" label="Label" value="14:30" locale="en-US"></h5-time-field>' },
+      { variant: 'input', html: '<h5-time-field class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-time-field>' }],
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The focus stays in the input, the active suggestion is announced through it.</p>',
+    accessibility: '<p>The time can be typed in the field, set on the dial with the arrow keys, or typed in the dialog. The dial is announced as a slider for hours, then minutes.</p>',
   },
   {
     file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
@@ -407,7 +408,10 @@ const compacts: Page[] = [
   compact('text-area', areaCompact),
   compact('select', selectCompact),
   compact('date-field', dateCompact),
-  compact('time-field', timeCompact),
+  compact('time-field', timeCompact, {
+    anatomy: [{ variant: 'outlined', html: '<h5-time-field label="Label" value="14:30" supporting="Supporting text"></h5-time-field>' },
+      { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
+  }),
   compact('color-field', colorCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),

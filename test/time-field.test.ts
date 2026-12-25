@@ -63,3 +63,13 @@ test('without a suggestion it does not open', () => {
   b.configure({ min: '10:01', max: '10:02' }); b.open();
   expect(b.state.open).toBe(false);
 });
+
+test('any time can be confirmed within the limits', () => {
+  const { b, events } = create();
+  b.configure({ max: '18:00' }); b.open();
+  expect(b.start).toBe('09:40');
+  b.confirm('18:01'); expect(b.state.open).toBe(true);
+  b.confirm('17:07');
+  expect(b.state).toMatchObject({ open: false, value: '17:07', text: '5:07 PM' });
+  expect(events()).toEqual(['input', 'change']);
+});

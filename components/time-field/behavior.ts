@@ -11,7 +11,7 @@ export interface TimeFieldState extends PickerState {
 
 /** HH:MM in 24 hours. */
 export const isTime = (text: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(text);
-const pad = (n: number) => String(n).padStart(2, '0');
+export const pad = (n: number) => String(n).padStart(2, '0');
 const toTime = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 
 export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
@@ -47,6 +47,14 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
     if (value) this.choose(value);
   }
 
+  /** Chooses any time, not only a suggested one. */
+  confirm(value: string) { if (isTime(value)) this.choose(value); }
+  /** Where a clock starts: at the value, otherwise at the current time. */
+  get start(): string {
+    const now = this.now();
+    return this.state.value || toTime(now.getHours() * 60 + now.getMinutes());
+  }
+
   get hint(): string { return this.format('09:30'); }
 
   protected valid(value: string) { return isTime(value); }
@@ -71,10 +79,7 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
   }
 
   /** Without a value: the next suggestion from now on. */
-  protected opening() {
-    const now = this.now();
-    return { active: this.near(this.state.value || toTime(now.getHours() * 60 + now.getMinutes())) };
-  }
+  protected opening() { return { active: this.near(this.start) }; }
 
   open() { if (this.times.length) super.open(); }
 

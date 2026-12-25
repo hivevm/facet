@@ -5,8 +5,15 @@ export type { Reaction };
 export interface DateFieldState extends PickerState {
   /** Day that the keyboard is on in the calendar. Its month is the one shown. */
   active: string;
+  /** Day that is chosen in the calendar, but not confirmed yet. */
+  draft: string;
+  /** What the calendar shows: the days of a month, or a choice of months or years. */
+  view: View;
 }
-export interface Day { date: string; day: number; disabled: boolean }
+export type View = 'days' | 'months' | 'years';
+/** outside: belongs to the month before or after. */
+export interface Day { date: string; day: number; disabled: boolean; outside: boolean }
+export interface Choice { value: number; label: string; selected: boolean; disabled: boolean }
 
 const DAY = 86_400_000;
 const time = (date: string) => Date.parse(`${date}T00:00Z`);
@@ -41,7 +48,7 @@ const FIELD = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
 
 export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
   constructor(notify?: (reaction?: Reaction) => void, private now: () => Date = () => new Date()) {
-    super({ ...EMPTY, active: '' }, notify);
+    super({ ...EMPTY, active: '', draft: '', view: 'days' }, notify);
     this.state.active = this.today;
   }
 
@@ -58,6 +65,41 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
 
   pick(date = this.state.active) { if (isDate(date)) this.choose(date); }
 
+  /** Chooses a day without closing the calendar. Completed with confirm(). */
+  select(date: string) { if (this.state.open && isDate(date) && this.allowed(date)) this.update({ draft: date, active: date }); }
+  get canConfirm(): boolean { return !!this.state.draft && this.allowed(this.state.draft); }
+  confirm() { if (this.canConfirm) this.pick(this.state.draft); }
+
+  /** While the calendar is open, it follows what is typed. */
+  input(text: string) {
+    super.input(text);
+    if (this.state.open && this.state.value) this.update(this.opening());
+  }
+
+  /** Shows months or years to choose from, or the days again. */
+  show(view: View) { if (this.state.open) this.update({ view }); }
+
+  /** Months of the shown year. value: distance to the shown month, for moveMonths(). */
+  get months(): Choice[] {
+    const { active } = this.state, year = active.slice(0, 5), current = Number(active.slice(5, 7));
+    return Array.from({ length: 12 }, (_, i) => {
+      const month = year + pad(i + 1);
+      return { value: i + 1 - current, label: dateFormat(this.state.locale, { month: 'long' }).format(time(`${month}-01`)), selected: i + 1 === current, disabled: !this.within(month) };
+    });
+  }
+  /** Years within the limits, otherwise from 1900 to 2100, at most 150 before and after the shown one. value: distance in months. */
+  get years(): Choice[] {
+    const { active, min, max } = this.state, current = Number(active.slice(0, 4));
+    const from = Math.max(isDate(min) ? Number(min.slice(0, 4)) : Math.min(1900, current), current - 150);
+    const to = Math.min(isDate(max) ? Number(max.slice(0, 4)) : Math.max(2100, current), current + 150);
+    return Array.from({ length: Math.max(0, to - from + 1) }, (_, i) => ({ value: (from + i - current) * 12, label: String(from + i), selected: from + i === current, disabled: false }));
+  }
+  /** Completes the choice of a month or year. */
+  jump(months: number) {
+    this.moveMonths(months);
+    this.show('days');
+  }
+
   /** Moves the active day in the open calendar. It stays within the limits. */
   move(days: number) { this.go(addDays(this.state.active, days)); }
   moveMonths(months: number) { this.go(addMonths(this.state.active, months)); }
@@ -67,20 +109,20 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
     this.move(end < 0 ? -at : 6 - at);
   }
 
-  /** Whether there is a day to choose in an earlier (-1) or later (1) month. */
-  canMove(step: 1 | -1): boolean {
-    const { active, min, max } = this.state, month = active.slice(0, 7);
-    return step < 0 ? month > (min || FIRST).slice(0, 7) : month < (max || LAST).slice(0, 7);
+  /** Whether there is a day to choose in an earlier (-1) or later (1) month, or year (-12, 12). */
+  canMove(months: number): boolean {
+    const { active, min, max } = this.state, length = Math.abs(months) < 12 ? 7 : 4, shown = active.slice(0, length);
+    return months < 0 ? shown > (min || FIRST).slice(0, length) : shown < (max || LAST).slice(0, length);
   }
 
-  /** Weeks of the shown month, always six, so that the calendar keeps its height. null: belongs to another month. */
+  /** Weeks of the shown month, always six, so that the calendar keeps its height. null: before the first or after the last year. */
   get weeks(): (Day | null)[][] {
-    const first = `${this.state.active.slice(0, 8)}01`, before = this.column(first), count = daysIn(first);
+    const first = `${this.state.active.slice(0, 8)}01`, before = this.column(first), start = time(first) - before * DAY;
     return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, column) => {
-      const day = week * 7 + column - before + 1;
-      if (day < 1 || day > count) return null;
-      const date = first.slice(0, 8) + pad(day);
-      return { date, day, disabled: !this.allowed(date) };
+      const ms = start + (week * 7 + column) * DAY;
+      if (ms < time(FIRST) || ms > time(LAST)) return null;
+      const date = iso(ms);
+      return { date, day: Number(date.slice(8)), disabled: !this.allowed(date), outside: date.slice(0, 7) !== first.slice(0, 7) };
     }));
   }
 
@@ -91,6 +133,14 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
     return Array.from({ length: 7 }, (_, i) => time('2024-01-01') + (i + this.firstDay - 1) * DAY).map((ms) => ({ short: short.format(ms), long: long.format(ms) }));
   }
   get title(): string { return dateFormat(this.state.locale, { month: 'long', year: 'numeric' }).format(time(this.state.active)); }
+  /** Parts of the title for separate buttons. */
+  get month(): string { return dateFormat(this.state.locale, { month: 'short' }).format(time(this.state.active)); }
+  get year(): string { return String(Number(this.state.active.slice(0, 4))); }
+  /** The day chosen in the calendar, for example Wed, May 14. */
+  get headline(): string {
+    const { draft, locale } = this.state;
+    return draft && dateFormat(locale, { weekday: 'short', month: 'short', day: 'numeric' }).format(time(draft));
+  }
   /** Date in words, for screen readers. */
   name(date: string): string { return dateFormat(this.state.locale, { dateStyle: 'full' }).format(time(date)); }
 
@@ -123,10 +173,15 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
     return isDate(date) ? date : undefined;
   }
 
-  protected opening() { return { active: this.limit(this.state.value || this.today) }; }
+  protected opening() { return { active: this.limit(this.state.value || this.today), draft: this.state.value, view: 'days' as const }; }
 
   private go(date: string) { if (this.state.open) this.update({ active: this.limit(date) }); }
 
+  /** Whether a month (yyyy-mm) contains days within the limits. */
+  private within(month: string) {
+    const { min, max } = this.state;
+    return !(min && month < min.slice(0, 7)) && !(max && month > max.slice(0, 7));
+  }
   private limit(date: string): string {
     const { min, max } = this.state;
     return isDate(min) && date < min ? min : isDate(max) && date > max ? max : date;

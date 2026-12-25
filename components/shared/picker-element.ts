@@ -1,5 +1,6 @@
 /** Common binding of date field and time field: properties, events, form, the input with its button, opening and closing. */
 import { LitElement, html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { isOutside } from './outside';
 import type { PickerBehavior, PickerConfig, PickerState, Reaction } from './picker';
 
 export abstract class PickerElement<S extends PickerState = PickerState> extends LitElement {
@@ -33,6 +34,12 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
 
   protected internals = this.attachInternals();
   protected abstract behavior: PickerBehavior<S>;
+  /** Whether what is open blocks the page, see dialog(). Decided anew every time it opens. */
+  protected modal = false;
+  private shown = false;
+  private rendering = false;
+  /** Whether the current press started outside of the dialog. */
+  private outside = false;
 
   constructor(variant: string) {
     super();
@@ -47,12 +54,23 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
     this.required = false;
     this.disabled = false;
     // Only fires here when the focus leaves the whole component.
-    this.addEventListener('focusout', () => { this.behavior.close(); this.behavior.commit(); });
+    this.addEventListener('focusout', () => {
+      // The page behind a modal dialog cannot get the focus, only another window.
+      // An update may remove the element with the focus and then give the focus to another one.
+      if (this.rendering || (this.shown && this.modal)) return;
+      this.behavior.close();
+      this.behavior.commit();
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.behavior.close();
+  }
+
+  protected performUpdate() {
+    this.rendering = true;
+    try { super.performUpdate(); } finally { this.rendering = false; }
   }
 
   /** Behavior to properties and events. */
@@ -72,6 +90,9 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   willUpdate() {
     const config = this.config();
     if ((Object.keys(config) as (keyof S)[]).some((key) => this.behavior.state[key] !== config[key])) this.behavior.configure(config);
+    const { open } = this.behavior.state;
+    if (open !== this.shown) this.modal = open && this.blocks();
+    this.shown = open;
   }
 
   updated() {
@@ -79,8 +100,15 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
     this.internals.setFormValue(this.value);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.find('input'));
     const { open } = this.behavior.state, popup = this.renderRoot.querySelector<HTMLElement>('[popover]')!;
-    if (this.isConnected && open !== popup.matches(':popover-open')) popup.togglePopover(open);
+    if (!this.isConnected) return;
+    if (popup instanceof HTMLDialogElement && (popup.open || (open && this.modal))) {
+      if (open && !popup.open) popup.showModal();
+      else if (!open) popup.close();
+    } else if (open !== popup.matches(':popover-open')) popup.togglePopover(open);
   }
+
+  /** Whether it opens as a modal dialog. */
+  protected blocks() { return false; }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
 
@@ -88,6 +116,15 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
 
   /** What opens, with the attribute popover. */
   protected abstract popup(): TemplateResult;
+  /** Frame for a popup that can be modal. Everything in it is a draft until it is confirmed. */
+  protected dialog(content: TemplateResult, labelledBy: string): TemplateResult {
+    const stop = (e: Event) => e.stopPropagation();
+    return html`<dialog part="panel" id="popup" popover="manual" class=${this.modal ? 'modal' : ''} aria-labelledby=${labelledBy}
+      @cancel=${(e: Event) => { e.preventDefault(); this.behavior.close(); }} @close=${() => { if (this.modal) this.behavior.close(); }}
+      @input=${stop} @change=${stop} @keydown=${this.onEscape}
+      @pointerdown=${(e: PointerEvent) => { this.outside = this.modal && isOutside(e); }}
+      @click=${(e: MouseEvent) => { if (this.outside && isOutside(e)) this.behavior.close(); }}>${content}</dialog>`;
+  }
   /** Path of the icon on the button, and what the button does. */
   protected abstract readonly icon: string;
   protected abstract readonly action: string;
