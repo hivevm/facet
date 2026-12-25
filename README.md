@@ -142,6 +142,17 @@ Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
 <h5-text-field label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-text-field>
 ```
 
+### Svelte
+From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the property and listen to the event:
+
+```svelte
+<h5-text-field label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-text-field>
+<h5-checkbox aria-label="Active" checked={active} onchange={(e) => (active = e.currentTarget.checked)}></h5-checkbox>
+<h5-select label="Country" value={code} onchange={(e) => (code = e.currentTarget.value)}>
+  {#each countries as c (c.code)}<option value={c.code}>{c.name}</option>{/each}
+</h5-select>
+```
+
 ### TypeScript
 Types are part of the package. Importing a component also makes its tag known:
 
@@ -154,6 +165,44 @@ slider.value = 40;
 ```
 
 All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below.
+
+### Extend a component
+For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
+
+```ts
+import { H5TextField } from '@hivevm/facet/text-field';
+
+export class EmailField extends H5TextField {
+  constructor() {
+    super();
+    this.label = 'Email';
+    this.addEventListener('change', () => {
+      this.error = !this.value || this.value.includes('@') ? '' : 'Not an email address';
+    });
+  }
+}
+customElements.define('my-email-field', EmailField);
+
+// TypeScript only: makes the tag known
+declare global {
+  interface HTMLElementTagNameMap { 'my-email-field': EmailField }
+}
+```
+
+To change styles, add your own to those of the component. This needs Lit in your project (`bun add lit`):
+
+```ts
+import { css } from 'lit';
+import { H5Button } from '@hivevm/facet/button';
+
+export class SaveButton extends H5Button {
+  static styles = [...H5Button.styles, css`button { border-radius: 4px; }`];
+}
+customElements.define('my-save-button', SaveButton);
+```
+
+- Rely on properties, events and public methods such as `show()`. Everything marked `protected` or `private` can change with any version.
+- Your own styles depend on the design, because the parts inside a component can differ. Check them again after changing the design.
 
 ## Developing Facet
 Prerequisites: Docker or Podman and an editor with dev container support.

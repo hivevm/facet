@@ -39,3 +39,7 @@ test('the catalog loads every component of a design', async () => {
     for (const path of new Bun.Glob(`components/*/renderers/${design}.ts`).scanSync()) expect(source).toContain(path.replace('.ts', ''));
   }
 });
+
+test('styles are a list in every renderer, so that projects can add their own', async () => {
+  for (const path of new Bun.Glob('components/*/renderers/*.ts').scanSync()) expect(await Bun.file(path).text()).toContain('static styles = [');
+});

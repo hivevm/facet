@@ -11,7 +11,7 @@ const c = design.colors;
 export class H5RadioGroup extends RadioGroupElement {
   protected circle() { return html`<span part="container"><span part="dot"></span></span>`; }
 
-  static styles = css`
+  static styles = [css`
     :host { display: inline-block; vertical-align: top; font-family: ${font}; }
     [part="group"] { display: flex; flex-direction: column; align-items: start; }
     [part="label"] { margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default; }
@@ -45,7 +45,7 @@ export class H5RadioGroup extends RadioGroupElement {
     :host([disabled]) { opacity: .45; }
     :host([disabled]) [part="option"] { opacity: 1; }
     @media (forced-colors: active) { [part="dot"] { border-color: CanvasText !important; } }
-  `;
+  `];
 }
 
 customElements.define('h5-radio-group', H5RadioGroup);

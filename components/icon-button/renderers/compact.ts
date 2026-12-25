@@ -11,7 +11,7 @@ export class H5IconButton extends IconButtonElement {
 
   render() { return html`<span part="container"><span part="icon"><slot></slot></span></span>`; }
 
-  static styles = css`
+  static styles = [css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
     [part="container"] { display: flex; box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; padding: ${px(d.padding)};
       border-radius: ${px(d.radius)}; color: ${color(design.variants.standard.icon)}; }
@@ -22,7 +22,7 @@ export class H5IconButton extends IconButtonElement {
     ::slotted(*) { width: 100%; height: 100%; fill: currentColor; pointer-events: none; }
     :host([disabled]) { cursor: default; opacity: .45; }
     :host([disabled]) [part="container"] { background: none; }
-  `;
+  `];
 }
 
 customElements.define('h5-icon-button', H5IconButton);

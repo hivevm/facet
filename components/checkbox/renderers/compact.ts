@@ -16,7 +16,7 @@ export class H5Checkbox extends CheckboxElement {
     </span>`;
   }
 
-  static styles = css`
+  static styles = [css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
     [part="container"] { position: relative; box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; border-radius: ${px(d.radius)};
       background: ${color(unselected.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(unselected.outline)}; }
@@ -37,7 +37,7 @@ export class H5Checkbox extends CheckboxElement {
       [part="container"] { border: 1px solid; }
       [part="icon"] { inset: -1px; stroke: CanvasText; }
     }
-  `;
+  `];
 }
 
 customElements.define('h5-checkbox', H5Checkbox);

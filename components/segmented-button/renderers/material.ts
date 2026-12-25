@@ -11,7 +11,7 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>`;
   }
 
-  static styles = css`
+  static styles = [css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
     button {
@@ -46,7 +46,7 @@ export class H5SegmentedButton extends SegmentedButtonElement {
       button { outline: ${px(d.outline)} solid ButtonText; outline-offset: ${px(-d.outline)}; }
       button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
     }
-  `;
+  `];
 }
 
 customElements.define('h5-segmented-button', H5SegmentedButton);
