@@ -1,0 +1,39 @@
+{
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2 } },
+  "variants": {
+    "filled": { "container": "surface-container" },
+    "outlined": { "outline": "outline" }
+  },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error" },
+  "anatomy": [
+    { "name": "Container", "part": "field", "side": "left", "ring": true },
+    { "name": "Label text", "part": "label", "side": "top" },
+    { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
+    { "name": "Supporting text", "part": "support", "side": "right" },
+    { "name": "Character counter (optional)", "part": "counter", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "input.content.right", "to": "field.right", "side": "top", "zone": true },
+    { "name": "Top padding", "size": "paddingBlock", "from": "field.top", "to": "label.top", "side": "left", "zone": true },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right" },
+    { "name": "Gap to supporting text", "size": "supportGap", "from": "field.bottom", "to": "support.content.top", "side": "right", "zone": true, "across": "support" },
+    { "name": "Supporting text, left padding", "size": "padding", "from": "support.left", "to": "support.content.left", "side": "bottom", "zone": true, "across": "support" },
+    { "name": "Supporting text, right padding", "size": "padding", "from": "support.content.right", "to": "support.right", "side": "bottom", "zone": true, "across": "support" },
+    { "name": "Character counter, right padding", "size": "padding", "from": "counter.content.right", "to": "counter.right", "side": "bottom", "zone": true, "across": "counter" },
+    { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size" },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size" },
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size" },
+    { "name": "Character counter font size", "size": "supportSize", "part": "counter", "style": "font-size" },
+    { "name": "Bottom padding", "size": "paddingBlock", "from": "input.bottom", "to": "field.bottom", "side": "left", "zone": true },
+    { "name": "Input line height", "size": "lineHeight", "part": "input", "style": "line-height" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Without a value, the label takes the place of the first line",
+    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color",
+    "focused": "Label moves up, label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color",
+    "error": "Label, outline, message and character counter in the error color",
+    "disabled": "The whole component at 38 % opacity"
+  }
+}

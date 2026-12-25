@@ -1,0 +1,7 @@
+{
+  "state": { "value": "number", "min": "number", "max": "number", "step": "number", "disabled": "boolean" },
+  "actions": { "input": "move the handle", "commit": "release it", "reset": "reset to the initial value (attribute value)" },
+  "reactions": { "input": "on every new value", "change": "on release or after a key, if changed" },
+  "keyboard": { "Tab": "focus", "Arrow keys": "one step", "Page up, Page down": "several steps", "Home, End": "smallest or largest value" },
+  "rules": ["The value always lies within min and max, on a step counted from min", "With step 0 every value is possible", "The value is shown above the handle while it is moved or has the keyboard focus", "The label is only read, it is not visible"]
+}

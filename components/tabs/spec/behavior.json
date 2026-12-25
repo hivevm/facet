@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[]", "value": "string", "disabled": "boolean" },
+  "actions": { "select": "select a tab (click)", "move": "select the next, previous, first or last tab" },
+  "reactions": { "input": "on selection, if changed", "change": "on selection, if changed, after input" },
+  "keyboard": { "Tab": "focus the selected tab, then its content", "Arrow right, Arrow left": "select the next or previous tab", "Home, End": "select the first or last tab" },
+  "rules": ["One tab is always selected. Without a matching value it is the first one, without an event", "The arrow keys skip disabled tabs and continue at the other end", "Only the content of the selected tab is visible, the others keep their state", "A row of tabs that does not fit can be scrolled, the selected tab comes into view"]
+}

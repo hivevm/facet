@@ -1,0 +1,7 @@
+{
+  "state": { "checked": "boolean (property selected)", "selectable": "boolean", "removable": "boolean", "disabled": "boolean" },
+  "actions": { "press": "press the chip: selects or deselects it with selectable, otherwise only the event click", "remove": "ask to remove it (remove button, Delete)" },
+  "reactions": { "click": "on press", "input": "on selection", "change": "on selection, after input", "remove": "on remove. The application removes the element" },
+  "keyboard": { "Tab": "focus the chip, then its remove button", "Enter, Space": "press the chip, or the remove button", "Delete, Backspace": "remove a removable chip" },
+  "rules": ["A chip that is only removable is not a button itself", "The chip does not remove itself. When it is removed, the focus moves on to the chip beside it", "A selected chip shows a check mark instead of its icon", "A selected chip sends its value with the form, under its name", "A disabled chip does not react"]
+}

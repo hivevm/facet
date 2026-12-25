@@ -1,0 +1,23 @@
+{
+  "sizes": { "default": { "padding": 8, "paddingBlock": 4, "radius": 6, "maxWidth": 240, "fontSize": 12, "lineHeight": 16, "gap": 4 } },
+  "variants": {
+    "plain": { "container": "on-surface", "text": "surface" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "tooltip", "side": "left", "ring": true },
+    { "name": "Text", "part": "tooltip", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "tooltip.left", "to": "tooltip.content.left", "side": "top", "zone": true },
+    { "name": "Right padding", "size": "padding", "from": "tooltip.content.right", "to": "tooltip.right", "side": "top", "zone": true },
+    { "name": "Top padding", "size": "paddingBlock", "from": "tooltip.top", "to": "tooltip.content.top", "side": "left", "zone": true },
+    { "name": "Bottom padding", "size": "paddingBlock", "from": "tooltip.content.bottom", "to": "tooltip.bottom", "side": "left", "zone": true },
+    { "name": "Corner radius", "size": "radius", "part": "tooltip", "style": "border-top-left-radius" },
+    { "name": "Largest width", "size": "maxWidth", "part": "tooltip", "style": "max-width" },
+    { "name": "Font size", "size": "fontSize", "part": "tooltip", "style": "font-size" },
+    { "name": "Line height", "size": "lineHeight", "part": "tooltip", "style": "line-height" }
+  ],
+  "states": {
+    "enabled": "Appears above the element, below it where there is no room. Gap of 4 px"
+  }
+}

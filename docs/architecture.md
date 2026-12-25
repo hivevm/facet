@@ -44,12 +44,16 @@ Components that behave alike share a base class in `components/shared`:
 | Shared part | Used by | Contains |
 |---|---|---|
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
-| `choice.ts`, `choice-element.ts` | segmented button, radio group | one of several visible options |
+| `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |
+| `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
+| `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
+| `choice-field.ts` | segmented button, radio group | adds the form to a choice |
 | `list.ts` | select, menu | open list: active option, moving, searching by typing |
-| `options.ts` | select, menu, segmented button, radio group | reads `<option>` children |
+| `options.ts` | select, menu, segmented button, radio group, tabs | reads `<option>` children |
 
-Looks are shared within a design: `field.ts`, `menu.ts` and `toggle-styles.ts` for Material, `compact-field.ts`, `compact-menu.ts`
-and `compact.ts` for compact. Where only the sizes differ between designs, a component has a `frame.ts` (snackbar, dialog).
+Looks are shared within a design: `field.ts`, `picker-field.ts`, `menu.ts` and `toggle-styles.ts` for Material, `compact-field.ts`,
+`compact-picker-field.ts`, `compact-menu.ts` and `compact.ts` for compact. Where only the sizes differ between designs, a component
+has a `frame.ts`, for example dialog, slider and chip.
 
 ## Design or variant?
 

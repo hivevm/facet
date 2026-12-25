@@ -1,0 +1,7 @@
+{
+  "state": { "text": "string", "open": "boolean" },
+  "actions": { "enter": "the pointer rests on the element", "leave": "the pointer leaves element and tooltip", "focus": "the element gets the keyboard focus", "blur": "the element loses the focus", "dismiss": "close it at once (Escape, or a press on the element)" },
+  "reactions": {},
+  "keyboard": { "Tab": "show it with the focus on the element", "Escape": "close it, the focus stays" },
+  "rules": ["The pointer has to rest for half a second, the keyboard focus shows it at once", "It stays while the pointer is on it, so that long texts can be read and enlarged", "Only one tooltip is visible at a time", "It describes the element for screen readers, unless the text only repeats its name", "It does not appear on touch"]
+}

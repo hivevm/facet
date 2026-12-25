@@ -1,0 +1,98 @@
+/** Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A renderer adds the look. */
+import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
+import { ChipBehavior } from './behavior';
+
+export abstract class ChipElement extends LitElement {
+  static formAssociated = true;
+  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+  static properties: PropertyDeclarations = {
+    variant: { reflect: true },
+    selectable: { type: Boolean },
+    selected: { type: Boolean, reflect: true },
+    removable: { type: Boolean },
+    disabled: { type: Boolean, reflect: true },
+    value: {},
+    hasIcon: { state: true },
+  };
+  declare variant: string;
+  declare selectable: boolean;
+  declare selected: boolean;
+  declare removable: boolean;
+  declare disabled: boolean;
+  /** Sent with the form while it is selected. */
+  declare value: string;
+  declare hasIcon: boolean;
+
+  private internals = this.attachInternals();
+  /** Chip that gets the focus when this one is removed. */
+  private heir?: HTMLElement | null;
+  private behavior = new ChipBehavior((reaction) => {
+    this.selected = this.behavior.state.checked;
+    this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
+  });
+
+  constructor(variant: string) {
+    super();
+    this.variant = variant;
+    this.selectable = false;
+    this.selected = false;
+    this.removable = false;
+    this.disabled = false;
+    this.value = 'on';
+    this.hasIcon = false;
+    this.addEventListener('keydown', (e) => {
+      if (e.key !== 'Delete' && e.key !== 'Backspace') return;
+      this.push();
+      this.onRemove(e);
+    });
+  }
+
+  private push() {
+    const { selected: checked, disabled, selectable, removable } = this;
+    this.behavior.configure({ checked, disabled, selectable, removable });
+  }
+
+  willUpdate() { this.push(); }
+  updated() { this.internals.setFormValue(this.selectable && this.selected ? this.value : null); }
+  formResetCallback() { this.selected = this.initial; }
+  /** The attribute follows the property, so the initial value is kept separately. */
+  private initial = false;
+  protected firstUpdated() { this.initial = this.selected; }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    if (this.heir?.isConnected && document.activeElement === document.body) this.heir.focus();
+    this.heir = undefined;
+  }
+
+  render() {
+    const { pressable } = this.behavior, selected = this.selectable && this.selected;
+    const content = html`
+      ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z"></path></svg>` : nothing}
+      <span part="icon" ?hidden=${selected || !this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
+      <span part="label"><slot @slotchange=${() => this.requestUpdate()}></slot></span>`;
+    return html`<div part="container" class="${selected ? 'selected' : ''} ${selected || this.hasIcon ? 'with-icon' : ''} ${this.removable ? 'removable' : ''}">
+      ${pressable ? html`<button part="action" type="button" ?disabled=${this.disabled} aria-pressed=${this.selectable ? String(selected) : nothing}
+        @click=${this.onPress}>${content}</button>` : html`<span part="action">${content}</span>`}
+      ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label="Remove ${this.textContent!.trim()}" @click=${this.onRemove}>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"></path></svg></button>` : nothing}
+    </div>`;
+  }
+
+  private onPress(e: Event) {
+    this.push();
+    if (!this.behavior.press()) e.stopPropagation();
+  }
+
+  /** Not a click on the chip. The focus goes on to the next chip, otherwise it would be lost with this one. */
+  private onRemove(e: Event) {
+    e.stopPropagation();
+    if (this.matches(':focus-within')) {
+      const near = [this.nextElementSibling, this.previousElementSibling].find((el) => el?.localName === this.localName);
+      this.heir = near as HTMLElement | undefined;
+    }
+    this.behavior.remove();
+  }
+
+  private onIcon(e: Event) { this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0; }
+}

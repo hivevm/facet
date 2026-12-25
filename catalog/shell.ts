@@ -10,6 +10,8 @@ import '../components/icon-button/renderers/compact';
 import '../components/segmented-button/renderers/material';
 import '../components/segmented-button/renderers/compact';
 import '../components/snackbar/renderers/material';
+import '../components/tooltip/renderers/material';
+import '../components/tooltip/renderers/compact';
 import '../components/snackbar/renderers/compact';
 import type { SegmentedButtonElement } from '../components/segmented-button/element';
 import type { SnackbarElement } from '../components/snackbar/element';

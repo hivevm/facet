@@ -1,7 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, text field, select, color field, snackbar, checkbox, switch, radio group, menu and dialog,
-in Material 3 and in a compact design.
+Button, icon button, segmented button, chip, text field, text area, select, date field, time field, color field, checkbox, switch,
+radio group, slider, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).

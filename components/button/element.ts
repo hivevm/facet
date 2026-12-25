@@ -12,6 +12,7 @@ export abstract class ButtonElement extends LitElement {
     hasIcon: { state: true },
     popup: { attribute: 'aria-haspopup' },
     expanded: { attribute: 'aria-expanded' },
+    description: { attribute: 'aria-description' },
   };
   declare variant: string;
   declare disabled: boolean;
@@ -20,6 +21,8 @@ export abstract class ButtonElement extends LitElement {
   /** Set by a menu that the button opens. Passed on, because the focus is on the button inside. */
   declare popup: string | null;
   declare expanded: string | null;
+  /** Set by a tooltip, passed on for the same reason. */
+  declare description: string | null;
   private internals = this.attachInternals();
 
   private behavior = new ButtonBehavior((reaction) => {
@@ -42,7 +45,8 @@ export abstract class ButtonElement extends LitElement {
   render() {
     return html`
       <button part="button" type="button" ?disabled=${this.disabled}
-        aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing}>
+        aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing}
+        aria-description=${this.description ?? nothing}>
         <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
         <span part="label"><slot></slot></span>
       </button>`;

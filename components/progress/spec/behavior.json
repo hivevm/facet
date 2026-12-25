@@ -1,0 +1,7 @@
+{
+  "state": { "value": "number | null", "max": "number" },
+  "actions": {},
+  "reactions": {},
+  "keyboard": {},
+  "rules": ["Without a value it shows that something is happening, but not how long it takes", "Values beyond 0 and max are limited", "It is announced as a progress bar in percent. The attribute aria-label names it"]
+}

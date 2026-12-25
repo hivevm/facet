@@ -36,6 +36,33 @@ import menuBehavior from '../components/menu/spec/behavior.json';
 import radioDesign from '../components/radio-group/spec/design.json';
 import radioCompact from '../components/radio-group/spec/design.compact.json';
 import radioBehavior from '../components/radio-group/spec/behavior.json';
+import areaDesign from '../components/text-area/spec/design.json';
+import areaCompact from '../components/text-area/spec/design.compact.json';
+import areaBehavior from '../components/text-area/spec/behavior.json';
+import tabsDesign from '../components/tabs/spec/design.json';
+import tabsCompact from '../components/tabs/spec/design.compact.json';
+import tabsBehavior from '../components/tabs/spec/behavior.json';
+import tooltipDesign from '../components/tooltip/spec/design.json';
+import tooltipCompact from '../components/tooltip/spec/design.compact.json';
+import tooltipBehavior from '../components/tooltip/spec/behavior.json';
+import progressDesign from '../components/progress/spec/design.json';
+import progressCompact from '../components/progress/spec/design.compact.json';
+import progressBehavior from '../components/progress/spec/behavior.json';
+import badgeDesign from '../components/badge/spec/design.json';
+import badgeCompact from '../components/badge/spec/design.compact.json';
+import badgeBehavior from '../components/badge/spec/behavior.json';
+import sliderDesign from '../components/slider/spec/design.json';
+import sliderCompact from '../components/slider/spec/design.compact.json';
+import sliderBehavior from '../components/slider/spec/behavior.json';
+import chipDesign from '../components/chip/spec/design.json';
+import chipCompact from '../components/chip/spec/design.compact.json';
+import chipBehavior from '../components/chip/spec/behavior.json';
+import dateDesign from '../components/date-field/spec/design.json';
+import dateCompact from '../components/date-field/spec/design.compact.json';
+import dateBehavior from '../components/date-field/spec/behavior.json';
+import timeDesign from '../components/time-field/spec/design.json';
+import timeCompact from '../components/time-field/spec/design.compact.json';
+import timeBehavior from '../components/time-field/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './themes/material';
 import { NEUTRALS } from './themes/compact';
 
@@ -88,7 +115,7 @@ const table = (head: string[], rows: string[][]) => `<div class="scroll"><table>
 <thead><tr>${head.map((h) => `<th>${h}</th>`).join('')}</tr></thead>
 <tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}</tr>`).join('\n')}</tbody></table></div>`;
 const entries = (head: string[], data: Record<string, string>, format: (v: unknown) => string = esc) =>
-  table(head, Object.entries(data).map(([k, v]) => [code(k), format(v)]));
+  (Object.keys(data).length ? table(head, Object.entries(data).map(([k, v]) => [code(k), format(v)])) : '<p>None.</p>');
 
 /** Label with one of our own controls. */
 const toggle = (tag: 'h5-checkbox' | 'h5-switch', id: string, label: string, attributes = '') =>
@@ -107,6 +134,7 @@ const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.
 const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
 
 const F = ['filled', 'outlined'];
+const LOCALES: (readonly [string, string])[] = [['en-US', 'English (US)'], ['en-GB', 'English (UK)'], ['de', 'German'], ['ja', 'Japanese']];
 const iconButton = (size: string) => ({ variant: size.toUpperCase(), html: `<h5-button size="${size}" variant="tonal">${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` });
 
 const material: Page[] = ([
@@ -166,6 +194,16 @@ const material: Page[] = ([
     }],
   },
   {
+    file: 'text-area.html', component: 'text-area', title: 'Text area', tag: 'h5-text-area',
+    design: areaDesign, behavior: areaBehavior, wide: true,
+    sample: (v) => `<h5-text-area variant="${v}" label="Comment" rows="2"></h5-text-area>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-area variant="${v}" label="Label" value="Input" supporting="Supporting text" maxlength="99"></h5-text-area>` })),
+    controls: `${variants(Object.keys(areaDesign.variants))}
+  ${toggle('h5-checkbox', 'counter', 'Character counter')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>Supporting text and character counter are read with the field. The counter is not announced while typing.</p>',
+  },
+  {
     file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
     design: selectDesign, behavior: selectBehavior,
     sample: (v) => (v === 'menu' ? '' : `<h5-select variant="${v}" label="Size" value="m">
@@ -176,6 +214,30 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
+  },
+  {
+    file: 'date-field.html', component: 'date-field', title: 'Date field', tag: 'h5-date-field',
+    design: dateDesign, behavior: dateBehavior, wide: true,
+    sample: (v) => (v === 'calendar' ? '' : `<h5-date-field variant="${v}" label="Date" value="2025-05-14"></h5-date-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-date-field variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-date-field>` })),
+      { variant: 'calendar', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year.</p>',
+  },
+  {
+    file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
+    design: timeDesign, behavior: timeBehavior, wide: true,
+    sample: (v) => (v === 'menu' ? '' : `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
+      { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The focus stays in the input, the active suggestion is announced through it.</p>',
   },
   {
     file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
@@ -196,6 +258,34 @@ const material: Page[] = ([
     controls: `<h5-button id="show-snackbar">Show snackbar</h5-button>
   ${toggle('h5-checkbox', 'action', 'With action')}`,
     accessibility: '<p>The message is announced without moving the focus. People who use the keyboard reach the buttons at the position of the element in the page.</p>',
+  },
+  {
+    file: 'slider.html', component: 'slider', title: 'Slider', tag: 'h5-slider',
+    design: sliderDesign, behavior: sliderBehavior, wide: true,
+    // The class "open" shows the value, see style.css.
+    anatomy: [{ variant: 'slider', html: '<h5-slider label="Label" value="40"></h5-slider>' }, { variant: 'with value', html: '<h5-slider class="open" label="Label" value="40"></h5-slider>' }],
+    sample: () => '<h5-slider label="Volume" value="40"></h5-slider>',
+    controls: toggle('h5-checkbox', 'steps', 'Steps of 10'),
+    accessibility: `<p>Minimum touch target: ${sliderDesign.minTouchTarget} px. Announced with label, value and unit.</p>`,
+  },
+  {
+    file: 'chip.html', component: 'chip', title: 'Chip', tag: 'h5-chip',
+    design: chipDesign, behavior: chipBehavior, zoom: 1.5,
+    anatomy: [{ variant: 'plain', html: '<h5-chip>Label</h5-chip>' }, { variant: 'with icon and remove button', html: `<h5-chip removable>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-chip>` }],
+    sample: (v) => `<h5-chip variant="${v}" selectable>Vegan</h5-chip>`,
+    controls: `${variants(Object.keys(chipDesign.variants))}
+  ${toggle('h5-checkbox', 'selectable', 'Selectable', 'checked')}
+  ${toggle('h5-checkbox', 'removable', 'Removable')}
+  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
+    accessibility: `<p>Minimum touch target: ${chipDesign.minTouchTarget} px. A selectable chip is announced as pressed or not pressed.</p>`,
+    extra: [{
+      id: 'kinds', title: 'Kinds',
+      html: `<div class="types">${[
+        ['action', '<h5-chip>Add to calendar</h5-chip>'],
+        ['filter', '<h5-chip selectable selected>Vegan</h5-chip>'],
+        ['input', '<h5-chip removable>anna@example.com</h5-chip>'],
+      ].map(([name, chip]) => `<figure>${chip}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
+    }],
   },
   {
     file: 'checkbox.html', component: 'checkbox', title: 'Checkbox', tag: 'h5-checkbox',
@@ -228,6 +318,45 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
   },
   {
+    file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
+    design: tabsDesign, behavior: tabsBehavior, wide: true,
+    anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
+    sample: (v) => `<h5-tabs variant="${v}" label="Example, ${v}"><option value="day">Day</option><option value="week">Week</option></h5-tabs>`,
+    controls: variants(Object.keys(tabsDesign.variants)),
+    accessibility: `<p>Minimum touch target: ${tabsDesign.minTouchTarget} px. Every tab names its content.</p>`,
+  },
+  {
+    file: 'tooltip.html', component: 'tooltip', title: 'Tooltip', tag: 'h5-tooltip',
+    design: tooltipDesign, behavior: tooltipBehavior,
+    // The class "open" shows a tooltip without an element in place, see style.css.
+    anatomy: [{ variant: 'plain', html: '<h5-tooltip class="open" text="Supporting text"></h5-tooltip>' }], zoom: 2,
+    sample: () => '<h5-tooltip class="open" text="Edit"></h5-tooltip>',
+    controls: '',
+    accessibility: '<p>Its text is the description of the element. It can be closed without moving pointer or focus.</p>',
+  },
+  {
+    file: 'badge.html', component: 'badge', title: 'Badge', tag: 'h5-badge',
+    design: badgeDesign, behavior: badgeBehavior,
+    anatomy: [{ variant: 'small', html: '<h5-badge value=""></h5-badge>' }, { variant: 'large', html: '<h5-badge value="99"></h5-badge>' }], zoom: 3,
+    sample: (v) => `<h5-icon-button aria-label="Menu, ${v}"><h5-badge value="${v === 'small' ? '' : '3'}">${MENU_ICON}</h5-badge></h5-icon-button>`,
+    controls: '<h5-text-field id="value" label="Value" value="3" supporting="Empty: a dot"></h5-text-field>',
+    accessibility: '<p>Color alone does not say what is new. Describe it in the label.</p>',
+  },
+  {
+    file: 'progress.html', component: 'progress', title: 'Progress', tag: 'h5-progress',
+    design: progressDesign, behavior: progressBehavior,
+    anatomy: [{ variant: 'linear', html: '<h5-progress aria-label="Example" value="40"></h5-progress>' }, { variant: 'circular', html: '<h5-progress variant="circular" aria-label="Example" value="40"></h5-progress>' }], zoom: 2,
+    sample: (v) => `<h5-progress variant="${v}" aria-label="${v}" value="40"></h5-progress>`,
+    controls: `${variants(Object.keys(progressDesign.variants))}
+  <h5-slider id="value" label="Value" value="40" unit=" %"></h5-slider>
+  ${toggle('h5-checkbox', 'unknown', 'Without a value')}`,
+    accessibility: '<p>Announced as a progress bar with its value in percent.</p>',
+    extra: [{
+      id: 'indeterminate', title: 'Without a value',
+      html: `<div class="types">${['linear', 'circular'].map((v) => `<figure><h5-progress variant="${v}" aria-label="Loading, ${v}"></h5-progress><figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
+    }],
+  },
+  {
     file: 'menu.html', component: 'menu', title: 'Menu', tag: 'h5-menu',
     design: menuDesign, behavior: menuBehavior, wide: true,
     // The class "open" shows a menu without a trigger in place, see style.css.
@@ -249,9 +378,10 @@ const material: Page[] = ([
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
 
+const page = (component: string) => material.find((p) => p.component === component)!;
 /** Page of the compact design. Behavior and markup are those of the Material page, frame() turns the tags into compact ones. */
 function compact(component: string, design: Design, patch: Partial<Page> = {}): Page {
-  const base = material.find((p) => p.component === component)!;
+  const base = page(component);
   const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled');
   return {
     ...base, look: 'compact', file: `compact-${component}.html`, tag: base.tag.replace('h5-', 'h5-compact-'), design,
@@ -274,12 +404,23 @@ const compacts: Page[] = [
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
   compact('text-field', fieldCompact),
+  compact('text-area', areaCompact),
   compact('select', selectCompact),
+  compact('date-field', dateCompact),
+  compact('time-field', timeCompact),
   compact('color-field', colorCompact),
   compact('snackbar', snackbarCompact),
+  compact('slider', sliderCompact),
+  compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
+  compact('tabs', tabsCompact, {
+    zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
+  }),
+  compact('tooltip', tooltipCompact, { accessibility: page('tooltip').accessibility }),
+  compact('badge', badgeCompact, { accessibility: page('badge').accessibility }),
+  compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
 ];
@@ -287,11 +428,16 @@ const pages: Record<Look, Page[]> = { material, compact: compacts };
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
-async function describe({ component, look, tag }: Page): Promise<{ intro: string; sections: Section[] }> {
+async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
+  /** Examples with the tags of the design, without the variants it does not have. */
+  const translate = (text: string) => (look === 'material' ? text : text.replace(/(<\/?)h5-/g, '$1h5-compact-').split('\n').filter((line) => {
+    const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
+    return !variant || !(variant in page(component).design.variants) || variant in design.variants;
+  }).join('\n'));
   const file = (name: string) => Bun.file(new URL(`../components/${component}/${name}.md`, import.meta.url));
   const own = file(`${component}.${look}`);
   // A design has its own description only where the usage differs.
-  const text = await own.exists() ? await own.text() : (await file(component).text()).replaceAll(`<${tag.replace('compact-', '')}`, `<${tag}`).replaceAll(`</${tag.replace('compact-', '')}`, `</${tag}`);
+  const text = await own.exists() ? await own.text() : translate(await file(component).text());
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -366,7 +512,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     },
     {
       id: 'accessibility', title: 'Accessibility',
-      html: page.accessibility + entries(['Key', 'Effect'], behavior.keyboard),
+      html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
     },
     {
       id: 'api', title: 'API',
@@ -537,7 +683,7 @@ function frame({ look, data = '', file, other, title, intro, sections, scripts }
 ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
-  <h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button>
+  <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
   <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
   <h5-segmented-button id="design-switch" label="Design" data-other="${other}">
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
