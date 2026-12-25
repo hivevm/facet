@@ -1,10 +1,10 @@
 /** Binding of the radio group: adds label, required and errors to the common part with the segmented button. A renderer adds the look. */
 import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { RadioGroupBehavior, type RadioGroupState } from './behavior';
-import { ChoiceElement } from '../shared/choice-element';
+import { ChoiceFieldElement } from '../shared/choice-field';
 
 /** Reads its radio buttons from <option> children. */
-export abstract class RadioGroupElement extends ChoiceElement<RadioGroupState> {
+export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupState> {
   static properties: PropertyDeclarations = {
     supporting: {},
     error: {},

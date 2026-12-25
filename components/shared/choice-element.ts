@@ -1,12 +1,10 @@
-/** Common binding of segmented button and radio group: properties, events, form and keyboard. */
+/** Common binding of segmented button, radio group and tabs: properties, events and keyboard. The form is in choice-field.ts. */
 import { LitElement, type PropertyDeclarations } from 'lit';
 import type { ChoiceBehavior, ChoiceState, Reaction } from './choice';
 import { observeOptions, readOptions } from './options';
 
-/** Reads its options from <option> children. Every option is a button with the role radio. */
+/** Reads its options from <option> children. Every option is a button with the role radio or tab. */
 export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends LitElement {
-  static formAssociated = true;
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties: PropertyDeclarations = {
     label: {},
     value: {},
@@ -16,8 +14,11 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
   declare value: string;
   declare disabled: boolean;
 
-  protected internals = this.attachInternals();
   protected abstract behavior: ChoiceBehavior<S>;
+  /** Which children are options. */
+  protected readonly source: string = 'option';
+  /** Steps of the keys that change the selection, see move(). */
+  protected readonly steps: Record<string, number> = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 };
   private observer?: MutationObserver;
 
   constructor() {
@@ -29,7 +30,7 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
 
   connectedCallback() {
     super.connectedCallback();
-    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) } as Partial<S>); };
+    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this, this.source) } as Partial<S>); };
     this.observer = observeOptions(this, read);
     read();
   }
@@ -56,11 +57,9 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
   }
 
   willUpdate() { this.push(); }
-  updated() { this.internals.setFormValue(this.value); }
-  formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
 
   /** To the option that Tab leads to, not simply to the first one. */
-  focus(options?: FocusOptions) { this.renderRoot.querySelectorAll<HTMLElement>('[role="radio"]')[this.behavior.entry]?.focus(options); }
+  focus(options?: FocusOptions) { this.renderRoot.querySelectorAll<HTMLElement>('[role="radio"], [role="tab"]')[this.behavior.entry]?.focus(options); }
 
   protected choose(index: number) {
     this.push();
@@ -68,11 +67,10 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
   }
 
   protected onKey(e: KeyboardEvent, index: number) {
-    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, 1 | -1>)[e.key];
-    if (!step) return;
+    if (!Object.hasOwn(this.steps, e.key)) return;
     e.preventDefault();
     this.push();
-    this.behavior.move(step, index);
+    this.behavior.move(this.steps[e.key]!, index);
     this.focus();
   }
 }

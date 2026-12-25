@@ -1,4 +1,4 @@
-/** One choice out of several visible options: common part of segmented button and radio group. Without Lit, without DOM. */
+/** One choice out of several visible options: common part of segmented button, radio group and tabs. Without Lit, without DOM. */
 import type { Option } from './options';
 
 export interface ChoiceState { options: Option[]; value: string; disabled: boolean }
@@ -29,11 +29,12 @@ export class ChoiceBehavior<S extends ChoiceState = ChoiceState> {
     this.notify('change');
   }
 
-  /** Selects the next (1) or previous (-1) selectable option, continues at the other end. */
-  move(step: 1 | -1, from = this.entry) {
+  /** Selects the next (1) or previous (-1) selectable option, continues at the other end. Infinity: the last one, -Infinity: the first one. */
+  move(step: number, from = this.entry) {
     const { enabled } = this;
     const at = enabled.indexOf(from);
-    if (at >= 0) this.select(enabled[(at + step + enabled.length) % enabled.length]!);
+    if (at < 0) return;
+    this.select(Number.isFinite(step) ? enabled[(at + step + enabled.length) % enabled.length]! : enabled.at(step > 0 ? -1 : 0)!);
   }
 
   reset(value: string) { this.configure({ value } as Partial<S>); }

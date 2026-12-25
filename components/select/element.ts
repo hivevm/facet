@@ -1,6 +1,7 @@
 /** Binding of the select: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
 import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { SelectBehavior } from './behavior';
+import { reveal } from '../shared/reveal';
 import { observeOptions, readOptions, type Option } from '../shared/options';
 
 /** Reads its options from <option> and <optgroup> children. */
@@ -75,13 +76,7 @@ export abstract class SelectElement extends LitElement {
     const { open, active } = this.behavior.state;
     const list = this.find('menu');
     if (this.isConnected && open !== list.matches(':popover-open')) list.togglePopover(open);
-    const item = open && this.renderRoot.querySelector<HTMLElement>(`#option-${active}`);
-    if (!item) return;
-    // Not scrollIntoView: that would also scroll the page.
-    const padding = parseFloat(getComputedStyle(list).paddingTop);
-    const top = item.offsetTop - padding, bottom = item.offsetTop + item.offsetHeight + padding;
-    if (top < list.scrollTop) list.scrollTop = top;
-    else if (bottom > list.scrollTop + list.clientHeight) list.scrollTop = bottom - list.clientHeight;
+    if (open) reveal(list, this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
   }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }

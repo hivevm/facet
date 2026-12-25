@@ -1,10 +1,10 @@
 /** Binding of the segmented button: the markup, everything else comes from the common part with the radio group. A renderer adds the look. */
 import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
-import { ChoiceElement } from '../shared/choice-element';
+import { ChoiceFieldElement } from '../shared/choice-field';
 
 /** Reads its segments from <option> children. The label is the name for screen readers, it is not visible. */
-export abstract class SegmentedButtonElement extends ChoiceElement {
+export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));
 
   /** What a renderer adds in front of the label of the selected segment. */
