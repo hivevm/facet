@@ -27,3 +27,4 @@ import '../components/text-area/renderers/material';
 import '../components/text-field/renderers/material';
 import '../components/time-field/renderers/material';
 import '../components/tooltip/renderers/material';
+import '../components/tree/renderers/material';

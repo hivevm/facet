@@ -8,6 +8,8 @@ export const icons = {
   arrowUp: icon('M7 14l5-5 5 5z'),
   previous: icon('M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z'),
   next: icon('M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z'),
+  /** Expanded, for example a node of a tree. */
+  chevronDown: icon('M16.6 8.6 12 13.2 7.4 8.6 6 10l6 6 6-6z'),
   check: icon('M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'),
   close: icon('M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z'),
   calendar: icon('M19 4h-1V2h-2v2H8V2H6v2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z'),

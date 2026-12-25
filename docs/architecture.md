@@ -78,8 +78,8 @@ Components that behave alike share a base class:
 | `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
-| `list.ts` | select, menu, combobox, list | open list: active option, moving, searching by typing |
-| `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tabs | an option, and reading it from `<option>` children |
+| `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
+| `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
 
 Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
 adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.

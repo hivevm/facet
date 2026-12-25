@@ -84,6 +84,9 @@ import fileBehavior from '../components/file-field/spec/behavior.json';
 import listDesign from '../components/list/spec/design.json';
 import listCompact from '../components/list/spec/design.compact.json';
 import listBehavior from '../components/list/spec/behavior.json';
+import treeDesign from '../components/tree/spec/design.json';
+import treeCompact from '../components/tree/spec/design.compact.json';
+import treeBehavior from '../components/tree/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -427,6 +430,17 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${listDesign.minTouchTarget} px. The focus stays on the list, the active option is announced through it, with its second line.</p>`,
   },
   {
+    file: 'tree.html', component: 'tree', title: 'Tree', tag: 'h5-tree',
+    design: treeDesign, behavior: treeBehavior, wide: true,
+    // demo.ts gives the nodes to the trees with data-sample, they cannot be written in HTML.
+    anatomy: ['single', 'multiple'].map((v) => ({ variant: v, html: `<h5-tree data-sample label="Label" ${v === 'multiple' ? 'multiple' : ''} supporting="Supporting text"></h5-tree>` })),
+    sample: (v) => `<h5-tree data-sample aria-label="Folders, ${v}" ${v === 'multiple' ? 'multiple' : ''}></h5-tree>`,
+    controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${treeDesign.minTouchTarget} px. The focus stays on the tree, the active node is announced through it, with its level, its position among its siblings and whether it is expanded.</p>`,
+  },
+  {
     file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
     design: tabsDesign, behavior: tabsBehavior, wide: true,
     anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
@@ -534,6 +548,7 @@ const compacts: Page[] = [
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
+  compact('tree', treeCompact, { anatomy: [{ variant: 'tree', html: page('tree').anatomy[1]!.html }] }),
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),
