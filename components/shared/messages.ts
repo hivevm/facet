@@ -59,6 +59,10 @@ export interface Messages {
   hue: string;
   saturation: string;
   brightness: string;
+
+  /** Handles of a range slider, with its label if it has one. */
+  rangeStart: (label: string) => string;
+  rangeEnd: (label: string) => string;
 }
 
 export const en: Messages = {
@@ -106,6 +110,9 @@ export const en: Messages = {
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',
+
+  rangeStart: (label) => (label ? `${label}, minimum` : 'Minimum'),
+  rangeEnd: (label) => (label ? `${label}, maximum` : 'Maximum'),
 };
 
 /** Texts per language, in lowercase: de, de-at. */

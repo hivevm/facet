@@ -1,0 +1,7 @@
+{
+  "state": { "start": "number", "end": "number", "min": "number", "max": "number", "step": "number", "disabled": "boolean" },
+  "actions": { "input": "move a handle", "commit": "release it", "press": "press on the track: the nearest handle goes there", "reset": "reset to the initial values (attributes start and end)" },
+  "reactions": { "input": "on every new value", "change": "on release, after a key or a press on the track, if changed" },
+  "keyboard": { "Tab": "focus, first the handle of the start, then the one of the end", "Arrow keys": "one step", "Page up, Page down": "several steps", "Home, End": "smallest or largest value, up to the other handle" },
+  "rules": ["Both values always lie within min and max, on a step counted from min", "The start is never after the end. A handle stops at the other one, values of the application in the wrong order are swapped", "With step 0 every value is possible", "Every value is shown above its handle while it is moved or has the keyboard focus", "The label is only read, it is not visible. Each handle adds whether it is the minimum or the maximum", "In the form, both values are entries under the name, first the start"]
+}

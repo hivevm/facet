@@ -14,6 +14,7 @@ import '../components/menu/renderers/material';
 import '../components/number-field/renderers/material';
 import '../components/progress/renderers/material';
 import '../components/radio-group/renderers/material';
+import '../components/range-slider/renderers/material';
 import '../components/segmented-button/renderers/material';
 import '../components/select/renderers/material';
 import '../components/slider/renderers/material';

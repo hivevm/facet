@@ -54,6 +54,9 @@ import badgeBehavior from '../components/badge/spec/behavior.json';
 import sliderDesign from '../components/slider/spec/design.json';
 import sliderCompact from '../components/slider/spec/design.compact.json';
 import sliderBehavior from '../components/slider/spec/behavior.json';
+import rangeSliderDesign from '../components/range-slider/spec/design.json';
+import rangeSliderCompact from '../components/range-slider/spec/design.compact.json';
+import rangeSliderBehavior from '../components/range-slider/spec/behavior.json';
 import chipDesign from '../components/chip/spec/design.json';
 import chipCompact from '../components/chip/spec/design.compact.json';
 import chipBehavior from '../components/chip/spec/behavior.json';
@@ -312,6 +315,16 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${sliderDesign.minTouchTarget} px. Announced with label, value and unit.</p>`,
   },
   {
+    file: 'range-slider.html', component: 'range-slider', title: 'Range slider', tag: 'h5-range-slider',
+    design: rangeSliderDesign, behavior: rangeSliderBehavior, wide: true,
+    // The class "open" shows the values, see style.css.
+    anatomy: [{ variant: 'slider', html: '<h5-range-slider label="Label" start="20" end="70"></h5-range-slider>' },
+      { variant: 'with value', html: '<h5-range-slider class="open" label="Label" start="20" end="70"></h5-range-slider>' }],
+    sample: () => '<h5-range-slider label="Price" start="20" end="70"></h5-range-slider>',
+    controls: toggle('h5-checkbox', 'steps', 'Steps of 10'),
+    accessibility: `<p>Minimum touch target: ${rangeSliderDesign.minTouchTarget} px. Each handle is a slider of its own, announced with label, minimum or maximum, value and unit.</p>`,
+  },
+  {
     file: 'chip.html', component: 'chip', title: 'Chip', tag: 'h5-chip',
     design: chipDesign, behavior: chipBehavior, zoom: 1.5,
     anatomy: [{ variant: 'plain', html: '<h5-chip>Label</h5-chip>' }, { variant: 'with icon and remove button', html: `<h5-chip removable>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-chip>` }],
@@ -481,6 +494,7 @@ const compacts: Page[] = [
   compact('color-field', colorCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
+  compact('range-slider', rangeSliderCompact),
   compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),

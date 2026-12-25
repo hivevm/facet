@@ -1,0 +1,30 @@
+{
+  "sizes": { "default": { "height": 48, "track": 16, "handle": 44, "handleWidth": 4, "gap": 6, "stop": 4, "valueHeight": 44, "valuePadding": 16, "valueGap": 4, "fontSize": 14 } },
+  "variants": {
+    "slider": { "active": "primary", "inactive": "secondary-container", "handle": "primary", "value": "inverse-surface", "valueText": "inverse-on-surface" }
+  },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Inactive track", "part": "track", "side": "bottom", "at": 0.5 },
+    { "name": "Handle", "part": "handle", "side": "top", "variants": ["slider"] },
+    { "name": "Active track", "part": "active", "side": "bottom", "at": 0.5 },
+    { "name": "Value", "part": "value", "side": "top", "variants": ["with value"] }
+  ],
+  "measurements": [
+    { "name": "Track height", "size": "track", "from": "active.top", "to": "active.bottom", "side": "right" },
+    { "name": "Handle height", "size": "handle", "from": "handle.top", "to": "handle.bottom", "side": "left" },
+    { "name": "Handle width", "size": "handleWidth", "from": "handle.left", "to": "handle.right", "side": "bottom" },
+    { "name": "Gap to handle, left", "size": "gap", "from": "track.right", "to": "handle.left", "side": "top", "zone": true },
+    { "name": "Gap to handle, right", "size": "gap", "from": "handle.right", "to": "active.left", "side": "top", "zone": true },
+    { "name": "Target height", "size": "height", "from": "slider.top", "to": "slider.bottom", "side": "left" },
+    { "name": "Value, height", "size": "valueHeight", "from": "value.top", "to": "value.bottom", "side": "right", "variants": ["with value"] },
+    { "name": "Gap to value", "size": "valueGap", "from": "value.bottom", "to": "handle.top", "side": "right", "zone": true, "across": "value", "variants": ["with value"] },
+    { "name": "Value, font size", "size": "fontSize", "part": "value", "style": "font-size", "variants": ["with value"] }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "focused": "Focus ring in secondary on the handle, for keyboard focus only, and its value above it",
+    "pressed": "The handle becomes narrower, its value appears above it",
+    "disabled": "The whole component at 38 % opacity"
+  }
+}

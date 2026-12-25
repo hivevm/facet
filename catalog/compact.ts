@@ -14,6 +14,7 @@ import '../components/menu/renderers/compact';
 import '../components/number-field/renderers/compact';
 import '../components/progress/renderers/compact';
 import '../components/radio-group/renderers/compact';
+import '../components/range-slider/renderers/compact';
 import '../components/segmented-button/renderers/compact';
 import '../components/select/renderers/compact';
 import '../components/slider/renderers/compact';
