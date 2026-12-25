@@ -10,6 +10,8 @@ export type Problem =
   /** limit: the earliest or latest allowed value, written for the reader. */
   | { code: 'before'; limit: string }
   | { code: 'after'; limit: string }
+  /** The end of a range is before its start. */
+  | { code: 'order' }
   /** The text is none of the options, and the field takes options only. */
   | { code: 'notInList' }
   /** limit: the smallest or largest allowed number, written for the reader. */

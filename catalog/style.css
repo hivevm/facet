@@ -60,7 +60,7 @@ a { color: var(--accent); }
 .types figure { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1rem; margin: 0;
   min-width: 0; padding: 1.5rem 1rem 1rem; border: 1px solid var(--line); border-radius: var(--box-radius); }
 .types figcaption { max-width: 100%; overflow-wrap: anywhere; text-align: center; }
-.types :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { max-width: 100%; }
+.types :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-date-range-field, h5-time-field) { max-width: 100%; }
 .controls h5-select { width: 10rem; }
 @media (max-width: 1200px) {
   #menu-tooltip { display: inline-flex; }
@@ -96,7 +96,7 @@ a { color: var(--accent); }
 button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .fields { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr)); gap: 1rem; }
 #config > .fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); }
-#config :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { max-width: 100%; }
+#config :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-date-range-field, h5-time-field) { max-width: 100%; }
 #config > .controls { margin-top: .75rem; }
 /* Labels stand above the fields there. */
 [data-design="compact"] :is(.controls, .app-bar) { align-items: end; }
@@ -138,19 +138,20 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 #stage { position: relative; display: flex; justify-content: center; align-items: center; height: 260px; min-width: max-content; padding: 0 90px; }
 .drawings { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: 1rem; }
 /* A dialog needs the whole width, so that the dimension lines fit beside it. */
-[data-design="material"] .drawings figure:has(> .canvas > :is(h5-date-field, h5-time-field).open) { grid-column: 1 / -1; }
+[data-design="material"] .drawings figure:has(> .canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open) { grid-column: 1 / -1; }
 .drawings figure { display: flex; flex-direction: column; margin: 0; min-width: 0; }
 .drawings figcaption { padding-top: .5rem; text-align: center; }
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: var(--box-radius); background: var(--pane); border: 1px solid var(--line); }
 .canvas > :not(svg) { zoom: var(--zoom); }
 .canvas > :is(h5-text-field, h5-text-area, h5-select, h5-combobox, h5-number-field, h5-color-field, h5-date-field, h5-time-field) { width: 210px; }
+.canvas > h5-date-range-field { width: 300px; }
 .canvas > :is(h5-select, h5-combobox).open { width: 200px; }
 [data-design="material"] .canvas > h5-color-field.open { width: 280px; }
 [data-design="compact"] .canvas > h5-color-field.open { width: 220px; }
 .canvas > :is(h5-select, h5-combobox).open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
-.canvas > :is(h5-date-field, h5-time-field).open { width: auto; }
-.canvas > :is(h5-date-field, h5-time-field).open::part(panel), .canvas > h5-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
+.canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open { width: auto; }
+.canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open::part(panel), .canvas > h5-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
 .canvas > h5-time-field.open::part(menu) { min-width: 160px; }
 .canvas > h5-progress[variant="linear"] { width: 120px; }
 .canvas > :is(h5-slider, h5-range-slider) { width: 210px; }

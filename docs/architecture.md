@@ -87,6 +87,7 @@ adds what Material confirms with OK, the compact design uses the plain binding, 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
 and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
+The date range field reuses the date field: two of its behaviors for the inputs, a third for the calendar, and its `frame.ts`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
 `collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.

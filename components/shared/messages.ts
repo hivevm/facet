@@ -11,6 +11,8 @@ export interface Messages {
   format: (example: string) => string;
   before: (limit: string) => string;
   after: (limit: string) => string;
+  /** The end of a range is before its start. */
+  order: string;
   notInList: string;
   tooSmall: (limit: string) => string;
   tooLarge: (limit: string) => string;
@@ -38,6 +40,11 @@ export interface Messages {
   nextYear: string;
   month: string;
   year: string;
+  /** Button of a date range field that opens the calendar. */
+  chooseDates: string;
+  /** Names of the two inputs of a date range field. */
+  startDate: string;
+  endDate: string;
 
   /** Button of a time field that opens the list of times. */
   showTimes: string;
@@ -71,6 +78,7 @@ export const en: Messages = {
   format: (example) => `Format: ${example}`,
   before: (limit) => `Not before ${limit}`,
   after: (limit) => `Not after ${limit}`,
+  order: 'The end is before the start',
   notInList: 'Choose one of the options',
   tooSmall: (limit) => `At least ${limit}`,
   tooLarge: (limit) => `At most ${limit}`,
@@ -93,6 +101,9 @@ export const en: Messages = {
   nextYear: 'Next year',
   month: 'Month',
   year: 'Year',
+  chooseDates: 'Choose dates',
+  startDate: 'Start date',
+  endDate: 'End date',
 
   showTimes: 'Show times',
   chooseTime: 'Choose time',
@@ -155,6 +166,7 @@ export function describe(problem: Problem | null, messages: Messages, example = 
     case 'format': return messages.format(example);
     case 'before': return messages.before(problem.limit);
     case 'after': return messages.after(problem.limit);
+    case 'order': return messages.order;
     case 'notInList': return messages.notInList;
     case 'tooSmall': return messages.tooSmall(problem.limit);
     case 'tooLarge': return messages.tooLarge(problem.limit);

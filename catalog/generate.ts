@@ -63,6 +63,9 @@ import chipBehavior from '../components/chip/spec/behavior.json';
 import dateDesign from '../components/date-field/spec/design.json';
 import dateCompact from '../components/date-field/spec/design.compact.json';
 import dateBehavior from '../components/date-field/spec/behavior.json';
+import dateRangeDesign from '../components/date-range-field/spec/design.json';
+import dateRangeCompact from '../components/date-range-field/spec/design.compact.json';
+import dateRangeBehavior from '../components/date-range-field/spec/behavior.json';
 import timeDesign from '../components/time-field/spec/design.json';
 import timeCompact from '../components/time-field/spec/design.compact.json';
 import timeBehavior from '../components/time-field/spec/behavior.json';
@@ -271,6 +274,19 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year. Days are 48 px apart, enough for touch.</p>',
+  },
+  {
+    file: 'date-range-field.html', component: 'date-range-field', title: 'Date range field', tag: 'h5-date-range-field',
+    design: dateRangeDesign, behavior: dateRangeBehavior, wide: true,
+    sample: (v) => (v === 'calendar' ? '' : `<h5-date-range-field variant="${v}" label="Stay" start="2025-05-14" end="2025-05-18"></h5-date-range-field>`),
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-date-range-field variant="${v}" label="Label" start="2025-05-14" end="2025-05-18" supporting="Supporting text"></h5-date-range-field>` })),
+      { variant: 'calendar', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
+    controls: `${variants(['filled', 'outlined'])}
+  ${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>Both inputs are announced with the label, as start date and end date. The calendar takes the focus and announces whether the start or the end is chosen next. Every day is announced with weekday, month and year.</p>',
   },
   {
     file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
@@ -487,6 +503,7 @@ const compacts: Page[] = [
   compact('combobox', comboboxCompact),
   compact('number-field', numberCompact),
   compact('date-field', dateCompact),
+  compact('date-range-field', dateRangeCompact),
   compact('time-field', timeCompact, {
     anatomy: [{ variant: 'outlined', html: '<h5-time-field label="Label" value="14:30" supporting="Supporting text"></h5-time-field>' },
       { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],

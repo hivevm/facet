@@ -7,6 +7,7 @@ import '../components/chip/renderers/compact';
 import '../components/color-field/renderers/compact';
 import '../components/combobox/renderers/compact';
 import '../components/date-field/renderers/compact';
+import '../components/date-range-field/renderers/compact';
 import '../components/dialog/renderers/compact';
 import '../components/icon-button/renderers/compact';
 import '../components/list/renderers/compact';
