@@ -6,6 +6,7 @@ import '../components/checkbox-group/renderers/material';
 import '../components/chip/renderers/material';
 import '../components/color-field/renderers/material';
 import '../components/combobox/renderers/material';
+import '../components/data-table/renderers/material';
 import '../components/date-field/renderers/material';
 import '../components/date-range-field/renderers/material';
 import '../components/dialog/renderers/material';

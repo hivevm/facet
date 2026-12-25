@@ -87,6 +87,9 @@ import listBehavior from '../components/list/spec/behavior.json';
 import treeDesign from '../components/tree/spec/design.json';
 import treeCompact from '../components/tree/spec/design.compact.json';
 import treeBehavior from '../components/tree/spec/behavior.json';
+import tableDesign from '../components/data-table/spec/design.json';
+import tableCompact from '../components/data-table/spec/design.compact.json';
+import tableBehavior from '../components/data-table/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -155,6 +158,11 @@ const variants = (names: string[]) => select('variant', 'Variant', names.map((v)
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
 
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>';
+
+/** A data table with three rows. Columns and rows are JSON in its attributes. */
+const dataTable = (attributes: string) => `<h5-data-table ${attributes} sort-key="name"
+  columns='[{"key": "name", "label": "Name"}, {"key": "origin", "label": "Origin", "sortable": false}, {"key": "price", "label": "Price", "type": "number"}]'
+  rows='[{"id": "1", "name": "Apple", "origin": "Austria", "price": 1.2}, {"id": "2", "name": "Banana", "origin": "Ecuador", "price": 0.9}, {"id": "3", "name": "Cherry", "origin": "Italy", "price": 4.5}]'></h5-data-table>`;
 
 const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
 
@@ -441,6 +449,17 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${treeDesign.minTouchTarget} px. The focus stays on the tree, the active node is announced through it, with its level, its position among its siblings and whether it is expanded.</p>`,
   },
   {
+    file: 'data-table.html', component: 'data-table', title: 'Data table', tag: 'h5-data-table',
+    design: tableDesign, behavior: tableBehavior, wide: true,
+    anatomy: ['single', 'multiple'].map((v) => ({ variant: v, html: dataTable(`label="Label" selectable="${v}" value="1" page-size="2"`) })),
+    sample: (v) => dataTable(`aria-label="Fruit, ${v}" selectable="${v}" value="1"`),
+    controls: `${toggle('h5-checkbox', 'single', 'Single selection')}
+  ${toggle('h5-checkbox', 'multiple', 'Multiple selection')}
+  ${toggle('h5-checkbox', 'pages', 'Pages')}`,
+    accessibility: `<p>Minimum touch target: ${tableDesign.minTouchTarget} px. The table is a grid: Tab leads to one cell, the arrow keys move between cells.
+Headers announce their sort order, rows whether they are selected.</p>`,
+  },
+  {
     file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
     design: tabsDesign, behavior: tabsBehavior, wide: true,
     anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
@@ -549,6 +568,7 @@ const compacts: Page[] = [
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
   compact('tree', treeCompact, { anatomy: [{ variant: 'tree', html: page('tree').anatomy[1]!.html }] }),
+  compact('data-table', tableCompact),
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),

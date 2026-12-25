@@ -82,6 +82,13 @@ export interface Messages {
   dropFiles: string;
   /** Name of the list of chosen files. */
   chosenFiles: string;
+
+  /** Data table: checkbox in the header, shown without rows, pages. rowRange: the rows on the page, already written as numbers. */
+  selectAll: string;
+  noRows: string;
+  rowRange: (first: string, last: string, total: string) => string;
+  previousPage: string;
+  nextPage: string;
 }
 
 export const en: Messages = {
@@ -145,6 +152,12 @@ export const en: Messages = {
   dropFile: 'or drop it here',
   dropFiles: 'or drop them here',
   chosenFiles: 'Chosen files',
+
+  selectAll: 'Select all rows',
+  noRows: 'No data',
+  rowRange: (first, last, total) => `${first}–${last} of ${total}`,
+  previousPage: 'Previous page',
+  nextPage: 'Next page',
 };
 
 /** Texts per language, in lowercase: de, de-at. */
