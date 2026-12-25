@@ -550,7 +550,7 @@ function textRole(role: string): string {
 
 /** Field of a color scheme. text: role of the text on it. theme-page.ts adds palette, tone and value. */
 const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-role="${role}" data-name="${label(role)}"
-  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}<small></small></span><code></code></button>`;
+  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><span class="origin"><code></code><small></small></span></button>`;
 
 interface ThemePage { intro: string; fields: string; samples: string; scheme: string; palettes: readonly string[]; about: string }
 /** What the theme pages of all designs have in common. */
@@ -581,11 +581,11 @@ ${fields}
       { id: 'preview', title: 'Preview', html: `<div class="controls">${samples}</div>` },
       {
         id: 'roles', title: 'Color scheme',
-        html: `<p>Every color is a tone of a <a href="#palettes">tonal palette</a>, shown below its name. Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
+        html: `<p>Every color is a tone of a <a href="#palettes">tonal palette</a>, shown at the bottom right. Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
       },
       {
         id: 'palettes', title: 'Tonal palettes',
-        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). The marked tones are used in the current light or dark mode.</p>
+        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). Shown are the steps of ten, colors can also use tones in between. The marked ones are used in the current light or dark mode.</p>
 ${
           palettes.map((name) => `<h3>${label(name)}</h3>\n<div class="palette" data-palette="${name}"></div>`).join('\n')}`,
       },

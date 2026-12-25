@@ -20,8 +20,8 @@ export const isReservedBy = (presets: NamedTheme[], name: string) =>
 
 export const isHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 
-/** Tones that are always shown of a palette, from white (100) to black (0). */
-export const TONES = [100, 99, 98, 95, 90, 80, 70, 60, 50, 40, 35, 30, 25, 20, 15, 10, 5, 0];
+/** Tones that are shown of a palette, from white (100) to black (0). */
+export const TONES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
 
 /** Where a color comes from: palette and tone, for example "primary 40". Material shows the lightness of a color as its tone. */
 export const reference = (palette: string, tone: number) => `${palette} ${Math.round(tone)}`;

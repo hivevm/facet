@@ -75,7 +75,7 @@ let draft = false;
 let shown: string | undefined;
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
-/** Fills the palettes. Tones of the scheme are added to the usual ones and have exactly its color. */
+/** Fills the palettes. Tones that the scheme uses have exactly its color. */
 function drawPalettes(scheme: [role: string, { colors: string[]; references: string[] }][], mode: number) {
   const palettes = themes.palettes(draft ? read() : selectedTheme());
   document.querySelectorAll<HTMLElement>('[data-palette]').forEach((el) => {
@@ -86,8 +86,7 @@ function drawPalettes(scheme: [role: string, { colors: string[]; references: str
       colors.set(Number(tone), values[i]!);
       if (i === mode) roles.set(Number(tone), [...roles.get(Number(tone)) ?? [], label(role)]);
     });
-    const tones = [...new Set([...TONES, ...colors.keys()])].sort((a, b) => b - a);
-    el.replaceChildren(...tones.map((tone) => {
+    el.replaceChildren(...TONES.map((tone) => {
       const cell = document.createElement('button'), users = roles.get(tone);
       cell.type = 'button';
       cell.className = users ? 'cell used' : 'cell';
