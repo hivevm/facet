@@ -242,6 +242,12 @@ Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
 - Compact: accent color and tint of the grays
 
+Every color is a tone of a tonal palette. The theme page shows which one, and the CSS names it behind each color:
+
+```css
+--md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
+```
+
 Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
 
 ## References

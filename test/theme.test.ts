@@ -1,8 +1,9 @@
 import { expect, test } from 'bun:test';
 import { Contrast, Hct, argbFromHex } from '@material/material-color-utilities';
-import { CONTRASTS, PALETTES, PRESETS, ROLES, STYLES, TONES, colors, palettes, parseTheme, toCss, type Style } from '../catalog/themes/material';
+import { CONTRASTS, PALETTES, PRESETS, ROLES, STYLES, colors, palettes, references, parseTheme, toCss, type Style } from '../catalog/themes/material';
 
-import { COMPACT_PRESETS, COMPACT_ROLES, NEUTRALS, compactColors, compactThemes, type Neutral } from '../catalog/themes/compact';
+import { TONES, readCss } from '../catalog/themes/common';
+import { COMPACT_BASELINE, COMPACT_PALETTES, COMPACT_PRESETS, COMPACT_ROLES, NEUTRALS, compactColors, compactThemes, type Neutral } from '../catalog/themes/compact';
 
 const baseline = await Bun.file('theme/material.css').text();
 const names = (css: string) => [...css.matchAll(/--md-sys-color-([a-z-]+):/g)].map((m) => m[1]!);
@@ -48,11 +49,35 @@ test('compact: text and controls have enough contrast in every theme, light and 
   ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!))).toBeGreaterThan(least);
 });
 
-test('compact: the baseline settings come close to the baseline file', () => {
-  const computed = compactColors({ name: '', accent: '#2f7de1', neutral: 'warm' });
-  for (const role of COMPACT_ROLES) {
-    const file = compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.match(/#[0-9a-f]{6}/g)!;
-    for (const [mode, hex] of [file[0]!, file.at(-1)!].entries()) expect(Math.abs(tone(computed[role]![mode]!) - tone(hex))).toBeLessThan(1);
+test('compact: the theme file is the computed baseline', () => {
+  const declarations = (css: string) => css.slice(css.indexOf(':root'));
+  expect(declarations(compact)).toBe(declarations(compactThemes.toCss(COMPACT_BASELINE)));
+});
+
+test('theme files name palette and tone of every color, and they are right', () => {
+  const themes = [
+    { css: baseline, roles: ROLES, palettes: palettes(), names: PALETTES, exact: false },
+    ...PRESETS.map((t) => ({ css: toCss(t), roles: ROLES, palettes: palettes(t), names: PALETTES, exact: true })),
+    ...[COMPACT_BASELINE, ...COMPACT_PRESETS].map((t) => (
+      { css: compactThemes.toCss(t), roles: COMPACT_ROLES, palettes: compactThemes.palettes(t), names: COMPACT_PALETTES, exact: true })),
+  ];
+  for (const { css, roles, palettes, names, exact } of themes) {
+    const read = readCss(css);
+    expect(Object.keys(read)).toEqual(roles);
+    for (const { colors, references } of Object.values(read)) references.forEach((reference, i) => {
+      const [name, number] = reference.split(' ') as [string, string];
+      expect(names as readonly string[]).toContain(name);
+      if (exact) expect(colors[i]!).toBe((palettes as Record<string, (tone: number) => string>)[name]!(Number(number)));
+      // Google's fixed values are slightly off in places.
+      else expect(Math.abs(tone(colors[i]!) - Number(number))).toBeLessThan(2.5);
+    });
+  }
+});
+
+test('references belong to the color in every style, contrast and mode', () => {
+  for (const style of Object.keys(STYLES) as Style[]) for (const [, contrast] of CONTRASTS) {
+    const config = { ...teal, style, contrast, overrides: { neutral: '#606060' } }, c = colors(config), from = references(config);
+    for (const role of ROLES) for (const mode of [0, 1]) expect(Math.abs(tone(c[role]![mode]!) - Number(from[role]![mode]!.split(' ')[1]))).toBeLessThan(1);
   }
 });
 
@@ -76,11 +101,13 @@ test('labels are readable in every style, contrast and mode', () => {
 
 test('tonal palettes run from white to black and match the scheme', () => {
   for (const config of [undefined, teal]) for (const name of PALETTES) {
-    expect(palettes(config)[name]).toHaveLength(TONES.length);
-    expect([palettes(config)[name][0], palettes(config)[name].at(-1)]).toEqual(['#ffffff', '#000000']);
+    const palette = palettes(config)[name];
+    expect([palette(100), palette(0)]).toEqual(['#ffffff', '#000000']);
+    const lightness = TONES.map((t) => tone(palette(t)));
+    expect(lightness).toEqual([...lightness].sort((a, b) => b - a));
   }
-  expect(palettes(teal).primary[TONES.indexOf(40)]).toBe(colors(teal).primary![0]);
-  expect(palettes().primary[TONES.indexOf(40)]).toBe('#6750a4');
+  expect(palettes(teal).primary(40)).toBe(colors(teal).primary![0]);
+  expect(palettes().primary(40)).toBe('#6750a4');
 });
 
 test('an own color changes its palette only', () => {

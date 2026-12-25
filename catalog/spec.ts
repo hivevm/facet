@@ -127,7 +127,8 @@ function drawMeasurements(c: Canvas): Value[] {
     const side = m.side!, [a, b] = m.edges!;
     const horizontal = side === 'top' || side === 'bottom', sign = side === 'top' || side === 'left' ? -1 : 1;
     const across = c.box((m.across && c.find(m.across)) || container);
-    if (m.zone) {
+    // While the page loads or something moves, edges can be in the wrong order for a moment.
+    if (m.zone && b.value > a.value) {
       c.add('rect', horizontal
         ? { x: a.value, y: across.top, width: b.value - a.value, height: across.bottom - across.top, class: 'zone' }
         : { x: across.left, y: a.value, width: across.right - across.left, height: b.value - a.value, class: 'zone' });

@@ -63,8 +63,9 @@ import dateBehavior from '../components/date-field/spec/behavior.json';
 import timeDesign from '../components/time-field/spec/design.json';
 import timeCompact from '../components/time-field/spec/design.compact.json';
 import timeBehavior from '../components/time-field/spec/behavior.json';
-import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES, TONES } from './themes/material';
-import { NEUTRALS } from './themes/compact';
+import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
+import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
+import { label } from './themes/common';
 
 interface Behavior {
   state: Record<string, string>;
@@ -547,14 +548,13 @@ function textRole(role: string): string {
   return ROLES.includes(`on-${role}`) ? `on-${role}` : '';
 }
 
-const label = (key: string) => key.split('-').map((word) => word[0]!.toUpperCase() + word.slice(1)).join(' ');
-/** Field of a color scheme. text: role of the text on it. */
-const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-name="${label(role)}"
-  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><code></code></button>`;
+/** Field of a color scheme. text: role of the text on it. theme-page.ts adds palette, tone and value. */
+const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-role="${role}" data-name="${label(role)}"
+  style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}<small></small></span><code></code></button>`;
 
-interface ThemePage { intro: string; fields: string; samples: string; scheme: string; extra?: Section[] }
+interface ThemePage { intro: string; fields: string; samples: string; scheme: string; palettes: readonly string[]; about: string }
 /** What the theme pages of all designs have in common. */
-async function theme(look: Look, { intro, fields, samples, scheme, extra = [] }: ThemePage): Promise<string> {
+async function theme(look: Look, { intro, fields, samples, scheme, palettes, about }: ThemePage): Promise<string> {
   const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
   return frame({
     look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
@@ -581,9 +581,14 @@ ${fields}
       { id: 'preview', title: 'Preview', html: `<div class="controls">${samples}</div>` },
       {
         id: 'roles', title: 'Color scheme',
-        html: `<p>Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
+        html: `<p>Every color is a tone of a <a href="#palettes">tonal palette</a>, shown below its name. Select a color to copy its hex value.</p>\n<div class="scheme"><h3 id="scheme-title">Scheme</h3>\n${scheme}\n</div>`,
       },
-      ...extra,
+      {
+        id: 'palettes', title: 'Tonal palettes',
+        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). The marked tones are used in the current light or dark mode.</p>
+${
+          palettes.map((name) => `<h3>${label(name)}</h3>\n<div class="palette" data-palette="${name}"></div>`).join('\n')}`,
+      },
       {
         id: 'css', title: 'CSS export',
         html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
@@ -608,11 +613,9 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
 <div class="row">${['on-surface', 'on-surface-variant', 'outline', 'outline-variant'].map((r) => cell(r)).join('')}</div></div>
 <div class="stack">${cell('inverse-surface', 'tall')}${cell('inverse-on-surface')}<i></i>${cell('inverse-primary')}<i></i>
 <div class="row apart">${cell('scrim')}${cell('shadow')}</div></div>`;
-  const palettes = PALETTES.map((name) => `<h3>${label(name)}</h3>
-<div class="palette" data-palette="${name}">${TONES.map((tone) =>
-    `<button type="button" class="cell" data-name="${label(name)} ${tone}" style="color:${tone >= 60 ? '#000' : '#fff'}">${tone}</button>`).join('')}</div>`).join('\n');
   return {
-    scheme, samples: samples('material'),
+    scheme, samples: samples('material'), palettes: PALETTES,
+    about: 'The palettes are computed from the source color, or from your own colors.',
     intro: `<p>All color roles for light and dark are computed from one source color, following the
 <a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
     fields: `  <div class="fields">
@@ -624,7 +627,6 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
       <h5-color-field id="own-${key}-color" label="${label(key)} color" disabled></h5-color-field></div>`).join('\n')}
   </div></fieldset>`,
-    extra: [{ id: 'palettes', title: 'Tonal palettes', html: palettes }],
   };
 }
 
@@ -633,9 +635,10 @@ function compactTheme(): ThemePage {
   const row = (title: string, ...roles: [role: string, text: string][]) =>
     `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('compact', role, text, 'tall')).join('')}</div></div>`;
   return {
-    samples: samples('compact'),
+    samples: samples('compact'), palettes: COMPACT_PALETTES,
+    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error is the same in all themes.',
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
-The lightness of every role is fixed, so contrasts stay the same in every theme. The accent color is adjusted to it.</p>`,
+Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.</p>`,
     fields: `  <div class="fields">
     <h5-color-field id="accent" label="Accent color"></h5-color-field>
     ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}

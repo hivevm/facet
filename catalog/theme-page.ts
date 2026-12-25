@@ -1,8 +1,8 @@
 /** Theme page: configure, preview, save and export a theme. The settings differ per design, see EDITORS. */
 import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show, themes } from './shell';
-import { BASELINE, isReservedBy, type NamedTheme } from './themes/common';
-import type { CompactTheme, Neutral } from './themes/compact';
-import { OVERRIDES, palettes, type Override, type Style, type ThemeConfig } from './themes/material';
+import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from './themes/common';
+import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
+import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
 import type { CheckboxElement } from '../components/checkbox/element';
 import type { ColorFieldElement } from '../components/color-field/element';
 import type { DialogElement } from '../components/dialog/element';
@@ -27,8 +27,6 @@ interface Editor<T extends NamedTheme> {
   write(theme: T): void;
   /** After every change of a setting. */
   sync?(): void;
-  /** Shows what only this design has. Undefined: the baseline. */
-  draw?(theme: T | undefined): void;
 }
 
 function materialEditor(): Editor<ThemeConfig> {
@@ -53,20 +51,13 @@ function materialEditor(): Editor<ThemeConfig> {
       }
     },
     sync() { for (const key of OVERRIDES) own(key).color.disabled = !own(key).on.checked; },
-    draw(theme) {
-      for (const [palette, tones] of Object.entries(palettes(theme))) {
-        document.querySelectorAll<HTMLElement>(`[data-palette="${palette}"] .cell`).forEach((cell, i) => {
-          cell.style.background = tones[i]!;
-        });
-      }
-    },
   };
 }
 
 function compactEditor(): Editor<CompactTheme> {
   const accent = $<ColorFieldElement>('#accent'), neutral = $<SelectElement>('#neutral');
   return {
-    start: { name: BASELINE, accent: '#2f7de1', neutral: 'warm' },
+    start: COMPACT_BASELINE,
     read: (name) => ({ name, accent: accent.value, neutral: neutral.value as Neutral }),
     write(theme) {
       accent.value = theme.accent;
@@ -84,16 +75,46 @@ let draft = false;
 let shown: string | undefined;
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+/** Fills the palettes. Tones of the scheme are added to the usual ones and have exactly its color. */
+function drawPalettes(scheme: [role: string, { colors: string[]; references: string[] }][], mode: number) {
+  const palettes = themes.palettes(draft ? read() : selectedTheme());
+  document.querySelectorAll<HTMLElement>('[data-palette]').forEach((el) => {
+    const name = el.dataset.palette!, colors = new Map<number, string>(), roles = new Map<number, string[]>();
+    for (const [role, { colors: values, references }] of scheme) references.forEach((reference, i) => {
+      const [palette, tone] = reference.split(' ') as [string, string];
+      if (palette !== name) return;
+      colors.set(Number(tone), values[i]!);
+      if (i === mode) roles.set(Number(tone), [...roles.get(Number(tone)) ?? [], label(role)]);
+    });
+    const tones = [...new Set([...TONES, ...colors.keys()])].sort((a, b) => b - a);
+    el.replaceChildren(...tones.map((tone) => {
+      const cell = document.createElement('button'), users = roles.get(tone);
+      cell.type = 'button';
+      cell.className = users ? 'cell used' : 'cell';
+      cell.dataset.name = `${label(name)} ${tone}`;
+      cell.style.cssText = `background:${colors.get(tone) ?? palettes[name]!(tone)};color:${tone >= 60 ? '#000' : '#fff'}`;
+      cell.textContent = String(tone);
+      cell.ariaLabel = users ? `${tone}, used by ${users.join(', ')}` : String(tone);
+      return cell;
+    }));
+  });
+}
+
 /** Shows the scheme of the current mode, with the color values that are actually on screen. */
 function swatches() {
   const mode = document.documentElement.style.colorScheme;
   const dark = mode === 'dark' || (mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
   $('#scheme-title').textContent = dark ? 'Dark scheme' : 'Light scheme';
-  editor.draw?.(draft ? read() : selectedTheme());
+  const index = Number(dark), scheme = Object.entries(readCss(output.textContent!));
+  const used = new Map(scheme.map(([role, { references }]) => [role, references[index]!]));
+  drawPalettes(scheme, index);
   document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => {
     canvas.fillStyle = getComputedStyle(cell).backgroundColor;
     const value = String(canvas.fillStyle);
-    cell.dataset.value = cell.title = value;
+    cell.dataset.value = value;
+    const from = used.get(cell.dataset.role!);
+    cell.title = [value, from ?? cell.ariaLabel].join(', ');
+    if (from) cell.querySelector('small')!.textContent = from.replace('-', ' ');
     const code = cell.querySelector('code');
     if (code) code.textContent = value;
   });
@@ -102,10 +123,12 @@ function swatches() {
 async function copy(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
-document.querySelectorAll<HTMLElement>('.cell').forEach((cell) => cell.addEventListener('click', async () => {
+document.querySelector('#content')!.addEventListener('click', async (e) => {
+  const cell = (e.target as Element).closest<HTMLElement>('.cell');
+  if (!cell) return;
   const { name, value } = cell.dataset;
   notify(await copy(value!) ? `${name} copied: ${value}` : `Could not copy ${name}: ${value}`);
-}));
+});
 
 /** Selected theme into the form. Discards unsaved changes. */
 function reset() {
