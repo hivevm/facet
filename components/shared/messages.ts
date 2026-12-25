@@ -25,6 +25,8 @@ export interface Messages {
   ok: string;
   /** Button that removes a chip, with its label. */
   remove: (label: string) => string;
+  /** The chosen values of a combobox with multiple, as a list, for screen readers. */
+  chosen: (labels: string) => string;
 
   chooseDate: string;
   selectDate: string;
@@ -76,6 +78,7 @@ export const en: Messages = {
   cancel: 'Cancel',
   ok: 'OK',
   remove: (label) => `Remove ${label}`,
+  chosen: (labels) => `Chosen: ${labels}`,
 
   chooseDate: 'Choose date',
   selectDate: 'Select date',

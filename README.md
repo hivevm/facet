@@ -65,8 +65,9 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 |---|---|---|
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
-| combobox | `value` | `input`, then `change` on selection or when left |
-| select, radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
+| select | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection |
+| radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
 | slider | `value` (number) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
 | checkbox group | `value` (array) | `input`, then `change` |

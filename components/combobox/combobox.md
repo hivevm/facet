@@ -22,3 +22,16 @@ Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They ca
 ```
 
 The value changes when an option is taken over or the combobox is left, not with every character. Then `input` and `change` follow.
+
+## Several values
+With `multiple`, people choose several values. They are shown in the field, before the input. A press on a value removes it,
+and so does Backspace in the empty input for the last one. Choosing an option empties the input and keeps the list open.
+With `free` as well, Enter adds a typed text as a value of its own, for example a new tag.
+`values` has all values, `value` the first one, and every one is an entry of its own in the form.
+
+```html
+<h5-combobox label="Tags" name="tags" multiple free>
+  <option value="design">Design</option>
+  <option value="research">Research</option>
+</h5-combobox>
+```

@@ -221,6 +221,7 @@ const material: Page[] = ([
     anatomy: [...F.map((v) => ({ variant: v, html: `<h5-select variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-select>` })),
       { variant: 'menu', html: '<h5-select class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-select>' }], wide: true,
     controls: `${variants(['filled', 'outlined'])}
+  ${toggle('h5-checkbox', 'multiple', 'Several options')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
@@ -231,8 +232,10 @@ const material: Page[] = ([
     sample: (v) => (v === 'menu' ? '' : `<h5-combobox variant="${v}" label="Fruit" value="mango">
   <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-combobox>`),
     anatomy: [...F.map((v) => ({ variant: v, html: `<h5-combobox variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-combobox>` })),
-      { variant: 'menu', html: '<h5-combobox class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-combobox>' }], wide: true,
+      { variant: 'menu', html: '<h5-combobox class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-combobox>' },
+      { variant: 'multiple', html: '<h5-combobox label="Label" multiple><option value="1" selected>Value</option><option value="2" selected>Value</option></h5-combobox>' }], wide: true,
     controls: `${variants(['filled', 'outlined'])}
+  ${toggle('h5-checkbox', 'multiple', 'Several values')}
   ${toggle('h5-checkbox', 'free', 'Free text')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,

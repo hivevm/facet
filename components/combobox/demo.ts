@@ -9,6 +9,7 @@ const field = create<ComboboxElement>();
 Object.assign(field, { label: 'Country', value: 'Germany', supporting: 'Type to filter the countries' });
 field.append(...COUNTRIES.map((name) => new Option(name, name)));
 demo(field, () => {
+  field.multiple = checked('multiple');
   field.free = checked('free');
   field.required = checked('required');
   field.error = checked('error') ? 'We do not deliver there yet' : '';
