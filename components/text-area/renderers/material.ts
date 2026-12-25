@@ -8,8 +8,6 @@ import { textAreaFrame } from '../frame';
 const d = design.sizes.default;
 
 export class H5TextArea extends TextAreaElement {
-  declare variant: keyof typeof design.variants;
-
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), textAreaFrame(d), css`

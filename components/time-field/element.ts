@@ -6,7 +6,9 @@ import { reveal } from '../shared/reveal';
 
 /** The focus stays in the input, the active suggestion is announced through it. */
 export abstract class TimeFieldElement extends PickerElement<TimeFieldState> {
-  static properties: PropertyDeclarations = { step: { type: Number } };
+  static properties: PropertyDeclarations = { mode: {}, step: { type: Number } };
+  /** Only for designs with a dialog. The list has no modes. */
+  declare mode: 'dial' | 'input';
   /** Minutes between two suggestions. Other times can still be typed. */
   declare step: number;
 
@@ -15,8 +17,9 @@ export abstract class TimeFieldElement extends PickerElement<TimeFieldState> {
   protected readonly action = 'Show times';
   protected readonly kind = 'listbox';
 
-  constructor(variant: string) {
+  constructor(variant: TimeFieldElement['variant']) {
     super(variant);
+    this.mode = 'dial';
     this.step = 30;
   }
 

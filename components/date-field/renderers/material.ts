@@ -12,8 +12,6 @@ const { calendar } = design.variants;
 const DAYS = 7 * d.cell;
 
 export class H5DateField extends DateDialogElement {
-  declare variant: 'filled' | 'outlined';
-
   constructor() { super('filled'); }
 
   protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean) { return pickerActions(cancel, confirm, canConfirm); }

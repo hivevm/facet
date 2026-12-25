@@ -15,7 +15,8 @@ export abstract class TextElement extends LitElement {
     maxLength: { type: Number, attribute: 'maxlength' },
     disabled: { type: Boolean, reflect: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare label: string;
   declare supporting: string;
   /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
@@ -28,7 +29,7 @@ export abstract class TextElement extends LitElement {
   protected internals = this.attachInternals();
   protected abstract behavior: TextBehavior;
 
-  constructor(variant: string) {
+  constructor(variant: TextElement['variant']) {
     super();
     this.variant = variant;
     this.label = '';

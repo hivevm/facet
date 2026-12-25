@@ -8,7 +8,7 @@ import { color, font, tint } from '../../shared/compact';
 const d = design.sizes.default;
 const { tabs } = design.variants;
 
-export class H5CompactTabs extends TabsElement {
+export class H5Tabs extends TabsElement {
   static styles = [tabsFrame(d), css`
     :host { font-family: ${font}; }
     [part="list"] { box-shadow: inset 0 ${px(-d.divider)} ${color(tabs.divider)}; }
@@ -23,4 +23,4 @@ export class H5CompactTabs extends TabsElement {
   `];
 }
 
-customElements.define('h5-compact-tabs', H5CompactTabs);
+customElements.define('h5-tabs', H5Tabs);

@@ -17,7 +17,8 @@ export abstract class SelectElement extends LitElement {
     required: { type: Boolean },
     disabled: { type: Boolean, reflect: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare label: string;
   declare supporting: string;
   /** Own error message. Shown immediately, makes the select invalid until it is cleared. */
@@ -34,7 +35,7 @@ export abstract class SelectElement extends LitElement {
   });
   private observer?: MutationObserver;
 
-  constructor(variant: string) {
+  constructor(variant: SelectElement['variant']) {
     super();
     this.variant = variant;
     this.label = '';

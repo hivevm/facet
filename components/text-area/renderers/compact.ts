@@ -7,9 +7,7 @@ import { textAreaFrame } from '../frame';
 
 const d = design.sizes.default;
 
-export class H5CompactTextArea extends TextAreaElement {
-  declare variant: keyof typeof design.variants;
-
+export class H5TextArea extends TextAreaElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), textAreaFrame(d), css`
@@ -19,4 +17,4 @@ export class H5CompactTextArea extends TextAreaElement {
   `];
 }
 
-customElements.define('h5-compact-text-area', H5CompactTextArea);
+customElements.define('h5-text-area', H5TextArea);

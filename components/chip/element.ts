@@ -14,7 +14,8 @@ export abstract class ChipElement extends LitElement {
     value: {},
     hasIcon: { state: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'outlined' | 'elevated';
   declare selectable: boolean;
   declare selected: boolean;
   declare removable: boolean;
@@ -31,7 +32,7 @@ export abstract class ChipElement extends LitElement {
     this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });
 
-  constructor(variant: string) {
+  constructor(variant: ChipElement['variant']) {
     super();
     this.variant = variant;
     this.selectable = false;

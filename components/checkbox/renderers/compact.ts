@@ -7,7 +7,7 @@ import { color, focusRing } from '../../shared/compact';
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 
-export class H5CompactCheckbox extends CheckboxElement {
+export class H5Checkbox extends CheckboxElement {
   render() {
     const on = this.checked || this.indeterminate;
     return html`<span part="container" class="${on ? 'on' : ''} ${this.behavior.state.error ? 'error' : ''}">
@@ -40,4 +40,4 @@ export class H5CompactCheckbox extends CheckboxElement {
   `;
 }
 
-customElements.define('h5-compact-checkbox', H5CompactCheckbox);
+customElements.define('h5-checkbox', H5Checkbox);

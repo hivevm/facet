@@ -2,11 +2,14 @@
 import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { ButtonBehavior, type ButtonType } from './behavior';
 
+export type ButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined' | 'text';
+
 export abstract class ButtonElement extends LitElement {
   static formAssociated = true;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
+    size: { reflect: true },
     disabled: { type: Boolean, reflect: true },
     type: {},
     hasIcon: { state: true },
@@ -14,7 +17,10 @@ export abstract class ButtonElement extends LitElement {
     expanded: { attribute: 'aria-expanded' },
     description: { attribute: 'aria-description' },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: ButtonVariant;
+  /** Only for designs with several sizes. */
+  declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare disabled: boolean;
   declare type: ButtonType;
   declare hasIcon: boolean;
@@ -30,9 +36,10 @@ export abstract class ButtonElement extends LitElement {
     else this.internals.form?.reset();
   });
 
-  constructor(variant: string) {
+  constructor(variant: ButtonElement['variant']) {
     super();
     this.variant = variant;
+    this.size = 's';
     this.disabled = false;
     this.type = 'button';
     this.hasIcon = false;

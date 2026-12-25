@@ -8,8 +8,6 @@ const d = design.sizes.default;
 const { colors: c, variants: { outlined, elevated } } = design;
 
 export class H5Chip extends ChipElement {
-  declare variant: keyof typeof design.variants;
-
   constructor() { super('outlined'); }
 
   static styles = [chipFrame(d), css`

@@ -6,11 +6,11 @@ import { color, font } from '../../shared/compact';
 
 const { small, large } = design.variants;
 
-export class H5CompactBadge extends BadgeElement {
+export class H5Badge extends BadgeElement {
   static styles = [badgeFrame(design.sizes.default), css`
     [part~="small"] { background: ${color(small.container)}; }
     [part~="large"] { background: ${color(large.container)}; color: ${color(large.text)}; font-family: ${font}; }
   `];
 }
 
-customElements.define('h5-compact-badge', H5CompactBadge);
+customElements.define('h5-badge', H5Badge);

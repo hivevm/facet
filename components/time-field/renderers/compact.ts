@@ -10,9 +10,7 @@ import { compactPickerFieldStyles } from '../../shared/compact-picker-field';
 const d = design.sizes.default;
 const { menu } = design.variants;
 
-export class H5CompactTimeField extends TimeFieldElement {
-  declare variant: 'outlined';
-
+export class H5TimeField extends TimeFieldElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactPickerFieldStyles(d, design.colors), compactMenuStyles(d, menu), css`
@@ -24,4 +22,4 @@ export class H5CompactTimeField extends TimeFieldElement {
   `];
 }
 
-customElements.define('h5-compact-time-field', H5CompactTimeField);
+customElements.define('h5-time-field', H5TimeField);

@@ -20,9 +20,7 @@ const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz
   [part="slider"]::${handle} { ${thumb} }
   [part="slider"]:focus-visible::${handle} { ${focusRing} }`).join('');
 
-export class H5CompactColorField extends ColorFieldElement {
-  declare variant: 'outlined';
-
+export class H5ColorField extends ColorFieldElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
@@ -56,4 +54,4 @@ export class H5CompactColorField extends ColorFieldElement {
   `, unsafeCSS(parts)];
 }
 
-customElements.define('h5-compact-color-field', H5CompactColorField);
+customElements.define('h5-color-field', H5ColorField);

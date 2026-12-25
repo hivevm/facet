@@ -9,9 +9,7 @@ import { compactMenuStyles } from '../../shared/compact-menu';
 const d = design.sizes.default;
 const { menu } = design.variants;
 
-export class H5CompactSelect extends SelectElement {
-  declare variant: 'outlined';
-
+export class H5Select extends SelectElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
@@ -34,4 +32,4 @@ export class H5CompactSelect extends SelectElement {
   `];
 }
 
-customElements.define('h5-compact-select', H5CompactSelect);
+customElements.define('h5-select', H5Select);

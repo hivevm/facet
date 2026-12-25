@@ -1,4 +1,4 @@
-import { css, unsafeCSS, type PropertyDeclarations } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.json';
 import { TabsElement } from '../element';
 import { tabsFrame } from '../frame';
@@ -12,15 +12,6 @@ const variantCss = Object.entries(design.variants).map(([name, v]) => `
   :host([variant="${name}"]) [part="indicator"] { background: ${color(v.indicator)}; }`).join('');
 
 export class H5Tabs extends TabsElement {
-  static properties: PropertyDeclarations = { variant: { reflect: true } };
-  /** primary: for the main areas of a page. secondary: within such an area. */
-  declare variant: keyof typeof design.variants;
-
-  constructor() {
-    super();
-    this.variant = 'primary';
-  }
-
   static styles = [tabsFrame(d), unsafeCSS(variantCss), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="indicator"] { left: ${px(d.padding)}; right: ${px(d.padding)}; height: ${px(d.indicator)}; border-radius: ${px(d.indicator)} ${px(d.indicator)} 0 0; }

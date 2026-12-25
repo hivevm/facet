@@ -1,15 +1,23 @@
 /** Binding of the tabs: adds the panels to the common part with segmented button and radio group. A renderer adds the look. */
-import { html, nothing } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../shared/choice-element';
 
 /** Reads its tabs from <option> children. The content of a tab has the value of the tab as its slot. */
 export abstract class TabsElement extends ChoiceElement {
+  static properties: PropertyDeclarations = { variant: { reflect: true } };
+  /** primary: for the main areas of a page. secondary: within such an area. A design may show both the same way. */
+  declare variant: 'primary' | 'secondary';
   protected behavior = new TabsBehavior((reaction) => this.react(reaction));
   /** Only its own: a panel may contain a select. */
   protected readonly source = ':scope > option';
   protected readonly steps = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity };
   private shown = '';
+
+  constructor() {
+    super();
+    this.variant = 'primary';
+  }
 
   private hasPanel(value: string) { return [...this.children].some((el) => el.slot === value); }
 

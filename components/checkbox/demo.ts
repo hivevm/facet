@@ -1,5 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
 import type { CheckboxElement } from './element';
 import { checked, create, demo } from '../../catalog/demo';
 

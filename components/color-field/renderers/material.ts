@@ -8,8 +8,6 @@ const d = design.sizes.default;
 const { panel } = design.variants;
 
 export class H5ColorField extends ColorFieldElement {
-  declare variant: 'filled' | 'outlined';
-
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`

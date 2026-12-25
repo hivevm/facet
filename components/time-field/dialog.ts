@@ -27,7 +27,7 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
   /** Where the current press on the dial started, and whether it became dragging. */
   private press?: { x: number; y: number; moved: boolean };
 
-  constructor(variant: string) {
+  constructor(variant: TimeDialogElement['variant']) {
     super(variant);
     this.mode = 'dial';
     this.step = 30;

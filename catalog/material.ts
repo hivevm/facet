@@ -1,0 +1,22 @@
+/** All components in the Material design. A page loads one design only, because the tags are the same. */
+import '../components/badge/renderers/material';
+import '../components/button/renderers/material';
+import '../components/checkbox/renderers/material';
+import '../components/chip/renderers/material';
+import '../components/color-field/renderers/material';
+import '../components/date-field/renderers/material';
+import '../components/dialog/renderers/material';
+import '../components/icon-button/renderers/material';
+import '../components/menu/renderers/material';
+import '../components/progress/renderers/material';
+import '../components/radio-group/renderers/material';
+import '../components/segmented-button/renderers/material';
+import '../components/select/renderers/material';
+import '../components/slider/renderers/material';
+import '../components/snackbar/renderers/material';
+import '../components/switch/renderers/material';
+import '../components/tabs/renderers/material';
+import '../components/text-area/renderers/material';
+import '../components/text-field/renderers/material';
+import '../components/time-field/renderers/material';
+import '../components/tooltip/renderers/material';

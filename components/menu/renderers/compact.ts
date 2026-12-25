@@ -10,7 +10,7 @@ const { menu } = design.variants;
 
 export type { MenuActionDetail } from '../element';
 
-export class H5CompactMenu extends MenuElement {
+export class H5Menu extends MenuElement {
   static styles = [compactMenuStyles(d, menu), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }
     [part="trigger"] { display: inline-flex; anchor-name: --field; }
@@ -22,4 +22,4 @@ export class H5CompactMenu extends MenuElement {
   `];
 }
 
-customElements.define('h5-compact-menu', H5CompactMenu);
+customElements.define('h5-menu', H5Menu);

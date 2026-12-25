@@ -8,8 +8,6 @@ import '../../icon-button/renderers/material';
 const d = design.sizes.default;
 
 export class H5TextField extends TextFieldElement {
-  declare variant: keyof typeof design.variants;
-
   constructor() { super('filled'); }
 
   protected clearButton() {

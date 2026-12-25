@@ -1,5 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
 import type { ChipElement } from './element';
 import type { SnackbarElement } from '../snackbar/element';
 import { checked, create, demo } from '../../catalog/demo';

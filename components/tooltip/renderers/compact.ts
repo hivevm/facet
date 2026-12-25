@@ -6,10 +6,10 @@ import { color, font } from '../../shared/compact';
 
 const { container, text } = design.variants.plain;
 
-export class H5CompactTooltip extends TooltipElement {
+export class H5Tooltip extends TooltipElement {
   static styles = [tooltipFrame(design.sizes.default), css`
     [part="tooltip"] { background: ${color(container)}; color: ${color(text)}; font-family: ${font}; }
   `];
 }
 
-customElements.define('h5-compact-tooltip', H5CompactTooltip);
+customElements.define('h5-tooltip', H5Tooltip);

@@ -35,7 +35,8 @@ class Canvas {
 
   get component() { return this.root.querySelector<LitElement & { variant?: string; size?: string }>(':scope > :not(svg)')!; }
   get variant() { return this.root.dataset.variant ?? this.component.variant ?? ''; }
-  get size() { return design.sizes[this.component.size ?? 'default']!; }
+  /** A design with one size only accepts the others, but does not specify them. */
+  get size() { return design.sizes[this.component.size ?? 'default'] ?? design.sizes.default!; }
   applies(entry: { variants?: string[] }) { return !entry.variants || entry.variants.includes(this.variant); }
 
   /** Visible part. "a b": b in a, "a|b": the first one that exists. */

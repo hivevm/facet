@@ -9,5 +9,5 @@ A date field accepts one date, typed or chosen from a calendar.
 - For date and time, place a date field and a time field side by side. A period needs two date fields.
 
 ```html
-<h5-compact-date-field label="Arrival" min="2025-05-01" max="2025-12-31" required></h5-compact-date-field>
+<h5-date-field label="Arrival" min="2025-05-01" max="2025-12-31" required></h5-date-field>
 ```

@@ -8,7 +8,7 @@ import { color, focusRing, font } from '../../shared/compact';
 const d = design.sizes.default;
 const { slider } = design.variants;
 
-export class H5CompactSlider extends SliderElement {
+export class H5Slider extends SliderElement {
   static styles = [sliderFrame(d), css`
     :host { width: 220px; font-family: ${font}; }
     [part="active"] { background: ${color(slider.active)}; border-top-right-radius: 0; border-bottom-right-radius: 0; }
@@ -20,4 +20,4 @@ export class H5CompactSlider extends SliderElement {
   `];
 }
 
-customElements.define('h5-compact-slider', H5CompactSlider);
+customElements.define('h5-slider', H5Slider);

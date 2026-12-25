@@ -1,5 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
 import type { TabsElement } from './element';
 import { create, demo } from '../../catalog/demo';
 

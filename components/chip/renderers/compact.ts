@@ -8,9 +8,7 @@ import { color, focusRing, font, tint } from '../../shared/compact';
 const d = design.sizes.default;
 const { colors: c, variants: { outlined } } = design;
 
-export class H5CompactChip extends ChipElement {
-  declare variant: keyof typeof design.variants;
-
+export class H5Chip extends ChipElement {
   constructor() { super('outlined'); }
 
   static styles = [chipFrame(d), css`
@@ -26,4 +24,4 @@ export class H5CompactChip extends ChipElement {
   `];
 }
 
-customElements.define('h5-compact-chip', H5CompactChip);
+customElements.define('h5-chip', H5Chip);

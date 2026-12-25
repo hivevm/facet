@@ -1,22 +1,16 @@
-import '../button/renderers/material';
-import '../button/renderers/compact';
-import './renderers/material';
-import './renderers/compact';
 import type { TextFieldElement } from './element';
 import { checked, create, demo } from '../../catalog/demo';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 
 const field = create<TextFieldElement>();
-/** Tags of the design this page shows. */
-const prefix = field.localName.replace('text-field', '');
 
 /** Mini factory. The metadata format is a placeholder. */
 type Meta = { type: 'text-field' | 'button'; id: string; props: Record<string, unknown>; text?: string; visibleWhenFilled?: string };
 function build(host: Element, metas: Meta[]) {
   const made = new Map<string, any>();
   for (const meta of metas) {
-    const el = document.createElement(prefix + meta.type) as any;
+    const el = document.createElement(`h5-${meta.type}`) as any;
     Object.assign(el, meta.props);
     if (meta.text) el.textContent = meta.text;
     made.set(meta.id, el);

@@ -19,13 +19,15 @@ The name is therefore always used together with HiveVM. A trademark check is sti
 The components are custom elements. They work in every framework and without one: import them once, set data as properties, listen to events.
 
 ### Install
-Facet is not on npm yet. Build a package file and add it to your project:
+There is one package per design. Choose the design by the package file you install, everything else in your project is the same.
+Facet is not on npm yet, so build the files first:
 
 ```sh
-# in this repository
-bun pm pack
+# in this repository: creates one file per design
+bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-0.1.0.tgz
+bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
+# or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
 ```
 
 Import the theme once, and every component that you use. The import registers its tag:
@@ -36,7 +38,22 @@ import '@hivevm/facet/text-field';   // <h5-text-field>
 import '@hivevm/facet/select';       // <h5-select>
 ```
 
-For the compact design, import `@hivevm/facet/compact.css` and `@hivevm/facet/compact/select`. The tag is `<h5-compact-select>`, properties and events are the same.
+Both packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
+it replaces the first one, and your code stays as it is. A project has one design at a time.
+
+Both designs accept the same values. Compact has fewer looks and shows the closest one:
+
+| Component | Value | In compact |
+|---|---|---|
+| button | `variant="tonal"`, `"elevated"` | like `outlined` |
+| button | `size` | one size |
+| icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
+| text field, text area, select, date field, time field, color field | `variant="filled"` | like `outlined` |
+| chip | `variant="elevated"` | like `outlined` |
+| tabs | `variant="secondary"` | like `primary` |
+| time field | `mode` | no effect, there is no dialog |
+
+Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
 
 A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
 
@@ -151,7 +168,8 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun test             # Behavior and specification
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
-    bun run build        # JavaScript and types in dist/
+    bun run build        # Packages of both designs in dist/
+    bun run pack         # The same, and their package files (.tgz) in this folder
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
@@ -162,6 +180,7 @@ How the parts work together, and how to add a design or a component: [docs/archi
 - components/<name>/renderers/material.ts: rendering with Lit
 - components/<name>/renderers/compact.ts, spec/design.compact.json: second design
 - components/shared: common parts of similar components, for example of select and menu
+- build.ts: builds one package per design, including its package.json
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions

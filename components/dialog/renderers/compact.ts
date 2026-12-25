@@ -6,7 +6,7 @@ import { color, font } from '../../shared/compact';
 
 const { container, outline, headline, text } = design.variants.dialog;
 
-export class H5CompactDialog extends DialogElement {
+export class H5Dialog extends DialogElement {
   static styles = [dialogFrame(design.sizes.default), css`
     [part="container"] {
       background: ${color(container)}; color: ${color(text)}; font-family: ${font};
@@ -16,4 +16,4 @@ export class H5CompactDialog extends DialogElement {
   `];
 }
 
-customElements.define('h5-compact-dialog', H5CompactDialog);
+customElements.define('h5-dialog', H5Dialog);

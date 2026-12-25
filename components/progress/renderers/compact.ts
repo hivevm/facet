@@ -7,7 +7,7 @@ import { color } from '../../shared/compact';
 const d = design.sizes.default;
 const { linear, circular } = design.variants;
 
-export class H5CompactProgress extends ProgressElement {
+export class H5Progress extends ProgressElement {
   constructor() { super(d); }
 
   static styles = [progressFrame(d), css`
@@ -19,4 +19,4 @@ export class H5CompactProgress extends ProgressElement {
   `];
 }
 
-customElements.define('h5-compact-progress', H5CompactProgress);
+customElements.define('h5-progress', H5Progress);

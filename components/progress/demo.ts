@@ -1,7 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
-import '../slider/renderers/material';
-import '../slider/renderers/compact';
 import type { ProgressElement } from './element';
 import type { SliderElement } from '../slider/element';
 import { checked, create, demo } from '../../catalog/demo';

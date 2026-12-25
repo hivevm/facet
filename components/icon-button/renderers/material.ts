@@ -12,8 +12,6 @@ const variantCss = Object.entries<{ container?: string; icon: string; outline?: 
   }`).join('');
 
 export class H5IconButton extends IconButtonElement {
-  declare variant: keyof typeof design.variants;
-
   constructor() { super('standard'); }
 
   render() {

@@ -15,7 +15,7 @@ export abstract class TextAreaElement extends TextElement {
 
   protected behavior = new TextAreaBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: string) {
+  constructor(variant: TextAreaElement['variant']) {
     super(variant);
     this.rows = 3;
     this.maxRows = 10;

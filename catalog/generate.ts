@@ -380,12 +380,12 @@ const material: Page[] = ([
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
 
 const page = (component: string) => material.find((p) => p.component === component)!;
-/** Page of the compact design. Behavior and markup are those of the Material page, frame() turns the tags into compact ones. */
+/** Page of the compact design. Tag, behavior and markup are those of the Material page. */
 function compact(component: string, design: Design, patch: Partial<Page> = {}): Page {
   const base = page(component);
   const drawn = (list?: Drawing[]) => list?.filter((d) => d.variant !== 'filled');
   return {
-    ...base, look: 'compact', file: `compact-${component}.html`, tag: base.tag.replace('h5-', 'h5-compact-'), design,
+    ...base, look: 'compact', file: `compact-${component}.html`, design,
     anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
     controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
     accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
@@ -433,8 +433,8 @@ const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
 async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
-  /** Examples with the tags of the design, without the variants it does not have. */
-  const translate = (text: string) => (look === 'material' ? text : text.replace(/(<\/?)h5-/g, '$1h5-compact-').split('\n').filter((line) => {
+  /** Without the variants that the design does not have. */
+  const translate = (text: string) => (look === 'material' ? text : text.split('\n').filter((line) => {
     const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
     return !variant || !(variant in page(component).design.variants) || variant in design.variants;
   }).join('\n'));
@@ -532,7 +532,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
-    scripts: ['../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
+    scripts: [`../${look}.ts`, '../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
   });
 }
 
@@ -557,7 +557,7 @@ interface ThemePage { intro: string; fields: string; samples: string; scheme: st
 async function theme(look: Look, { intro, fields, samples, scheme, extra = [] }: ThemePage): Promise<string> {
   const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
   return frame({
-    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: ['../theme-page.ts'],
+    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
   <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
   <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
@@ -676,12 +676,11 @@ interface Frame {
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
   const link = (p: { file: string; title: string }) =>
     `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
-  const html = `<!doctype html>
+  return `<!doctype html>
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../theme/material.css">
-<link rel="stylesheet" href="../../theme/compact.css">
+<link rel="stylesheet" href="../../theme/${look}.css">
 <link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
@@ -720,8 +719,6 @@ ${EARLY}
 ${data}
 ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n')}
 </body></html>`;
-  // Same markup for all designs. Tags shown as code are escaped and not affected.
-  return look === 'compact' ? html.replace(/(<\/?)h5-(?!compact-)/g, '$1h5-compact-') : html;
 }
 
 const files: Record<string, string> = {

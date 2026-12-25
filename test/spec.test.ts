@@ -20,12 +20,22 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
-test('every design has a renderer with a tag of its own', async () => {
-  const tags: string[] = [];
-  for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
-    const [, component, look = 'material'] = path.match(/components\/(.*)\/spec\/design\.?(.*)\.json/)!;
-    const source = await Bun.file(`components/${component}/renderers/${look || 'material'}.ts`).text();
-    tags.push(source.match(/customElements\.define\('(.*?)'/)![1]!);
+test('every design has all components, with the same tags and class names', async () => {
+  const registered = async (design: string) => {
+    const found: Record<string, string> = {};
+    for (const path of new Bun.Glob(`components/*/renderers/${design}.ts`).scanSync()) {
+      found[path.split('/')[1]!] = /customElements\.define\((.*?)\)/.exec(await Bun.file(path).text())![1]!;
+    }
+    return found;
+  };
+  const material = await registered('material');
+  expect(Object.keys(material)).toHaveLength([...new Bun.Glob('components/*/element.ts').scanSync()].length);
+  expect(await registered('compact')).toEqual(material);
+});
+
+test('the catalog loads every component of a design', async () => {
+  for (const design of ['material', 'compact']) {
+    const source = await Bun.file(`catalog/${design}.ts`).text();
+    for (const path of new Bun.Glob(`components/*/renderers/${design}.ts`).scanSync()) expect(source).toContain(path.replace('.ts', ''));
   }
-  expect(new Set(tags).size).toBe(tags.length);
 });

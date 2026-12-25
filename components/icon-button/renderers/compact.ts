@@ -6,9 +6,7 @@ import { color, focusRing, tint } from '../../shared/compact';
 
 const d = design.sizes.default;
 
-export class H5CompactIconButton extends IconButtonElement {
-  declare variant: keyof typeof design.variants;
-
+export class H5IconButton extends IconButtonElement {
   constructor() { super('standard'); }
 
   render() { return html`<span part="container"><span part="icon"><slot></slot></span></span>`; }
@@ -27,4 +25,4 @@ export class H5CompactIconButton extends IconButtonElement {
   `;
 }
 
-customElements.define('h5-compact-icon-button', H5CompactIconButton);
+customElements.define('h5-icon-button', H5IconButton);

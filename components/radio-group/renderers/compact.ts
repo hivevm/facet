@@ -8,7 +8,7 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export class H5CompactRadioGroup extends RadioGroupElement {
+export class H5RadioGroup extends RadioGroupElement {
   protected circle() { return html`<span part="container"><span part="dot"></span></span>`; }
 
   static styles = css`
@@ -48,4 +48,4 @@ export class H5CompactRadioGroup extends RadioGroupElement {
   `;
 }
 
-customElements.define('h5-compact-radio-group', H5CompactRadioGroup);
+customElements.define('h5-radio-group', H5RadioGroup);

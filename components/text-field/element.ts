@@ -17,7 +17,7 @@ export abstract class TextFieldElement extends TextElement {
 
   protected behavior = new TextFieldBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: string) {
+  constructor(variant: TextFieldElement['variant']) {
     super(variant);
     this.prefixText = '';
     this.suffixText = '';

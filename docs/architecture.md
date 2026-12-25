@@ -13,7 +13,7 @@ flowchart BT
   behavior["Behavior<br>behavior.ts<br>state, actions, reactions"]
   element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA"]
   material["Material renderer<br>&lt;h5-select&gt;"]
-  compact["Compact renderer<br>&lt;h5-compact-select&gt;"]
+  compact["Compact renderer<br>&lt;h5-select&gt;"]
   element -->|uses| behavior
   material -->|extends| element
   compact -->|extends| element
@@ -36,6 +36,11 @@ Dependencies point in one direction only: a behavior never knows its element, an
 2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
 3. The binding updates its properties, dispatches the reaction as an event and renders again.
 4. The styles of the renderer show the new state.
+
+## Packages
+
+The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,
+so a project chooses the design on installation and its code does not depend on it. See [ADR 003](adr/003-package.md).
 
 ## Shared parts
 
@@ -60,31 +65,34 @@ has a `frame.ts`, for example dialog, slider and chip.
 
 ## Design or variant?
 
-- A **design** is a complete look with its own tags, color roles and theme, for example compact.
+- A **design** is a complete look with its own color roles, theme and package, for example compact.
 - A **variant** is an alternative within a design, for example `filled` and `outlined`. It is selected with the property `variant`.
 
-Variants may differ between designs. Properties and events of the behavior may not.
+Tags, properties, their values and events are the same in every design. The allowed values of `variant` are therefore in `element.ts`.
+Where a design has no look of its own for one of them, its renderer shows the closest one.
 
 ## Extending
 
 ### Add a variant to a design
-1. Add it to `variants` in the design specification, with its color roles.
-2. Add styles to the renderer, if the generated ones are not enough.
+1. Add the value to the type of `variant` in `element.ts`.
+2. Add it to `variants` in the design specification, with its color roles.
+3. Add styles to the renderer, if the generated ones are not enough.
+4. Check how the other designs show it, and add it to the table in the README if they show it like another one.
 
 ### Add a design
 1. Create `theme/<design>.css` with its color roles, for light and dark.
 2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`. The renderer extends the class from `element.ts`
-   and registers its own tag, `h5-<design>-<name>`.
-3. Add the entry points and the theme to `exports` in `package.json`.
+   and registers the same tag and class name as the other designs.
+3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and a list of its components, `catalog/<design>.ts`.
 4. Extend the catalog, see the limits below.
 
 A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
 
 ```ts
-export class H5CompactMenu extends MenuElement {
+export class H5Menu extends MenuElement {
   static styles = [compactMenuStyles(sizes, colors), css`…`];
 }
-customElements.define('h5-compact-menu', H5CompactMenu);
+customElements.define('h5-menu', H5Menu);
 ```
 
 ### Add a component
@@ -92,10 +100,11 @@ customElements.define('h5-compact-menu', H5CompactMenu);
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
 3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
 4. Add specification and renderer for every design.
-5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the entry points in `package.json`.
+5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts` and `catalog/compact.ts`.
+   The build finds the entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 
-`bun test` checks the specifications against their schema, that all color roles exist and that every design has a renderer with its own tag.
+`bun test` checks the specifications against their schema, that all color roles exist and that every design has all components with the same tags.
 The section "Measurements" of each catalog page compares the rendered component with its specification.
 
 ## Limits
@@ -103,6 +112,7 @@ The section "Measurements" of each catalog page compares the rendered component 
 - **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot replace them. Where a design needs its own
   markup, the binding offers a method for it, for example `clearButton()` of the text field, `mark()` of the segmented button or
   `circle()` of the radio group. Some parts have no such method yet, for example the arrow of the select.
+- **A page shows one design only.** Two designs cannot register the same tag.
 - **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
 - **The catalog knows exactly two designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/style.css` name them, and the switch in the
   app bar leads to "the other one". A third design requires changes there. The components themselves are not affected.

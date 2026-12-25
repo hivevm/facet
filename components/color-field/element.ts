@@ -13,7 +13,8 @@ export abstract class ColorFieldElement extends LitElement {
     value: {},
     disabled: { type: Boolean, reflect: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare label: string;
   declare supporting: string;
   /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
@@ -29,7 +30,7 @@ export abstract class ColorFieldElement extends LitElement {
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   });
 
-  constructor(variant: string) {
+  constructor(variant: ColorFieldElement['variant']) {
     super();
     this.variant = variant;
     this.label = '';

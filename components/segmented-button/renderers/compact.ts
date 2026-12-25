@@ -7,7 +7,7 @@ import { color, focusRing, font, tint } from '../../shared/compact';
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
-export class H5CompactSegmentedButton extends SegmentedButtonElement {
+export class H5SegmentedButton extends SegmentedButtonElement {
   static styles = css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
@@ -30,4 +30,4 @@ export class H5CompactSegmentedButton extends SegmentedButtonElement {
   `;
 }
 
-customElements.define('h5-compact-segmented-button', H5CompactSegmentedButton);
+customElements.define('h5-segmented-button', H5SegmentedButton);

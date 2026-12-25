@@ -1,5 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
 import type { TimeFieldElement } from './element';
 import type { SelectElement } from '../select/element';
 import { checked, create, demo } from '../../catalog/demo';

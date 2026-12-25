@@ -9,9 +9,7 @@ import { compactPickerFieldStyles } from '../../shared/compact-picker-field';
 const d = design.sizes.default;
 const { calendar } = design.variants;
 
-export class H5CompactDateField extends DateFieldElement {
-  declare variant: 'outlined';
-
+export class H5DateField extends DateFieldElement {
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactPickerFieldStyles(d, design.colors), calendarFrame(d), css`
@@ -25,4 +23,4 @@ export class H5CompactDateField extends DateFieldElement {
   `];
 }
 
-customElements.define('h5-compact-date-field', H5CompactDateField);
+customElements.define('h5-date-field', H5DateField);

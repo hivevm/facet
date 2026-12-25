@@ -1,19 +1,20 @@
 import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.compact.json';
-import { ButtonElement } from '../element';
+import { ButtonElement, type ButtonVariant } from '../element';
 import { px } from '../../shared/css';
 import { color, focusRing, font, tint } from '../../shared/compact';
 
 const d = design.sizes.default;
-const variantCss = Object.entries<{ container?: string; label: string; outline?: string }>(design.variants).map(([name, v]) => `
+const { outlined } = design.variants;
+/** Values that compact does not have get the look that comes closest. */
+const variants: Record<ButtonVariant, { container?: string; label: string; outline?: string }> = { ...design.variants, tonal: outlined, elevated: outlined };
+const variantCss = Object.entries(variants).map(([name, v]) => `
   :host([variant="${name}"]) button {
     --container: ${v.container ? color(v.container) : 'transparent'};
     color: ${color(v.label)}; border-color: ${v.outline ? color(v.outline) : 'transparent'};
   }`).join('');
 
-export class H5CompactButton extends ButtonElement {
-  declare variant: keyof typeof design.variants;
-
+export class H5Button extends ButtonElement {
   constructor() { super('outlined'); }
 
   static styles = [css`
@@ -35,4 +36,4 @@ export class H5CompactButton extends ButtonElement {
   `, unsafeCSS(variantCss)];
 }
 
-customElements.define('h5-compact-button', H5CompactButton);
+customElements.define('h5-button', H5Button);

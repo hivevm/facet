@@ -18,7 +18,8 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
     required: { type: Boolean },
     disabled: { type: Boolean, reflect: true },
   };
-  declare variant: string;
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare label: string;
   declare supporting: string;
   /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
@@ -41,7 +42,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   /** Whether the current press started outside of the dialog. */
   private outside = false;
 
-  constructor(variant: string) {
+  constructor(variant: PickerElement['variant']) {
     super();
     this.variant = variant;
     this.label = '';

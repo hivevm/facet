@@ -1,5 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
 import { create, demo } from '../../catalog/demo';
 
 const buttons = create();

@@ -8,5 +8,5 @@ A time field accepts one time of day, typed or chosen from a list.
 - `step` decides how many minutes lie between two suggestions. Every other time can still be typed.
 
 ```html
-<h5-compact-time-field label="Start" min="08:00" max="18:00" step="15"></h5-compact-time-field>
+<h5-time-field label="Start" min="08:00" max="18:00" step="15"></h5-time-field>
 ```

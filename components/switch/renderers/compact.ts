@@ -7,7 +7,7 @@ import { color, focusRing } from '../../shared/compact';
 const d = design.sizes.default;
 const { off, on } = design.variants;
 
-export class H5CompactSwitch extends SwitchElement {
+export class H5Switch extends SwitchElement {
   render() {
     return html`<div part="track" class=${this.checked ? 'on' : ''}><span part="target"></span><span part="handle"></span></div>`;
   }
@@ -35,4 +35,4 @@ export class H5CompactSwitch extends SwitchElement {
   `;
 }
 
-customElements.define('h5-compact-switch', H5CompactSwitch);
+customElements.define('h5-switch', H5Switch);

@@ -1,7 +1,3 @@
-import './renderers/material';
-import './renderers/compact';
-import '../text-field/renderers/material';
-import '../text-field/renderers/compact';
 import type { BadgeElement } from './element';
 import type { TextFieldElement } from '../text-field/element';
 import { create, demo } from '../../catalog/demo';

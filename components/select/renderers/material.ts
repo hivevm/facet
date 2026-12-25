@@ -9,8 +9,6 @@ const d = design.sizes.default;
 const { menu } = design.variants;
 
 export class H5Select extends SelectElement {
-  declare variant: 'filled' | 'outlined';
-
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`
