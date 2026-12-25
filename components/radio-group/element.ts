@@ -2,6 +2,7 @@
 import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { RadioGroupBehavior, type RadioGroupState } from './behavior';
 import { ChoiceFieldElement } from '../shared/choice-field';
+import { Texts } from '../shared/texts';
 
 /** Reads its radio buttons from <option> children. */
 export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupState> {
@@ -16,6 +17,8 @@ export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupSta
   declare required: boolean;
 
   protected behavior = new RadioGroupBehavior((reaction) => this.react(reaction));
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
 
   constructor() {
     super();
@@ -33,13 +36,13 @@ export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupSta
 
   updated() {
     super.updated();
-    const problem = this.disabled ? '' : this.behavior.problem;
+    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.renderRoot.querySelector<HTMLElement>('[part="group"]')!);
   }
 
   render() {
     const { selected, entry, state } = this.behavior;
-    const text = state.error || this.supporting;
+    const text = this.texts.problem(state.error) || this.supporting;
     return html`
       <div part="group" class=${state.error ? 'error' : ''} role="radiogroup" aria-labelledby="label" aria-describedby="support"
         aria-required=${this.required} aria-invalid=${!!state.error} aria-disabled=${this.disabled}>

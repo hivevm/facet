@@ -2,6 +2,7 @@
 import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { PickerBehavior, PickerConfig, PickerState, Reaction } from './picker';
+import { Texts } from './texts';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar or the times. */
 export interface PickerIcons { open: SVGTemplateResult }
@@ -37,6 +38,8 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   declare disabled: boolean;
 
   protected internals = this.attachInternals();
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   protected abstract behavior: PickerBehavior<S>;
   /** Whether what is open blocks the page, see dialog(). Decided anew every time it opens. */
   protected modal = false;
@@ -87,7 +90,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   /** Properties that the behavior needs. */
   protected config(): Partial<S> {
     const { value, min, max, required, disabled } = this;
-    const locale = this.locale || this.closest<HTMLElement>('[lang]')?.lang || navigator.language;
+    const locale = this.locale || this.texts.lang;
     return { value, min, max, required, disabled, locale, customError: this.error } satisfies PickerConfig as Partial<S>;
   }
 
@@ -100,7 +103,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   }
 
   updated() {
-    const problem = this.disabled ? '' : this.behavior.problem;
+    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint);
     this.internals.setFormValue(this.value);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.find('input'));
     const { open } = this.behavior.state, popup = this.renderRoot.querySelector<HTMLElement>('[popover]')!;
@@ -132,7 +135,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   /** Icons of the design, see PickerIcons. */
   protected abstract readonly icons: PickerIcons;
   /** What the button does. */
-  protected abstract readonly action: string;
+  protected abstract get action(): string;
   /** Further attributes of input and button: kind of the popup, and the option the keyboard is on. */
   protected abstract readonly kind: 'dialog' | 'listbox';
   protected active(): string | undefined { return undefined; }
@@ -142,7 +145,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}">
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
-          placeholder=${this.behavior.hint} ?required=${this.required} aria-invalid=${!!error} aria-describedby="support"
+          placeholder=${this.hint} ?required=${this.required} aria-invalid=${!!error} aria-describedby="support"
           role=${combo ? 'combobox' : nothing} aria-haspopup=${combo ? 'listbox' : nothing} aria-expanded=${combo ? open : nothing}
           aria-controls=${combo ? 'popup' : nothing} aria-activedescendant=${this.active() ?? nothing}
           @input=${(e: Event) => { e.stopPropagation(); this.behavior.input((e.target as HTMLInputElement).value); }}
@@ -155,8 +158,11 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
           <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>
       </div>
       ${this.popup()}
-      <div part="support" id="support" class="${error ? 'error' : ''} ${error || this.supporting || this.required ? '' : 'empty'}" aria-live="polite">${error || this.supporting}</div>`;
+      <div part="support" id="support" class="${error ? 'error' : ''} ${error || this.supporting || this.required ? '' : 'empty'}" aria-live="polite">${this.texts.problem(error, this.hint) || this.supporting}</div>`;
   }
+
+  /** Expected format, in the language of the page. */
+  protected get hint() { return this.behavior.hint(this.texts.messages.dateFields); }
 
   protected onButton() { this.behavior.toggle(); }
 

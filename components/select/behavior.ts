@@ -1,5 +1,6 @@
 /** State, actions and reactions. Without Lit, without DOM. Opening, moving and searching: shared/list.ts. */
 import { ListBehavior, type ListState } from '../shared/list';
+import { custom, type Problem } from '../shared/problem';
 
 export interface SelectState extends ListState {
   value: string;
@@ -7,14 +8,14 @@ export interface SelectState extends ListState {
   touched: boolean;
   /** Set by the application, for checks the select does not know. */
   customError: string;
-  /** The message that is currently shown. */
-  error: string;
+  /** The problem that is currently shown. */
+  error: Problem | null;
 }
 export type Reaction = 'input' | 'change';
 
 export class SelectBehavior extends ListBehavior<SelectState> {
   state: SelectState = {
-    options: [], value: '', open: false, active: -1, required: false, disabled: false, touched: false, customError: '', error: '',
+    options: [], value: '', open: false, active: -1, required: false, disabled: false, touched: false, customError: '', error: null,
   };
 
   constructor(private notify: (reaction?: Reaction) => void = () => {}) { super(); }
@@ -51,10 +52,10 @@ export class SelectBehavior extends ListBehavior<SelectState> {
     this.update({ value, touched: false });
   }
 
-  /** Error message, regardless of whether it is shown yet. */
-  get problem(): string {
+  /** Error, regardless of whether it is shown yet. */
+  get problem(): Problem | null {
     const { customError, required, value } = this.state;
-    return customError || (required && !value ? 'Required field' : '');
+    return custom(customError) ?? (required && !value ? { code: 'required' } : null);
   }
 
   protected get start(): number { return this.enabled.includes(this.selected) ? this.selected : super.start; }
@@ -62,7 +63,7 @@ export class SelectBehavior extends ListBehavior<SelectState> {
   protected update(patch: Partial<SelectState>) {
     Object.assign(this.state, patch);
     const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : '';
+    this.state.error = !disabled && (touched || customError) ? this.problem : null;
     this.notify();
   }
 }

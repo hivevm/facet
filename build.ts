@@ -12,6 +12,8 @@ const DESIGNS = ['material', 'compact'];
  * confirms a choice, <name>/dialog. They register no tag, so other projects can build their own designs and components on them.
  */
 const PARTS = ['behavior', 'element', 'dialog'];
+/** Entry points of the whole library: the texts of every language (@hivevm/facet/messages). */
+const LIBRARY = { messages: 'components/shared/messages.ts' };
 const scan = (pattern: string) => [...new Glob(pattern).scanSync({ cwd: import.meta.dir, dot: true })].sort();
 $.cwd(import.meta.dir);
 
@@ -25,15 +27,15 @@ if (process.argv[2] === 'demo') {
 }
 
 async function buildPackage(design: string) {
-  const out = `dist/${design}`, renderers = scan(`components/*/renderers/${design}.ts`), parts = scan(`components/*/{${PARTS}}.ts`);
+  const out = `dist/${design}`, renderers = scan(`components/*/renderers/${design}.ts`), parts = scan(`components/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
-    extends: '../tsconfig.json', include: [...renderers, ...parts].map((file) => `../${file}`),
+    extends: '../tsconfig.json', include: [...renderers, ...parts, ...library].map((file) => `../${file}`),
     compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../components', outDir: design, types: [] },
   }));
   await Promise.all([
     // One build for all: parts used by several components become shared files, so that each is registered only once.
-    $`bun build ${renderers} ${parts} --outdir=${out} --root=components --splitting --external lit`,
+    $`bun build ${renderers} ${parts} ${library} --outdir=${out} --root=components --splitting --external lit`,
     $`bunx --bun tsc -p ${config}`,
   ]);
   for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
@@ -44,6 +46,7 @@ async function buildPackage(design: string) {
     exports: {
       ...Object.fromEntries(entries.map((entry) => [`./${entry}`, `./${entry}/renderers/${design}.js`])),
       ...Object.fromEntries(parts.map((file) => file.slice('components/'.length, -'.ts'.length)).map((part) => [`./${part}`, `./${part}.js`])),
+      ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
       './theme.css': './theme.css',
     },
     dependencies,
@@ -56,7 +59,7 @@ async function finishTypes(file: string, source: string): Promise<string> {
   let text = await Bun.file(file).text();
   if (/(from |import\()['"][^'"]*\.json/.test(text)) throw new Error(`${file}: a type refers to a specification, which is not part of the package`);
   // Without the extension, Node's module resolution does not find them.
-  text = text.replace(/(from |import\()(['"])(\.{1,2}\/[^'"]+)\2/g, '$1$2$3.js$2');
+  text = text.replace(/(from |import\(|import )(['"])(\.{1,2}\/[^'"]+)\2/g, '$1$2$3.js$2');
   // Lets querySelector('h5-select') and createElement return the right class.
   const [, tag, type] = /customElements\.define\('(.*?)', (\w+)\)/.exec(await Bun.file(source).text()) ?? [];
   return tag ? `${text}declare global {\n    interface HTMLElementTagNameMap {\n        '${tag}': ${type};\n    }\n}\n` : text;

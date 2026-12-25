@@ -4,7 +4,6 @@ import { TimeFieldBehavior, type TimeFieldState } from './behavior';
 import { ClockBehavior, type Unit } from './clock';
 import { PickerElement } from '../shared/picker-element';
 
-const NAMES = { hour: 'Hour', minute: 'Minute' };
 /** Movement in px from which a press counts as dragging. */
 const DRAG = 4;
 
@@ -16,7 +15,7 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
   declare step: number;
 
   protected behavior = new TimeFieldBehavior((reaction) => this.react(reaction));
-  protected readonly action = 'Choose time';
+  protected get action() { return this.texts.messages.chooseTime; }
   protected readonly kind = 'dialog';
 
   private clock = new ClockBehavior(() => this.requestUpdate());
@@ -55,13 +54,13 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
   private get first() { return this.mode === 'input' ? '#hour' : '[part="dial"]'; }
 
   protected popup() {
-    const { clock } = this, input = this.mode === 'input', note = input && clock.value ? this.behavior.beyond(clock.value) : '';
+    const { clock } = this, input = this.mode === 'input', note = input && clock.value ? this.texts.problem(this.behavior.beyond(clock.value)) : '', m = this.texts.messages;
     const toggle = () => { this.mode = input ? 'dial' : 'input'; this.follow = this.first; };
     return this.dialog(html`<div class="layout ${input ? 'input' : 'dial'}">
-      <div part="headline" id="name">${input ? 'Enter time' : 'Select time'}</div>
+      <div part="headline" id="name">${input ? m.enterTime : m.selectTime}</div>
       <div part="clock" class=${clock.twelve ? 'twelve' : ''}>
         <div class="units">${this.unit('hour')}<span part="separator" aria-hidden="true">:</span>${this.unit('minute')}</div>
-        ${clock.twelve ? html`<div part="periods" role="group" aria-label="Half of the day">${clock.periods.map(({ value, label }) => html`
+        ${clock.twelve ? html`<div part="periods" role="group" aria-label=${m.halfOfDay}>${clock.periods.map(({ value, label }) => html`
           <button part="period ${value === clock.period ? 'current' : ''}" type="button" aria-pressed=${value === clock.period} ?disabled=${!clock.hasPeriod(value)}
             @click=${() => clock.setPeriod(value)}>${label}</button>`)}</div>` : nothing}
       </div>
@@ -73,7 +72,7 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
 
   /** Hour or minute above the dial, or an input for it. */
   private unit(unit: Unit) {
-    const { clock } = this, name = NAMES[unit], text = clock.state.text[unit];
+    const { clock } = this, name = this.unitName(unit), text = clock.state.text[unit];
     if (this.mode !== 'input') {
       const current = clock.state.unit === unit;
       return html`<button part="unit ${current ? 'current' : ''}" type="button" aria-label=${`${name}, ${text}`} aria-pressed=${current} @click=${() => clock.show(unit)}>${text}</button>`;
@@ -89,11 +88,13 @@ export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
   private dial() {
     const { clock } = this, { unit, hour, minute } = clock.state, { angle, length, x, y } = clock.hand;
     const numbers = (kind: string) => html`<div part=${kind}>${clock.marks.map((m) => html`<span part="number" class=${m.disabled ? 'disabled' : ''} style="left:${m.x}%;top:${m.y}%">${m.label}</span>`)}</div>`;
-    return html`<div part="dial" role="slider" tabindex="0" aria-label=${NAMES[unit]} aria-valuemin="0" aria-valuemax=${unit === 'hour' ? 23 : 59}
+    return html`<div part="dial" role="slider" tabindex="0" aria-label=${this.unitName(unit)} aria-valuemin="0" aria-valuemax=${unit === 'hour' ? 23 : 59}
       aria-valuenow=${unit === 'hour' ? hour : minute} aria-valuetext=${unit === 'hour' ? this.hourName : minute} style="--angle:${angle}deg;--length:${length}%;--x:${x}%;--y:${y}%"
       @keydown=${this.onDialKey} @pointerdown=${this.onDown} @pointermove=${this.onMove} @pointerup=${this.onUp} @pointercancel=${() => { this.press = undefined; }}>
       ${numbers('numbers')}<span part="track"></span><span part="center"></span><span part="handle"></span>${numbers('covered')}</div>`;
   }
+  private unitName(unit: Unit) { return unit === 'hour' ? this.texts.messages.hour : this.texts.messages.minute; }
+
   private get hourName() {
     const { clock } = this, { hour } = clock.state;
     return clock.twelve ? `${hour % 12 || 12} ${clock.periods.find((p) => p.value === clock.period)!.label}` : String(hour);

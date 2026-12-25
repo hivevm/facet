@@ -83,13 +83,13 @@ test('disabled or without options: does not open, closes when it becomes so', ()
 test('errors: required only after commit, own error first, reset clears', () => {
   const b = create();
   b.configure({ required: true });
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
   b.commit();
-  expect(b.state.error).toBe('Required field');
+  expect(b.state.error).toEqual({ code: 'required' });
   b.configure({ customError: 'Sold out' });
-  expect(b.state.error).toBe('Sold out');
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Sold out' });
   b.configure({ customError: '' }); b.select(1);
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
   b.reset('');
-  expect(b.state).toMatchObject({ value: '', error: '' });
+  expect(b.state).toMatchObject({ value: '', error: null });
 });

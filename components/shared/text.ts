@@ -1,4 +1,6 @@
 /** Typed text: common part of text field and text area. Without Lit, without DOM. */
+import { custom, type Problem } from './problem';
+
 export interface TextState {
   value: string;
   required: boolean;
@@ -7,13 +9,13 @@ export interface TextState {
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
   customError: string;
-  /** The message that is currently shown. */
-  error: string;
+  /** The problem that is currently shown. */
+  error: Problem | null;
 }
 export type Reaction = 'input' | 'change';
 
 export class TextBehavior {
-  state: TextState = { value: '', required: false, maxLength: 0, disabled: false, touched: false, customError: '', error: '' };
+  state: TextState = { value: '', required: false, maxLength: 0, disabled: false, touched: false, customError: '', error: null };
   private initial = '';
   private committed = '';
 
@@ -49,19 +51,19 @@ export class TextBehavior {
     return maxLength > 0 ? `${value.length}/${maxLength}` : '';
   }
 
-  /** Error message, regardless of whether it is shown yet. */
-  get problem(): string {
+  /** Error, regardless of whether it is shown yet. */
+  get problem(): Problem | null {
     const { value, required, maxLength, customError } = this.state;
-    if (customError) return customError;
-    if (required && !value.trim()) return 'Required field';
-    if (maxLength > 0 && value.length > maxLength) return `At most ${maxLength} characters`;
-    return '';
+    if (customError) return custom(customError);
+    if (required && !value.trim()) return { code: 'required' };
+    if (maxLength > 0 && value.length > maxLength) return { code: 'tooLong', max: maxLength };
+    return null;
   }
 
   private update(patch: Partial<TextState>) {
     Object.assign(this.state, patch);
     const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : '';
+    this.state.error = !disabled && (touched || customError) ? this.problem : null;
     this.notify();
   }
 }

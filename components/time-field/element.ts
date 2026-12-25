@@ -13,7 +13,7 @@ export abstract class TimeFieldElement extends PickerElement<TimeFieldState> {
   declare step: number;
 
   protected behavior = new TimeFieldBehavior((reaction) => this.react(reaction));
-  protected readonly action = 'Show times';
+  protected get action() { return this.texts.messages.showTimes; }
   protected readonly kind = 'listbox';
 
   constructor(variant: TimeFieldElement['variant']) {
@@ -33,7 +33,7 @@ export abstract class TimeFieldElement extends PickerElement<TimeFieldState> {
 
   protected popup() {
     const { value, active } = this.behavior.state;
-    return html`<div part="menu" id="popup" role="listbox" aria-label=${this.label || 'Time'} popover="manual" @mousedown=${(e: Event) => e.preventDefault()}>
+    return html`<div part="menu" id="popup" role="listbox" aria-label=${this.label || this.texts.messages.time} popover="manual" @mousedown=${(e: Event) => e.preventDefault()}>
       ${this.behavior.times.map((time, i) => html`<div part="option" id="option-${i}" role="option" class=${i === active ? 'active' : ''}
         aria-selected=${time === value} @click=${() => this.behavior.pick(i)}>${this.behavior.label(time)}</div>`)}</div>`;
   }

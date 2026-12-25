@@ -1,8 +1,11 @@
 /** Common binding of text field and text area: properties, events, form, supporting text and counter. */
 import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import type { Reaction, TextBehavior } from './text';
+import { Texts } from './texts';
 
 export abstract class TextElement extends LitElement {
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   static formAssociated = true;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties: PropertyDeclarations = {
@@ -59,7 +62,7 @@ export abstract class TextElement extends LitElement {
 
   updated() {
     this.internals.setFormValue(this.value);
-    const problem = this.disabled ? '' : this.behavior.problem;
+    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.input);
   }
 
@@ -77,7 +80,7 @@ export abstract class TextElement extends LitElement {
   /** Supporting text or error, and the character counter. */
   protected below() {
     const { error } = this.behavior.state, { counter } = this.behavior;
-    const text = error || this.supporting;
+    const text = this.texts.problem(error) || this.supporting;
     return html`<div class="below">
         <div part="support" id="support" class="${error ? 'error' : ''} ${text || this.required || counter ? '' : 'empty'}" aria-live="polite">${text}</div>
         ${counter ? html`<div part="counter" id="counter" class=${error ? 'error' : ''}>${counter}</div>` : nothing}

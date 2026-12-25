@@ -29,6 +29,7 @@ flowchart BT
 | Renderer | `renderers/<design>.ts` | the binding and its own design specification | no |
 | Design specification | `spec/design.json` (Material), `spec/design.<design>.json` | color roles by name | no |
 | Theme | `theme/<design>.css` (not per component) | color values | no |
+| Texts | `shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
 
 Dependencies point in one direction only: a behavior never knows its element, an element never knows its designs.
 `test/architecture.test.ts` checks every import:
@@ -57,6 +58,12 @@ and, for date field and time field, `<name>/dialog`. They register no tag. Other
 in the same way as a renderer here. `test/architecture.test.ts` checks that only renderers register tags.
 
 Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its actions, see "Extend a component" in the README.
+
+## Texts
+
+Behaviors report problems as codes (`shared/problem.ts`), bindings write them and every other text with `protected texts`,
+in the language of the page. All texts are in `shared/messages.ts`, projects add languages with `defineMessages` from `@hivevm/facet/messages`.
+See [ADR 008](adr/008-texts.md). A new text goes into `Messages` and `en`, never into a behavior, a binding or a renderer.
 
 ## Shared parts
 
@@ -127,6 +134,7 @@ customElements.define('h5-menu', H5Menu);
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
 3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
    Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
+   Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
 4. Add specification and renderer for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts` and `catalog/compact.ts`.
    The build finds the entry points by itself.

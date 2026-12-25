@@ -1,4 +1,5 @@
 /** State, actions and reactions. Without Lit, without DOM. */
+import { custom, type Problem } from '../shared/problem';
 
 /** Hue 0 to 360, saturation and brightness 0 to 100. */
 export interface Hsv { h: number; s: number; v: number }
@@ -40,15 +41,15 @@ export interface ColorFieldState {
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
   customError: string;
-  /** The message that is currently shown. */
-  error: string;
+  /** The problem that is currently shown. */
+  error: Problem | null;
 }
 export type Reaction = 'input' | 'change';
 export const BLACK = '#000000';
 
 export class ColorFieldBehavior {
   state: ColorFieldState = {
-    value: BLACK, text: BLACK, hsv: { h: 0, s: 0, v: 0 }, open: false, disabled: false, touched: false, customError: '', error: '',
+    value: BLACK, text: BLACK, hsv: { h: 0, s: 0, v: 0 }, open: false, disabled: false, touched: false, customError: '', error: null,
   };
   private committed = BLACK;
 
@@ -99,10 +100,13 @@ export class ColorFieldBehavior {
     this.update({ touched: false });
   }
 
-  /** Error message, regardless of whether it is shown yet. */
-  get problem(): string {
-    return this.state.customError || (parseHex(this.state.text) ? '' : 'Format: #6750a4');
+  /** Error, regardless of whether it is shown yet. */
+  get problem(): Problem | null {
+    return custom(this.state.customError) ?? (parseHex(this.state.text) ? null : { code: 'format' });
   }
+
+  /** Example of the format, for the problem format. */
+  readonly hint = '#6750a4';
 
   private set(value: string) {
     const hex = parseHex(value);
@@ -113,7 +117,7 @@ export class ColorFieldBehavior {
   private update(patch: Partial<ColorFieldState>) {
     Object.assign(this.state, patch);
     const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : '';
+    this.state.error = !disabled && (touched || customError) ? this.problem : null;
     this.notify();
   }
 }

@@ -17,25 +17,25 @@ test('select reports input and change, only when the value changed', () => {
 test('required error only after leaving, a selection or reset clears it', () => {
   const { b } = create();
   b.configure({ required: true });
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
   b.commit();
-  expect(b.state.error).toBe('Required field');
+  expect(b.state.error).toEqual({ code: 'required' });
   b.select(0);
-  expect([b.problem, b.state.error]).toEqual(['', '']);
+  expect([b.problem, b.state.error]).toEqual([null, null]);
   b.reset('');
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
 });
 
 test('a value without an option counts as no selection', () => {
   const { b } = create();
   b.configure({ required: true, value: 'x' });
-  expect(b.problem).toBe('Required field');
+  expect(b.problem).toEqual({ code: 'required' });
 });
 
 test('own error first and at once, not while disabled', () => {
   const { b } = create();
   b.configure({ required: true, customError: 'Sold out' });
-  expect(b.state.error).toBe('Sold out');
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Sold out' });
   b.configure({ disabled: true });
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
 });

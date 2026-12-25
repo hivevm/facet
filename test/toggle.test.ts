@@ -31,11 +31,11 @@ test('checkbox: toggle ends indeterminate', () => {
 test('checkbox: required error only after commit, reset clears it', () => {
   const b = new CheckboxBehavior();
   b.configure({ required: true });
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
   b.commit();
-  expect(b.state.error).toBe('Required field');
+  expect(b.state.error).toEqual({ code: 'required' });
   b.toggle();
-  expect(b.state.error).toBe('');
+  expect(b.state.error).toBeNull();
   b.reset(false);
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
 });

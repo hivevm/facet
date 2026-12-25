@@ -1,5 +1,6 @@
 import { expect, mock, test } from 'bun:test';
 import { DateFieldBehavior, addDays, addMonths, isDate } from '../components/date-field/behavior';
+import { en } from '../components/shared/messages';
 
 const now = () => new Date(2025, 4, 14, 23, 30);
 function create(locale = 'en-US') {
@@ -27,7 +28,7 @@ test('text follows the locale, the value does not', () => {
   for (const [locale, text, hint] of [['en-US', '05/14/2025', 'MM/DD/YYYY'], ['de', '14.05.2025', 'DD.MM.YYYY'], ['fa', undefined, undefined], ['no such locale', '05/14/2025', 'MM/DD/YYYY']] as const) {
     const { b } = create(locale);
     b.configure({ value: '2025-05-14' });
-    if (text) expect([b.state.text, b.hint]).toEqual([text, hint]);
+    if (text) expect([b.state.text, b.hint(en.dateFields)]).toEqual([text, hint]);
     b.input(b.state.text);
     expect(b.state.value).toBe('2025-05-14');
   }
@@ -44,25 +45,25 @@ test('typing: a value only for complete dates, short forms on commit', () => {
   expect(b.state.value).toBe('');
   expect(events()).toEqual([]);
   b.commit(); b.commit();
-  expect(b.state).toMatchObject({ value: '2025-06-03', text: '03.06.2025', error: '' });
+  expect(b.state).toMatchObject({ value: '2025-06-03', text: '03.06.2025', error: null });
   expect(events()).toEqual(['input', 'change']);
   for (const [text, value] of [['1.2.', '2025-02-01'], ['1.2.46', '1946-02-01'], ['1.2.45', '2045-02-01'], ['2024-12-24', '2024-12-24'], ['31.2.2025', ''], ['1. Mai 2025', '']] as const) {
     b.input(text); b.commit();
     expect(b.state.value).toBe(value);
   }
-  expect(b.state).toMatchObject({ text: '1. Mai 2025', error: 'Format: DD.MM.YYYY' });
+  expect(b.state).toMatchObject({ text: '1. Mai 2025', error: { code: 'format' } });
 });
 
 test('limits and required are shown after commit, reset clears them', () => {
   const { b } = create();
   b.configure({ min: '2025-05-10', max: '2025-06-20', required: true });
-  expect([b.problem, b.state.error]).toEqual(['Required field', '']);
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
   b.input('05/09/2025'); b.commit();
-  expect(b.state).toMatchObject({ value: '2025-05-09', error: 'Not before 05/10/2025' });
+  expect(b.state).toMatchObject({ value: '2025-05-09', error: { code: 'before', limit: '05/10/2025' } });
   b.input('6/21/2025');
-  expect(b.state.error).toBe('Not after 06/20/2025');
+  expect(b.state.error).toEqual({ code: 'after', limit: '06/20/2025' });
   b.reset('');
-  expect(b.state).toMatchObject({ value: '', text: '', error: '' });
+  expect(b.state).toMatchObject({ value: '', text: '', error: null });
 });
 
 test('calendar opens at the value, otherwise today, always within the limits', () => {
@@ -115,9 +116,9 @@ test('pick closes and reports once, days beyond the limits cannot be chosen', ()
 test('own error first; disabled closes and does not react; a wrong value counts as none', () => {
   const { b, events } = create();
   b.configure({ customError: 'Closed on this day', value: 'tomorrow' });
-  expect(b.state).toMatchObject({ value: '', error: 'Closed on this day' });
+  expect(b.state).toMatchObject({ value: '', error: { code: 'custom', message: 'Closed on this day' } });
   b.open(); b.configure({ disabled: true });
-  expect(b.state).toMatchObject({ open: false, error: '' });
+  expect(b.state).toMatchObject({ open: false, error: null });
   b.open(); b.input('05/14/2025'); b.pick('2025-05-14');
   expect(b.state).toMatchObject({ open: false, value: '' });
   expect(events()).toEqual([]);

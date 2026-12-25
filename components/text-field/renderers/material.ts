@@ -13,7 +13,7 @@ export class H5TextField extends TextFieldElement {
   constructor() { super('filled'); }
 
   protected clearButton() {
-    return html`<h5-icon-button part="clear" aria-label="Clear">
+    return html`<h5-icon-button part="clear" aria-label=${this.texts.messages.clear}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${icons.cancel}</svg>
     </h5-icon-button>`;
   }

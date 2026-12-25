@@ -1,5 +1,5 @@
 /** State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. Dates are calculated in UTC, so that no time zone shifts them. */
-import { EMPTY, PickerBehavior, dateFormat, type PickerConfig, type PickerState, type Reaction } from '../shared/picker';
+import { EMPTY, PickerBehavior, dateFormat, type DateFields, type PickerConfig, type PickerState, type Reaction } from '../shared/picker';
 
 export type { Reaction };
 export interface DateFieldState extends PickerState {
@@ -144,9 +144,9 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
   /** Date in words, for screen readers. */
   name(date: string): string { return dateFormat(this.state.locale, { dateStyle: 'full' }).format(time(date)); }
 
-  /** For example MM/DD/YYYY. */
-  get hint(): string {
-    const names: Record<string, string> = { day: 'DD', month: 'MM', year: 'YYYY' };
+  /** For example MM/DD/YYYY: the order and separators of the locale, with the names of the fields. */
+  hint(fields: DateFields): string {
+    const names: Record<string, string> = { ...fields };
     return dateFormat(this.state.locale, FIELD).formatToParts(0).map((p) => names[p.type] ?? p.value).join('');
   }
 

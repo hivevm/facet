@@ -1,6 +1,7 @@
 /** Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A renderer adds the look. */
 import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ChipBehavior } from './behavior';
+import { Texts } from '../shared/texts';
 
 /** Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected, remove: on the button that removes the chip. */
 export interface ChipIcons { selected: SVGTemplateResult; remove: SVGTemplateResult }
@@ -32,6 +33,8 @@ export abstract class ChipElement extends LitElement {
   private heir?: HTMLElement | null;
   /** Icons of the design, see ChipIcons. */
   protected abstract readonly icons: ChipIcons;
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;
     this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
@@ -80,7 +83,7 @@ export abstract class ChipElement extends LitElement {
     return html`<div part="container" class="${selected ? 'selected' : ''} ${selected || this.hasIcon ? 'with-icon' : ''} ${this.removable ? 'removable' : ''}">
       ${pressable ? html`<button part="action" type="button" ?disabled=${this.disabled} aria-pressed=${this.selectable ? String(selected) : nothing}
         @click=${this.onPress}>${content}</button>` : html`<span part="action">${content}</span>`}
-      ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label="Remove ${this.textContent!.trim()}" @click=${this.onRemove}>
+      ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label=${this.texts.messages.remove(this.textContent!.trim())} @click=${this.onRemove}>
         <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.remove}</svg></button>` : nothing}
     </div>`;
   }

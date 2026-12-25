@@ -1,6 +1,7 @@
 /** Binding of the snackbar: properties, methods, events, focus, live region and the markup that carries them. A renderer adds the look. */
 import { LitElement, html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { DURATION, SnackbarBehavior } from './behavior';
+import { Texts } from '../shared/texts';
 
 export abstract class SnackbarElement extends LitElement {
   static properties: PropertyDeclarations = {
@@ -14,6 +15,8 @@ export abstract class SnackbarElement extends LitElement {
   declare duration: number;
 
   private returnTo: HTMLElement | null = null;
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   protected behavior = new SnackbarBehavior((reaction) => {
     this.requestUpdate();
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));

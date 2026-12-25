@@ -13,7 +13,7 @@ export class H5Snackbar extends SnackbarElement {
   protected actionButton() { return html`<h5-button part="action">${this.action}</h5-button>`; }
 
   protected closeButton() {
-    return html`<h5-icon-button part="close" aria-label="Close">
+    return html`<h5-icon-button part="close" aria-label=${this.texts.messages.close}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${icons.close}</svg>
     </h5-icon-button>`;
   }

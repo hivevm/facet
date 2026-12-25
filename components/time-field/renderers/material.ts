@@ -18,7 +18,7 @@ export class H5TimeField extends TimeDialogElement {
 
   protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean, toggle: () => void) {
     const typed = this.mode === 'input';
-    return pickerActions(cancel, confirm, canConfirm, html`<h5-icon-button part="mode" aria-label=${typed ? 'Use the clock' : 'Type the time'} @click=${toggle}>
+    return pickerActions(this.texts.messages, cancel, confirm, canConfirm, html`<h5-icon-button part="mode" aria-label=${typed ? this.texts.messages.useClock : this.texts.messages.typeTime} @click=${toggle}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${typed ? icons.clock : icons.keyboard}</svg></h5-icon-button>`);
   }
 

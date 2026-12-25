@@ -2,6 +2,7 @@
 import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { SelectBehavior } from './behavior';
 import { reveal } from '../shared/reveal';
+import { Texts } from '../shared/texts';
 import { observeOptions, readOptions, type Option } from '../shared/options';
 
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
@@ -33,6 +34,8 @@ export abstract class SelectElement extends LitElement {
   /** Icons of the design, see SelectIcons. */
   protected abstract readonly icons: SelectIcons;
 
+  /** Texts in the language of the page, see shared/messages.ts. */
+  protected texts = new Texts(this);
   private internals = this.attachInternals();
   protected behavior = new SelectBehavior((reaction) => {
     this.value = this.behavior.state.value;
@@ -76,7 +79,7 @@ export abstract class SelectElement extends LitElement {
   willUpdate() { this.push(); }
 
   updated() {
-    const problem = this.disabled ? '' : this.behavior.problem;
+    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem);
     this.internals.setFormValue(this.value);
     this.internals.setValidity(problem ? { customError: true } : {}, problem, this.find('control'));
 
@@ -92,7 +95,7 @@ export abstract class SelectElement extends LitElement {
 
   render() {
     const { error, open, active, options } = this.behavior.state;
-    const text = error || this.supporting;
+    const text = this.texts.problem(error) || this.supporting;
     const selected = options[this.behavior.selected];
     const groups = options.map((o) => o.group).filter((g, i, all) => i === 0 || g !== all[i - 1]);
     let index = 0;

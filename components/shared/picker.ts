@@ -1,4 +1,6 @@
 /** A value that is typed or chosen from a list or calendar: common part of date field and time field. Without Lit, without DOM. */
+import { custom, type Problem } from './problem';
+
 export interface PickerState {
   /** In the format of ISO 8601, so that values can be compared as text. Empty: none, or the text is not complete. */
   value: string;
@@ -14,14 +16,16 @@ export interface PickerState {
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
   customError: string;
-  /** The message that is currently shown. */
-  error: string;
+  /** The problem that is currently shown. */
+  error: Problem | null;
 }
 export type Reaction = 'input' | 'change';
+/** Placeholders of day, month and year in a pattern such as DD/MM/YYYY. */
+export interface DateFields { day: string; month: string; year: string }
 export type PickerConfig = Pick<PickerState, 'value' | 'min' | 'max' | 'locale' | 'required' | 'disabled' | 'customError'>;
 
 export const EMPTY: PickerState = {
-  value: '', text: '', min: '', max: '', locale: 'en', required: false, open: false, disabled: false, touched: false, customError: '', error: '',
+  value: '', text: '', min: '', max: '', locale: 'en', required: false, open: false, disabled: false, touched: false, customError: '', error: null,
 };
 
 const formats = new Map<string, Intl.DateTimeFormat>();
@@ -45,8 +49,8 @@ export abstract class PickerBehavior<S extends PickerState = PickerState> {
   protected abstract format(value: string): string;
   /** Whether a text is a value. */
   protected abstract valid(value: string): boolean;
-  /** Expected format, as an example or pattern. */
-  abstract get hint(): string;
+  /** Expected format, as an example or pattern. fields: names of the parts of a date in the language of the reader. */
+  abstract hint(fields: DateFields): string;
   /** Further state when it opens. */
   protected abstract opening(): Partial<S>;
 
@@ -95,20 +99,20 @@ export abstract class PickerBehavior<S extends PickerState = PickerState> {
     this.update({ touched: false } as Partial<S>);
   }
 
-  /** Error message, regardless of whether it is shown yet. */
-  get problem(): string {
+  /** Error, regardless of whether it is shown yet. */
+  get problem(): Problem | null {
     const { value, text, required, customError } = this.state;
-    if (customError) return customError;
-    if (!value) return text.trim() ? `Format: ${this.hint}` : required ? 'Required field' : '';
+    if (customError) return custom(customError);
+    if (!value) return text.trim() ? { code: 'format' } : required ? { code: 'required' } : null;
     return this.beyond(value);
   }
 
-  /** Message for a value that is not within the limits. */
-  beyond(value: string): string {
+  /** Problem of a value that is not within the limits. */
+  beyond(value: string): Problem | null {
     const { min, max } = this.state;
-    if (min && value < min) return `Not before ${this.format(min)}`;
-    if (max && value > max) return `Not after ${this.format(max)}`;
-    return '';
+    if (min && value < min) return { code: 'before', limit: this.format(min) };
+    if (max && value > max) return { code: 'after', limit: this.format(max) };
+    return null;
   }
 
   /** Whether a value is within the limits. */
@@ -131,7 +135,7 @@ export abstract class PickerBehavior<S extends PickerState = PickerState> {
   protected update(patch: Partial<S>) {
     Object.assign(this.state, patch);
     const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : '';
+    this.state.error = !disabled && (touched || customError) ? this.problem : null;
     this.notify();
   }
 }

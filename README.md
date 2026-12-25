@@ -100,6 +100,28 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
+### Languages
+The components show their own texts, such as "Required field", "Cancel" or the names of buttons for screen readers, in the language
+of the page: the `lang` of the component or of the closest element around it, otherwise the language of the browser. English is built in.
+Add other languages once, before or after the components are shown:
+
+```js
+import { defineMessages } from '@hivevm/facet/messages';
+
+defineMessages('de', {
+  required: 'Pflichtfeld',
+  tooLong: (max) => `Höchstens ${max} Zeichen`,
+  format: (example) => `Format: ${example}`,
+  dateFields: { day: 'TT', month: 'MM', year: 'JJJJ' },
+  cancel: 'Abbrechen',
+  // …
+});
+defineMessages('de-CH', { /* only what differs from de */ });
+```
+
+Missing texts come from the base language (`de` for `de-CH`), then from English, and `defineMessages('en', …)` changes the English ones.
+With TypeScript, `Messages` names every text. Dates, times and numbers are written by `Intl` in the format of the locale, that needs no table.
+
 ### React
 From version 19 on. `onInput` and `onChange` work as usual:
 
@@ -232,7 +254,9 @@ customElements.define('my-select', MySelect);
 
 The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for example `SelectBehavior` for your own element or for tests.
 
-- Rely on properties, events, public methods such as `show()`, and on `behavior`. Everything else marked `protected` or `private` can change with any version.
+- Rely on properties, events, public methods such as `show()`, on `behavior` and on `texts`. Everything else marked `protected` or `private` can change with any version.
+- Errors of a behavior are codes, for example `{ code: 'required' }`. `this.texts.problem(error)` writes them in the language of the page,
+  `this.texts.messages` has every other text.
 - Your own styles depend on the design, because the parts inside a component can differ. Check them again after changing the design.
 
 ## Developing Facet

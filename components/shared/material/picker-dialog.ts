@@ -1,6 +1,7 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import { px } from '../css';
 import { color } from './css';
+import type { Messages } from '../messages';
 import '../../button/renderers/material';
 
 interface DialogSize { dialogRadius: number }
@@ -28,7 +29,7 @@ export const pickerDialogStyles = (d: DialogSize, c: DialogColors) => css`
 `;
 
 /** Cancel and OK. extra: stands in front of them. */
-export const pickerActions = (cancel: () => void, confirm: () => void, canConfirm: boolean, extra: TemplateResult | typeof nothing = nothing) => html`
+export const pickerActions = (m: Pick<Messages, 'cancel' | 'ok'>, cancel: () => void, confirm: () => void, canConfirm: boolean, extra: TemplateResult | typeof nothing = nothing) => html`
   <div part="actions">${extra}
-    <h5-button variant="text" size="s" @click=${cancel}>Cancel</h5-button>
-    <h5-button variant="text" size="s" ?disabled=${!canConfirm} @click=${confirm}>OK</h5-button></div>`;
+    <h5-button variant="text" size="s" @click=${cancel}>${m.cancel}</h5-button>
+    <h5-button variant="text" size="s" ?disabled=${!canConfirm} @click=${confirm}>${m.ok}</h5-button></div>`;

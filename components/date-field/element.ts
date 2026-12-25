@@ -12,7 +12,7 @@ export interface DateFieldIcons extends PickerIcons { previous: SVGTemplateResul
 export abstract class DateFieldElement extends PickerElement<DateFieldState> {
   protected behavior = new DateFieldBehavior((reaction) => this.react(reaction));
   protected abstract readonly icons: DateFieldIcons;
-  protected readonly action = 'Choose date';
+  protected get action() { return this.texts.messages.chooseDate; }
   protected readonly kind = 'dialog';
   /** What gets the focus after the next update. It follows the active day, but not while someone presses the buttons for the month. */
   protected follow = '';
@@ -25,12 +25,12 @@ export abstract class DateFieldElement extends PickerElement<DateFieldState> {
   }
 
   protected popup(): TemplateResult {
-    const b = this.behavior, { open } = b.state;
+    const b = this.behavior, { open } = b.state, m = this.texts.messages;
     return html`<div part="panel" id="popup" role="dialog" aria-label=${this.action} popover="manual" @mousedown=${this.keepFocus} @keydown=${this.onEscape}>
       <div part="header">
-        ${this.page(-1, 'Previous month')}
+        ${this.page(-1, m.previousMonth)}
         <span part="title" id="title" aria-live=${open ? 'polite' : nothing}>${b.title}</span>
-        ${this.page(1, 'Next month')}
+        ${this.page(1, m.nextMonth)}
       </div>
       ${this.calendar(b.state.value)}</div>`;
   }

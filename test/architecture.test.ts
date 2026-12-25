@@ -91,6 +91,14 @@ test('icons and breakpoints belong to the designs', () => {
   expect(wrong).toEqual([]);
 });
 
+test('texts are only in shared/messages.ts', () => {
+  // Names for screen readers, text in templates, messages that are returned, and texts in place of a missing label.
+  const text = /aria-(label|valuetext)="[A-Za-z]|>[A-Z][a-z]+( [a-z]+)*<|return [`'][A-Z][a-z]+ |\|\| '[A-Z]|\? '[A-Z][a-z]+[ ']/;
+  const wrong = files.filter((f) => layer(f) !== 'catalog' && f !== 'components/shared/messages.ts').flatMap((f) => sources[f]!.split('\n')
+    .filter((line) => !/^\s*(\/\*|\*|\/\/)/.test(line) && text.test(line)).map((line) => `${f}: ${line.trim()}`));
+  expect(wrong).toEqual([]);
+});
+
 test('every binding gives subclasses access to its behavior', () => {
   const wrong = files.filter((f) => /\bprivate (readonly )?behavior\b/.test(sources[f]!));
   expect(wrong).toEqual([]);

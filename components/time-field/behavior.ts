@@ -55,7 +55,7 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
     return this.state.value || toTime(now.getHours() * 60 + now.getMinutes());
   }
 
-  get hint(): string { return this.format('09:30'); }
+  hint(): string { return this.format('09:30'); }
 
   protected valid(value: string) { return isTime(value); }
   protected format(value: string) {

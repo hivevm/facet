@@ -18,7 +18,7 @@ export class H5DateField extends DateDialogElement {
   protected readonly narrow = `(width < ${d.modalBelow}px)`;
   constructor() { super('filled'); }
 
-  protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean) { return pickerActions(cancel, confirm, canConfirm); }
+  protected actions(cancel: () => void, confirm: () => void, canConfirm: boolean) { return pickerActions(this.texts.messages, cancel, confirm, canConfirm); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), pickerFieldStyles(d, design.colors), pickerDialogStyles(d, calendar), css`
     [part="panel"] {

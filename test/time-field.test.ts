@@ -11,11 +11,11 @@ function create(locale = 'en-US') {
 test('text follows the locale', () => {
   const { b } = create();
   b.configure({ value: '14:05' });
-  expect([b.state.text, b.hint]).toEqual(['2:05 PM', '9:30 AM']);
+  expect([b.state.text, b.hint()]).toEqual(['2:05 PM', '9:30 AM']);
   b.configure({ locale: 'de' });
   expect(b.state.text).toBe('14:05');
   // With or without the zero, depending on the version of the locale data.
-  expect(b.hint).toMatch(/^0?9:30$/);
+  expect(b.hint()).toMatch(/^0?9:30$/);
 });
 
 test('typing: many ways to write a time', () => {
@@ -26,7 +26,7 @@ test('typing: many ways to write a time', () => {
     b.input(text); b.commit();
     expect([text, b.state.value]).toEqual([text, value]);
   }
-  expect(b.state.error).toBe('Format: 9:30 AM');
+  expect(b.state.error).toEqual({ code: 'format' });
 });
 
 test('an hour alone counts on commit only', () => {
@@ -43,7 +43,7 @@ test('suggestions within the limits, other times can be typed', () => {
   b.configure({ step: 45, min: '09:00', max: '11:00' });
   expect(b.times).toEqual(['09:00', '09:45', '10:30']);
   b.input('10:07');
-  expect([b.state.value, b.problem]).toEqual(['10:07', '']);
+  expect([b.state.value, b.problem]).toEqual(['10:07', null]);
   b.configure({ step: 0 });
   expect(b.times).toHaveLength(5);
 });
