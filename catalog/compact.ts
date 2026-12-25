@@ -2,12 +2,15 @@
 import '../components/badge/renderers/compact';
 import '../components/button/renderers/compact';
 import '../components/checkbox/renderers/compact';
+import '../components/checkbox-group/renderers/compact';
 import '../components/chip/renderers/compact';
 import '../components/color-field/renderers/compact';
+import '../components/combobox/renderers/compact';
 import '../components/date-field/renderers/compact';
 import '../components/dialog/renderers/compact';
 import '../components/icon-button/renderers/compact';
 import '../components/menu/renderers/compact';
+import '../components/number-field/renderers/compact';
 import '../components/progress/renderers/compact';
 import '../components/radio-group/renderers/compact';
 import '../components/segmented-button/renderers/compact';

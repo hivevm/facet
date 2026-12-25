@@ -1,0 +1,48 @@
+{
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "icon": 24, "menuPadding": 8, "menuMaxHeight": 320, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "iconGap": 16 } },
+  "variants": {
+    "filled":   { "container": "surface-container" },
+    "outlined": { "outline": "outline" },
+    "menu":     { "container": "surface-container", "text": "on-surface", "selected": "secondary-container", "selectedText": "on-secondary-container" }
+  },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error" },
+  "anatomy": [
+    { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["filled", "outlined"] },
+    { "name": "Label text", "part": "label", "side": "top", "variants": ["filled", "outlined"] },
+    { "name": "Input text", "part": "input", "side": "bottom", "at": 0.8, "variants": ["filled", "outlined"] },
+    { "name": "Supporting text", "part": "support", "side": "right", "variants": ["filled", "outlined"] },
+    { "name": "Trailing icon", "part": "button", "side": "top", "variants": ["filled", "outlined"] },
+    { "name": "Menu", "part": "menu", "side": "left", "ring": true, "at": 0.75, "variants": ["menu"] },
+    { "name": "Menu item", "part": "option", "side": "right", "variants": ["menu"] }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["filled", "outlined"] },
+    { "name": "Gap to icon", "size": "iconGap", "from": "input.content.right", "to": "button.left", "side": "top", "zone": true, "variants": ["filled", "outlined"] },
+    { "name": "Right padding", "size": "padding", "from": "button.right", "to": "field.right", "side": "top", "zone": true, "variants": ["filled", "outlined"] },
+    { "name": "Icon", "size": "icon", "from": "button.left", "to": "button.right", "side": "top", "variants": ["filled", "outlined"] },
+    { "name": "Top padding", "size": "paddingBlock", "from": "field.top", "to": "label.top", "side": "left", "zone": true, "variants": ["filled", "outlined"] },
+    { "name": "Bottom padding", "size": "paddingBlock", "from": "input.content.bottom", "to": "field.bottom", "side": "left", "zone": true, "variants": ["filled", "outlined"] },
+    { "name": "Height", "size": "height", "from": "field.top", "to": "field.bottom", "side": "left", "variants": ["filled", "outlined"] },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right", "variants": ["filled", "outlined"] },
+    { "name": "Input line height", "size": "lineHeight", "from": "input.content.top", "to": "input.content.bottom", "side": "right", "variants": ["filled", "outlined"] },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right", "variants": ["filled", "outlined"] },
+    { "name": "Gap to supporting text", "size": "supportGap", "from": "field.bottom", "to": "support.content.top", "side": "right", "zone": true, "across": "support", "variants": ["filled", "outlined"] },
+    { "name": "Supporting text, left padding", "size": "padding", "from": "support.left", "to": "support.content.left", "side": "bottom", "zone": true, "across": "support", "variants": ["filled", "outlined"] },
+    { "name": "Supporting text, right padding", "size": "padding", "from": "support.content.right", "to": "support.right", "side": "bottom", "zone": true, "across": "support", "variants": ["filled", "outlined"] },
+    { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["filled", "outlined"] },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["filled", "outlined"] },
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["filled", "outlined"] },
+    { "name": "Menu, top padding", "size": "menuPadding", "from": "menu.top", "to": "option.top", "side": "left", "zone": true, "across": "menu", "variants": ["menu"] },
+    { "name": "Menu item height", "size": "itemHeight", "from": "option.top", "to": "option.bottom", "side": "left", "variants": ["menu"] },
+    { "name": "Menu item, left padding", "size": "itemPadding", "from": "option.left", "to": "option.content.left", "side": "bottom", "zone": true, "across": "menu", "variants": ["menu"] },
+    { "name": "Menu item, right padding", "size": "itemPadding", "from": "option.content.right", "to": "option.right", "side": "bottom", "zone": true, "across": "menu", "variants": ["menu"] },
+    { "name": "Menu item font size", "size": "itemFontSize", "part": "option", "style": "font-size", "variants": ["menu"] }
+  ],
+  "states": {
+    "enabled": "Default appearance. Without a value, the label takes the place of the input text",
+    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color",
+    "focused": "Label moves up, label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color",
+    "error": "Label, icon, outline and message in the error color",
+    "disabled": "The whole component at 38 % opacity"
+  }
+}

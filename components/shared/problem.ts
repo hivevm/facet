@@ -9,7 +9,14 @@ export type Problem =
   | { code: 'format' }
   /** limit: the earliest or latest allowed value, written for the reader. */
   | { code: 'before'; limit: string }
-  | { code: 'after'; limit: string };
+  | { code: 'after'; limit: string }
+  /** The text is none of the options, and the field takes options only. */
+  | { code: 'notInList' }
+  /** limit: the smallest or largest allowed number, written for the reader. */
+  | { code: 'tooSmall'; limit: string }
+  | { code: 'tooLarge'; limit: string }
+  /** The number is not a multiple of the step, counted from the minimum. step: written for the reader. */
+  | { code: 'step'; step: string };
 
 /** The own error of the application, if it set one. */
 export const custom = (message: string): Problem | null => (message ? { code: 'custom', message } : null);

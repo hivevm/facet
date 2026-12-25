@@ -144,11 +144,11 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 .canvas { position: relative; flex: 1; display: flex; justify-content: center; align-items: center; min-height: 200px; padding: 72px 0;
   border-radius: var(--box-radius); background: var(--pane); border: 1px solid var(--line); }
 .canvas > :not(svg) { zoom: var(--zoom); }
-.canvas > :is(h5-text-field, h5-text-area, h5-select, h5-color-field, h5-date-field, h5-time-field) { width: 210px; }
-.canvas > h5-select.open { width: 200px; }
+.canvas > :is(h5-text-field, h5-text-area, h5-select, h5-combobox, h5-number-field, h5-color-field, h5-date-field, h5-time-field) { width: 210px; }
+.canvas > :is(h5-select, h5-combobox).open { width: 200px; }
 [data-design="material"] .canvas > h5-color-field.open { width: 280px; }
 [data-design="compact"] .canvas > h5-color-field.open { width: 220px; }
-.canvas > h5-select.open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
+.canvas > :is(h5-select, h5-combobox).open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
 .canvas > :is(h5-date-field, h5-time-field).open { width: auto; }
 .canvas > :is(h5-date-field, h5-time-field).open::part(panel), .canvas > h5-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
 .canvas > h5-time-field.open::part(menu) { min-width: 160px; }

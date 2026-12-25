@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[]", "value": "string[]", "required": "boolean", "disabled": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
+  "actions": { "toggle": "check or uncheck an option (click, Space)", "commit": "leave the group", "reset": "reset to the initial value (options with the attribute selected)" },
+  "reactions": { "input": "on every toggle", "change": "on every toggle, after input", "submit": "Enter submits the form" },
+  "keyboard": { "Tab": "next checkbox, skips disabled ones", "Space": "check or uncheck the focused checkbox", "Enter": "submit" },
+  "rules": ["Every checked option is an entry of its own in the form, under the name of the group", "The value lists the checked options in their order. Values without an option stay, but do not count as checked", "<option selected> is the initial value, unless the application sets one", "With required, at least one option has to be checked. The error is shown only after the first toggle or after leaving the group", "An own error (property error) is shown immediately, takes precedence and makes the group invalid until it is cleared", "A disabled group does not react"]
+}

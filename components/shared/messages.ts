@@ -11,6 +11,10 @@ export interface Messages {
   format: (example: string) => string;
   before: (limit: string) => string;
   after: (limit: string) => string;
+  notInList: string;
+  tooSmall: (limit: string) => string;
+  tooLarge: (limit: string) => string;
+  step: (step: string) => string;
   /** Placeholders of day, month and year in the format of a date field. The order and separators come from the locale. */
   dateFields: DateFields;
 
@@ -61,6 +65,10 @@ export const en: Messages = {
   format: (example) => `Format: ${example}`,
   before: (limit) => `Not before ${limit}`,
   after: (limit) => `Not after ${limit}`,
+  notInList: 'Choose one of the options',
+  tooSmall: (limit) => `At least ${limit}`,
+  tooLarge: (limit) => `At most ${limit}`,
+  step: (step) => `In steps of ${step}`,
   dateFields: { day: 'DD', month: 'MM', year: 'YYYY' },
 
   clear: 'Clear',
@@ -137,5 +145,9 @@ export function describe(problem: Problem | null, messages: Messages, example = 
     case 'format': return messages.format(example);
     case 'before': return messages.before(problem.limit);
     case 'after': return messages.after(problem.limit);
+    case 'notInList': return messages.notInList;
+    case 'tooSmall': return messages.tooSmall(problem.limit);
+    case 'tooLarge': return messages.tooLarge(problem.limit);
+    case 'step': return messages.step(problem.step);
   }
 }

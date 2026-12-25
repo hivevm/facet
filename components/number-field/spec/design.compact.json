@@ -1,0 +1,33 @@
+{
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4 } },
+  "variants": {
+    "outlined": { "container": "surface", "outline": "outline-strong" }
+  },
+  "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error" },
+  "anatomy": [
+    { "name": "Container", "part": "field", "side": "left", "ring": true },
+    { "name": "Label text", "part": "label", "side": "top" },
+    { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
+    { "name": "Supporting text", "part": "support", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true },
+    { "name": "Height", "size": "height", "from": "field.top", "to": "field.bottom", "side": "left" },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "left" },
+    { "name": "Gap to label", "size": "labelGap", "from": "label.bottom", "to": "field.top", "side": "right", "zone": true },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "left" },
+    { "name": "Gap to supporting text", "size": "supportGap", "from": "field.bottom", "to": "support.content.top", "side": "right", "zone": true, "across": "support" },
+    { "name": "Corner radius", "size": "radius", "part": "field", "style": "border-top-left-radius" },
+    { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size" },
+    { "name": "Input line height", "size": "lineHeight", "part": "input", "style": "line-height" },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size" },
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. The label always stands above the field. Digits have the same width",
+    "hovered": "Stronger outline",
+    "focused": "Outline of 2 px in accent",
+    "error": "Outline and message in the error color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}
