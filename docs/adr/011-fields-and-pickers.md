@@ -1,5 +1,5 @@
 # ADR 011: Fields and pickers
-Status: draft (2026-12-26)
+Status: accepted (2026-12-26)
 
 Text field, text area, number field, date field, date range field, time field, color field, combobox, select and file field are all the same thing:
 an input for one or more values, often with a picker that opens beside it. Their looks are shared already (`shared/<design>/field.ts`,
@@ -104,16 +104,19 @@ a calendar for example, and every field that needs it uses the same one.
 - **Comes from:** `shared/list.ts`, the menus of select and combobox (`shared/<design>/menu.ts`).
 - **Used by:** combobox, select, and later other fields with suggestions.
 
-## To decide
-Today the fields differ in these points. With one base they behave alike, so each needs a decision:
-1. **Text that is not a value.** Number, date and time empty `value`, color keeps the last valid color. Proposal: empty, as the others.
-2. **Reset of the form.** Number, date, time and color return to the attribute `value`. Text field and text area return to empty
-   (`TextBehavior.initial` is never set), a native `<input>` returns to its attribute. Proposal: the attribute, for all.
-3. **Required.** Text checks `value.trim()`, the others `value`. Color has no `required`, because it always had a value. With point 1 it can be
-   empty. Proposal: `required` for all, checked on the trimmed text.
-4. **Completing.** Number, date and time write the text anew in the format of the locale, color normalizes the hex value, text keeps the text.
-   With types this is `format(parse(text))` for all, and text stays as it is.
-5. **Color field** is a `ControlElement` with its own label, supporting text and error, and becomes a `FieldElement`.
+## Decided
+Today the fields differ in these points. With one base they behave alike (decided 2026-12-26):
+1. **Text that is not a value empties the value, in every field.** Number, date and time do so already. Color kept the last valid color:
+   the form could send a color that the field did not show. Now `value` is empty and the field shows the error of the format.
+2. **A reset of the form returns to the attribute `value`, in every field**, as a native `<input>` does. Number, date, time and color do so already.
+   Text field and text area returned to empty, because `TextBehavior.initial` was never set: a fault, which this fixes.
+3. **Every field has `required`**, and text of spaces only counts as empty. Number, date and time already checked the trimmed text,
+   text the trimmed value, so this only adds `required` to the color field.
+4. **Completing writes the text anew, as the type writes it**: `format(parse(text))`. For number, date and time in the format of the locale,
+   for color the hex value in small letters, for text nothing: a text field keeps spaces at the start and the end, as a native `<input>`.
+   Whether they count is up to the application.
+5. **The color field is a field like the others**, a `FieldElement` with `label`, `supporting`, `error` and `required`, and it may be empty:
+   no color. Without the attribute `value` it is empty, not `#000000`. Its picker opens at black while there is no color.
 
 ## Steps
 Each step on its own, checked by the tests of the behaviors and by comparing the elements before and after (as for ADR 010):
@@ -124,7 +127,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
 5. The category `pickers` with `PickerElement`, then one picker after the other, each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
-7. The points under "To decide", as decided. Only this step changes behavior, and the README describes it.
+7. The points under "Decided". Only this step changes behavior, and the README describes it.
 
 ## Open
 - Whether projects can add their own types (amount, IBAN, duration), and whether the types become entry points of the package.
