@@ -1,14 +1,14 @@
 /** Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
 import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { DateRangeFieldBehavior, type DateRangeFieldConfig, type Reaction } from './behavior';
-import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar-view';
+import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
 import { FieldElement } from '../../shared/control-element';
 import { holds } from '../../shared/field-element';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
 export interface DateRangeFieldIcons { open: SVGTemplateResult }
 
-/** Two dates, typed or chosen in one calendar with range (shared/pickers/calendar-view.ts): first the start, then the end. */
+/** Two dates, typed or chosen in one calendar with range (shared/pickers/calendar/view.ts): first the start, then the end. */
 export abstract class DateRangeFieldElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },

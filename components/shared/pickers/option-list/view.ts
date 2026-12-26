@@ -4,7 +4,7 @@
  * The field moves the active option and chooses on a press; the look comes from the menu styles of its design.
  */
 import { html, type TemplateResult } from 'lit';
-import type { Option } from '../option';
+import type { Option } from '../../option';
 
 export interface OptionListConfig {
   options: readonly Option[];

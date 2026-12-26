@@ -1,12 +1,12 @@
 /**
  * State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. The days to choose from:
- * shared/pickers/calendar.ts. Dates are calculated in UTC, so that no time zone shifts them.
+ * shared/pickers/calendar/behavior.ts. Dates are calculated in UTC, so that no time zone shifts them.
  */
 import { EMPTY, PickerBehavior, dateFormat, type DateFields, type PickerState, type Reaction } from '../../shared/picker';
-import { isDate, today } from '../../shared/pickers/calendar';
+import { isDate, today } from '../../shared/pickers/calendar/behavior';
 
 export type { Reaction };
-export { addDays, addMonths, isDate } from '../../shared/pickers/calendar';
+export { addDays, addMonths, isDate } from '../../shared/pickers/calendar/behavior';
 export type DateFieldState = PickerState;
 
 const time = (date: string) => Date.parse(`${date}T00:00Z`);
@@ -53,6 +53,6 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
     return isDate(date) ? date : undefined;
   }
 
-  /** The calendar opens at the value, see shared/pickers/calendar.ts. */
+  /** The calendar opens at the value, see shared/pickers/calendar/behavior.ts. */
   protected opening() { return {}; }
 }

@@ -1,13 +1,14 @@
 import { css } from 'lit';
 import { px } from '../css';
 import { color } from './css';
+import design from '../pickers/color-picker/spec/design.json';
 
-interface ColorPickerSize { panelPadding: number; labelSize: number; track: number; handle: number; handleWidth: number; handleGap: number }
-interface ColorPickerColors { container: string; label: string; handle: string }
+const d = design.sizes.default;
+const c = design.variants.picker;
 
-/** Material look of the color picker (shared/pickers/color-picker-view.ts) in the panel of the color field. The panel draws the container. */
-export const colorPickerStyles = (d: ColorPickerSize, c: ColorPickerColors) => css`
-  [part="picker"] { box-sizing: border-box; padding: ${px(d.panelPadding)}; color: ${color(c.label)}; font-size: ${px(d.labelSize)}; }
+/** Material look of the color picker (shared/pickers/color-picker/view.ts) in the panel of the color field, which draws the container. Sizes and colors: its specification. */
+export const colorPickerStyles = css`
+  [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; color: ${color(c.label)}; font-size: ${px(d.labelSize)}; }
   [part="picker"].disabled { opacity: .38; }
   .slider { display: flex; flex-wrap: wrap; justify-content: space-between; }
   [part="slider"] {

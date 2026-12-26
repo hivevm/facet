@@ -8,7 +8,7 @@ A combobox is an input with a list of options. Typing filters the list, so peopl
 - Use it for long lists, for example countries or products. For a short list that people should read in full, use a select.
 - Without `free`, only an option can be the value. A text that is none of them is an error.
 - With `free`, a text of its own is the value, for example a new tag. The options are suggestions.
-- Material 3 has no combobox. Field and menu follow the select, so both look alike in a form.
+- Material 3 has no combobox. Field and menu follow the select, so both look alike in a form. The menu is the option list, see [Option list](option-list.html).
 
 ## Options
 Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They can be changed at any time, for example with the results of a search on the server while typing.

@@ -24,6 +24,17 @@ import segmentedBehavior from '../components/controls/segmented-button/spec/beha
 import colorDesign from '../components/controls/color-field/spec/design.json';
 import colorCompact from '../components/controls/color-field/spec/design.compact.json';
 import colorBehavior from '../components/controls/color-field/spec/behavior.json';
+import calendarDesign from '../components/shared/pickers/calendar/spec/design.json';
+import calendarCompact from '../components/shared/pickers/calendar/spec/design.compact.json';
+import calendarBehavior from '../components/shared/pickers/calendar/spec/behavior.json';
+import timePickerDesign from '../components/shared/pickers/time-picker/spec/design.json';
+import timePickerBehavior from '../components/shared/pickers/time-picker/spec/behavior.json';
+import colorPickerDesign from '../components/shared/pickers/color-picker/spec/design.json';
+import colorPickerCompact from '../components/shared/pickers/color-picker/spec/design.compact.json';
+import colorPickerBehavior from '../components/shared/pickers/color-picker/spec/behavior.json';
+import optionListDesign from '../components/shared/pickers/option-list/spec/design.json';
+import optionListCompact from '../components/shared/pickers/option-list/spec/design.compact.json';
+import optionListBehavior from '../components/shared/pickers/option-list/spec/behavior.json';
 import snackbarDesign from '../components/others/snackbar/spec/design.json';
 import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
@@ -109,6 +120,8 @@ interface Design {
   colors?: Record<string, string>;
   anatomy: { name: string }[];
   states: Record<string, string>;
+  /** The picker of a field, see ADR 012. */
+  picker?: string;
 }
 type Look = 'material' | 'compact';
 /** The categories of components/<category>/<name>, in the order of the navigation. */
@@ -607,6 +620,53 @@ const compacts: Page[] = [
   compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
 const pages: Record<Look, Page[]> = { material, compact: compacts };
+
+/** A picker is a part of the fields, not a component (ADR 012). Its page has no demo and no types: it is drawn in the fields that open it. */
+interface PickerPage {
+  file: string; picker: string; title: string; look: Look;
+  design: Design; behavior: Behavior;
+  /** Open fields with the picker. */
+  anatomy: Drawing[];
+  accessibility: string;
+}
+const pickersFile = (look: Look) => (look === 'material' ? 'pickers.html' : 'compact-pickers.html');
+const pickerFolder = (picker: string) => `components/shared/pickers/${picker}`;
+const OPTIONS = '<optgroup label="Group"><option value="1">Option</option><option value="2">Chosen option with a long text</option></optgroup><option value="3">Option</option>';
+const pickerPages: Record<Look, PickerPage[]> = {
+  material: [
+    {
+      file: 'calendar.html', picker: 'calendar', title: 'Calendar', look: 'material', design: calendarDesign, behavior: calendarBehavior,
+      anatomy: [{ variant: 'confirm', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' },
+        { variant: 'range', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
+      accessibility: '<p>A grid of days. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on. With range, it announces whether the start or the end is chosen next.</p>',
+    },
+    {
+      file: 'time-picker.html', picker: 'time-picker', title: 'Time picker', look: 'material', design: timePickerDesign, behavior: timePickerBehavior,
+      anatomy: [{ variant: 'dial', html: '<h5-time-field class="open" label="Label" value="14:30" locale="en-US"></h5-time-field>' },
+        { variant: 'input', html: '<h5-time-field class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-time-field>' }],
+      accessibility: '<p>The dial is a slider for hours, then minutes: the arrow keys move it by one, Page Up and Page Down by three hours or five minutes. The inputs have their names below them. The focus goes to the dial, or to the hour. The time is a draft until OK.</p>',
+    },
+    {
+      file: 'color-picker.html', picker: 'color-picker', title: 'Color picker', look: 'material', design: colorPickerDesign, behavior: colorPickerBehavior,
+      anatomy: [{ variant: 'picker', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
+      accessibility: '<p>Three native sliders. Each one announces its name and its value with the unit, and is moved with the arrow keys. The focus goes to the first one.</p>',
+    },
+    {
+      file: 'option-list.html', picker: 'option-list', title: 'Option list', look: 'material', design: optionListDesign, behavior: optionListBehavior,
+      anatomy: [{ variant: 'list', html: `<h5-select class="open" label="Label" value="2">${OPTIONS}</h5-select>` }],
+      accessibility: '<p>A listbox. The focus stays in the input of the field, which names the active option with <code>aria-activedescendant</code>; the screen reader announces it. Groups are named groups of options.</p>',
+    },
+  ],
+  compact: [],
+};
+pickerPages.compact = [
+  { ...pickerPages.material[0]!, file: 'compact-calendar.html', look: 'compact', design: calendarCompact,
+    anatomy: [{ variant: 'single', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }, pickerPages.material[0]!.anatomy[1]!] },
+  { ...pickerPages.material[2]!, file: 'compact-color-picker.html', look: 'compact', design: colorPickerCompact },
+  { ...pickerPages.material[3]!, file: 'compact-option-list.html', look: 'compact', design: optionListCompact },
+];
+/** The fields that open a picker, from their design. */
+const usedBy = (look: Look, picker: string) => pages[look].filter((p) => p.design.picker === picker);
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
@@ -619,11 +679,13 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
   const file = (name: string) => Bun.file(new URL(`../${folder(component)}/${name}.md`, import.meta.url));
   const own = file(`${component}.${look}`);
   // A design has its own description only where the usage differs.
-  return split(await own.exists() ? await own.text() : translate(await file(component).text()));
+  return split(await own.exists() ? await own.text() : translate(await file(component).text()), look);
 }
 
 /** A description in Markdown: the first section becomes the introduction, the others remain sections. */
-function split(text: string): { intro: string; sections: Section[] } {
+function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
+  // A link to another page goes to that page in the same design.
+  if (look === 'compact') text = text.replace(/\]\(([a-z-]+)\.html\)/g, '](compact-$1.html)');
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -703,6 +765,10 @@ async function component(page: Page): Promise<string> {
     },
     ...usage,
     ...(page.extra ?? []),
+    ...(design.picker ? [{
+      id: 'picker', title: 'Picker',
+      html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its behavior, keyboard, anatomy, colors and measurements are described there.</p>`,
+    }] : []),
     {
       id: 'anatomy', title: 'Anatomy',
       html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
@@ -748,6 +814,77 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
+  });
+}
+
+/** Link to the page of a picker. */
+function pickerLink(look: Look, picker: string): string {
+  const page = pickerPages[look].find((p) => p.picker === picker)!;
+  return `<a href="${page.file}">${esc(page.title.toLowerCase())}</a>`;
+}
+
+/** Page of a picker: what a component page has, without demo and types, and the fields that open it. */
+async function pickerPage(page: PickerPage): Promise<string> {
+  const { behavior, design, look, picker } = page;
+  const file = (name: string) => Bun.file(`${ROOT}${pickerFolder(picker)}/${name}.md`);
+  const own = file(`${picker}.${look}`);
+  const { intro, sections: usage } = split(await (await own.exists() ? own : file(picker)).text(), look);
+  const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
+  const sections: Section[] = [
+    ...usage,
+    { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
+    {
+      id: 'anatomy', title: 'Anatomy',
+      html: `<p>Drawn in the fields that open it.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+    },
+    {
+      id: 'color', title: 'Color',
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}. The panel or dialog around it belongs to the field.</p>` +
+        table(['Variant', 'Element', 'Color role'], [
+          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+          ...colorRows(look, 'All variants', design.colors ?? {}),
+        ]),
+    },
+    { id: 'states', title: 'States', html: entries(['State', 'Appearance'], design.states) },
+    {
+      id: 'measurements', title: 'Measurements',
+      html: drawings(page.anatomy) + `<p id="result"></p>
+<div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
+        page.anatomy.map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
+    },
+    {
+      id: 'accessibility', title: 'Accessibility',
+      html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+    },
+    {
+      id: 'api', title: 'Behavior',
+      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
+<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
+<h3>Reactions to the field</h3>${entries(['Name', 'Description'], behavior.reactions)}
+<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
+    },
+  ];
+  const other = pickerPages[look === 'material' ? 'compact' : 'material'].find((p) => p.picker === picker)?.file ?? pickersFile(look === 'material' ? 'compact' : 'material');
+  return frame({
+    look, file: page.file, other, title: page.title, sections,
+    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
+    data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
+    scripts: [`../${look}.ts`, '../shell.ts', '../spec.ts'],
+  });
+}
+
+/** Overview of the pickers of a design. */
+async function pickerOverview(look: Look): Promise<string> {
+  const { intro, sections } = split(await Bun.file(`${ROOT}components/shared/pickers/pickers.md`).text(), look);
+  const rows = await Promise.all(pickerPages[look].map(async (p) => {
+    const text = await Bun.file(`${ROOT}${pickerFolder(p.picker)}/${p.picker}.md`).text();
+    const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
+    return [`<a href="${p.file}">${esc(p.title)}</a>`, Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
+  }));
+  return frame({
+    look, file: pickersFile(look), other: pickersFile(look === 'material' ? 'compact' : 'material'), title: 'Pickers',
+    intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
+    scripts: [`../${look}.ts`, '../shell.ts'],
   });
 }
 
@@ -933,6 +1070,11 @@ ${EARLY}
       <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
       <ul id="nav-${category}">${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul></div>`).join('\n    ')}
+
+    <div class="category" data-category="pickers">
+      <div class="category-head"><h2>${anchor({ file: pickersFile(look), title: 'Pickers' })}</h2>
+        <button type="button" class="expand" aria-expanded="true" aria-controls="nav-pickers" aria-label="Pages in Pickers"></button></div>
+      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>
     ${COLLAPSED}
     <h2>Theming</h2>
     <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
@@ -961,6 +1103,8 @@ const files: Record<string, string> = {
   [THEME_FILES.compact]: await theme('compact', compactTheme()),
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
+for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
+for (const look of ['material', 'compact'] as const) files[pickersFile(look)] = await pickerOverview(look);
 for (const look of ['material', 'compact'] as const) for (const category of Object.keys(CATEGORIES) as Category[]) files[categoryFile(look, category)] = await overview(look, category);
 // Pages of earlier versions would end up in the demo build.
 await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });

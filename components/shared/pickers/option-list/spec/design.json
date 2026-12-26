@@ -1,0 +1,25 @@
+{
+  "sizes": { "default": { "radius": 12, "padding": 8, "maxHeight": 320, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14, "groupSize": 12 } },
+  "variants": {
+    "list": { "container": "surface-container", "text": "on-surface", "group": "on-surface-variant", "selected": "secondary-container", "selectedText": "on-secondary-container" }
+  },
+  "anatomy": [
+    { "name": "List", "part": "menu", "side": "left", "ring": true, "at": 0.75 },
+    { "name": "Option", "part": "option", "side": "right" },
+    { "name": "Text of the option", "part": "text", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Padding, top", "size": "padding", "from": "menu.top", "to": "group|option.top", "side": "left", "zone": true, "across": "menu" },
+    { "name": "Option height", "size": "itemHeight", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Option, left padding", "size": "itemPadding", "from": "option.left", "to": "text.left", "side": "bottom", "zone": true, "across": "menu" },
+    { "name": "Option, right padding", "size": "itemPadding", "from": "text.right", "to": "option.right", "side": "bottom", "zone": true, "across": "menu" },
+    { "name": "Option font size", "size": "itemFontSize", "part": "option", "style": "font-size" },
+    { "name": "Corner radius", "size": "radius", "part": "menu", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Chosen options in secondary container",
+    "hovered": "State layer at 8 % on an option",
+    "focused": "The focus stays in the field. The active option: state layer at 10 %",
+    "disabled": "Options that cannot be chosen at 38 % opacity"
+  }
+}

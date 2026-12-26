@@ -14,8 +14,6 @@ export const menuStyles = (d: MenuSize, c: MenuColors) => css`
     font-size: ${px(d.itemFontSize)}; font-weight: 500; text-align: left;
   }
   [part="option"], [part="group"] { display: flex; align-items: center; padding: 0 ${px(d.itemPadding)}; white-space: nowrap; }
-  /* The label takes the free room and is shortened, so that nothing after it is covered. */
-  [part="text"] { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   [part="option"] { position: relative; height: ${px(d.itemHeight)}; cursor: pointer; }
   [part="group"] { height: 32px; font-size: ${px(d.labelSize)}; color: var(--md-sys-color-on-surface-variant); }
   [part="option"][aria-disabled="true"] { cursor: default; opacity: .38; }

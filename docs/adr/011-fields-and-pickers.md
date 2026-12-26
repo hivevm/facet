@@ -146,7 +146,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
 5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar, time picker, option list), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
-   Taken back by ADR 012: the pickers are parts of the fields, without tags, category and catalog pages.
+   Taken back by ADR 012: the pickers are parts of the fields, without tags and category, but documented as before, each on its own page.
 6. File field on the base (done): `CheckedBehavior` in `shared/field.ts` holds the checks of every field and when a problem is shown;
    `FieldBehavior` and the file field build on it. The file field keeps its files and its ARIA. `FieldElement` gives every field its supporting
    text (`supportText`). Select, combobox, date range field and checkbox group can follow on `CheckedBehavior`; they have their own values.

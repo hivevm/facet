@@ -34,7 +34,7 @@ export class H5DateRangeField extends DateRangeFieldElement {
     }
     @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
     @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `, compactCalendarStyles(d, calendar)];
+  `, compactCalendarStyles];
 }
 
 customElements.define('h5-date-range-field', H5DateRangeField);

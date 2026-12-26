@@ -2,8 +2,8 @@
  * State, actions and reactions of the time picker: a time that is set on a dial or typed, and only a draft until it is confirmed.
  * Without Lit, without DOM.
  */
-import { dateFormat } from '../picker';
-import type { Problem } from '../problem';
+import { dateFormat } from '../../picker';
+import type { Problem } from '../../problem';
 
 export type Unit = 'hour' | 'minute';
 export type Mode = 'dial' | 'input';

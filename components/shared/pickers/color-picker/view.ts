@@ -3,8 +3,8 @@
  * Three sliders: hue, saturation and brightness. The look comes from the field's design.
  */
 import { html, type ReactiveControllerHost, type TemplateResult } from 'lit';
-import { ColorPickerBehavior, toHex, type ColorPickerConfig, type Hsv } from './color-picker';
-import type { Texts } from '../texts';
+import { ColorPickerBehavior, toHex, type ColorPickerConfig, type Hsv } from './behavior';
+import type { Texts } from '../../texts';
 
 /** What the field gets: the color while a slider moves, and the end of the move. */
 export interface ColorPickerCallbacks {

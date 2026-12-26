@@ -1,7 +1,7 @@
 /** Binding of the color field: adds the swatch and the color picker to the common part of the fields. A renderer adds the look. */
 import { html, nothing } from 'lit';
 import { ColorFieldBehavior, type ColorFieldState } from './behavior';
-import { ColorPickerView } from '../../shared/pickers/color-picker-view';
+import { ColorPickerView } from '../../shared/pickers/color-picker/view';
 import { PickerFieldElement } from '../../shared/field-element';
 
 export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldState> {

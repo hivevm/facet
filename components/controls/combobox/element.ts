@@ -3,7 +3,7 @@ import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from
 import { ComboboxBehavior, type ComboboxConfig } from './behavior';
 import { reveal } from '../../shared/reveal';
 import { observeOptions, readOptions } from '../../shared/options';
-import { optionList } from '../../shared/pickers/option-list';
+import { optionList } from '../../shared/pickers/option-list/view';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 

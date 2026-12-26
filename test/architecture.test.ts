@@ -32,9 +32,10 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
-  // components/shared/<file> or components/<category>/<component>/<file>
+  // components/shared/<file>, components/shared/pickers/<picker>/<file> (ADR 012) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
-  const [component, ...rest] = parts[0] === 'shared' ? parts : parts.slice(1);
+  const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
+  const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
   const name = rest.join('/');
   if (top !== 'components' || name === 'demo.ts') return 'catalog';
   if (name === 'spec/design.json') return 'spec:material';

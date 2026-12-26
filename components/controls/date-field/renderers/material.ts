@@ -24,7 +24,7 @@ export class H5DateField extends DateFieldElement {
       position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --middle;
     }
     @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
-  `, calendarStyles(d, calendar), confirmCalendarStyles(d, calendar)];
+  `, calendarStyles, confirmCalendarStyles];
 }
 
 customElements.define('h5-date-field', H5DateField);

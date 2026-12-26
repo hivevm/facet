@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TimePickerBehavior } from '../components/shared/pickers/time-picker';
+import { TimePickerBehavior } from '../components/shared/pickers/time-picker/behavior';
 
 const now = () => new Date(2025, 4, 14, 9, 40);
 function create(value = '14:30', locale = 'en-US', min = '', max = '') {

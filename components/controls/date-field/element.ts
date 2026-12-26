@@ -1,10 +1,10 @@
 /**
- * Binding of the date field: adds the calendar (shared/pickers/calendar-view.ts) to the common part with the time field. In a design that confirms,
+ * Binding of the date field: adds the calendar (shared/pickers/calendar/view.ts) to the common part with the time field. In a design that confirms,
  * the calendar opens in a frame that is beside the field or, in narrow windows, a modal dialog. A renderer adds the look.
  */
 import { html } from 'lit';
 import { DateFieldBehavior, type DateFieldState } from './behavior';
-import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar-view';
+import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
 import { DateTimeElement, type PickerIcons } from '../../shared/date-time-element';
 
 export abstract class DateFieldElement extends DateTimeElement<DateFieldState> {

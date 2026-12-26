@@ -1,0 +1,22 @@
+{
+  "sizes": { "default": { "padding": 12, "labelSize": 12, "labelLineHeight": 16, "sliderHeight": 24, "sliderGap": 4, "track": 8, "handle": 16 } },
+  "variants": {
+    "picker": { "container": "surface", "outline": "outline", "label": "on-surface", "handle": "surface", "handleOutline": "on-surface" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "picker", "side": "left", "ring": true },
+    { "name": "Slider", "part": "slider", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "slider.left", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Padding, right", "size": "padding", "from": "slider.right", "to": "picker.right", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Slider height", "size": "sliderHeight", "from": "slider.top", "to": "slider.bottom", "side": "left" },
+    { "name": "Label font size", "size": "labelSize", "part": "picker", "style": "font-size" },
+    { "name": "Label line height", "size": "labelLineHeight", "part": "picker", "style": "line-height" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "focused": "Focus ring of 2 px on the handle of the slider that has the keyboard focus, for keyboard focus only",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

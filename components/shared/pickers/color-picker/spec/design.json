@@ -1,0 +1,21 @@
+{
+  "sizes": { "default": { "padding": 16, "labelSize": 12, "track": 16, "handle": 44, "handleWidth": 4, "handleGap": 6 } },
+  "variants": {
+    "picker": { "container": "surface-container-high", "label": "on-surface-variant", "handle": "primary" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "picker", "side": "left", "ring": true },
+    { "name": "Slider", "part": "slider", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "slider.left", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Padding, right", "size": "padding", "from": "slider.right", "to": "picker.right", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Slider height", "size": "handle", "from": "slider.top", "to": "slider.bottom", "side": "left" },
+    { "name": "Label font size", "size": "labelSize", "part": "picker", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "focused": "Focus ring of 3 px in secondary around the slider that has the keyboard focus",
+    "disabled": "The whole component at 38 % opacity"
+  }
+}

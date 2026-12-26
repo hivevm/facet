@@ -9,15 +9,14 @@ import { pickerDialogStyles } from '../../../shared/material/picker-dialog';
 import { timePicker, timePickerStyles } from '../../../shared/material/time-picker';
 
 const d = design.sizes.default;
-const { dial, input } = design.variants;
+const { dial } = design.variants;
 
 export class H5TimeField extends TimeFieldElement {
   protected readonly icons = { open: icons.clock };
   protected readonly timePicker = timePicker;
   constructor() { super('filled'); }
 
-  static styles = [fieldStyles(d, design.variants, design.colors), pickerFieldStyles(d, design.colors), pickerDialogStyles(d, dial),
-    timePickerStyles(d, { dial, input, error: design.colors.error }), css`
+  static styles = [fieldStyles(d, design.variants, design.colors), pickerFieldStyles(d, design.colors), pickerDialogStyles(d, dial), timePickerStyles, css`
     [part="panel"] { width: max-content; border-radius: ${px(d.dialogRadius)}; }
   `];
 }

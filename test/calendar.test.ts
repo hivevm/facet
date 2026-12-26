@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { CalendarBehavior } from '../components/shared/pickers/calendar';
+import { CalendarBehavior } from '../components/shared/pickers/calendar/behavior';
 
 const now = () => new Date(2025, 4, 14, 12);
 function create(locale = 'en-US') {

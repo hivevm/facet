@@ -204,7 +204,7 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below.
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below. The pickers that fields open (calendar, time picker, color picker, option list) have their own pages under "Pickers".
 
 ### Extend a component
 For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:

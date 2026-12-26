@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ColorPickerBehavior } from '../components/shared/pickers/color-picker';
+import { ColorPickerBehavior } from '../components/shared/pickers/color-picker/behavior';
 
 const events = (react: ReturnType<typeof mock>) => react.mock.calls.flat().filter(Boolean);
 

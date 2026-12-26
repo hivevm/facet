@@ -2,7 +2,7 @@
  * State, actions and reactions. Without Lit, without DOM. The days of a month to choose one, or with range a start and an end,
  * and months and years to jump. Dates are calculated in UTC, so that no time zone shifts them.
  */
-import { dateFormat } from '../picker';
+import { dateFormat } from '../../picker';
 
 export type Reaction = 'input' | 'change' | 'cancel';
 /** What the calendar shows: the days of a month, or a choice of months or years. */

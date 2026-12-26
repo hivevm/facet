@@ -5,10 +5,9 @@ import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
 import { fieldStyles } from '../../../shared/material/field';
-import { menuStyles } from '../../../shared/material/menu';
+import { optionListStyles } from '../../../shared/material/option-list';
 
 const d = design.sizes.default;
-const { menu } = design.variants;
 
 export class H5Combobox extends ComboboxElement {
   protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
@@ -42,13 +41,7 @@ export class H5Combobox extends ComboboxElement {
     [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="remove"] { flex: none; width: ${px(d.chipIcon)}; height: ${px(d.chipIcon)}; fill: currentColor; }
     @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
-  `, menuStyles(d, menu), css`
-    /* The height limit leaves enough room either below or above the field. */
-    [part="menu"] { min-width: anchor-size(width); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2 + 4)}); }
-    [part="option"][aria-selected="true"] { background: ${color(menu.selected)}; color: ${color(menu.selectedText)}; }
-    [part="option"].active::after { opacity: .1; }
-    @media (forced-colors: active) { [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; } }
-  `];
+  `, optionListStyles(d.height)];
 }
 
 customElements.define('h5-combobox', H5Combobox);

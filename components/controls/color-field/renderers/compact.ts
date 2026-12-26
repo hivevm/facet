@@ -39,7 +39,7 @@ export class H5ColorField extends ColorFieldElement {
       font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
     }
     @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `, compactColorPickerStyles(d, panel)];
+  `, compactColorPickerStyles];
 }
 
 customElements.define('h5-color-field', H5ColorField);

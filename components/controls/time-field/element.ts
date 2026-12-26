@@ -1,11 +1,11 @@
 /**
- * Binding of the time field: adds to the common part with the date field either the time picker (shared/pickers/time-picker-view.ts) in a modal dialog,
+ * Binding of the time field: adds to the common part with the date field either the time picker (shared/pickers/time-picker/view.ts) in a modal dialog,
  * or a list of suggestions in which the focus stays in the input. Which one: from the design. A renderer adds the look.
  */
 import { html, type PropertyDeclarations } from 'lit';
 import { TimeFieldBehavior, type TimeFieldState } from './behavior';
-import { TimePickerView, type TimePickerLook } from '../../shared/pickers/time-picker-view';
-import { optionList } from '../../shared/pickers/option-list';
+import { TimePickerView, type TimePickerLook } from '../../shared/pickers/time-picker/view';
+import { optionList } from '../../shared/pickers/option-list/view';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { reveal } from '../../shared/reveal';
 

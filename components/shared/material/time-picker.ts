@@ -3,25 +3,16 @@ import { px } from '../css';
 import { color } from './css';
 import { icons } from './icons';
 import { pickerActions } from './picker-dialog';
-import type { TimePickerLook } from '../pickers/time-picker-view';
+import type { TimePickerLook } from '../pickers/time-picker/view';
 import '../../controls/icon-button/renderers/material';
+import design from '../pickers/time-picker/spec/design.json';
 
-interface TimePickerSize {
-  dialogPadding: number; headlineSize: number; headlineLineHeight: number; headlineGap: number; unitWidth: number; unitWidth24: number; unitHeight: number;
-  unitRadius: number; unitSize: number; separator: number; periodWidth: number; periodGap: number; periodSize: number; dialGap: number; dial: number;
-  numberSize: number; handle: number; center: number; track: number; actionsGap: number; inputHeight: number; inputSize: number; captionGap: number; captionSize: number;
-}
-interface TimePickerColors {
-  dial: Record<'headline' | 'unit' | 'unitText' | 'current' | 'currentText' | 'outline' | 'period' | 'periodCurrent' | 'periodCurrentText' | 'dial' | 'number' | 'hand' | 'handText', string>;
-  input: Record<'container' | 'text' | 'focus' | 'focusText' | 'outline' | 'caption', string>;
-  error: string;
-}
+const d = design.sizes.default;
+const { dial, input } = design.variants;
 
-/** Material look of the time picker (shared/pickers/time-picker-view.ts) in the dialog of the time field, see pickerDialogStyles. */
-export const timePickerStyles = (d: TimePickerSize, c: TimePickerColors) => {
-  const { dial, input } = c;
-  return css`
-  [part="picker"] { box-sizing: border-box; padding: ${px(d.dialogPadding)}; }
+/** Material look of the time picker (shared/pickers/time-picker/view.ts) in the dialog of the time field, which draws the container (see pickerDialogStyles). Sizes and colors: its specification. */
+export const timePickerStyles = css`
+  [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; }
   [part="headline"] { margin-bottom: ${px(d.headlineGap)}; font-size: ${px(d.headlineSize)}; line-height: ${px(d.headlineLineHeight)}; font-weight: 500; color: ${color(dial.headline)}; }
 
   /* Always from left to right, like the time itself. */
@@ -54,11 +45,11 @@ export const timePickerStyles = (d: TimePickerSize, c: TimePickerColors) => {
   .input [part~="unit"] { display: block; }
   [part="picker"].input [part~="unit"] { height: ${px(d.inputHeight)}; margin: 0; padding: 0; border: 0; outline: 0; font-family: inherit; font-size: ${px(d.inputSize)}; line-height: 52px; background: ${color(input.container)}; color: ${color(input.text)}; caret-color: ${color(input.outline)}; }
   [part="picker"].input [part~="unit"]:focus { background: ${color(input.focus)}; color: ${color(input.focusText)}; box-shadow: inset 0 0 0 2px ${color(input.outline)}; }
-  [part="picker"].input [part~="unit"].invalid { box-shadow: inset 0 0 0 2px ${color(c.error)}; }
+  [part="picker"].input [part~="unit"].invalid { box-shadow: inset 0 0 0 2px ${color(design.colors.error)}; }
   .input [part="separator"] { line-height: ${px(d.inputHeight - 8)}; }
   .input [part="periods"] { height: ${px(d.inputHeight)}; }
   [part="caption"] { display: block; margin-top: ${px(d.captionGap)}; font-size: ${px(d.captionSize)}; line-height: 16px; color: ${color(input.caption)}; }
-  [part="note"] { margin-top: 8px; font-size: ${px(d.captionSize)}; line-height: 16px; color: ${color(c.error)}; }
+  [part="note"] { margin-top: 8px; font-size: ${px(d.captionSize)}; line-height: 16px; color: ${color(design.colors.error)}; }
   [part="note"]:empty { display: none; }
 
   [part="actions"] { margin-top: ${px(d.actionsGap)}; }
@@ -83,7 +74,6 @@ export const timePickerStyles = (d: TimePickerSize, c: TimePickerColors) => {
     [part="covered"] { forced-color-adjust: none; color: HighlightText; }
   }
 `;
-};
 
 /** Cancel and OK, with the switch between dial and inputs in front of them. */
 export const timePicker: TimePickerLook = {

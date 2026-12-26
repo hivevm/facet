@@ -8,7 +8,7 @@ A date field accepts one date, typed or chosen from a calendar.
 - The value always has the format `2025-05-14`, regardless of how it is shown. `min` and `max` have it too.
 - The field writes dates in the way that is usual for the language of the page. Another one can be set with `locale`.
 - The calendar opens beside the field. In windows below 600 px it is a modal dialog in the middle.
-- A day is only a draft until people confirm it with OK. Cancel, Escape and a press outside of the calendar keep the date.
+- How a day is chosen, and that it is only a draft until OK: see [Calendar](calendar.html). Cancel, Escape and a press outside of the calendar keep the date.
 - Month and year have their own menus. For dates far away, such as a birthday, typing is still faster.
 - For date and time, place a date field and a time field side by side. A period needs two date fields.
 

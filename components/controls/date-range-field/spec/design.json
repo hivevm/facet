@@ -1,12 +1,13 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16, "separatorGap": 8, "panelPadding": 12, "panelRadius": 16, "panelWidth": 360, "header": 64, "title": 14, "cell": 48, "day": 40, "dayRadius": 20, "daySize": 16, "weekdaySize": 16 } },
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16, "separatorGap": 8, "panelRadius": 16, "panelWidth": 360 } },
   "variants": {
     "filled": { "container": "surface-container" },
     "outlined": { "outline": "outline" },
-    "calendar": { "container": "surface-container-high", "menu": "on-surface-variant", "text": "on-surface", "weekday": "on-surface", "selected": "primary", "selectedText": "on-primary", "range": "secondary-container", "rangeText": "on-secondary-container", "today": "primary" }
+    "calendar": { "container": "surface-container-high" }
   },
   "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "icon": "on-surface-variant" },
   "minTouchTarget": 48,
+  "picker": "calendar",
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["filled", "outlined"] },
     { "name": "Label text", "part": "label", "side": "top", "variants": ["filled", "outlined"] },
@@ -14,11 +15,7 @@
     { "name": "End date", "part": "end", "side": "bottom", "at": 0.5, "variants": ["filled", "outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["filled", "outlined"] },
     { "name": "Button", "part": "icon", "side": "top", "variants": ["filled", "outlined"] },
-    { "name": "Calendar", "part": "panel", "side": "left", "ring": true, "variants": ["calendar"] },
-    { "name": "Month and year", "part": "title", "side": "top", "variants": ["calendar"] },
-    { "name": "Weekday", "part": "weekday", "side": "right", "variants": ["calendar"] },
-    { "name": "Start and end", "part": "selected", "side": "bottom", "variants": ["calendar"] },
-    { "name": "Days in the range", "part": "between", "side": "right", "variants": ["calendar"] }
+    { "name": "Panel with the calendar, see Calendar", "part": "panel", "side": "left", "ring": true, "variants": ["calendar"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["filled", "outlined"] },
@@ -34,22 +31,13 @@
     { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["filled", "outlined"] },
     { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["filled", "outlined"] },
     { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["filled", "outlined"] },
-    { "name": "Calendar padding, left", "size": "panelPadding", "from": "panel.left", "to": "calendar.left", "side": "bottom", "zone": true, "across": "panel", "variants": ["calendar"] },
-    { "name": "Calendar padding, right", "size": "panelPadding", "from": "calendar.right", "to": "panel.right", "side": "bottom", "zone": true, "across": "panel", "variants": ["calendar"] },
     { "name": "Calendar width", "size": "panelWidth", "from": "panel.left", "to": "panel.right", "side": "top", "variants": ["calendar"] },
-    { "name": "Header", "size": "header", "from": "header.top", "to": "header.bottom", "side": "left", "variants": ["calendar"] },
-    { "name": "Weekdays", "size": "cell", "from": "weekday.top", "to": "weekday.bottom", "side": "left", "variants": ["calendar"] },
-    { "name": "Day, width", "size": "day", "from": "selected.left", "to": "selected.right", "side": "top", "variants": ["calendar"] },
-    { "name": "Day, height", "size": "day", "from": "selected.top", "to": "selected.bottom", "side": "right", "variants": ["calendar"] },
-    { "name": "Day corner radius", "size": "dayRadius", "part": "selected", "style": "border-top-left-radius", "variants": ["calendar"] },
-    { "name": "Calendar corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["calendar"] },
-    { "name": "Day font size", "size": "daySize", "part": "day", "style": "font-size", "variants": ["calendar"] },
-    { "name": "Weekday font size", "size": "weekdaySize", "part": "weekday", "style": "font-size", "variants": ["calendar"] }
+    { "name": "Calendar corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["calendar"] }
   ],
   "states": {
     "enabled": "Default appearance. Without dates, the label takes the place of the inputs",
-    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color. In the calendar: the range up to the day under the pointer",
-    "focused": "Label moves up and shows the format in both inputs. Focus ring in secondary on the button and on a day, for keyboard focus only",
+    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color",
+    "focused": "Label moves up and shows the format in both inputs. Focus ring in secondary on the button, for keyboard focus only. The calendar: see there",
     "error": "Label, outline and message in the error color",
     "disabled": "The whole component at 38 % opacity"
   }

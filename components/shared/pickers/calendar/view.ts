@@ -5,9 +5,9 @@
  */
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
-import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View } from './calendar';
-import type { Messages } from '../messages';
-import type { Texts } from '../texts';
+import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View } from './behavior';
+import type { Messages } from '../../messages';
+import type { Texts } from '../../texts';
 
 /** Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and after. menu: on the buttons for month and year, chosen: at the selected month or year. */
 export interface CalendarIcons { previous: SVGTemplateResult; next: SVGTemplateResult; menu: SVGTemplateResult; chosen: SVGTemplateResult }

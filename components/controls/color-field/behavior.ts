@@ -1,9 +1,9 @@
-/** State, actions and reactions. Without Lit, without DOM. A field whose value is a color, see shared/field.ts. Its picker: shared/pickers/color-picker.ts. */
+/** State, actions and reactions. Without Lit, without DOM. A field whose value is a color, see shared/field.ts. Its picker: shared/pickers/color-picker/behavior.ts. */
 import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from '../../shared/field';
-import { parseHex } from '../../shared/pickers/color-picker';
+import { parseHex } from '../../shared/pickers/color-picker/behavior';
 
 export type { Reaction };
-export { parseHex, toHex, toHsv, type Hsv } from '../../shared/pickers/color-picker';
+export { parseHex, toHex, toHsv, type Hsv } from '../../shared/pickers/color-picker/behavior';
 
 export interface ColorFieldState extends FieldState {
   /** Color as #rrggbb. Empty: none, or the text is not a color. */
