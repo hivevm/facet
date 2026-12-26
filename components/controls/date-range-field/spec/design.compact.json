@@ -1,20 +1,18 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconTarget": 24, "iconGap": 8, "separatorGap": 6, "panelRadius": 8 } },
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconTarget": 24, "iconGap": 8, "separatorGap": 6 } },
   "variants": {
-    "outlined": { "container": "surface", "outline": "outline-strong" },
-    "calendar": { "container": "surface", "outline": "outline" }
+    "outlined": { "container": "surface", "outline": "outline-strong" }
   },
   "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error", "icon": "on-surface-muted" },
   "minTouchTarget": 24,
-  "picker": "calendar",
+  "picker": "date-range",
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["outlined"] },
     { "name": "Label text", "part": "label", "side": "top", "variants": ["outlined"] },
     { "name": "Start date", "part": "start", "side": "bottom", "at": 0.5, "variants": ["outlined"] },
     { "name": "End date", "part": "end", "side": "bottom", "at": 0.5, "variants": ["outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined"] },
-    { "name": "Button", "part": "icon", "side": "top", "variants": ["outlined"] },
-    { "name": "Panel with the calendar, see Calendar", "part": "panel", "side": "left", "ring": true, "variants": ["calendar"] }
+    { "name": "Button", "part": "icon", "side": "top", "variants": ["outlined"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["outlined"] },
@@ -26,13 +24,12 @@
     { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "left", "variants": ["outlined"] },
     { "name": "Corner radius", "size": "radius", "part": "field", "style": "border-top-left-radius", "variants": ["outlined"] },
     { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["outlined"] },
-    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["outlined"] },
-    { "name": "Calendar corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["calendar"] }
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["outlined"] }
   ],
   "states": {
     "enabled": "Default appearance. The label always stands above the field",
     "hovered": "Stronger outline",
-    "focused": "Outline of 2 px in accent. Focus ring of 2 px on the button, for keyboard focus only. The calendar: see there",
+    "focused": "Outline of 2 px in accent. Focus ring of 2 px on the button, for keyboard focus only",
     "error": "Outline and message in the error color",
     "disabled": "The whole component at 45 % opacity"
   }

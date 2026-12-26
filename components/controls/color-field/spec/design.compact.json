@@ -1,8 +1,7 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "swatch": 16, "swatchTarget": 24, "swatchGap": 8, "swatchRadius": 4, "panelWidth": 220 } },
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "swatch": 16, "swatchTarget": 24, "swatchGap": 8, "swatchRadius": 4 } },
   "variants": {
-    "outlined": { "container": "surface", "outline": "outline-strong" },
-    "panel":    { "container": "surface", "outline": "outline", "label": "on-surface" }
+    "outlined": { "container": "surface", "outline": "outline-strong" }
   },
   "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "swatch": "outline-strong", "hover": "on-surface-muted", "focus": "accent", "error": "error" },
   "picker": "color-picker",
@@ -11,8 +10,7 @@
     { "name": "Label text", "part": "label", "side": "top", "variants": ["outlined"] },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.8, "variants": ["outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined"] },
-    { "name": "Color button", "part": "swatch", "side": "top", "variants": ["outlined"] },
-    { "name": "Panel with the color picker, see Color picker", "part": "panel", "side": "left", "ring": true, "variants": ["panel"] }
+    { "name": "Color button", "part": "swatch", "side": "top", "variants": ["outlined"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["outlined"] },
@@ -29,13 +27,12 @@
     { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["outlined"] },
     { "name": "Input line height", "size": "lineHeight", "part": "input", "style": "line-height", "variants": ["outlined"] },
     { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["outlined"] },
-    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["outlined"] },
-    { "name": "Panel width", "size": "panelWidth", "from": "panel.left", "to": "panel.right", "side": "bottom", "variants": ["panel"] }
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["outlined"] }
   ],
   "states": {
     "enabled": "Default appearance. The label always stands above the field",
     "hovered": "Stronger outline",
-    "focused": "Outline of 2 px in accent. Focus ring of 2 px on the color button, for keyboard focus only. The color picker: see there",
+    "focused": "Outline of 2 px in accent. Focus ring of 2 px on the color button, for keyboard focus only",
     "error": "Outline and message in the error color",
     "disabled": "The whole component at 45 % opacity"
   }

@@ -26,6 +26,6 @@
         "enabled": { "type": "string" }, "hovered": { "type": "string" }, "focused": { "type": "string" },
         "pressed": { "type": "string" }, "error": { "type": "string" }, "disabled": { "type": "string" } } },
     "minTouchTarget": { "type": "number" },
-    "picker": { "description": "The picker that a field opens, in components/shared/pickers/ (ADR 012). Its parts are specified there", "enum": ["calendar", "time-picker", "color-picker", "option-list"] }
+    "picker": { "description": "The picker that a field opens, in components/shared/pickers/ (ADR 012). Its parts are specified there", "enum": ["calendar", "date-range", "time-picker", "color-picker", "option-list"] }
   }
 }

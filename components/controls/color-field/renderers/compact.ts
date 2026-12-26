@@ -1,13 +1,12 @@
 import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { ColorFieldElement } from '../element';
-import { dropdown, px } from '../../../shared/css';
+import { px } from '../../../shared/css';
 import { color, focusRing } from '../../../shared/compact/css';
 import { compactFieldStyles } from '../../../shared/compact/field';
 import { compactColorPickerStyles } from '../../../shared/compact/color-picker';
 
 const d = design.sizes.default;
-const { panel } = design.variants;
 /** Space of the color button around the color. */
 const around = (d.swatchTarget - d.swatch) / 2;
 
@@ -30,16 +29,7 @@ export class H5ColorField extends ColorFieldElement {
     }
     /* No color: empty, struck through. */
     [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(design.colors.swatch)} 50%, transparent calc(50% + 1px)); }
-
-    [part="panel"] {
-      ${dropdown} padding: 0;
-      width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(d.height / 2 + 4)});
-      border-radius: ${px(d.radius)}; background: ${color(panel.container)}; color: ${color(panel.label)};
-      box-shadow: inset 0 0 0 1px ${color(panel.outline)}, 0 4px 16px rgb(0 0 0 / .16);
-      font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
-    }
-    @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `, compactColorPickerStyles];
+  `, ...compactColorPickerStyles(d.height)];
 }
 
 customElements.define('h5-color-field', H5ColorField);

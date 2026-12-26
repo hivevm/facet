@@ -2,7 +2,7 @@
 The option list shows the options of a field in the menu that opens below it.
 
 ## Usage
-- A part of the select, the combobox and the time field, for its suggested times. Not an element of its own (ADR 012).
+- A part of the select and the combobox. Not an element of its own (ADR 012).
 - The options are the `<option>` and `<optgroup>` children of the field. Options of a group follow each other under its name.
 - The focus stays in the input of the field, which moves the active option with the keys and names it with `aria-activedescendant`.
 - A check mark after the text shows the chosen options. The text takes the free room and is shortened with …, so the check mark is never covered.

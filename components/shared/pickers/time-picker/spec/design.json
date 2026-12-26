@@ -1,11 +1,12 @@
 {
-  "sizes": { "default": { "padding": 24, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 20, "unitWidth": 96, "unitWidth24": 114, "unitHeight": 80, "unitRadius": 8, "unitSize": 57, "separator": 24, "periodWidth": 52, "periodGap": 12, "periodSize": 16, "dialGap": 36, "dial": 256, "numberSize": 16, "handle": 48, "center": 8, "track": 2, "actionsGap": 24, "inputHeight": 72, "inputSize": 45, "captionGap": 7, "captionSize": 12 } },
+  "sizes": { "default": { "padding": 24, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 20, "unitWidth": 96, "unitWidth24": 114, "unitHeight": 80, "unitRadius": 8, "unitSize": 57, "separator": 24, "periodWidth": 52, "periodGap": 12, "periodSize": 16, "dialGap": 36, "dial": 256, "numberSize": 16, "handle": 48, "center": 8, "track": 2, "actionsGap": 24, "inputHeight": 72, "inputSize": 45, "captionGap": 7, "captionSize": 12, "dialogRadius": 28 } },
   "variants": {
     "dial": { "container": "surface-container-high", "headline": "on-surface-variant", "unit": "surface-container-highest", "unitText": "on-surface", "current": "primary-container", "currentText": "on-primary-container", "outline": "outline", "period": "on-surface-variant", "periodCurrent": "tertiary-container", "periodCurrentText": "on-tertiary-container", "dial": "surface-container-highest", "number": "on-surface", "hand": "primary", "handText": "on-primary" },
     "input": { "container": "surface-container-highest", "text": "on-surface", "focus": "primary-container", "focusText": "on-primary-container", "outline": "primary", "caption": "on-surface-variant" }
   },
   "colors": { "error": "error" },
   "anatomy": [
+    { "name": "Modal dialog", "part": "panel", "side": "left", "ring": true, "at": 0.9, "variants": ["dial", "input"] },
     { "name": "Container", "part": "picker", "side": "left", "ring": true, "variants": ["dial", "input"] },
     { "name": "Headline", "part": "headline", "side": "top", "variants": ["dial", "input"] },
     { "name": "Hour and minute", "part": "unit", "side": "left", "variants": ["dial", "input"] },
@@ -42,7 +43,8 @@
     { "name": "Hour font size", "size": "unitSize", "part": "unit", "style": "font-size", "variants": ["dial"] },
     { "name": "Input font size, dialog", "size": "inputSize", "part": "unit", "style": "font-size", "variants": ["input"] },
     { "name": "Half of the day font size", "size": "periodSize", "part": "period", "style": "font-size", "variants": ["dial", "input"] },
-    { "name": "Number font size", "size": "numberSize", "part": "number", "style": "font-size", "variants": ["dial"] }
+    { "name": "Number font size", "size": "numberSize", "part": "number", "style": "font-size", "variants": ["dial"] },
+    { "name": "Dialog, corner radius", "size": "dialogRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["dial", "input"] }
   ],
   "states": {
     "enabled": "Default appearance",

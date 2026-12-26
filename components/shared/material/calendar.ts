@@ -1,20 +1,21 @@
-import { css, unsafeCSS } from 'lit';
-import { px } from '../css';
+import { css } from 'lit';
+import { dropdown, px } from '../css';
 import { color } from './css';
 import { icons } from './icons';
-import { pickerActions } from './picker-dialog';
+import { pickerActions, pickerDialogStyles } from './picker-dialog';
 import type { CalendarLook } from '../pickers/calendar/view';
 import design from '../pickers/calendar/spec/design.json';
 
 const d = design.sizes.default;
 const c = design.variants.calendar;
-/** Band behind the days of the range, as high as a day. */
-const band = (from: string) => css`linear-gradient(${unsafeCSS(from)}, transparent 50%, ${color(c.range)} 50%) center / 100% ${px(d.day)} no-repeat`;
 /** Height of the weekdays and six weeks. */
 const DAYS = 7 * d.cell;
 
-/** Material look of the calendar (shared/pickers/calendar/view.ts) in the panel or dialog of a field, which draws the container. Sizes and colors: its specification. With plainCalendarStyles or confirmCalendarStyles. */
-export const calendarStyles = css`
+interface BaseSize { header: number; icon: number; cell: number; weekdaySize: number; day: number; dayRadius: number; daySize: number }
+interface BaseColors { text: string; menu: string; weekday: string; today: string; selected: string; selectedText: string }
+
+/** What calendar and date range (shared/material/date-range.ts) have in common: buttons, weekdays and days. Sizes and colors: from the specification of the picker. */
+export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   [part="picker"] { box-sizing: border-box; color: ${color(c.text)}; font-weight: 400; text-align: start; }
   [part="picker"] button { position: relative; display: block; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
   /* State layer */
@@ -37,23 +38,16 @@ export const calendarStyles = css`
   @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `;
 
-/** The days of a month, a day is taken over at once. With range: the band between start and end. */
-export const plainCalendarStyles = css`
-  .plain { padding: ${px(d.padding)}; }
-  .plain [part="header"] { padding: 0 ${px(d.padding / 2)}; }
-  [part="title"] { font-size: ${px(d.title)}; font-weight: 500; }
-  .plain [part="month"] { width: ${px(d.cell)}; height: ${px(d.cell)}; border-radius: 50%; }
-  .plain [part="calendar"] { margin: 0 auto; }
-  /* Before today and selected: they take precedence. */
-  [part="picker"] [part~="between"]:not([part~="today"]) { color: ${color(c.rangeText)}; }
-  [part~="cell"][part~="between"] { background: ${color(c.range)}; background-size: 100% ${px(d.day)}; background-position: center; background-repeat: no-repeat; }
-  [part~="cell"][part~="start"] { background: ${band('to right')}; }
-  [part~="cell"][part~="end"] { background: ${band('to left')}; }
-  @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -4px; } }
-`;
-
-/** A chosen day is a draft until OK, with menus for month and year. Only in the modal dialog: the top with the headline, the years in three columns. */
-export const confirmCalendarStyles = css`
+/** Material look of the calendar (shared/pickers/calendar/view.ts) in the date field: beside the field, in narrow windows a modal dialog.
+ * A chosen day is a draft until OK, with menus for month and year. Only in the modal dialog: the top with the headline, the years in three columns. Sizes and colors: its specification. */
+export const calendarStyles = [pickerDialogStyles(d, c), css`
+  [part="panel"] {
+    ${dropdown} width: ${px(d.panelWidth)}; padding: 0; border-radius: ${px(d.panelRadius)}; max-height: calc(100dvh - 16px);
+    /* Where there is no room below or above: in the middle of the window. */
+    position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline, --middle;
+  }
+  @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
+`, baseCalendarStyles(d, c), css`
   .confirm { padding: 0 ${px(d.padding)}; }
   [part="picker"] [part~="outside"] { color: ${color(c.outside)}; }
   [part="top"] { box-sizing: border-box; height: ${px(d.top)}; margin: 0 ${px(-d.padding)}; padding: 16px 12px 12px 24px; display: flex; flex-direction: column; justify-content: space-between; border-bottom: 1px solid ${color(c.divider)}; color: ${color(c.menu)}; }
@@ -82,11 +76,14 @@ export const confirmCalendarStyles = css`
 
   [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: ${px(d.actions)}; }
   @media (forced-colors: active) { .modal [part~="chosen"] { outline: 2px solid Highlight; outline-offset: -2px; } }
-`;
+`];
 
-/** Icons, and Cancel and OK. confirms: whether a chosen day is a draft until OK, see confirmCalendarStyles. */
-export const calendar = (confirms: boolean): CalendarLook => ({
+/** Media query of the windows in which the calendar opens as a modal dialog. */
+export const calendarModal = `(width < ${d.modalBelow}px)`;
+
+/** Icons, and Cancel and OK: a chosen day is a draft until OK. */
+export const calendar: CalendarLook = {
   icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms,
+  confirms: true,
   actions: (m, cancel, confirm, canConfirm) => pickerActions(m, cancel, confirm, canConfirm),
-});
+};

@@ -1,14 +1,14 @@
 {
-  "sizes": { "default": { "padding": 8, "header": 28, "title": 14, "cell": 28, "day": 28, "dayRadius": 6, "daySize": 13, "weekdaySize": 12, "icon": 16 } },
+  "sizes": { "default": { "padding": 8, "header": 28, "title": 14, "cell": 28, "day": 28, "dayRadius": 6, "daySize": 13, "weekdaySize": 12, "icon": 16, "panelRadius": 8 } },
   "variants": {
-    "calendar": { "container": "surface", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "today": "outline-strong", "range": "accent" }
+    "calendar": { "container": "surface", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "today": "outline-strong", "outline": "outline" }
   },
   "anatomy": [
+    { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true, "at": 0.9 },
     { "name": "Container", "part": "picker", "side": "left", "ring": true },
     { "name": "Month and year", "part": "title", "side": "top" },
     { "name": "Weekday", "part": "weekday", "side": "right" },
-    { "name": "Selected day", "part": "selected", "side": "bottom" },
-    { "name": "Days in the range", "part": "between", "side": "right", "variants": ["range"] }
+    { "name": "Selected day", "part": "selected", "side": "bottom" }
   ],
   "measurements": [
     { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "calendar.left", "side": "bottom", "zone": true, "across": "picker" },
@@ -21,11 +21,12 @@
     { "name": "Day corner radius", "size": "dayRadius", "part": "selected", "style": "border-top-left-radius" },
     { "name": "Day font size", "size": "daySize", "part": "day", "style": "font-size" },
     { "name": "Weekday font size", "size": "weekdaySize", "part": "weekday", "style": "font-size" },
-    { "name": "Month and year font size", "size": "title", "part": "title", "style": "font-size" }
+    { "name": "Month and year font size", "size": "title", "part": "title", "style": "font-size" },
+    { "name": "Panel, corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius" }
   ],
   "states": {
     "enabled": "Default appearance",
-    "hovered": "Shade of 6 % on buttons and days. With range: the range up to the day under the pointer",
+    "hovered": "Shade of 6 % on buttons and days",
     "focused": "Focus ring of 2 px on the buttons and on a day, for keyboard focus only",
     "pressed": "Shade of 12 %",
     "disabled": "Days beyond the limits at 38 % opacity"

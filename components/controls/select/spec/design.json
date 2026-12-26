@@ -11,8 +11,7 @@
     { "name": "Label text", "part": "label", "side": "top", "variants": ["filled", "outlined"] },
     { "name": "Input text", "part": "control", "side": "bottom", "at": 0.8, "variants": ["filled", "outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["filled", "outlined"] },
-    { "name": "Trailing icon", "part": "icon", "side": "top", "variants": ["filled", "outlined"] },
-    { "name": "Menu, the option list, see Option list", "part": "menu", "side": "left", "ring": true, "at": 0.75, "variants": ["menu"] }
+    { "name": "Trailing icon", "part": "icon", "side": "top", "variants": ["filled", "outlined"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "control.content.left", "side": "top", "zone": true, "variants": ["filled", "outlined"] },

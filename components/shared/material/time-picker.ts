@@ -2,7 +2,7 @@ import { css, html } from 'lit';
 import { px } from '../css';
 import { color } from './css';
 import { icons } from './icons';
-import { pickerActions } from './picker-dialog';
+import { pickerActions, pickerDialogStyles } from './picker-dialog';
 import type { TimePickerLook } from '../pickers/time-picker/view';
 import '../../controls/icon-button/renderers/material';
 import design from '../pickers/time-picker/spec/design.json';
@@ -10,8 +10,9 @@ import design from '../pickers/time-picker/spec/design.json';
 const d = design.sizes.default;
 const { dial, input } = design.variants;
 
-/** Material look of the time picker (shared/pickers/time-picker/view.ts) in the dialog of the time field, which draws the container (see pickerDialogStyles). Sizes and colors: its specification. */
-export const timePickerStyles = css`
+/** Material look of the time picker (shared/pickers/time-picker/view.ts) in the modal dialog of the time field. Sizes and colors: its specification. */
+export const timePickerStyles = [pickerDialogStyles(d, dial), css`
+  [part="panel"] { width: max-content; border-radius: ${px(d.dialogRadius)}; }
   [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; }
   [part="headline"] { margin-bottom: ${px(d.headlineGap)}; font-size: ${px(d.headlineSize)}; line-height: ${px(d.headlineLineHeight)}; font-weight: 500; color: ${color(dial.headline)}; }
 
@@ -73,10 +74,11 @@ export const timePickerStyles = css`
     [part="track"], [part="center"], [part="handle"] { forced-color-adjust: none; background: Highlight; }
     [part="covered"] { forced-color-adjust: none; color: HighlightText; }
   }
-`;
+`];
 
 /** Cancel and OK, with the switch between dial and inputs in front of them. */
 export const timePicker: TimePickerLook = {
+  modal: true,
   actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => pickerActions(m, cancel, confirm, canConfirm,
     html`<h5-icon-button part="mode" aria-label=${mode === 'input' ? m.useClock : m.typeTime} ?disabled=${disabled} @click=${toggle}>
       <svg viewBox="0 0 24 24" aria-hidden="true">${mode === 'input' ? icons.clock : icons.keyboard}</svg></h5-icon-button>`),

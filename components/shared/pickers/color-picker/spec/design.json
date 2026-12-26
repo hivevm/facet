@@ -1,9 +1,10 @@
 {
-  "sizes": { "default": { "padding": 16, "labelSize": 12, "track": 16, "handle": 44, "handleWidth": 4, "handleGap": 6 } },
+  "sizes": { "default": { "padding": 16, "labelSize": 12, "track": 16, "handle": 44, "handleWidth": 4, "handleGap": 6, "panelWidth": 280, "panelRadius": 12 } },
   "variants": {
     "picker": { "container": "surface-container-high", "label": "on-surface-variant", "handle": "primary" }
   },
   "anatomy": [
+    { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true },
     { "name": "Container", "part": "picker", "side": "left", "ring": true },
     { "name": "Slider", "part": "slider", "side": "right" }
   ],
@@ -11,7 +12,9 @@
     { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "slider.left", "side": "bottom", "zone": true, "across": "picker" },
     { "name": "Padding, right", "size": "padding", "from": "slider.right", "to": "picker.right", "side": "bottom", "zone": true, "across": "picker" },
     { "name": "Slider height", "size": "handle", "from": "slider.top", "to": "slider.bottom", "side": "left" },
-    { "name": "Label font size", "size": "labelSize", "part": "picker", "style": "font-size" }
+    { "name": "Label font size", "size": "labelSize", "part": "picker", "style": "font-size" },
+    { "name": "Panel, width", "size": "panelWidth", "from": "panel.left", "to": "panel.right", "side": "bottom" },
+    { "name": "Panel, corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius" }
   ],
   "states": {
     "enabled": "Default appearance",

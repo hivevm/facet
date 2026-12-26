@@ -11,8 +11,9 @@ import type { Texts } from '../../texts';
 /** Movement in px from which a press counts as dragging. */
 const DRAG = 4;
 
-/** What the design adds: the buttons to cancel and confirm, and to switch to the other mode. */
+/** What the design adds: the buttons to cancel and confirm, and to switch to the other mode. And whether it opens in a modal dialog. */
 export interface TimePickerLook {
+  modal: boolean;
   actions(m: Messages, mode: Mode, disabled: boolean, cancel: () => void, confirm: () => void, canConfirm: boolean, toggle: () => void): TemplateResult;
 }
 

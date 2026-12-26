@@ -2,14 +2,18 @@ import { css, html } from 'lit';
 import { px } from '../css';
 import { color, focusRing, tint } from './css';
 import { icons } from './icons';
+import { compactPanelStyles } from './panel';
 import type { CalendarLook } from '../pickers/calendar/view';
 import design from '../pickers/calendar/spec/design.compact.json';
 
 const d = design.sizes.default;
 const c = design.variants.calendar;
 
-/** Compact look of the calendar (shared/pickers/calendar/view.ts) in the panel of a field, which draws the container. Sizes and colors: its specification. */
-export const compactCalendarStyles = css`
+interface BaseSize { padding: number; header: number; title: number; cell: number; icon: number; weekdaySize: number; day: number; dayRadius: number; daySize: number }
+interface BaseColors { text: string; weekday: string; today: string; selected: string; selectedText: string }
+
+/** What calendar and date range (shared/compact/date-range.ts) have in common: header, weekdays and days. Sizes and colors: from the specification of the picker. */
+export const baseCompactCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; color: ${color(c.text)}; }
   [part="header"] { display: flex; align-items: center; justify-content: space-between; height: ${px(d.header)}; }
   [part="title"] { font-size: ${px(d.title)}; font-weight: 500; }
@@ -25,15 +29,13 @@ export const compactCalendarStyles = css`
   [part="weekday"] { font-size: ${px(d.weekdaySize)}; font-weight: 400; color: ${color(c.weekday)}; }
   .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   [part="picker"] [part~="day"] { width: ${px(d.day)}; height: ${px(d.day)}; margin: auto; border-radius: ${px(d.dayRadius)}; font-size: ${px(d.daySize)}; font-variant-numeric: tabular-nums; }
-    /* The range: a light shade of its color. */
-    [part~="cell"]:is([part~="start"], [part~="between"], [part~="end"]) { background: color-mix(in srgb, ${color(c.range)} 16%, ${color(c.container)}); }
-    [part~="cell"][part~="start"] { border-radius: ${px(d.dayRadius)} 0 0 ${px(d.dayRadius)}; }
-    [part~="cell"][part~="end"] { border-radius: 0 ${px(d.dayRadius)} ${px(d.dayRadius)} 0; }
-    @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -3px; } }
   [part="picker"] [part~="today"] { box-shadow: inset 0 0 0 1px ${color(c.today)}; }
   [part="picker"] button[part~="selected"]:not(._) { background: ${color(c.selected)}; color: ${color(c.selectedText)}; }
   @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `;
+
+/** Compact look of the calendar (shared/pickers/calendar/view.ts) in the panel beside the date field. Sizes and colors: its specification. */
+export const compactCalendarStyles = [compactPanelStyles(d.panelRadius, c), baseCompactCalendarStyles(d, c)];
 
 /** Plain in this design: a day is taken over at once, without Cancel and OK. */
 export const compactCalendar: CalendarLook = {

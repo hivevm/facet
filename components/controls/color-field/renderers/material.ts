@@ -1,13 +1,12 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { ColorFieldElement } from '../element';
-import { dropdown, px } from '../../../shared/css';
+import { px } from '../../../shared/css';
 import { color } from '../../../shared/material/css';
 import { fieldStyles } from '../../../shared/material/field';
 import { colorPickerStyles } from '../../../shared/material/color-picker';
 
 const d = design.sizes.default;
-const { panel } = design.variants;
 
 export class H5ColorField extends ColorFieldElement {
   constructor() { super('filled'); }
@@ -25,20 +24,12 @@ export class H5ColorField extends ColorFieldElement {
     [part="button"]:focus-visible [part="swatch"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
     [part="swatch"] {
       display: block; box-sizing: border-box; width: ${px(d.swatch)}; height: ${px(d.swatch)}; border-radius: 50%;
-      border: 1px solid ${color(panel.outline)}; forced-color-adjust: none;
+      border: 1px solid ${color(design.colors.swatch)}; forced-color-adjust: none;
     }
     /* No color: empty, struck through. */
-    [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(panel.outline)} 50%, transparent calc(50% + 1px)); }
+    [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(design.colors.swatch)} 50%, transparent calc(50% + 1px)); }
     [part="support"].empty { display: none; }
-
-    [part="panel"] {
-      ${dropdown} padding: 0;
-      width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(d.height / 2 + 4)});
-      border-radius: ${px(d.panelRadius)}; background: ${color(panel.container)}; color: ${color(panel.label)};
-      box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15); font-size: ${px(d.labelSize)};
-    }
-    @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `, colorPickerStyles];
+  `, colorPickerStyles(d.height)];
 }
 
 customElements.define('h5-color-field', H5ColorField);

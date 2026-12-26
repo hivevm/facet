@@ -4,14 +4,13 @@
     "outlined": { "container": "surface", "outline": "outline-strong" }
   },
   "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error", "icon": "on-surface-muted" },
-  "picker": "option-list",
+  "picker": "time-picker",
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["outlined"] },
     { "name": "Label text", "part": "label", "side": "top", "variants": ["outlined"] },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.8, "variants": ["outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined"] },
-    { "name": "Button", "part": "icon", "side": "top", "variants": ["outlined"] },
-    { "name": "List of times, the option list, see Option list", "part": "menu", "side": "left", "ring": true, "variants": ["menu"] }
+    { "name": "Button", "part": "icon", "side": "top", "variants": ["outlined"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["outlined"] },

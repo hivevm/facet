@@ -2,7 +2,7 @@
 The option list shows the options of a field in the menu that opens below it.
 
 ## Usage
-- A part of the select and the combobox, and of the time field of the compact design for its suggested times. Not an element of its own (ADR 012).
+- A part of the select and the combobox. Not an element of its own (ADR 012).
 - The options are the `<option>` and `<optgroup>` children of the field. Options of a group follow each other under its name.
 - The focus stays in the input of the field, which moves the active option with the keys and names it with `aria-activedescendant`.
 - Chosen options have the color of the selection. A long text is shortened with … .

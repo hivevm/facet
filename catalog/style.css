@@ -166,8 +166,7 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 [data-design="compact"] .canvas > h5-color-field.open { width: 220px; }
 .canvas > :is(h5-select, h5-combobox).open::part(menu), .canvas > h5-color-field.open::part(panel) { display: block; position: static; margin: 0; max-height: none; min-width: 0; }
 .canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open { width: auto; }
-.canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open::part(panel), .canvas > h5-time-field.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
-.canvas > h5-time-field.open::part(menu) { min-width: 160px; }
+.canvas > :is(h5-date-field, h5-date-range-field, h5-time-field).open::part(panel) { display: block; position: static; margin: 0; max-height: none; }
 .canvas > h5-progress[variant="linear"] { width: 120px; }
 .canvas > :is(h5-slider, h5-range-slider) { width: 210px; }
 .canvas > .open::part(field), .canvas > .open::part(support) { display: none; }

@@ -126,7 +126,7 @@ Components that behave alike share a base class:
 | `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, label and supporting text. `PickerFieldElement` (date, time and color field) adds opening and closing what the button opens, as a popover or a modal dialog (ADR 011) |
 | `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
 | `field.ts` | text field, text area, number field, date field, time field, color field; file field | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. The file field is on `CheckedBehavior` (ADR 011) |
-| `pickers/<picker>/` | date field, date range field, time field, color field, select, combobox | the pickers calendar, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
+| `pickers/<picker>/` | date field, date range field, time field, color field, select, combobox | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
 | `picker.ts`, `date-time-element.ts` | date field, time field | a field whose value can also be chosen from what a button opens, within `min` and `max`, written in the `locale` |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
@@ -135,11 +135,11 @@ Components that behave alike share a base class:
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
 Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
-calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker`). The compact design takes a day over at
-once, and its time field has no time picker: it suggests times in a list, in which the focus stays in the input.
+calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact design takes a day over at
+once, and opens the time picker in a panel beside the field. The look also draws the panel or dialog around the picker, with the sizes and colors of its specification.
 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
-and `menu.ts`, the looks of the pickers `calendar.ts`, `color-picker.ts` and `option-list.ts`, for Material also `time-picker.ts`, `picker-dialog.ts` and `toggle.ts`.
+and `menu.ts`, the looks of the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact `panel.ts`.
 A look of a picker takes its sizes and colors from the specification of the picker, and gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
 The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.

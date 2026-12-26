@@ -27,7 +27,11 @@ import colorBehavior from '../components/controls/color-field/spec/behavior.json
 import calendarDesign from '../components/shared/pickers/calendar/spec/design.json';
 import calendarCompact from '../components/shared/pickers/calendar/spec/design.compact.json';
 import calendarBehavior from '../components/shared/pickers/calendar/spec/behavior.json';
+import dateRangePickerDesign from '../components/shared/pickers/date-range/spec/design.json';
+import dateRangePickerCompact from '../components/shared/pickers/date-range/spec/design.compact.json';
+import dateRangePickerBehavior from '../components/shared/pickers/date-range/spec/behavior.json';
 import timePickerDesign from '../components/shared/pickers/time-picker/spec/design.json';
+import timePickerCompact from '../components/shared/pickers/time-picker/spec/design.compact.json';
 import timePickerBehavior from '../components/shared/pickers/time-picker/spec/behavior.json';
 import colorPickerDesign from '../components/shared/pickers/color-picker/spec/design.json';
 import colorPickerCompact from '../components/shared/pickers/color-picker/spec/design.compact.json';
@@ -265,10 +269,9 @@ const material: Page[] = ([
   {
     file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
     design: selectDesign, behavior: selectBehavior,
-    sample: (v) => (v === 'menu' ? '' : `<h5-select variant="${v}" label="Size" value="m">
-  <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></h5-select>`),
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-select variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-select>` })),
-      { variant: 'menu', html: '<h5-select class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-select>' }], wide: true,
+    sample: (v) => `<h5-select variant="${v}" label="Size" value="m">
+  <option value="s">Small</option><option value="m">Medium</option><option value="l">Large</option></h5-select>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-select variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-select>` })), wide: true,
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'multiple', 'Several options')}
   ${toggle('h5-checkbox', 'required', 'Required')}
@@ -278,10 +281,9 @@ const material: Page[] = ([
   {
     file: 'combobox.html', component: 'combobox', title: 'Combobox', tag: 'h5-combobox',
     design: comboboxDesign, behavior: comboboxBehavior,
-    sample: (v) => (v === 'menu' ? '' : `<h5-combobox variant="${v}" label="Fruit" value="mango">
-  <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-combobox>`),
+    sample: (v) => `<h5-combobox variant="${v}" label="Fruit" value="mango">
+  <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-combobox>`,
     anatomy: [...F.map((v) => ({ variant: v, html: `<h5-combobox variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-combobox>` })),
-      { variant: 'menu', html: '<h5-combobox class="open" label="Label" value="2"><option value="1">Menu item</option><option value="2">Selected</option><option value="3">Menu item</option></h5-combobox>' },
       { variant: 'multiple', html: '<h5-combobox label="Label" multiple><option value="1" selected>Value</option><option value="2" selected>Value</option></h5-combobox>' }], wide: true,
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'multiple', 'Several values')}
@@ -306,9 +308,8 @@ const material: Page[] = ([
   {
     file: 'date-field.html', component: 'date-field', title: 'Date field', tag: 'h5-date-field',
     design: dateDesign, behavior: dateBehavior, wide: true,
-    sample: (v) => (v === 'calendar' ? '' : `<h5-date-field variant="${v}" label="Date" value="2025-05-14"></h5-date-field>`),
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-date-field variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-date-field>` })),
-      { variant: 'calendar', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }],
+    sample: (v) => `<h5-date-field variant="${v}" label="Date" value="2025-05-14"></h5-date-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-date-field variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-date-field>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -318,9 +319,8 @@ const material: Page[] = ([
   {
     file: 'date-range-field.html', component: 'date-range-field', title: 'Date range field', tag: 'h5-date-range-field',
     design: dateRangeDesign, behavior: dateRangeBehavior, wide: true,
-    sample: (v) => (v === 'calendar' ? '' : `<h5-date-range-field variant="${v}" label="Stay" start="2025-05-14" end="2025-05-18"></h5-date-range-field>`),
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-date-range-field variant="${v}" label="Label" start="2025-05-14" end="2025-05-18" supporting="Supporting text"></h5-date-range-field>` })),
-      { variant: 'calendar', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
+    sample: (v) => `<h5-date-range-field variant="${v}" label="Stay" start="2025-05-14" end="2025-05-18"></h5-date-range-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-date-range-field variant="${v}" label="Label" start="2025-05-14" end="2025-05-18" supporting="Supporting text"></h5-date-range-field>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -331,10 +331,8 @@ const material: Page[] = ([
   {
     file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
     design: timeDesign, behavior: timeBehavior, wide: true,
-    sample: (v) => (['menu', 'dial', 'input'].includes(v) ? '' : `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`),
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
-      { variant: 'dial', html: '<h5-time-field class="open" label="Label" value="14:30" locale="en-US"></h5-time-field>' },
-      { variant: 'input', html: '<h5-time-field class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-time-field>' }],
+    sample: (v) => `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -344,9 +342,8 @@ const material: Page[] = ([
   {
     file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
     design: colorDesign, behavior: colorBehavior, wide: true,
-    sample: (v) => (v === 'panel' ? '' : `<h5-color-field variant="${v}" label="Color" value="#6750a4"></h5-color-field>`),
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-color-field variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-color-field>` })),
-      { variant: 'panel', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
+    sample: (v) => `<h5-color-field variant="${v}" label="Color" value="#6750a4"></h5-color-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-color-field variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-color-field>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
@@ -592,10 +589,7 @@ const compacts: Page[] = [
   compact('number-field', numberCompact),
   compact('date-field', dateCompact),
   compact('date-range-field', dateRangeCompact),
-  compact('time-field', timeCompact, {
-    anatomy: [{ variant: 'outlined', html: '<h5-time-field label="Label" value="14:30" supporting="Supporting text"></h5-time-field>' },
-      { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
-  }),
+  compact('time-field', timeCompact),
   compact('color-field', colorCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
@@ -636,9 +630,13 @@ const pickerPages: Record<Look, PickerPage[]> = {
   material: [
     {
       file: 'calendar.html', picker: 'calendar', title: 'Calendar', look: 'material', design: calendarDesign, behavior: calendarBehavior,
-      anatomy: [{ variant: 'confirm', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' },
-        { variant: 'range', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
-      accessibility: '<p>A grid of days. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on. With range, it announces whether the start or the end is chosen next.</p>',
+      anatomy: [{ variant: 'confirm', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }],
+      accessibility: '<p>A grid of days. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on.</p>',
+    },
+    {
+      file: 'date-range.html', picker: 'date-range', title: 'Date range', look: 'material', design: dateRangePickerDesign, behavior: dateRangePickerBehavior,
+      anatomy: [{ variant: 'range', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
+      accessibility: '<p>A grid of days, like the calendar. It announces whether the start or the end is chosen next. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on.</p>',
     },
     {
       file: 'time-picker.html', picker: 'time-picker', title: 'Time picker', look: 'material', design: timePickerDesign, behavior: timePickerBehavior,
@@ -659,11 +657,15 @@ const pickerPages: Record<Look, PickerPage[]> = {
   ],
   compact: [],
 };
+/** The same pages in the compact design, with its specifications. */
+const compactPicker = (picker: string, design: Design, patch: Partial<PickerPage> = {}): PickerPage =>
+  ({ ...pickerPages.material.find((p) => p.picker === picker)!, file: `compact-${picker}.html`, look: 'compact', design, ...patch });
 pickerPages.compact = [
-  { ...pickerPages.material[0]!, file: 'compact-calendar.html', look: 'compact', design: calendarCompact,
-    anatomy: [{ variant: 'single', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }, pickerPages.material[0]!.anatomy[1]!] },
-  { ...pickerPages.material[2]!, file: 'compact-color-picker.html', look: 'compact', design: colorPickerCompact },
-  { ...pickerPages.material[3]!, file: 'compact-option-list.html', look: 'compact', design: optionListCompact },
+  compactPicker('calendar', calendarCompact, { anatomy: [{ variant: 'single', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }] }),
+  compactPicker('date-range', dateRangePickerCompact),
+  compactPicker('time-picker', timePickerCompact),
+  compactPicker('color-picker', colorPickerCompact),
+  compactPicker('option-list', optionListCompact),
 ];
 /** The fields that open a picker, from their design. */
 const usedBy = (look: Look, picker: string) => pages[look].filter((p) => p.design.picker === picker);
@@ -839,7 +841,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}. The panel or dialog around it belongs to the field.</p>` +
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}, also for the panel or dialog around it.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
           ...colorRows(look, 'All variants', design.colors ?? {}),

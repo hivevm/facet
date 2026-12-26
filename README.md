@@ -51,7 +51,6 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
-| time field | `mode` | no effect: the time field suggests times in a list, without the time picker |
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
 
@@ -204,7 +203,7 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below. The pickers that fields open (calendar, time picker, color picker, option list) have their own pages under "Pickers".
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below. The pickers that fields open (calendar, date range, time picker, color picker, option list) have their own pages under "Pickers".
 
 ### Extend a component
 For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:

@@ -1,10 +1,8 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16, "dialogRadius": 28 } },
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16 } },
   "variants": {
     "filled": { "container": "surface-container" },
-    "outlined": { "outline": "outline" },
-    "dial": { "container": "surface-container-high" },
-    "input": {}
+    "outlined": { "outline": "outline" }
   },
   "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "icon": "on-surface-variant" },
   "picker": "time-picker",
@@ -13,8 +11,7 @@
     { "name": "Label text", "part": "label", "side": "top", "variants": ["filled", "outlined"] },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.9, "variants": ["filled", "outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["filled", "outlined"] },
-    { "name": "Button", "part": "icon", "side": "top", "variants": ["filled", "outlined"] },
-    { "name": "Dialog with the time picker, see Time picker", "part": "panel", "side": "left", "ring": true, "at": 0.9, "variants": ["dial", "input"] }
+    { "name": "Button", "part": "icon", "side": "top", "variants": ["filled", "outlined"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["filled", "outlined"] },
@@ -32,13 +29,12 @@
     { "name": "Supporting text, right padding", "size": "padding", "from": "support.content.right", "to": "support.right", "side": "bottom", "zone": true, "across": "support", "variants": ["filled", "outlined"] },
     { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["filled", "outlined"] },
     { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["filled", "outlined"] },
-    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["filled", "outlined"] },
-    { "name": "Dialog, corner radius", "size": "dialogRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["dial", "input"] }
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size", "variants": ["filled", "outlined"] }
   ],
   "states": {
     "enabled": "Default appearance",
     "hovered": "filled: state layer at 8 %. outlined: outline in the hover color",
-    "focused": "Label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color. The time picker in the dialog: see there",
+    "focused": "Label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color",
     "error": "Label, outline and message in the error color",
     "disabled": "The whole component at 38 % opacity"
   }
