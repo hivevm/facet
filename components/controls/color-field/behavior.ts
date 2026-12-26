@@ -1,5 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. */
-import { custom, type Problem } from '../../shared/problem';
+/** State, actions and reactions. Without Lit, without DOM. A field whose value is a color, see shared/field.ts. */
+import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from '../../shared/field';
+
+export type { Reaction };
 
 /** Hue 0 to 360, saturation and brightness 0 to 100. */
 export interface Hsv { h: number; s: number; v: number }
@@ -30,63 +32,34 @@ export function parseHex(text: string): string | undefined {
   return digits && `#${digits.toLowerCase()}`;
 }
 
-export interface ColorFieldState {
-  /** Last valid color. */
+export interface ColorFieldState extends FieldState {
+  /** Color as #rrggbb. Empty: none, or the text is not a color. */
   value: string;
-  /** What is in the input, possibly not a color yet. */
-  text: string;
+  /** What the sliders show. Stays when there is no color, so that they open where they were, at first at black. */
   hsv: Hsv;
   open: boolean;
-  disabled: boolean;
-  touched: boolean;
-  /** Set by the application, for checks the field does not know. */
-  customError: string;
-  /** The problem that is currently shown. */
-  error: Problem | null;
 }
-export type Reaction = 'input' | 'change';
+export type ColorFieldConfig = FieldConfig;
 export const BLACK = '#000000';
 
-export class ColorFieldBehavior {
-  state: ColorFieldState = {
-    value: BLACK, text: BLACK, hsv: { h: 0, s: 0, v: 0 }, open: false, disabled: false, touched: false, customError: '', error: null,
-  };
-  private committed = BLACK;
-
-  constructor(private notify: (reaction?: Reaction) => void = () => {}) {}
-
-  configure({ value, ...patch }: Partial<Pick<ColorFieldState, 'value' | 'disabled' | 'customError'>>) {
-    if (value !== undefined && value !== this.state.value) this.set(value);
-    this.update(patch);
-    if (this.state.disabled) this.close();
+export class ColorFieldBehavior extends FieldBehavior<ColorFieldState> {
+  constructor(notify?: (reaction?: Reaction) => void) {
+    super({
+      value: '', text: '', hsv: { h: 0, s: 0, v: 0 }, open: false, locale: 'en', required: false, disabled: false, touched: false, customError: '', error: null,
+    }, notify);
   }
 
-  /** Typing. The value follows as soon as the text is a color. */
-  input(text: string) {
-    if (this.state.disabled) return;
-    const value = parseHex(text) ?? this.state.value;
-    const changed = value !== this.state.value;
-    this.update({ text, value, hsv: changed ? toHsv(value, this.state.hsv) : this.state.hsv });
-    if (changed) this.notify('input');
+  configure(patch: Partial<ColorFieldConfig>) {
+    super.configure(patch);
+    if (this.state.disabled) this.close();
   }
 
   /** Moves one or more of the sliders. */
   pick(patch: Partial<Hsv>) {
     if (this.state.disabled) return;
-    const hsv = { ...this.state.hsv, ...patch };
-    const value = toHex(hsv), changed = value !== this.state.value;
-    this.update({ hsv, value, text: value });
-    if (changed) this.notify('input');
-  }
-
-  /** Completes the input. */
-  commit() {
-    if (this.state.disabled) return;
-    const { value, text } = this.state;
-    const changed = value !== this.committed;
-    this.committed = value;
-    this.update({ touched: true, text: parseHex(text) ?? text });
-    if (changed) this.notify('change');
+    const hsv = { ...this.state.hsv, ...patch }, value = toHex(hsv);
+    this.state.hsv = hsv;
+    this.change(value, value);
   }
 
   toggle() {
@@ -96,28 +69,20 @@ export class ColorFieldBehavior {
 
   reset(value: string) {
     this.close();
-    this.set(value);
-    this.update({ touched: false });
-  }
-
-  /** Error, regardless of whether it is shown yet. */
-  get problem(): Problem | null {
-    return custom(this.state.customError) ?? (parseHex(this.state.text) ? null : { code: 'format' });
+    super.reset(value);
   }
 
   /** Example of the format, for the problem format. */
   readonly hint = '#6750a4';
 
-  private set(value: string) {
-    const hex = parseHex(value);
-    this.committed = hex ?? value;
-    this.update({ value: hex ?? value, text: hex ?? value, hsv: hex ? toHsv(hex, this.state.hsv) : this.state.hsv });
-  }
+  protected parse(text: string) { return parseHex(text); }
+  protected format(value: string) { return value; }
+  protected normalize(value: string) { return parseHex(value) ?? ''; }
 
-  private update(patch: Partial<ColorFieldState>) {
-    Object.assign(this.state, patch);
-    const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : null;
-    this.notify();
+  /** The sliders follow a new color. Not the other way round: grey and black keep hue and saturation. */
+  protected update(patch: Partial<ColorFieldState>) {
+    const { value } = { ...this.state, ...patch };
+    if (value && toHex(patch.hsv ?? this.state.hsv) !== value) patch = { ...patch, hsv: toHsv(value, patch.hsv ?? this.state.hsv) };
+    super.update(patch);
   }
 }

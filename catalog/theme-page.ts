@@ -156,6 +156,8 @@ function check(): boolean {
 form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
+  // While a color is typed, it is not one yet: the preview stays.
+  if ((e.target as Element).localName === 'h5-color-field' && !(e.target as ColorFieldElement).value) return;
   editor.sync?.();
   draft = true;
   output.textContent = show(read());

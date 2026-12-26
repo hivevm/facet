@@ -1,29 +1,18 @@
 /** Binding of the color field: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { html, type PropertyDeclarations } from 'lit';
-import { BLACK, ColorFieldBehavior, toHex, type Hsv } from './behavior';
-import { Texts } from '../../shared/texts';
-import { ControlElement } from '../../shared/control-element';
+import { html, nothing, type PropertyDeclarations } from 'lit';
+import { ColorFieldBehavior, toHex, type Hsv } from './behavior';
+import { FieldElement } from '../../shared/control-element';
 
-/** Not a FieldElement: a color always has a value, so the field cannot be required. */
-export abstract class ColorFieldElement extends ControlElement {
+export abstract class ColorFieldElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
-    label: {},
-    supporting: {},
-    error: {},
     value: {},
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  declare label: string;
-  declare supporting: string;
-  /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
-  declare error: string;
-  /** Color as #rrggbb. */
+  /** Color as #rrggbb. Empty: no color, or the text is not a color. */
   declare value: string;
 
-  /** Texts in the language of the page, see shared/messages.ts. */
-  protected texts = new Texts(this);
   protected behavior = new ColorFieldBehavior((reaction) => {
     this.value = this.behavior.state.value;
     this.requestUpdate();
@@ -33,10 +22,7 @@ export abstract class ColorFieldElement extends ControlElement {
   constructor(variant: ColorFieldElement['variant']) {
     super();
     this.variant = variant;
-    this.label = '';
-    this.supporting = '';
-    this.error = '';
-    this.value = BLACK;
+    this.value = '';
     // Only fires here when the focus leaves the whole component.
     this.addEventListener('focusout', () => { this.behavior.close(); this.behavior.commit(); });
   }
@@ -48,8 +34,8 @@ export abstract class ColorFieldElement extends ControlElement {
 
   willUpdate() {
     const s = this.behavior.state;
-    if (s.value !== this.value || s.disabled !== this.disabled || s.customError !== this.error) {
-      this.behavior.configure({ value: this.value, disabled: this.disabled, customError: this.error });
+    if (s.value !== this.value || s.required !== this.required || s.disabled !== this.disabled || s.customError !== this.error) {
+      this.behavior.configure({ value: this.value, required: this.required, disabled: this.disabled, customError: this.error });
     }
   }
 
@@ -62,24 +48,25 @@ export abstract class ColorFieldElement extends ControlElement {
     if (open) box.querySelector('input')!.focus();
   }
 
-  formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? BLACK); }
+  formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
 
   private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
 
   render() {
-    const { error, text, hsv, open } = this.behavior.state, m = this.texts.messages;
+    const { error, text, hsv, open, value } = this.behavior.state, m = this.texts.messages;
     const { h, s, v } = hsv;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}">
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} maxlength="7"
-          autocomplete="off" autocapitalize="off" spellcheck="false" aria-invalid=${!!error} aria-describedby="support"
+          autocomplete="off" autocapitalize="off" spellcheck="false" ?required=${this.required} aria-required=${this.required}
+          aria-invalid=${!!error} aria-describedby="support"
           @input=${(e: Event) => { e.stopPropagation(); this.behavior.input((e.target as HTMLInputElement).value); }}
           @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}
           @keydown=${this.onKey}>
-        <label part="label" for="input">${this.label}</label>
+        <label part="label" for="input">${this.label}${this.required ? ' *' : ''}</label>
         <button part="button" type="button" aria-label=${m.chooseColor} aria-haspopup="dialog" aria-expanded=${open} aria-controls="panel"
           ?disabled=${this.disabled} @click=${() => this.behavior.toggle()} @keydown=${this.onEscape}>
-          <span part="swatch" style="background: ${toHex(hsv)}"></span></button>
+          <span part="swatch" class=${value ? '' : 'empty'} style=${value ? `background: ${value}` : nothing}></span></button>
       </div>
       <div part="panel" id="panel" role="dialog" aria-label=${this.label || m.color} popover="manual"
         @keydown=${this.onEscape} @mousedown=${this.keepFocus}>
@@ -87,7 +74,7 @@ export abstract class ColorFieldElement extends ControlElement {
         ${this.slider('s', m.saturation, 100, ' %', `${toHex({ h, s: 0, v })}, ${toHex({ h, s: 100, v })}`)}
         ${this.slider('v', m.brightness, 100, ' %', `#000, ${toHex({ h, s, v: 100 })}`)}
       </div>
-      <div part="support" id="support" class="${error ? 'error' : ''} ${error || this.supporting ? '' : 'empty'}" aria-live="polite">${this.texts.problem(error, this.behavior.hint) || this.supporting}</div>`;
+      <div part="support" id="support" class="${error ? 'error' : ''} ${error || this.supporting || this.required ? '' : 'empty'}" aria-live="polite">${this.texts.problem(error, this.behavior.hint) || this.supporting}</div>`;
   }
 
   private slider(key: keyof Hsv, name: string, max: number, unit: string, gradient: string) {

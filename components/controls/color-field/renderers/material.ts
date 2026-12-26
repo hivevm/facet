@@ -26,6 +26,8 @@ export class H5ColorField extends ColorFieldElement {
       display: block; box-sizing: border-box; width: ${px(d.swatch)}; height: ${px(d.swatch)}; border-radius: 50%;
       border: 1px solid ${color(panel.outline)}; forced-color-adjust: none;
     }
+    /* No color: empty, struck through. */
+    [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(panel.outline)} 50%, transparent calc(50% + 1px)); }
     [part="support"].empty { display: none; }
 
     [part="panel"] {

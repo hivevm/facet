@@ -20,7 +20,7 @@ test('typing: value and input only for complete colors, change on commit', () =>
   const react = mock(), b = new ColorFieldBehavior(react);
   const events = () => react.mock.calls.flat();
   b.input('#ff');
-  expect(b.state).toMatchObject({ value: '#000000', text: '#ff', error: null });
+  expect(b.state).toMatchObject({ value: '', text: '#ff', error: null });
   expect(events()).toEqual([]);
   b.input('FF0000');
   expect(b.state.value).toBe('#ff0000');
@@ -32,7 +32,7 @@ test('typing: value and input only for complete colors, change on commit', () =>
 test('wrong format is shown after commit, reset clears it', () => {
   const b = new ColorFieldBehavior();
   b.input('#ff'); b.commit();
-  expect(b.state).toMatchObject({ value: '#000000', error: { code: 'format' } });
+  expect(b.state).toMatchObject({ value: '', text: '#ff', error: { code: 'format' } });
   b.reset('#000000');
   expect(b.state).toMatchObject({ text: '#000000', error: null });
 });
@@ -56,6 +56,35 @@ test('own error first; disabled closes and does not react', () => {
   b.configure({ disabled: true });
   expect(b.state).toMatchObject({ open: false, error: null });
   b.toggle(); b.input('#ffffff'); b.pick({ v: 50 });
-  expect(b.state).toMatchObject({ open: false, value: '#000000' });
+  expect(b.state).toMatchObject({ open: false, value: '' });
   expect(react.mock.calls.flat()).toEqual([]);
+});
+
+test('empty at first: no color, the sliders at black', () => {
+  const b = new ColorFieldBehavior();
+  expect(b.state).toMatchObject({ value: '', text: '', hsv: { h: 0, s: 0, v: 0 }, error: null });
+  b.configure({ value: 'red' });
+  expect(b.state.value).toBe('');
+});
+
+test('text that is not a color empties the value, the sliders stay', () => {
+  const react = mock(), b = new ColorFieldBehavior(react);
+  b.configure({ value: '#0000ff' });
+  b.input('#0000f');
+  expect(b.state).toMatchObject({ value: '', text: '#0000f', hsv: { h: 240, s: 100, v: 100 } });
+  expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input']);
+  b.commit();
+  expect(b.state.error).toEqual({ code: 'format' });
+  expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input', 'change']);
+});
+
+test('required: an error once the empty field was left', () => {
+  const b = new ColorFieldBehavior();
+  b.configure({ required: true });
+  expect(b.state.error).toBeNull();
+  expect(b.problem).toEqual({ code: 'required' });
+  b.commit();
+  expect(b.state.error).toEqual({ code: 'required' });
+  b.pick({ v: 50 });
+  expect(b.state).toMatchObject({ value: '#808080', error: null });
 });

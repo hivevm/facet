@@ -91,7 +91,8 @@ field.addEventListener('change', () => { user.name = field.value; }); // field t
 ```
 
 Setting a property does not trigger an event. The value of date and time fields always has the format `2025-05-14` or `14:30`,
-that of a number field `1234.5`, regardless of how it is shown. It is empty while the input is not complete.
+that of a number field `1234.5` and that of a color field `#6750a4`, regardless of how it is shown. It is empty while the input is not complete,
+or not a value of the field.
 
 **Lists** are `<option>` children. They can change at any time:
 

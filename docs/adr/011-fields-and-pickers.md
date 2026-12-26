@@ -122,12 +122,13 @@ Today the fields differ in these points. With one base they behave alike (decide
 Each step on its own, checked by the tests of the behaviors and by comparing the elements before and after (as for ADR 010):
 1. Move date field, date range field and time field to `controls`.
 2. `FieldBehavior` out of `shared/picker.ts`; number field on it.
-3. Text field, text area and color field on it.
+3. Text field, text area and color field on it. The color field takes decisions 1, 3 and 5 with it: as a `FieldElement` it is a field like
+   the others.
 4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field.
 5. The category `pickers` with `PickerElement`, then one picker after the other, each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
-7. The points under "Decided". Only this step changes behavior, and the README describes it.
+7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.
 
 ## Open
 - Whether projects can add their own types (amount, IBAN, duration), and whether the types become entry points of the package.

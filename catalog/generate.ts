@@ -834,13 +834,13 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
     intro: `<p>All color roles for light and dark are computed from one source color, following the
 <a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
     fields: `  <div class="fields">
-    <h5-color-field id="source" label="Source color"></h5-color-field>
+    <h5-color-field id="source" label="Source color" required></h5-color-field>
     ${select('style', 'Style', Object.entries(STYLES).map(([value, [label]]) => [value, label] as const))}
     ${select('contrast', 'Contrast', CONTRASTS.map(([label, level]) => [String(level), label] as const))}
   </div>
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
-      <h5-color-field id="own-${key}-color" label="${label(key)} color" disabled></h5-color-field></div>`).join('\n')}
+      <h5-color-field id="own-${key}-color" label="${label(key)} color" required disabled></h5-color-field></div>`).join('\n')}
   </div></fieldset>`,
   };
 }
@@ -855,7 +855,7 @@ function compactTheme(): ThemePage {
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
 Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.</p>`,
     fields: `  <div class="fields">
-    <h5-color-field id="accent" label="Accent color"></h5-color-field>
+    <h5-color-field id="accent" label="Accent color" required></h5-color-field>
     ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}
   </div>`,
     scheme: [
