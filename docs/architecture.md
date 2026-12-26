@@ -119,7 +119,8 @@ Components that behave alike share a base class:
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
 | `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |
-| `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
+| `field.ts` | number field, date field, time field | `FieldBehavior`: a value typed as text, read and written in the format of the type, checks, completing and reset (ADR 011) |
+| `picker.ts`, `picker-element.ts` | date field, time field | a field whose value can also be chosen from what a button opens, within `min` and `max` |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
 | `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
