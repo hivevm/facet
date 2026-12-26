@@ -16,6 +16,6 @@
     "Always several values: there is no multiple. Every chosen value is a chip in the field, before the input, with a button that removes it, and an entry of its own in the form",
     "After a chip was removed, the focus moves to the next chip, otherwise to the one before it, otherwise to the input",
     "value is the first chosen value. Setting it chooses only this value",
-    "There is no clear button, unlike the combobox: every chip removes its own value"
+    "There is no clear button, unlike the option field: every chip removes its own value"
   ]
 }

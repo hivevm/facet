@@ -11,4 +11,4 @@ Containers organize other components: tabs divide content into panels, a dialog 
 
 ## Builds on
 `FacetElement`. Tabs and dialog share no behavior yet, so there is no base class of the category. The tabs share the choice of one option
-with segmented button and radio group, `ChoiceElement`. See ADR 010.
+with segmented button and radio area, `ChoiceElement`. See ADR 010.

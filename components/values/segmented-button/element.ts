@@ -1,4 +1,4 @@
-/** Binding of the segmented button: the markup, everything else comes from the common part with the radio group. A renderer adds the look. */
+/** Binding of the segmented button: the markup, everything else comes from the common part with the radio area. A renderer adds the look. */
 import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';

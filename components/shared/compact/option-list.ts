@@ -8,7 +8,7 @@ const d = design.sizes.default;
 const c = design.variants.list;
 
 /**
- * Compact look of the option list (shared/pickers/option-list/view.ts) of select, combobox and time field. Sizes and colors: its specification.
+ * Compact look of the option list (shared/pickers/option-list/view.ts) of select, option field and time field. Sizes and colors: its specification.
  * fieldHeight: the height of the field, for the room the list leaves below or above it.
  */
 export const compactOptionListStyles = (fieldHeight: number) => [compactMenuStyles({ ...d, menuPadding: d.padding, labelSize: d.groupSize }, c), css`

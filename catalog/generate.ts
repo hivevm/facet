@@ -310,7 +310,7 @@ const material: Page[] = ([
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
   },
   {
-    file: 'field-option.html', component: 'field-option', title: 'Combobox', tag: 'h5-field-option',
+    file: 'field-option.html', component: 'field-option', title: 'Option field', tag: 'h5-field-option',
     design: fieldOptionDesign, behavior: fieldOptionBehavior,
     sample: (v) => `<h5-field-option variant="${v}" label="Fruit" value="mango">
   <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-field-option>`,
@@ -451,7 +451,7 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${checkboxDesign.minTouchTarget} px</p>`,
   },
   {
-    file: 'area-checkbox.html', component: 'area-checkbox', title: 'Checkbox group', tag: 'h5-area-checkbox',
+    file: 'area-checkbox.html', component: 'area-checkbox', title: 'Checkbox area', tag: 'h5-area-checkbox',
     design: areaCheckboxDesign, behavior: areaCheckboxBehavior, wide: true,
     anatomy: [{ variant: 'selected', html: '<h5-area-checkbox label="Group label" supporting="Supporting text"><option value="1" selected>Label</option><option value="2">Label</option></h5-area-checkbox>' }], zoom: 1.5,
     sample: (v) => (v === 'error' ? '' : `<h5-area-checkbox label="Extras, ${v}">
@@ -482,7 +482,7 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'free', 'Values of their own')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The input is a combobox with a list of several values. The chips are a group named "Chosen values", every remove button names its value, and after removing one the focus stays among the chips. Values can be removed without a pointer, with Delete or Backspace.</p>',
+    accessibility: '<p>The input has the role combobox, with a list of several values. The chips are a group named "Chosen values", every remove button names its value, and after removing one the focus stays among the chips. Values can be removed without a pointer, with Delete or Backspace.</p>',
   },
   {
     file: 'switch.html', component: 'switch', title: 'Switch', tag: 'h5-switch',
@@ -493,7 +493,7 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
   {
-    file: 'area-radio.html', component: 'area-radio', title: 'Radio group', tag: 'h5-area-radio',
+    file: 'area-radio.html', component: 'area-radio', title: 'Radio area', tag: 'h5-area-radio',
     design: radioDesign, behavior: radioBehavior, wide: true,
     anatomy: [{ variant: 'selected', html: '<h5-area-radio label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-area-radio>' }], zoom: 1.5,
     sample: (v) => (v === 'error' ? '' : `<h5-area-radio label="Size" ${v === 'selected' ? 'value="s"' : ''}>

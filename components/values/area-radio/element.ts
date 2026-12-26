@@ -1,4 +1,4 @@
-/** Binding of the radio group: adds label, required and errors to the common part with the segmented button. A renderer adds the look. */
+/** Binding of the radio area: adds label, required and errors to the common part with the segmented button. A renderer adds the look. */
 import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaRadioBehavior, type AreaRadioState } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';

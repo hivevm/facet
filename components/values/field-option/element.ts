@@ -1,4 +1,4 @@
-/** Binding of the combobox: the input that filters, the chips with multiple, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
+/** Binding of the option field: the input that filters, the chips with multiple, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { FieldOptionBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
@@ -31,7 +31,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
 
   protected get control() { return this.find('input'); }
 
-  /** Whether the clear button is there: with a text or a value, when the combobox is not required (ADR 016). */
+  /** Whether the clear button is there: with a text or a value, when the option field is not required (ADR 016). */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
   render() {
@@ -118,7 +118,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     }
     if (!Object.hasOwn(keys, e.key)) return;
     keys[e.key]!();
-    // Not further: a dialog around the combobox stays open.
+    // Not further: a dialog around the option field stays open.
     e.preventDefault();
     e.stopPropagation();
   }

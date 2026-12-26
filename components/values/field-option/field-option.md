@@ -1,10 +1,10 @@
 ## Purpose
-A combobox is an input with a list of options. Typing filters the list, so people find an option in a long list quickly.
+An option field is a combobox: an input with a list of options. Typing filters the list, so people find an option in a long list quickly.
 
 ## Usage
 - **filled**: default in forms
 - **outlined**: for many fields or a colored background
-- Every combobox needs a label.
+- Every option field needs a label.
 - Use it for long lists, for example countries or products. For a short list that people should read in full, use a select.
 - Without `free`, only an option can be the value. A text that is none of them is an error.
 - With `free`, a text of its own is the value, for example a new tag. The options are suggestions.
@@ -21,7 +21,7 @@ Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They ca
 </h5-field-option>
 ```
 
-The value changes when an option is taken over or the combobox is left, not with every character. Then `input` and `change` follow.
+The value changes when an option is taken over or the option field is left, not with every character. Then `input` and `change` follow.
 
 ## Several values
 With `multiple`, people choose several values. They are shown in the field, before the input. A press on a value removes it,

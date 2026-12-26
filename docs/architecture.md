@@ -56,9 +56,9 @@ and their bindings share a base class in `components/shared`. See [ADR 010](adr/
 | Category | Components | Builds on |
 |---|---|---|
 | `actions`: trigger one action, without a value (ADR 015) | button, icon button | `ControlElement`: part of a form, `disabled`. Both share `ButtonBehavior` (ADR 013) |
-| `values`: show one value or let people change it (ADR 015) | segmented button, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of ADR 014 the rest. Progress only shows a value and builds on `FacetElement` |
+| `values`: show one value or let people change it (ADR 015) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of ADR 014 the rest. Progress only shows a value and builds on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
-| `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
+| `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge | `FacetElement`, the chip on `ControlElement` |
 
 ```mermaid
@@ -133,15 +133,15 @@ Components that behave alike share a base class:
 | `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
 | `field.ts` | text field, text area, number field, date field, time field, color field; file field, file area | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. File field and file area are on `CheckedBehavior` (ADR 011) |
 | `file.ts` | file field, file area | `FileBehavior` on `CheckedBehavior`: files described by name, size and type, `accept` and the largest size, adding, removing and clearing. The file field takes one file |
-| `pickers/<picker>/` | date field, date range field, time field, color field, select, combobox | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
+| `pickers/<picker>/` | date field, date range field, time field, color field, select, option field | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
 | `picker.ts` | date field, time field, color field | `PickerBehavior`: a field whose value can also be chosen from what a button opens: opening, closing, a choice that completes. `DateTimeBehavior` on it, for date and time field: within `min` and `max`, the hint of the format (ADR 014) |
 | `date-time-element.ts` | date field, time field | `min`, `max`, `locale`, the hint of the format and the icon of the button |
-| `field-parts.ts` | text field, number field, combobox, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker (ADR 016). Looks: `sideStyles` and `compactSideStyles` in `shared/<design>/field.ts` |
-| `options-field-element.ts` | select, combobox, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of ADR 014). Each one writes its field |
-| `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
-| `choice-field.ts` | segmented button, radio group | adds the form to a choice |
-| `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
-| `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
+| `field-parts.ts` | text field, number field, option field, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker (ADR 016). Looks: `sideStyles` and `compactSideStyles` in `shared/<design>/field.ts` |
+| `options-field-element.ts` | select, option field, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of ADR 014). Each one writes its field |
+| `choice.ts`, `choice-element.ts` | segmented button, radio area, tabs | one of several visible options |
+| `choice-field.ts` | segmented button, radio area | adds the form to a choice |
+| `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
+| `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
 Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
@@ -215,7 +215,7 @@ The section "Measurements" of each catalog page compares the rendered component 
 
 - **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot replace them. Where a design needs its own
   markup, the binding offers a method for it, for example `clearButton()` of the text field, `mark()` of the segmented button or
-  `circle()` of the radio group. Icons are given by the renderer, see above.
+  `circle()` of the radio area. Icons are given by the renderer, see above.
 - **A page shows one design only.** Two designs cannot register the same tag.
 - **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
 - **The catalog knows exactly two designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/style.css` name them, and the switch in the

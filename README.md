@@ -1,7 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
-file field, checkbox, checkbox group, file area, chip area, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
+Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -48,7 +48,7 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | button | `variant="tonal"`, `"elevated"` | like `outlined` |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
-| text field, text area, number field, select, combobox, date field, date range field, time field, color field, file field, chip area, checkbox group, radio group | `variant="filled"` | like `outlined` |
+| text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
@@ -65,13 +65,13 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
 | date range field | `start`, `end` | `input` while typing or choosing, `change` when completed or when the end is chosen |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
-| combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
+| option field | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
 | select | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection |
-| radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| radio area, segmented button, tabs | `value` | `input`, then `change` on selection |
 | slider | `value` (number) | `input` while dragging, `change` on release |
 | range slider | `start`, `end` (numbers) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
-| checkbox group | `value` (array) | `input`, then `change` |
+| checkbox area | `value` (array) | `input`, then `change` |
 | chip area | `values` (array), `value` (the first one) | `input`, then `change` when a value is added or removed |
 | file field | `file` (a `File` or `null`) | `input`, then `change`, when the file is chosen, replaced or removed |
 | file area | `files` (array of `File`) | `input`, then `change`, on every file added or removed |

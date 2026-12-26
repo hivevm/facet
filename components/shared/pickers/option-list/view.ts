@@ -1,5 +1,5 @@
 /**
- * The options of a select, combobox or list of times: a part of the field, not an element of its own (ADR 012).
+ * The options of a select, option field or list of times: a part of the field, not an element of its own (ADR 012).
  * The field renders them in its listbox, in its own shadow root, so that its input names the active option with aria-activedescendant.
  * The field moves the active option and chooses on a press; the look comes from the menu styles of its design.
  */

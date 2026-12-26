@@ -1,5 +1,5 @@
 /**
- * Binding of the chip area: a combobox with multiple whose chosen values are chips in the field, before the input, each with a button that removes it.
+ * Binding of the chip area: an option field with multiple whose chosen values are chips in the field, before the input, each with a button that removes it.
  * Typing, the list, the keyboard and the form: field-option/element.ts. A renderer adds the look and registers h5-chip of its design.
  */
 import { html } from 'lit';

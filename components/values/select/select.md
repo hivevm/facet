@@ -6,7 +6,7 @@ A select lets people choose one value from a fixed list. The list opens as a men
 - **outlined**: for many fields or a colored background
 - Every select needs a label.
 - Use it for about five options or more, or where space is tight. For a single yes or no, use a checkbox or a switch.
-- Material 3 has no component called combobox. A select covers fixed lists. To filter a long list by typing, use the combobox.
+- Material 3 has no combobox. A select covers fixed lists. To filter a long list by typing, use the option field.
 
 ## Options
 Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They can be changed at any time.
@@ -33,4 +33,4 @@ are selected at first, and every selected option is an entry of its own in the f
 </h5-select>
 ```
 
-For a few options that people should see at once, use a checkbox group.
+For a few options that people should see at once, use a checkbox area.

@@ -1,4 +1,4 @@
-/** State, actions and reactions. Everything comes from the common part with the radio group. */
+/** State, actions and reactions. Everything comes from the common part with the radio area. */
 import { ChoiceBehavior, type Reaction } from '../../shared/choice';
 
 export type { Reaction };

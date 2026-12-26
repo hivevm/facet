@@ -5,7 +5,7 @@ import { custom, type Problem } from '../../shared/problem';
 export interface AreaRadioState extends ChoiceState {
   required: boolean;
   touched: boolean;
-  /** Set by the application, for checks the radio group does not know. */
+  /** Set by the application, for checks the radio area does not know. */
   customError: string;
   /** The problem that is currently shown. */
   error: Problem | null;

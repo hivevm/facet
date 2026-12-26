@@ -29,4 +29,4 @@ are selected at first, and every selected option is an entry of its own in the f
 </h5-select>
 ```
 
-For a few options that people should see at once, use a checkbox group.
+For a few options that people should see at once, use a checkbox area.

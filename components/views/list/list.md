@@ -4,7 +4,7 @@ A list shows options that are always visible, with an optional second line each.
 ## Usage
 - Use it where people should see the options and their details at once, for example in a side panel or a dialog. Where space is tight, use a select.
 - Give every list a `label`, or an `aria-label` if a heading next to it already names it.
-- With `multiple`, every item has a checkbox. For a few options without details, a checkbox group is simpler.
+- With `multiple`, every item has a checkbox. For a few options without details, a checkbox area is simpler.
 - A list scrolls when it is given a height.
 
 ## Options

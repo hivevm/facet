@@ -30,7 +30,7 @@ export interface Messages {
   ok: string;
   /** Button that removes a chip, with its label. */
   remove: (label: string) => string;
-  /** The chosen values of a combobox with multiple, as a list, for screen readers. */
+  /** The chosen values of an option field with multiple, as a list, for screen readers. */
   chosen: (labels: string) => string;
   /** Name of the group of chips of a chip area, the chosen values. */
   chosenValues: string;

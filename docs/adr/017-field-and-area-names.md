@@ -25,8 +25,9 @@ The values have two groups, fields and areas (ADR 015), but their names did not 
 
 - **Completely:** the folder `components/values/<name>`, its description `<name>.md`, the entry point `@hivevm/facet/<name>`, the page of the
   catalog `<name>.html`, the test `test/<name>.test.ts` and the classes, for example `FieldTextElement`, `FieldTextBehavior` and `H5FieldText`.
-- **Not renamed:** what the documentation calls them. A text field is still a text field, a combobox a combobox; the input of the combobox keeps
-  `role="combobox"`. The ADRs up to 016 keep the names they were written with.
+- **Names in the catalog and the documentation** follow the tags where they differed: the combobox is the **option field**, the checkbox group
+  the **checkbox area**, the radio group the **radio area**. The other names already fit, such as text field and text area. The input of the
+  option field keeps `role="combobox"`, which is what it is to a screen reader. The ADRs up to 016 keep the names they were written with.
 - The other values, such as select, checkbox, switch and slider, keep their names: they are in no group.
 
 ## Consequences

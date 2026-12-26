@@ -18,7 +18,7 @@ export interface FieldOptionState extends ListState {
   free: boolean;
   required: boolean;
   touched: boolean;
-  /** Set by the application, for checks the combobox does not know. */
+  /** Set by the application, for checks the option field does not know. */
   customError: string;
   /** The problem that is currently shown. */
   error: Problem | null;
@@ -142,7 +142,7 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
     return true;
   }
 
-  /** The combobox is left. The typed text is taken over, see take(). */
+  /** The option field is left. The typed text is taken over, see take(). */
   commit() {
     if (this.state.disabled) return;
     this.close();
@@ -197,7 +197,7 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
     return required && !values.length ? { code: 'required' } : null;
   }
 
-  /** The chosen option first, otherwise the first one. With typed text in a free combobox, none: Enter keeps the text. */
+  /** The chosen option first, otherwise the first one. With typed text in a free option field, none: Enter keeps the text. */
   protected get start(): number {
     const { enabled } = this;
     if (!(this.state.multiple && this.typing) && enabled.includes(this.selected)) return this.selected;

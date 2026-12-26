@@ -1,4 +1,4 @@
-/** Binding of the checkbox group: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/** Binding of the checkbox area: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
 import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaCheckboxBehavior, type AreaCheckboxConfig, type Reaction } from './behavior';
 import { observeOptions, readOptions } from '../../shared/options';

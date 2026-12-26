@@ -1,5 +1,5 @@
 /**
- * Common binding of select and combobox, a choice of options (group C of ADR 014): value and values, the options from <option> and
+ * Common binding of select and option field, a choice of options (group C of ADR 014): value and values, the options from <option> and
  * <optgroup> children, form value and validity, reset, and the menu with the option list. Each one writes its field itself.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
@@ -24,7 +24,7 @@ export interface OptionsState extends ListState {
 }
 export type OptionsConfig = Pick<OptionsState, 'options' | 'value' | 'values' | 'multiple' | 'required' | 'disabled' | 'customError'>;
 
-/** What the element needs of the behavior of select and combobox. */
+/** What the element needs of the behavior of select and option field. */
 export interface OptionsBehavior {
   state: OptionsState;
   readonly problem: Problem | null;
