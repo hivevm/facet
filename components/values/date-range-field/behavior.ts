@@ -110,6 +110,18 @@ export class DateRangeFieldBehavior {
     this.commit();
   }
 
+  /** Whether there is something to clear in one of the inputs. */
+  get canClear(): boolean { return !this.state.disabled && (this.state.startText !== '' || this.state.endText !== ''); }
+
+  /** The clear button: both inputs empty, the calendar closed. Completed with commit(), like typing. */
+  clear() {
+    if (!this.canClear) return;
+    this.close();
+    this.from.clear();
+    this.to.clear();
+    this.update();
+  }
+
   reset(start: string, end: string) {
     this.close();
     this.from.reset(start);

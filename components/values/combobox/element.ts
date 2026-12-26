@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ComboboxBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
+import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on a chosen value with multiple. */
 export interface ComboboxIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
@@ -16,6 +17,8 @@ export abstract class ComboboxElement extends OptionsFieldElement {
 
   /** Icons of the design, see ComboboxIcons. */
   protected abstract readonly icons: ComboboxIcons;
+  /** Icon of the clear button, from the design. */
+  protected abstract readonly clearIcon: SVGTemplateResult;
 
   protected behavior = new ComboboxBehavior((reaction) => this.react(reaction));
 
@@ -31,8 +34,14 @@ export abstract class ComboboxElement extends OptionsFieldElement {
   render() {
     const { error, open, active, text, values } = this.behavior.state;
     const chosen = this.multiple && values.length > 0;
+    const clear = !this.required && this.behavior.canClear
+      ? [clearButton(this.texts.messages.clear, this.clearIcon, () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
+    const buttons = [...clear, html`<span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
+          <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>`];
+    const side = sides(this, buttons.length);
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''}">
+      <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''} ${side.classes}" style=${side.style}>
+        ${leading(this, () => this.requestUpdate())}
         ${this.multiple ? this.chips() : nothing}
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
           role="combobox" aria-autocomplete="list" aria-expanded=${open} aria-controls="menu"
@@ -40,9 +49,8 @@ export abstract class ComboboxElement extends OptionsFieldElement {
           aria-describedby=${chosen ? 'chosen support' : 'support'} aria-required=${this.required} aria-invalid=${!!error}
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @click=${() => this.act(() => this.behavior.open())}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>
+        ${trailing(buttons)}
         <label part="label" id="label" for="input">${this.label}${this.required ? ' *' : ''}</label>
-        <span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
-          <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>
       </div>
       ${this.menu(this.behavior.visible)}
       ${this.supportText(error, this.required)}`;

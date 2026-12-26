@@ -1,10 +1,10 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "swatch": 24, "swatchTarget": 48, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "swatchGap": 16 } },
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "swatch": 24, "swatchTarget": 48, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "swatchGap": 16, "icon": 24, "iconTarget": 48, "iconGap": 16 } },
   "variants": {
     "filled":   { "container": "surface-container" },
     "outlined": { "outline": "outline" }
   },
-  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "swatch": "outline" },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "swatch": "outline", "icon": "on-surface-variant" },
   "picker": "color-picker",
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["filled", "outlined"] },

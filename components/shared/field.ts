@@ -1,6 +1,6 @@
 /**
  * Common part of every field, see ADR 011. Without Lit, without DOM.
- * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The file field builds on it.
+ * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The file area builds on it.
  * FieldBehavior: a value that is typed as text. A field reads a text as a value and writes a value as text, in the format of its type.
  * The value is empty while the text is none.
  */
@@ -110,6 +110,12 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
     this.set(value);
     this.update({ touched: false } as Partial<S>);
   }
+
+  /** Whether there is something to clear. The field offers it only when it is not required (ADR 016). */
+  get canClear(): boolean { return !this.state.disabled && this.state.text !== ''; }
+
+  /** Empties the field for the user: the clear button. Completed with commit(), like any other input. */
+  clear() { if (this.canClear) this.change('', ''); }
 
   protected get empty() { return !this.state.value; }
   /** A text that is no value. */

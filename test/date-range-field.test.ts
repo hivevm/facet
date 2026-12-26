@@ -61,3 +61,15 @@ test('disabled: does not open and does not react', () => {
   expect(b.state).toMatchObject({ open: false, start: '' });
   expect(events()).toEqual([]);
 });
+
+test('the clear button empties both inputs, completed with commit (ADR 016)', () => {
+  const { b, events } = create();
+  b.configure({ start: '2025-05-01', end: '2025-05-03' });
+  expect(b.canClear).toBe(true);
+  b.clear();
+  expect(b.state).toMatchObject({ start: '', end: '', startText: '', endText: '' });
+  expect(events()).toEqual(['input']);
+  b.commit();
+  expect(events()).toEqual(['input', 'change']);
+  expect(b.canClear).toBe(false);
+});

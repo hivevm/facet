@@ -1,10 +1,10 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "icon": 24, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "iconGap": 16, "chipHeight": 24, "chipRadius": 8, "chipGap": 4, "chipIcon": 18 } },
+  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "icon": 24, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "iconGap": 16, "chipHeight": 24, "chipRadius": 8, "chipGap": 4, "chipIcon": 18, "iconTarget": 48 } },
   "variants": {
     "filled":   { "container": "surface-container" },
     "outlined": { "outline": "outline" }
   },
-  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "chip": "outline-variant", "chipText": "on-surface-variant" },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "chip": "outline-variant", "chipText": "on-surface-variant", "icon": "on-surface-variant" },
   "picker": "option-list",
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true, "variants": ["filled", "outlined"] },

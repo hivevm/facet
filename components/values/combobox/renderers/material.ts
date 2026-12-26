@@ -4,32 +4,29 @@ import { ComboboxElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
-import { fieldStyles } from '../../../shared/material/field';
+import { fieldStyles, sideStyles } from '../../../shared/material/field';
 import { optionListStyles } from '../../../shared/material/option-list';
 
 const d = design.sizes.default;
 
 export class H5Combobox extends ComboboxElement {
   protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
+  protected readonly clearIcon = icons.cancel;
   constructor() { super('filled'); }
 
-  static styles = [fieldStyles(d, design.variants, design.colors), css`
+  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
-    .control { padding-right: ${px(d.padding + d.icon + d.iconGap)}; text-overflow: ellipsis; }
-    [part="label"] { max-width: calc(100% - ${px(2 * d.padding + d.icon + d.iconGap)}); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    [part="button"] {
-      position: absolute; top: 50%; right: ${px(d.padding)}; width: ${px(d.icon)}; height: ${px(d.icon)};
-      transform: translateY(-50%); cursor: pointer;
-    }
-    [part="icon"] { display: block; width: 100%; height: 100%; fill: ${color(design.colors.label)}; }
-    .error [part="icon"] { fill: ${color(design.colors.error)}; }
+    .control { text-overflow: ellipsis; }
     [part="support"].empty { display: none; }
 
-    /* With multiple, the chosen values and the input share the lines of the field, which grows with them. */
+    /* With multiple, the chosen values and the input share the lines of the field, which grows with them. Icon and buttons stay in the middle. */
     :host([multiple]) [part="field"] {
-      display: flex; flex-wrap: wrap; align-items: center; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto; min-height: ${px(d.height)};
-      padding: ${px(d.height - d.paddingBlock - d.lineHeight)} ${px(d.padding + d.icon + d.iconGap)} ${px(d.paddingBlock)} ${px(d.padding)};
+      flex-wrap: wrap; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto; min-height: ${px(d.height)};
+      padding: ${px(d.height - d.paddingBlock - d.lineHeight)} var(--end) ${px(d.paddingBlock)} calc(${px(d.padding)} + var(--leading));
     }
+    :host([multiple]) :is([part="leading"], .trailing) { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; }
+    :host([multiple]) [part="leading"] { left: ${px(d.padding)}; }
+    :host([multiple]) .trailing { right: ${px(d.padding - (d.iconTarget - d.icon) / 2)}; }
     :host([multiple]) .control { flex: 1 1 64px; width: auto; min-width: 64px; height: ${px(d.lineHeight)}; padding: 0; }
     [part="chips"] { display: contents; }
     [part="chip"] {

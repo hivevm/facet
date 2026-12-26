@@ -4,6 +4,7 @@ import { DateRangeFieldBehavior, type DateRangeFieldConfig, type Reaction } from
 import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
 import { FieldElement } from '../../shared/control-element';
 import { holds } from '../../shared/field-element';
+import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
 export interface DateRangeFieldIcons { open: SVGTemplateResult }
@@ -32,6 +33,8 @@ export abstract class DateRangeFieldElement extends FieldElement {
 
   /** Icons of the design, see DateRangeFieldIcons. */
   protected abstract readonly icons: DateRangeFieldIcons;
+  /** Icon of the clear button, from the design. */
+  protected abstract readonly clearIcon: SVGTemplateResult;
   /** The look of the calendar. From the design. */
   protected abstract readonly calendar: CalendarLook;
 
@@ -112,15 +115,20 @@ export abstract class DateRangeFieldElement extends FieldElement {
 
   render() {
     const { error, startText, endText, open } = this.behavior.state, m = this.texts.messages;
+    const clear = !this.required && this.behavior.canClear
+      ? [clearButton(m.clear, this.clearIcon, () => { this.find('start').focus(); this.act(() => this.behavior.clear()); })] : [];
+    const buttons = [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
+      aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>
+      <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>`];
+    const side = sides(this, buttons.length);
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${startText || endText ? 'populated' : ''}">
+      <div part="field" class="${error ? 'error' : ''} ${startText || endText ? 'populated' : ''} ${side.classes}" style=${side.style}>
+        ${leading(this, () => this.requestUpdate())}
         <div part="input" class="control">
           ${this.input('start', startText, m.startDate)}<span part="separator" aria-hidden="true">–</span>${this.input('end', endText, m.endDate)}
         </div>
+        ${trailing(buttons)}
         <label part="label" id="label" for="start">${this.label}${this.required ? ' *' : ''}</label>
-        <button part="button" type="button" aria-label=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open} aria-controls="popup"
-          ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>
-          <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>
       </div>
       ${this.popup()}
       ${this.supportText(error, this.required, this.hint)}`;

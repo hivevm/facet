@@ -4,27 +4,28 @@ import { ComboboxElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color } from '../../../shared/compact/css';
-import { compactFieldStyles } from '../../../shared/compact/field';
+import { compactFieldStyles, compactSideStyles } from '../../../shared/compact/field';
 import { compactOptionListStyles } from '../../../shared/compact/option-list';
 
 const d = design.sizes.default;
 
 export class H5Combobox extends ComboboxElement {
   protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
+  protected readonly clearIcon = icons.close;
   constructor() { super('outlined'); }
 
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
+  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
-    .control { padding-right: ${px(d.iconGap)}; text-overflow: ellipsis; }
-    [part="button"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; margin-right: ${px(d.padding)}; cursor: pointer; }
-    [part="icon"] { display: block; width: 100%; height: 100%; fill: ${color(design.colors.icon)}; }
+    .control { text-overflow: ellipsis; }
 
-    /* With multiple, the chosen values and the input share the lines of the field, which grows with them. */
+    /* With multiple, the chosen values and the input share the lines of the field, which grows with them. Icon and buttons stay in the middle. */
     :host([multiple]) [part="field"] {
       flex-wrap: wrap; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto; min-height: ${px(d.height)};
-      padding: ${px((d.height - d.chipHeight) / 2)} ${px(d.padding + d.icon + d.iconGap)} ${px((d.height - d.chipHeight) / 2)} ${px((d.height - d.chipHeight) / 2)};
+      padding: ${px((d.height - d.chipHeight) / 2)} var(--end) ${px((d.height - d.chipHeight) / 2)} calc(${px((d.height - d.chipHeight) / 2)} + var(--leading));
     }
-    :host([multiple]) [part="button"] { position: absolute; top: 50%; right: 0; transform: translateY(-50%); }
+    :host([multiple]) :is([part="leading"], .trailing) { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; }
+    :host([multiple]) [part="leading"] { left: ${px(d.padding)}; }
+    :host([multiple]) .trailing { right: ${px(d.padding - (d.iconTarget - d.icon) / 2)}; }
     :host([multiple]) .control { flex: 1 1 64px; width: auto; min-width: 64px; height: ${px(d.chipHeight)}; padding: 0 0 0 ${px(d.padding - (d.height - d.chipHeight) / 2)}; }
     [part="chips"] { display: contents; }
     [part="chip"] {

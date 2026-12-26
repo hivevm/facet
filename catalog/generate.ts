@@ -258,11 +258,11 @@ const material: Page[] = ([
     design: fieldDesign, behavior: fieldBehavior,
     sample: (v) => `<h5-text-field variant="${v}" label="Name"></h5-text-field>`,
     anatomy: F.map((v) => ({ variant: v, html: `<h5-text-field variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-text-field>` })).concat(
-      { variant: 'with icons', html: `<h5-text-field label="Label" value="Input" supporting="Supporting text" clearable>${SEARCH}</h5-text-field>` },
+      { variant: 'with icons', html: `<h5-text-field label="Label" value="Input" supporting="Supporting text">${SEARCH}</h5-text-field>` },
       { variant: 'with prefix and suffix', html: '<h5-text-field label="Label" value="Input" prefix-text="$" suffix-text="/kg" maxlength="20"></h5-text-field>' }), wide: true,
     controls: `${variants(Object.keys(fieldDesign.variants))}
   ${toggle('h5-checkbox', 'icon', 'Leading icon', 'checked')}
-  ${toggle('h5-checkbox', 'clearable', 'Clear button', 'checked')}
+  ${toggle('h5-checkbox', 'required', 'Required, without clear button', 'checked')}
   ${toggle('h5-checkbox', 'affixes', 'Prefix and suffix')}
   ${toggle('h5-checkbox', 'counter', 'Character counter', 'checked')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -270,7 +270,7 @@ const material: Page[] = ([
     extra: [{
       id: 'additions', title: 'Icons, prefix, suffix and counter',
       html: `<div class="types wide">${[
-        ['icon and clear button', `<h5-text-field label="Search" value="Facet" clearable>${SEARCH}</h5-text-field>`],
+        ['icon and clear button', `<h5-text-field label="Search" value="Facet">${SEARCH}</h5-text-field>`],
         ['prefix', '<h5-text-field variant="outlined" label="Price" value="12.50" prefix-text="$"></h5-text-field>'],
         ['suffix', '<h5-text-field variant="outlined" label="Weight" value="3" suffix-text="kg"></h5-text-field>'],
         ['character counter', '<h5-text-field label="Title" value="Hello" maxlength="20"></h5-text-field>'],

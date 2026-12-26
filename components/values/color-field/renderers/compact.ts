@@ -3,25 +3,21 @@ import design from '../spec/design.compact.json';
 import { ColorFieldElement } from '../element';
 import { px } from '../../../shared/css';
 import { color, focusRing } from '../../../shared/compact/css';
-import { compactFieldStyles } from '../../../shared/compact/field';
+import { icons } from '../../../shared/compact/icons';
+import { compactFieldStyles, compactSideStyles } from '../../../shared/compact/field';
 import { compactColorPicker, compactColorPickerStyles } from '../../../shared/compact/color-picker';
 
 const d = design.sizes.default;
-/** Space of the color button around the color. */
-const around = (d.swatchTarget - d.swatch) / 2;
-
 
 export class H5ColorField extends ColorFieldElement {
   protected readonly colorPicker = compactColorPicker;
+  protected readonly clearIcon = icons.close;
   constructor() { super('outlined'); }
 
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`
+  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
-    [part="input"] { padding-right: ${px(d.swatchGap - around)}; }
-    [part="button"] {
-      flex: none; box-sizing: border-box; width: ${px(d.swatchTarget)}; height: ${px(d.swatchTarget)}; margin: 0 ${px(d.padding - around)} 0 0; padding: ${px(around)};
-      border: 0; border-radius: ${px(d.swatchRadius)}; background: transparent; cursor: pointer;
-    }
+    /* The color button: the swatch instead of an icon, with the focus ring around it. */
+    [part="button"] { border-radius: ${px(d.swatchRadius)}; padding: ${px((d.iconTarget - d.swatch) / 2)}; }
     [part="button"]:focus-visible { outline: none; }
     [part="button"]:focus-visible [part="swatch"] { ${focusRing} }
     [part="swatch"] {

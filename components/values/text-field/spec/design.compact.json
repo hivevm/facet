@@ -1,5 +1,5 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconGap": 8, "affixGap": 2 } },
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconGap": 8, "affixGap": 2, "iconTarget": 24 } },
   "variants": {
     "outlined": { "container": "surface", "outline": "outline-strong" }
   },
@@ -10,7 +10,7 @@
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined", "with icons"] },
     { "name": "Leading icon (optional)", "part": "leading", "side": "bottom" },
-    { "name": "Trailing icon (optional)", "part": "trailing", "side": "top" },
+    { "name": "Clear button, with a value and not required", "part": "clear", "side": "top" },
     { "name": "Prefix (optional)", "part": "prefix", "side": "bottom" },
     { "name": "Suffix (optional)", "part": "suffix", "side": "top" },
     { "name": "Character counter (optional)", "part": "counter", "side": "right" }

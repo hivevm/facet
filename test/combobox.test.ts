@@ -175,3 +175,13 @@ test('turning multiple on empties the input, the value stays', () => {
   b.configure({ multiple: true });
   expect(b.state).toMatchObject({ values: ['mango'], text: '' });
 });
+
+test('the clear button empties text and values at once, reported as a choice (ADR 016)', () => {
+  const react = mock(), b = create(react);
+  b.configure({ multiple: true, values: ['apple', 'mango'] });
+  expect(b.canClear).toBe(true);
+  b.empty();
+  expect(b.state).toMatchObject({ values: [], value: '', text: '', open: false });
+  expect(events(react)).toEqual(['input', 'change']);
+  expect(b.canClear).toBe(false);
+});

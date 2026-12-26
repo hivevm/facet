@@ -1,0 +1,27 @@
+# ADR 016: One anatomy for every field
+Status: accepted (2026-12-26). Builds on [ADR 014](014-field-groups.md) and [ADR 015](015-actions-and-values.md).
+
+The fields (text field, number field, combobox, date field, date range field, time field, color field) are one line with a value. Beside the
+input, each had what it happened to need: the text field an optional icon before it, an icon or button of the application after it, and with
+`clearable` a button that clears it; the fields with a picker a button for it, placed in three different ways; the number field nothing.
+
+## Decision
+- **Every field** has the same parts beside its input, markup in `components/shared/field-parts.ts`:
+  - **before it** an optional icon, `<svg slot="leading-icon">`, in every field;
+  - **after it** none, one or two buttons, in this order:
+    - **clear** (`part="clear"`): empties the value. It appears when the field has a value and is not `required`. A press does not take the
+      focus from the input. Its icon comes from the design (`clearIcon`), its name is the text `clear`;
+    - **picker** (`part="button"`): opens the picker of the field (ADR 012). The combobox shows it as before, without a focus of its own.
+- **Behavior:** `canClear` and `clear()` in `FieldBehavior` (`shared/field.ts`), for every field typed as text. The combobox has `empty()`:
+  no text and no value, reported as a choice with `input` and `change`. The date range field empties both inputs.
+- **Gone:** the attribute `clearable` and the slot `trailing-icon` of the text field. An action of the application belongs beside the field, not in it.
+- **Look:** `sideStyles` in `shared/material/field.ts` and `compactSideStyles` in `shared/compact/field.ts`, the same for every field. The field is a row:
+  icon, input, buttons. `--leading` and `--end` are the room before and after the input, which the label keeps to; with `multiple` the combobox
+  places icon and buttons in the middle of its growing field. Every field specification has `icon`, `iconTarget` and `iconGap`, and the color `icon`.
+  The picker styles (`picker-field.ts`) keep only the anchor of the picker and the hint of the format.
+
+## Consequences
+- A field without `required` and with a value can always be emptied with one press, also a date, a time, a color or a number.
+- Breaking for the text field: `clearable` and `slot="trailing-icon"` have no effect any more.
+- The label leaves room for the buttons there are, set by `--buttons` on the field.
+- The color field shows its swatch in a button like that of the other pickers, with a state layer in Material.

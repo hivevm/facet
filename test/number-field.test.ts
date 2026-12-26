@@ -106,3 +106,14 @@ test('a disabled field does not accept input', () => {
   b.input('3'); b.stepBy(1);
   expect(b.state.value).toBe('');
 });
+
+test('the clear button empties the number, completed with commit (ADR 016)', () => {
+  const { b, events } = create({ value: '12' });
+  expect(b.canClear).toBe(true);
+  b.clear();
+  expect(b.state).toMatchObject({ value: '', text: '' });
+  expect(events()).toEqual(['input']);
+  b.commit();
+  expect(events()).toEqual(['input', 'change']);
+  expect(b.canClear).toBe(false);
+});

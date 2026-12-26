@@ -4,7 +4,7 @@ import { DateRangeFieldElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color } from '../../../shared/compact/css';
-import { compactFieldStyles } from '../../../shared/compact/field';
+import { compactFieldStyles, compactSideStyles } from '../../../shared/compact/field';
 import { compactPickerFieldStyles } from '../../../shared/compact/picker-field';
 import { compactDateRange, compactDateRangeStyles } from '../../../shared/compact/date-range';
 
@@ -12,10 +12,11 @@ const d = design.sizes.default;
 
 export class H5DateRangeField extends DateRangeFieldElement {
   protected readonly icons = { open: icons.calendar };
+  protected readonly clearIcon = icons.close;
   protected readonly calendar = compactDateRange;
   constructor() { super('outlined'); }
 
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactPickerFieldStyles(d, design.colors), css`
+  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), css`
     :host { width: 260px; }
     .control { display: flex; align-items: center; }
     .control input {

@@ -159,6 +159,18 @@ export class ComboboxBehavior extends ListBehavior<ComboboxState> {
     this.settle();
   }
 
+  /** Whether there is something to clear: a text or a chosen value. */
+  get canClear(): boolean { return !this.state.disabled && (this.state.text !== '' || this.state.values.length > 0); }
+
+  /** The clear button: no text, no value, the list closed. Reports input and change at once, like a choice. */
+  empty() {
+    if (!this.canClear) return;
+    this.typing = false;
+    this.state.query = '';
+    this.close();
+    this.change([], '');
+  }
+
   /** Empties the input and leaves the list closed. Completed with commit(), like typing. */
   clear() {
     if (this.state.disabled || !this.state.text) return;

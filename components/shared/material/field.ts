@@ -53,3 +53,40 @@ export const fieldStyles = (d: FieldSize, { filled, outlined }: FieldVariants, c
     [part="field"]:focus-within { outline: ${px(d.outlineFocus)} solid Highlight; outline-offset: ${px(-d.outlineFocus)}; }
   }
 `;
+
+interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
+
+/**
+ * The parts beside the input of every field (ADR 016, markup: shared/field-parts.ts): the icon before it, the clear button and the button of a
+ * picker after it. The buttons are larger than the icon and extend beyond its place. --leading and --end are the room before and after the input,
+ * the label keeps to it.
+ */
+export const sideStyles = (d: SideSize, c: { icon: string; error: string }) => {
+  const inset = (d.iconTarget - d.icon) / 2;
+  return css`
+  [part="field"] { --leading: 0px; --end: ${px(d.padding)}; display: flex; align-items: center; }
+  [part="field"].with-leading { --leading: ${px(d.icon + d.iconGap)}; }
+  [part="field"].with-trailing { --end: calc(var(--buttons) * ${px(d.iconTarget)} + ${px(d.padding + d.iconGap - 2 * inset)}); }
+  [part="field"] > .control { flex: 1; width: 0; min-width: 0; }
+  .with-leading > .control { padding-left: ${px(d.iconGap)}; }
+  .with-trailing > .control { padding-right: ${px(d.iconGap - inset)}; }
+  [part="label"] {
+    left: calc(${px(d.padding)} + var(--leading)); max-width: calc(100% - ${px(d.padding)} - var(--leading) - var(--end));
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  [part="leading"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; margin-left: ${px(d.padding)}; color: ${color(c.icon)}; }
+  [part="leading"][hidden] { display: none; }
+  ::slotted([slot="leading-icon"]) { width: 100%; height: 100%; fill: currentColor; }
+  .trailing { flex: none; display: flex; align-items: center; margin-right: ${px(d.padding - inset)}; }
+  .trailing > * {
+    position: relative; flex: none; box-sizing: border-box; width: ${px(d.iconTarget)}; height: ${px(d.iconTarget)}; margin: 0; padding: ${px(inset)};
+    border: 0; border-radius: 50%; background: transparent; color: ${color(c.icon)}; cursor: pointer;
+  }
+  .trailing > *::after { content: ""; position: absolute; inset: 4px; border-radius: 50%; background: currentColor; opacity: 0; pointer-events: none; }
+  .trailing > :hover::after { opacity: .08; }
+  .trailing > :active::after { opacity: .1; }
+  .trailing > :focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -4px; }
+  .error .trailing > * { color: ${color(c.error)}; }
+  :is([part="clear-icon"], [part="icon"]) { display: block; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+`;
+};

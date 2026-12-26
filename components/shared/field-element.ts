@@ -3,11 +3,12 @@
  * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets,
  * and writes the field with one input (group A of ADR 014); PickerFieldElement adds the button and what it opens beside the input (group B).
  */
-import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { FieldBehavior, FieldState, Reaction } from './field';
 import type { PickerFieldState } from './picker';
 import { FieldElement } from './control-element';
+import { clearButton, leading, sides, trailing } from './field-parts';
 
 /** Attributes of the input that differ between the fields. One that is not given is not set. */
 export interface InputAttributes {
@@ -37,6 +38,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare value: string;
 
   protected abstract behavior: FieldBehavior<S>;
+  /** Icon of the clear button, from the design. Without it, the field has none. */
+  protected readonly clearIcon?: SVGTemplateResult;
 
   constructor(variant: TypedFieldElement['variant']) {
     super();
@@ -92,11 +95,15 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
     this.updateComplete.then(() => this.internals.form?.requestSubmit());
   }
 
-  /** The field with one input, see InputAttributes and the parts beforeInput, afterInput, popup and below. The text area writes its own. */
+  /**
+   * The field with one input (ADR 014): before it the icon of the slot leading-icon, after it the buttons (ADR 016). See InputAttributes and the parts
+   * beforeInput, afterInput, buttons, popup and below. The text area writes its own.
+   */
   render() {
-    const { error, text } = this.behavior.state, a = this.inputAttributes();
+    const { error, text } = this.behavior.state, a = this.inputAttributes(), buttons = this.buttons(), side = sides(this, buttons.length);
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''} ${this.fieldClasses()}">
+      <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''} ${side.classes} ${this.fieldClasses()}" style=${side.style}>
+        ${leading(this, () => this.requestUpdate())}
         ${this.beforeInput()}
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} ?required=${this.required}
           role=${a.role ?? nothing} inputmode=${a.inputmode ?? nothing} autocomplete=${a.autocomplete ?? nothing}
@@ -106,6 +113,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
           aria-valuetext=${a.valuetext || nothing} aria-invalid=${error ? 'true' : 'false'} aria-describedby=${a.describedby ?? 'support'}
           @input=${this.onInput} @change=${this.onChange} @blur=${this.onBlur} @keydown=${this.onKey}>
         ${this.afterInput()}
+        ${trailing(buttons)}
         ${this.labelText()}
       </div>
       ${this.popup()}
@@ -119,6 +127,18 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   /** In the field, before and after the input. */
   protected beforeInput(): unknown { return nothing; }
   protected afterInput(): unknown { return nothing; }
+  /** The buttons after the input: clear, when there is a value and the field is not required. A field with a picker adds its button. */
+  protected buttons(): unknown[] {
+    return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon!, () => this.onClear())] : [];
+  }
+  /** Whether the field offers to clear its value. */
+  protected get clearable() { return !!this.clearIcon && !this.required && this.behavior.canClear; }
+  /** The focus stays in the input. */
+  protected onClear() {
+    this.input.focus();
+    this.push();
+    this.behavior.clear();
+  }
   /** What opens beside the field. */
   protected popup(): unknown { return nothing; }
   /** Below the field: the supporting text or the problem. */
@@ -213,10 +233,10 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
 
   protected inputAttributes(): InputAttributes { return { autocomplete: 'off', spellcheck: false }; }
 
-  /** The button that opens what is beside the field, with the id popup. */
-  protected afterInput() {
-    return html`<button part="button" type="button" aria-label=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
-      aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`;
+  /** After the clear button, the button that opens what is beside the field, with the id popup. */
+  protected buttons() {
+    return [...super.buttons(), html`<button part="button" type="button" aria-label=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
+      aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`];
   }
 
   /** The input completes on change and when the focus leaves the whole field, not when it moves into the picker. */

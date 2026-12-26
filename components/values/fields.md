@@ -3,6 +3,11 @@ Fields take one value in one line: text field, number field, combobox, date fiel
 They are as high as each other, so that they line up in a form.
 
 ## In common
+- **Anatomy.** An input; before it an optional icon, `<svg slot="leading-icon">`; after it none, one or two buttons (ADR 016):
+  - **Clear** empties the value. It appears when the field has a value and is not `required`; a required field cannot be emptied with one press.
+    The focus stays in the input.
+  - **Picker** opens the picker of the field: the calendar, the times, the colors or the options.
+  Other buttons are not part of a field. The text field also has a prefix and a suffix, the date range field two inputs.
 - **Frame.** Label, the line with the value, and below it the supporting text or the error. **filled** is the default in forms, **outlined** for many fields or a colored background.
   In Material the label is in the field and moves up when it has a value or the focus, in compact it is above the field.
 - **Typed as text.** The value is typed into the input and read in the format of its type, for example a date in the order of the locale.
@@ -14,4 +19,5 @@ They are as high as each other, so that they line up in a form.
 
 ## Builds on
 `FieldElement` in `components/shared/control-element.ts`. Text, number, date, time and color field write their field with `TypedFieldElement`, those with a picker
-with `PickerFieldElement` (`components/shared/field-element.ts`), the combobox with `OptionsFieldElement`. The date range field has two inputs and writes its own. See ADR 014.
+with `PickerFieldElement` (`components/shared/field-element.ts`), the combobox with `OptionsFieldElement`. The date range field has two inputs and writes its own. See ADR 014. Icon and buttons:
+`components/shared/field-parts.ts`, the looks `sideStyles` and `compactSideStyles` in `components/shared/<design>/field.ts`, see ADR 016.
