@@ -8,10 +8,13 @@ export abstract class IconButtonElement extends ControlElement {
   static shadowRootOptions = LitElement.shadowRootOptions;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
+    size: { reflect: true },
     type: {},
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'standard' | 'filled' | 'tonal' | 'outlined';
+  /** Only for designs with several sizes. */
+  declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
 
   protected behavior = new IconButtonBehavior((reaction) => {
@@ -22,6 +25,7 @@ export abstract class IconButtonElement extends ControlElement {
   constructor(variant: IconButtonElement['variant']) {
     super();
     this.variant = variant;
+    this.size = 's';
     this.type = 'button';
     this.internals.role = 'button';
     this.addEventListener('click', (e) => {

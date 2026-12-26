@@ -10,8 +10,8 @@ The proposal was one element, `h5-button`, that is an icon button when its label
   (`role="button"` by `ElementInternals`, `tabindex`, Enter and Space), so that its `aria-label`, which it always needs, names it.
 - **Variants:** `filled`, `tonal` and `outlined` in both. `elevated` only in the button. `standard` only in the icon button: like `text`, but in
   `on-surface-variant` instead of `primary`, as in Material 3.
-- **Sizes:** the button has `xs` to `xl`, the icon button one size of 40 px.
-- **Disabled:** the button greys container and label, the icon button lowers its opacity to 38 %.
+- **Sizes:** the button had `xs` to `xl`, the icon button one size of 40 px.
+- **Disabled:** the button greyed container and label, the icon button lowered its opacity to 38 %.
 
 ## Why not one element
 - **Little to gain.** The behavior is shared already. What is left is a tag, a binding of 50 lines and two design specifications, whose anatomy and
@@ -28,7 +28,7 @@ The proposal was one element, `h5-button`, that is an icon button when its label
 - **`aria-label` on `h5-button`** is passed on to the native button, like `aria-haspopup`, `aria-expanded` and `aria-description`. Before, it named nothing.
 - **Disabled of the icon button** in Material as in Material 3 and the button: container in `on-surface` at 10 %, icon in `on-surface` at 38 %,
   instead of the opacity. In compact both already lower their opacity to 45 %.
-- Still to align: **sizes of the icon button** `xs` to `xl`, as in Material 3, once they are needed.
+- **Sizes of the icon button** in Material: `xs` to `xl`, as in Material 3 and the button, `s` by default. Compact has one size for both.
 - `standard` and `text` stay different: they have different colors.
 
 ## Consequences

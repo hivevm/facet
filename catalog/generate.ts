@@ -215,8 +215,10 @@ const material: Page[] = ([
     file: 'icon-button.html', component: 'icon-button', title: 'Icon button', tag: 'h5-icon-button',
     design: iconDesign, behavior: iconBehavior,
     anatomy: [{ variant: 'tonal', html: `<h5-icon-button variant="tonal" aria-label="Menu">${MENU_ICON}</h5-icon-button>` }], zoom: 2,
+    measured: Object.keys(iconDesign.sizes).map((size) => ({ variant: size.toUpperCase(), html: `<h5-icon-button size="${size}" variant="tonal" aria-label="Menu">${MENU_ICON}</h5-icon-button>` })),
     sample: (v) => `<h5-icon-button variant="${v}" aria-label="${v}">${MENU_ICON}</h5-icon-button>`,
-    controls: variants(Object.keys(iconDesign.variants)),
+    controls: `${select('size', 'Size', Object.keys(iconDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="s"')}
+  ${variants(Object.keys(iconDesign.variants))}`,
     accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
   },
   {

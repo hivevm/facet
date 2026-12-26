@@ -1,5 +1,11 @@
 {
-  "sizes": { "default": { "height": 40, "padding": 8, "icon": 24, "outline": 1 } },
+  "sizes": {
+    "xs": { "height": 32,  "padding": 6,  "icon": 20, "outline": 1 },
+    "s":  { "height": 40,  "padding": 8,  "icon": 24, "outline": 1 },
+    "m":  { "height": 56,  "padding": 16, "icon": 24, "outline": 1 },
+    "l":  { "height": 96,  "padding": 32, "icon": 32, "outline": 2 },
+    "xl": { "height": 136, "padding": 48, "icon": 40, "outline": 3 }
+  },
   "variants": {
     "standard": { "icon": "on-surface-variant" },
     "filled":   { "container": "primary", "icon": "on-primary" },
