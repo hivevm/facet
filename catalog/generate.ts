@@ -456,7 +456,8 @@ const material: Page[] = ([
     anatomy: [{ variant: 'selected', html: '<h5-checkbox-group label="Group label" supporting="Supporting text"><option value="1" selected>Label</option><option value="2">Label</option></h5-checkbox-group>' }], zoom: 1.5,
     sample: (v) => (v === 'error' ? '' : `<h5-checkbox-group label="Extras, ${v}">
   <option value="a" ${v === 'selected' ? 'selected' : ''}>Breakfast</option><option value="b">Parking</option></h5-checkbox-group>`),
-    controls: `${toggle('h5-checkbox', 'required', 'Required')}
+    controls: `${variants(F)}
+  ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: `<p>Minimum touch target: ${checkboxGroupDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
   },

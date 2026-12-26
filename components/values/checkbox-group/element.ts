@@ -5,12 +5,18 @@ import { observeOptions, readOptions } from '../../shared/options';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 
-/** Several choices out of a few options, all visible. Reads its checkboxes from <option> children, <option selected> are checked at first. */
+/**
+ * Several choices out of a few options, all visible, in an area like the field of the other areas. Reads its checkboxes from <option> children,
+ * <option selected> are checked at first.
+ */
 export abstract class CheckboxGroupElement extends FieldElement {
   static properties: PropertyDeclarations = {
+    variant: { reflect: true },
     name: { reflect: true },
     value: { attribute: false },
   };
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   /** Name of the values in the form. Every checked option is an entry of its own, as with checkboxes of the same name. */
   declare name: string;
   /** Values of the checked options. */
@@ -20,8 +26,9 @@ export abstract class CheckboxGroupElement extends FieldElement {
   private observer?: MutationObserver;
   private started = false;
 
-  constructor() {
+  constructor(variant: CheckboxGroupElement['variant']) {
     super();
+    this.variant = variant;
     this.name = '';
     this.value = [];
     // Only fires here when the focus leaves the whole group.
@@ -78,11 +85,11 @@ export abstract class CheckboxGroupElement extends FieldElement {
     return html`
       <div part="group" class=${state.error ? 'error' : ''} role="group" aria-labelledby="label" aria-describedby="support">
         <span part="label" id="label" @mousedown=${this.onLabel}>${this.label}${this.required ? ' *' : ''}</span>
-        ${state.options.map((option, i) => html`
+        <div part="area">${state.options.map((option, i) => html`
           <button part="option" type="button" role="checkbox" aria-checked=${this.behavior.checked(i)} aria-invalid=${!!state.error}
             ?disabled=${this.disabled || option.disabled} @click=${() => this.toggle(i)} @keydown=${this.onKey}>
             ${this.box()}<span part="text">${option.label}</span>
-          </button>`)}
+          </button>`)}</div>
       </div>
       ${this.supportText(state.error, false)}`;
   }

@@ -1,13 +1,16 @@
 {
-  "sizes": { "default": { "height": 48, "padding": 0, "container": 18, "outline": 2, "radius": 2, "icon": 18, "stateLayer": 40, "gap": 12, "fontSize": 16, "lineHeight": 24, "labelSize": 14, "labelLineHeight": 20, "supportSize": 12, "supportLineHeight": 16 } },
+  "sizes": {
+    "default": { "height": 48, "padding": 0, "container": 18, "outline": 2, "radius": 2, "icon": 18, "stateLayer": 40, "gap": 12, "fontSize": 16, "lineHeight": 24, "labelSize": 12, "labelLineHeight": 16, "supportSize": 12, "supportLineHeight": 16, "areaPadding": 16, "areaPaddingBlock": 8, "areaRadius": 12, "areaOutline": 1, "areaOutlineFocus": 3, "supportGap": 2 }
+  },
   "variants": {
     "unselected": { "outline": "on-surface-variant" },
-    "selected":   { "container": "primary", "icon": "on-primary" },
-    "error":      { "container": "error", "icon": "on-error", "outline": "error" }
+    "selected": { "container": "primary", "icon": "on-primary" },
+    "error": { "container": "error", "icon": "on-error", "outline": "error" }
   },
-  "colors": { "label": "on-surface-variant", "text": "on-surface", "supporting": "on-surface-variant" },
+  "colors": { "label": "on-surface-variant", "text": "on-surface", "supporting": "on-surface-variant", "container": "surface-container", "areaOutline": "outline", "hover": "on-surface", "focus": "primary" },
   "minTouchTarget": 48,
   "anatomy": [
+    { "name": "Area", "part": "group", "side": "left", "ring": true },
     { "name": "Checkbox", "part": "container", "side": "left", "ring": true },
     { "name": "Label text", "part": "text", "side": "right" },
     { "name": "Group label", "part": "label", "side": "top" },
@@ -24,12 +27,14 @@
     { "name": "Outline", "size": "outline", "part": "container", "style": "border-top-width" },
     { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" },
     { "name": "Label text font size", "size": "fontSize", "part": "text", "style": "font-size" },
-    { "name": "Group label font size", "size": "labelSize", "part": "label", "style": "font-size" }
+    { "name": "Group label font size", "size": "labelSize", "part": "label", "style": "font-size" },
+    { "name": "Area, left padding", "size": "areaPadding", "from": "group.left", "to": "container.left", "side": "bottom", "zone": true },
+    { "name": "Area, corner radius", "size": "areaRadius", "part": "group", "style": "border-top-left-radius" }
   ],
   "states": {
-    "enabled": "Default appearance",
-    "hovered": "Round state layer at 8 %, in on-surface, or in primary when checked",
-    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "enabled": "The checkboxes in an area: filled or outlined, like the field of a text field",
+    "hovered": "Round state layer at 8 %, in on-surface, or in primary when checked. The area: filled: state layer at 8 %, outlined: outline in the hover color",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only. The area: outline of 3 px in primary, label in primary",
     "pressed": "State layer at 10 %",
     "error": "Checkboxes, group label and message in the error color",
     "disabled": "The whole component at 38 % opacity, also a single checkbox"
