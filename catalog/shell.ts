@@ -34,13 +34,13 @@ const MODES = ['light dark', 'light', 'dark'];
 interface State { mode: string; selected: string; saved: NamedTheme[] }
 
 /** Everything in the storage, including the themes of the other design. */
-function stored(): { mode?: string; design?: string; themes: Record<string, any> } {
+function stored(): { mode?: string; design?: string; collapsed?: string[]; themes: Record<string, any> } {
   let data: any;
   // Storage may be blocked, for example for files opened locally.
   try { data = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
   // Before themes were kept per design, there were only those of Material.
-  const { mode, design, themes, selected, saved, css } = data ?? {};
-  return { mode, design, themes: themes ?? { material: { selected, saved, css } } };
+  const { mode, design, collapsed, themes, selected, saved, css } = data ?? {};
+  return { mode, design, collapsed: Array.isArray(collapsed) ? collapsed : [], themes: themes ?? { material: { selected, saved, css } } };
 }
 function store(patch: object) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), ...patch })); } catch {}
@@ -137,3 +137,11 @@ addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) refres
 // Going back can show the page as it was left, with the other design selected.
 addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) refresh(); });
 render();
+
+/** Categories of the navigation that are closed, for the next page. The script COLLAPSED in generate.ts applies them. */
+for (const details of document.querySelectorAll<HTMLDetailsElement>('#navigation details[data-category]')) {
+  details.addEventListener('toggle', () => {
+    const category = details.dataset.category!, others = stored().collapsed!.filter((c) => c !== category);
+    store({ collapsed: details.open ? others : [...others, category] });
+  });
+}

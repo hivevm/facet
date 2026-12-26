@@ -39,6 +39,19 @@ a { color: var(--accent); }
 .drawer h2 { margin: 0; padding: 1rem 1rem .5rem; font-size: .75rem; font-weight: 700; letter-spacing: .08em;
   text-transform: uppercase; color: var(--accent); }
 .drawer ul + h2 { margin-top: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+/* Categories that can be closed: the whole headline is the button, the arrow points down while open. */
+.drawer details + details, .drawer details + script + h2 { margin-top: .5rem; padding-top: .5rem; border-top: 1px solid var(--line); }
+.drawer details + script + h2 { margin-top: .5rem; }
+.drawer summary { display: flex; align-items: center; justify-content: space-between; margin: 0 0 .25rem; padding-right: .75rem;
+  border-radius: var(--link-radius); list-style: none; cursor: pointer; color: var(--accent); }
+.drawer summary::-webkit-details-marker { display: none; }
+.drawer summary::after { content: ''; width: .4rem; height: .4rem; margin-top: .25rem; border: solid currentColor;
+  border-width: 0 2px 2px 0; transform: rotate(-45deg); transition: transform .15s; }
+.drawer details[open] > summary::after { margin-top: 0; transform: rotate(45deg); }
+.drawer summary:hover { background: var(--hover); }
+.drawer summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.drawer summary h2 { padding-block: .75rem; }
+@media (prefers-reduced-motion: reduce) { .drawer summary::after { transition: none; } }
 .drawer ul, .toc ul { list-style: none; margin: 0; padding: 0; }
 .drawer li a { display: block; padding: var(--link-padding) 1rem var(--link-padding) 1.75rem; border-radius: var(--link-radius); color: inherit; text-decoration: none; }
 .drawer li a:hover { background: var(--hover); }

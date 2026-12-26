@@ -835,6 +835,15 @@ const EARLY = `<script>try {
   if (css) document.head.append(Object.assign(document.createElement('style'), { id: 'theme-css', textContent: css }));
 } catch {}</script>`;
 
+/**
+ * Closes the categories of the navigation that were closed on another page, before the first paint. Not the one of the current page.
+ * shell.ts stores them.
+ */
+const COLLAPSED = `<script>try {
+  const closed = JSON.parse(localStorage.getItem('h5-catalog') || '{}').collapsed || [];
+  for (const d of document.querySelectorAll('#navigation details')) if (closed.includes(d.dataset.category) && !d.querySelector('[aria-current]')) d.open = false;
+} catch {}</script>`;
+
 /** Start page: the first component in the design that was selected last. */
 const START = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>h5 catalog</title>
@@ -875,8 +884,9 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
-    ${Object.entries(CATEGORIES).map(([category, name]) => `<h2>${name}</h2>
-    <ul>${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul>`).join('\n    ')}
+    ${Object.entries(CATEGORIES).map(([category, name]) => `<details class="category" data-category="${category}" open><summary><h2>${name}</h2></summary>
+    <ul>${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul></details>`).join('\n    ')}
+    ${COLLAPSED}
     <h2>Theming</h2>
     <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
   </nav>
