@@ -3,9 +3,9 @@ import { rm } from 'node:fs/promises';
 import buttonDesign from '../components/actions/button/spec/design.json';
 import buttonCompact from '../components/actions/button/spec/design.compact.json';
 import buttonBehavior from '../components/actions/button/spec/behavior.json';
-import fieldDesign from '../components/values/text-field/spec/design.json';
-import fieldCompact from '../components/values/text-field/spec/design.compact.json';
-import fieldBehavior from '../components/values/text-field/spec/behavior.json';
+import fieldDesign from '../components/values/field-text/spec/design.json';
+import fieldCompact from '../components/values/field-text/spec/design.compact.json';
+import fieldBehavior from '../components/values/field-text/spec/behavior.json';
 import checkboxDesign from '../components/values/checkbox/spec/design.json';
 import checkboxCompact from '../components/values/checkbox/spec/design.compact.json';
 import checkboxBehavior from '../components/values/checkbox/spec/behavior.json';
@@ -21,9 +21,9 @@ import iconBehavior from '../components/actions/icon-button/spec/behavior.json';
 import segmentedDesign from '../components/values/segmented-button/spec/design.json';
 import segmentedCompact from '../components/values/segmented-button/spec/design.compact.json';
 import segmentedBehavior from '../components/values/segmented-button/spec/behavior.json';
-import colorDesign from '../components/values/color-field/spec/design.json';
-import colorCompact from '../components/values/color-field/spec/design.compact.json';
-import colorBehavior from '../components/values/color-field/spec/behavior.json';
+import colorDesign from '../components/values/field-color/spec/design.json';
+import colorCompact from '../components/values/field-color/spec/design.compact.json';
+import colorBehavior from '../components/values/field-color/spec/behavior.json';
 import calendarDesign from '../components/shared/pickers/calendar/spec/design.json';
 import calendarCompact from '../components/shared/pickers/calendar/spec/design.compact.json';
 import calendarBehavior from '../components/shared/pickers/calendar/spec/behavior.json';
@@ -48,12 +48,12 @@ import dialogBehavior from '../components/containers/dialog/spec/behavior.json';
 import menuDesign from '../components/others/menu/spec/design.json';
 import menuCompact from '../components/others/menu/spec/design.compact.json';
 import menuBehavior from '../components/others/menu/spec/behavior.json';
-import radioDesign from '../components/values/radio-group/spec/design.json';
-import radioCompact from '../components/values/radio-group/spec/design.compact.json';
-import radioBehavior from '../components/values/radio-group/spec/behavior.json';
-import areaDesign from '../components/values/text-area/spec/design.json';
-import areaCompact from '../components/values/text-area/spec/design.compact.json';
-import areaBehavior from '../components/values/text-area/spec/behavior.json';
+import radioDesign from '../components/values/area-radio/spec/design.json';
+import radioCompact from '../components/values/area-radio/spec/design.compact.json';
+import radioBehavior from '../components/values/area-radio/spec/behavior.json';
+import areaDesign from '../components/values/area-text/spec/design.json';
+import areaCompact from '../components/values/area-text/spec/design.compact.json';
+import areaBehavior from '../components/values/area-text/spec/behavior.json';
 import tabsDesign from '../components/containers/tabs/spec/design.json';
 import tabsCompact from '../components/containers/tabs/spec/design.compact.json';
 import tabsBehavior from '../components/containers/tabs/spec/behavior.json';
@@ -75,33 +75,33 @@ import rangeSliderBehavior from '../components/values/range-slider/spec/behavior
 import chipDesign from '../components/others/chip/spec/design.json';
 import chipCompact from '../components/others/chip/spec/design.compact.json';
 import chipBehavior from '../components/others/chip/spec/behavior.json';
-import dateDesign from '../components/values/date-field/spec/design.json';
-import dateCompact from '../components/values/date-field/spec/design.compact.json';
-import dateBehavior from '../components/values/date-field/spec/behavior.json';
-import dateRangeDesign from '../components/values/date-range-field/spec/design.json';
-import dateRangeCompact from '../components/values/date-range-field/spec/design.compact.json';
-import dateRangeBehavior from '../components/values/date-range-field/spec/behavior.json';
-import timeDesign from '../components/values/time-field/spec/design.json';
-import timeCompact from '../components/values/time-field/spec/design.compact.json';
-import timeBehavior from '../components/values/time-field/spec/behavior.json';
-import comboboxDesign from '../components/values/combobox/spec/design.json';
-import comboboxCompact from '../components/values/combobox/spec/design.compact.json';
-import comboboxBehavior from '../components/values/combobox/spec/behavior.json';
-import numberDesign from '../components/values/number-field/spec/design.json';
-import numberCompact from '../components/values/number-field/spec/design.compact.json';
-import numberBehavior from '../components/values/number-field/spec/behavior.json';
-import checkboxGroupDesign from '../components/values/checkbox-group/spec/design.json';
-import checkboxGroupCompact from '../components/values/checkbox-group/spec/design.compact.json';
-import checkboxGroupBehavior from '../components/values/checkbox-group/spec/behavior.json';
-import chipAreaDesign from '../components/values/chip-area/spec/design.json';
-import chipAreaCompact from '../components/values/chip-area/spec/design.compact.json';
-import chipAreaBehavior from '../components/values/chip-area/spec/behavior.json';
-import fileFieldDesign from '../components/values/file-field/spec/design.json';
-import fileFieldCompact from '../components/values/file-field/spec/design.compact.json';
-import fileFieldBehavior from '../components/values/file-field/spec/behavior.json';
-import fileDesign from '../components/values/file-area/spec/design.json';
-import fileCompact from '../components/values/file-area/spec/design.compact.json';
-import fileBehavior from '../components/values/file-area/spec/behavior.json';
+import dateDesign from '../components/values/field-date/spec/design.json';
+import dateCompact from '../components/values/field-date/spec/design.compact.json';
+import dateBehavior from '../components/values/field-date/spec/behavior.json';
+import dateRangeDesign from '../components/values/field-date-range/spec/design.json';
+import dateRangeCompact from '../components/values/field-date-range/spec/design.compact.json';
+import dateRangeBehavior from '../components/values/field-date-range/spec/behavior.json';
+import timeDesign from '../components/values/field-time/spec/design.json';
+import timeCompact from '../components/values/field-time/spec/design.compact.json';
+import timeBehavior from '../components/values/field-time/spec/behavior.json';
+import fieldOptionDesign from '../components/values/field-option/spec/design.json';
+import fieldOptionCompact from '../components/values/field-option/spec/design.compact.json';
+import fieldOptionBehavior from '../components/values/field-option/spec/behavior.json';
+import numberDesign from '../components/values/field-number/spec/design.json';
+import numberCompact from '../components/values/field-number/spec/design.compact.json';
+import numberBehavior from '../components/values/field-number/spec/behavior.json';
+import areaCheckboxDesign from '../components/values/area-checkbox/spec/design.json';
+import areaCheckboxCompact from '../components/values/area-checkbox/spec/design.compact.json';
+import areaCheckboxBehavior from '../components/values/area-checkbox/spec/behavior.json';
+import areaChipDesign from '../components/values/area-chip/spec/design.json';
+import areaChipCompact from '../components/values/area-chip/spec/design.compact.json';
+import areaChipBehavior from '../components/values/area-chip/spec/behavior.json';
+import fieldFileDesign from '../components/values/field-file/spec/design.json';
+import fieldFileCompact from '../components/values/field-file/spec/design.compact.json';
+import fieldFileBehavior from '../components/values/field-file/spec/behavior.json';
+import fileDesign from '../components/values/area-file/spec/design.json';
+import fileCompact from '../components/values/area-file/spec/design.compact.json';
+import fileBehavior from '../components/values/area-file/spec/behavior.json';
 import listDesign from '../components/views/list/spec/design.json';
 import listCompact from '../components/views/list/spec/design.compact.json';
 import listBehavior from '../components/views/list/spec/behavior.json';
@@ -144,8 +144,8 @@ type Category = keyof typeof CATEGORIES;
 interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
   values: [
-    { id: 'fields', title: 'Fields', components: ['text-field', 'number-field', 'combobox', 'date-field', 'date-range-field', 'time-field', 'color-field', 'file-field'] },
-    { id: 'areas', title: 'Areas', components: ['text-area', 'file-area', 'chip-area', 'checkbox-group', 'radio-group'] },
+    { id: 'fields', title: 'Fields', components: ['field-text', 'field-number', 'field-option', 'field-date', 'field-date-range', 'field-time', 'field-color', 'field-file'] },
+    { id: 'areas', title: 'Areas', components: ['area-text', 'area-file', 'area-chip', 'area-checkbox', 'area-radio'] },
   ],
 };
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -260,12 +260,12 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${segmentedDesign.minTouchTarget} px. Announced as a group of radio buttons.</p>`,
   },
   {
-    file: 'text-field.html', component: 'text-field', title: 'Text field', tag: 'h5-text-field',
+    file: 'field-text.html', component: 'field-text', title: 'Text field', tag: 'h5-field-text',
     design: fieldDesign, behavior: fieldBehavior,
-    sample: (v) => `<h5-text-field variant="${v}" label="Name"></h5-text-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-field variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-text-field>` })).concat(
-      { variant: 'with icons', html: `<h5-text-field label="Label" value="Input" supporting="Supporting text">${SEARCH}</h5-text-field>` },
-      { variant: 'with prefix and suffix', html: '<h5-text-field label="Label" value="Input" prefix-text="$" suffix-text="/kg" maxlength="20"></h5-text-field>' }), wide: true,
+    sample: (v) => `<h5-field-text variant="${v}" label="Name"></h5-field-text>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-text variant="${v}" label="Label" value="Input" supporting="Supporting text"></h5-field-text>` })).concat(
+      { variant: 'with icons', html: `<h5-field-text label="Label" value="Input" supporting="Supporting text">${SEARCH}</h5-field-text>` },
+      { variant: 'with prefix and suffix', html: '<h5-field-text label="Label" value="Input" prefix-text="$" suffix-text="/kg" maxlength="20"></h5-field-text>' }), wide: true,
     controls: `${variants(Object.keys(fieldDesign.variants))}
   ${toggle('h5-checkbox', 'icon', 'Leading icon', 'checked')}
   ${toggle('h5-checkbox', 'required', 'Required, without clear button', 'checked')}
@@ -276,10 +276,10 @@ const material: Page[] = ([
     extra: [{
       id: 'additions', title: 'Icons, prefix, suffix and counter',
       html: `<div class="types wide">${[
-        ['icon and clear button', `<h5-text-field label="Search" value="Facet">${SEARCH}</h5-text-field>`],
-        ['prefix', '<h5-text-field variant="outlined" label="Price" value="12.50" prefix-text="$"></h5-text-field>'],
-        ['suffix', '<h5-text-field variant="outlined" label="Weight" value="3" suffix-text="kg"></h5-text-field>'],
-        ['character counter', '<h5-text-field label="Title" value="Hello" maxlength="20"></h5-text-field>'],
+        ['icon and clear button', `<h5-field-text label="Search" value="Facet">${SEARCH}</h5-field-text>`],
+        ['prefix', '<h5-field-text variant="outlined" label="Price" value="12.50" prefix-text="$"></h5-field-text>'],
+        ['suffix', '<h5-field-text variant="outlined" label="Weight" value="3" suffix-text="kg"></h5-field-text>'],
+        ['character counter', '<h5-field-text label="Title" value="Hello" maxlength="20"></h5-field-text>'],
       ].map(([name, field]) => `<figure>${field}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
     }, {
       id: 'combination', title: 'Interplay',
@@ -288,10 +288,10 @@ const material: Page[] = ([
     }],
   },
   {
-    file: 'text-area.html', component: 'text-area', title: 'Text area', tag: 'h5-text-area',
+    file: 'area-text.html', component: 'area-text', title: 'Text area', tag: 'h5-area-text',
     design: areaDesign, behavior: areaBehavior, wide: true,
-    sample: (v) => `<h5-text-area variant="${v}" label="Comment" rows="2"></h5-text-area>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-text-area variant="${v}" label="Label" value="Input" supporting="Supporting text" maxlength="99"></h5-text-area>` })),
+    sample: (v) => `<h5-area-text variant="${v}" label="Comment" rows="2"></h5-area-text>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-area-text variant="${v}" label="Label" value="Input" supporting="Supporting text" maxlength="99"></h5-area-text>` })),
     controls: `${variants(Object.keys(areaDesign.variants))}
   ${toggle('h5-checkbox', 'counter', 'Character counter')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -310,12 +310,12 @@ const material: Page[] = ([
     accessibility: '<p>The focus stays on the field, the active option is announced through it. The menu closes when the select loses the focus.</p>',
   },
   {
-    file: 'combobox.html', component: 'combobox', title: 'Combobox', tag: 'h5-combobox',
-    design: comboboxDesign, behavior: comboboxBehavior,
-    sample: (v) => `<h5-combobox variant="${v}" label="Fruit" value="mango">
-  <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-combobox>`,
-    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-combobox variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-combobox>` })),
-      { variant: 'multiple', html: '<h5-combobox label="Label" multiple><option value="1" selected>Value</option><option value="2" selected>Value</option></h5-combobox>' }], wide: true,
+    file: 'field-option.html', component: 'field-option', title: 'Combobox', tag: 'h5-field-option',
+    design: fieldOptionDesign, behavior: fieldOptionBehavior,
+    sample: (v) => `<h5-field-option variant="${v}" label="Fruit" value="mango">
+  <option value="apple">Apple</option><option value="mango">Mango</option><option value="pear">Pear</option></h5-field-option>`,
+    anatomy: [...F.map((v) => ({ variant: v, html: `<h5-field-option variant="${v}" label="Label" value="1" supporting="Supporting text"><option value="1">Input</option></h5-field-option>` })),
+      { variant: 'multiple', html: '<h5-field-option label="Label" multiple><option value="1" selected>Value</option><option value="2" selected>Value</option></h5-field-option>' }], wide: true,
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'multiple', 'Several values')}
   ${toggle('h5-checkbox', 'free', 'Free text')}
@@ -324,10 +324,10 @@ const material: Page[] = ([
     accessibility: '<p>The focus stays in the input, the active option is announced through it. Screen readers announce that the input has a list and whether it is open.</p>',
   },
   {
-    file: 'number-field.html', component: 'number-field', title: 'Number field', tag: 'h5-number-field',
+    file: 'field-number.html', component: 'field-number', title: 'Number field', tag: 'h5-field-number',
     design: numberDesign, behavior: numberBehavior,
-    sample: (v) => `<h5-number-field variant="${v}" label="Quantity" value="3" min="1"></h5-number-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-number-field variant="${v}" label="Label" value="1234.5" step="any" supporting="Supporting text"></h5-number-field>` })), wide: true,
+    sample: (v) => `<h5-field-number variant="${v}" label="Quantity" value="3" min="1"></h5-field-number>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-number variant="${v}" label="Label" value="1234.5" step="any" supporting="Supporting text"></h5-field-number>` })), wide: true,
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'cents', 'Steps of 0.01', 'checked')}
@@ -337,10 +337,10 @@ const material: Page[] = ([
     accessibility: '<p>Announced as a spin button with its value, and with its limits if there are any. The arrow keys change the value without a pointer.</p>',
   },
   {
-    file: 'date-field.html', component: 'date-field', title: 'Date field', tag: 'h5-date-field',
+    file: 'field-date.html', component: 'field-date', title: 'Date field', tag: 'h5-field-date',
     design: dateDesign, behavior: dateBehavior, wide: true,
-    sample: (v) => `<h5-date-field variant="${v}" label="Date" value="2025-05-14"></h5-date-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-date-field variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-date-field>` })),
+    sample: (v) => `<h5-field-date variant="${v}" label="Date" value="2025-05-14"></h5-field-date>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-date variant="${v}" label="Label" value="2025-05-14" supporting="Supporting text"></h5-field-date>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -348,10 +348,10 @@ const material: Page[] = ([
     accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year. Days are 48 px apart, enough for touch.</p>',
   },
   {
-    file: 'date-range-field.html', component: 'date-range-field', title: 'Date range field', tag: 'h5-date-range-field',
+    file: 'field-date-range.html', component: 'field-date-range', title: 'Date range field', tag: 'h5-field-date-range',
     design: dateRangeDesign, behavior: dateRangeBehavior, wide: true,
-    sample: (v) => `<h5-date-range-field variant="${v}" label="Stay" start="2025-05-14" end="2025-05-18"></h5-date-range-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-date-range-field variant="${v}" label="Label" start="2025-05-14" end="2025-05-18" supporting="Supporting text"></h5-date-range-field>` })),
+    sample: (v) => `<h5-field-date-range variant="${v}" label="Stay" start="2025-05-14" end="2025-05-18"></h5-field-date-range>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-date-range variant="${v}" label="Label" start="2025-05-14" end="2025-05-18" supporting="Supporting text"></h5-field-date-range>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -360,10 +360,10 @@ const material: Page[] = ([
     accessibility: '<p>Both inputs are announced with the label, as start date and end date. The calendar takes the focus and announces whether the start or the end is chosen next. Every day is announced with weekday, month and year.</p>',
   },
   {
-    file: 'time-field.html', component: 'time-field', title: 'Time field', tag: 'h5-time-field',
+    file: 'field-time.html', component: 'field-time', title: 'Time field', tag: 'h5-field-time',
     design: timeDesign, behavior: timeBehavior, wide: true,
-    sample: (v) => `<h5-time-field variant="${v}" label="Time" value="14:30"></h5-time-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-time-field variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-time-field>` })),
+    sample: (v) => `<h5-field-time variant="${v}" label="Time" value="14:30"></h5-field-time>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-time variant="${v}" label="Label" value="14:30" supporting="Supporting text"></h5-field-time>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
@@ -371,20 +371,20 @@ const material: Page[] = ([
     accessibility: '<p>The time can be typed in the field, or chosen on the time picker, which opens as a dialog and takes the focus. Its dial is announced as a slider for hours, then minutes.</p>',
   },
   {
-    file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
+    file: 'field-color.html', component: 'field-color', title: 'Color field', tag: 'h5-field-color',
     design: colorDesign, behavior: colorBehavior, wide: true,
-    sample: (v) => `<h5-color-field variant="${v}" label="Color" value="#6750a4"></h5-color-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-color-field variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-color-field>` })),
+    sample: (v) => `<h5-field-color variant="${v}" label="Color" value="#6750a4"></h5-field-color>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-color variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-field-color>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
   },
   {
-    file: 'file-field.html', component: 'file-field', title: 'File field', tag: 'h5-file-field',
-    design: fileFieldDesign, behavior: fileFieldBehavior, wide: true,
+    file: 'field-file.html', component: 'field-file', title: 'File field', tag: 'h5-field-file',
+    design: fieldFileDesign, behavior: fieldFileBehavior, wide: true,
     // demo.ts adds a file to the fields with data-file, it cannot be written in HTML.
-    sample: (v) => `<h5-file-field variant="${v}" label="Contract" data-file></h5-file-field>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-file-field variant="${v}" label="Label" supporting="Supporting text" data-file></h5-file-field>` })),
+    sample: (v) => `<h5-field-file variant="${v}" label="Contract" data-file></h5-field-file>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-field-file variant="${v}" label="Label" supporting="Supporting text" data-file></h5-field-file>` })),
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'required', 'Required, without clear button')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -451,33 +451,33 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${checkboxDesign.minTouchTarget} px</p>`,
   },
   {
-    file: 'checkbox-group.html', component: 'checkbox-group', title: 'Checkbox group', tag: 'h5-checkbox-group',
-    design: checkboxGroupDesign, behavior: checkboxGroupBehavior, wide: true,
-    anatomy: [{ variant: 'selected', html: '<h5-checkbox-group label="Group label" supporting="Supporting text"><option value="1" selected>Label</option><option value="2">Label</option></h5-checkbox-group>' }], zoom: 1.5,
-    sample: (v) => (v === 'error' ? '' : `<h5-checkbox-group label="Extras, ${v}">
-  <option value="a" ${v === 'selected' ? 'selected' : ''}>Breakfast</option><option value="b">Parking</option></h5-checkbox-group>`),
+    file: 'area-checkbox.html', component: 'area-checkbox', title: 'Checkbox group', tag: 'h5-area-checkbox',
+    design: areaCheckboxDesign, behavior: areaCheckboxBehavior, wide: true,
+    anatomy: [{ variant: 'selected', html: '<h5-area-checkbox label="Group label" supporting="Supporting text"><option value="1" selected>Label</option><option value="2">Label</option></h5-area-checkbox>' }], zoom: 1.5,
+    sample: (v) => (v === 'error' ? '' : `<h5-area-checkbox label="Extras, ${v}">
+  <option value="a" ${v === 'selected' ? 'selected' : ''}>Breakfast</option><option value="b">Parking</option></h5-area-checkbox>`),
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${checkboxGroupDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
+    accessibility: `<p>Minimum touch target: ${areaCheckboxDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
   },
   {
-    file: 'file-area.html', component: 'file-area', title: 'File area', tag: 'h5-file-area',
+    file: 'area-file.html', component: 'area-file', title: 'File area', tag: 'h5-area-file',
     design: fileDesign, behavior: fileBehavior, wide: true,
     // demo.ts adds files to the fields with data-files, they cannot be written in HTML.
-    anatomy: [{ variant: 'zone', html: '<h5-file-area label="Label" supporting="Supporting text" multiple></h5-file-area>' },
-      { variant: 'file', html: '<h5-file-area data-files label="Label" multiple></h5-file-area>' }],
-    sample: (v) => (v === 'dragging' ? '' : `<h5-file-area label="Attachments" multiple ${v === 'file' ? 'data-files' : ''}></h5-file-area>`),
+    anatomy: [{ variant: 'zone', html: '<h5-area-file label="Label" supporting="Supporting text" multiple></h5-area-file>' },
+      { variant: 'file', html: '<h5-area-file data-files label="Label" multiple></h5-area-file>' }],
+    sample: (v) => (v === 'dragging' ? '' : `<h5-area-file label="Attachments" multiple ${v === 'file' ? 'data-files' : ''}></h5-area-file>`),
     controls: `${toggle('h5-checkbox', 'multiple', 'Several files', 'checked')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. The files are a group of chips, every remove button names its file, and the focus stays among the files after removing one.</p>`,
   },
   {
-    file: 'chip-area.html', component: 'chip-area', title: 'Chip area', tag: 'h5-chip-area',
-    design: chipAreaDesign, behavior: chipAreaBehavior, wide: true,
-    sample: (v) => `<h5-chip-area variant="${v}" label="Languages"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-chip-area>`,
-    anatomy: F.map((v) => ({ variant: v, html: `<h5-chip-area variant="${v}" label="Label" supporting="Supporting text"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-chip-area>` })),
+    file: 'area-chip.html', component: 'area-chip', title: 'Chip area', tag: 'h5-area-chip',
+    design: areaChipDesign, behavior: areaChipBehavior, wide: true,
+    sample: (v) => `<h5-area-chip variant="${v}" label="Languages"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-area-chip>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-area-chip variant="${v}" label="Label" supporting="Supporting text"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-area-chip>` })),
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'free', 'Values of their own')}
   ${toggle('h5-checkbox', 'required', 'Required')}
@@ -493,11 +493,11 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
   },
   {
-    file: 'radio-group.html', component: 'radio-group', title: 'Radio group', tag: 'h5-radio-group',
+    file: 'area-radio.html', component: 'area-radio', title: 'Radio group', tag: 'h5-area-radio',
     design: radioDesign, behavior: radioBehavior, wide: true,
-    anatomy: [{ variant: 'selected', html: '<h5-radio-group label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-radio-group>' }], zoom: 1.5,
-    sample: (v) => (v === 'error' ? '' : `<h5-radio-group label="Size" ${v === 'selected' ? 'value="s"' : ''}>
-  <option value="s">Small</option><option value="m">Medium</option></h5-radio-group>`),
+    anatomy: [{ variant: 'selected', html: '<h5-area-radio label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-area-radio>' }], zoom: 1.5,
+    sample: (v) => (v === 'error' ? '' : `<h5-area-radio label="Size" ${v === 'selected' ? 'value="s"' : ''}>
+  <option value="s">Small</option><option value="m">Medium</option></h5-area-radio>`),
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -559,7 +559,7 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     design: badgeDesign, behavior: badgeBehavior,
     anatomy: [{ variant: 'small', html: '<h5-badge value=""></h5-badge>' }, { variant: 'large', html: '<h5-badge value="99"></h5-badge>' }], zoom: 3,
     sample: (v) => `<h5-icon-button aria-label="Menu, ${v}"><h5-badge value="${v === 'small' ? '' : '3'}">${MENU_ICON}</h5-badge></h5-icon-button>`,
-    controls: '<h5-text-field id="value" label="Value" value="3" supporting="Empty: a dot"></h5-text-field>',
+    controls: '<h5-field-text id="value" label="Value" value="3" supporting="Empty: a dot"></h5-field-text>',
     accessibility: '<p>Color alone does not say what is new. Describe it in the label.</p>',
   },
   {
@@ -637,26 +637,26 @@ const compacts: Page[] = [
     accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
-  compact('text-field', fieldCompact),
-  compact('text-area', areaCompact),
+  compact('field-text', fieldCompact),
+  compact('area-text', areaCompact),
   compact('select', selectCompact),
-  compact('combobox', comboboxCompact),
-  compact('number-field', numberCompact),
-  compact('date-field', dateCompact),
-  compact('date-range-field', dateRangeCompact),
-  compact('time-field', timeCompact),
-  compact('color-field', colorCompact),
-  compact('file-field', fileFieldCompact),
+  compact('field-option', fieldOptionCompact),
+  compact('field-number', numberCompact),
+  compact('field-date', dateCompact),
+  compact('field-date-range', dateRangeCompact),
+  compact('field-time', timeCompact),
+  compact('field-color', colorCompact),
+  compact('field-file', fieldFileCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),
   compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
-  compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),
-  compact('file-area', fileCompact),
-  compact('chip-area', chipAreaCompact),
+  compact('area-checkbox', areaCheckboxCompact, { zoom: 2 }),
+  compact('area-file', fileCompact),
+  compact('area-chip', areaChipCompact),
   compact('switch', switchCompact, { zoom: 3 }),
-  compact('radio-group', radioCompact, { zoom: 2 }),
+  compact('area-radio', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
   compact('tree', treeCompact, { anatomy: [{ variant: 'tree', html: page('tree').anatomy[1]!.html }] }),
   compact('data-table', tableCompact),
@@ -687,23 +687,23 @@ const pickerPages: Record<Look, PickerPage[]> = {
   material: [
     {
       file: 'calendar.html', picker: 'calendar', title: 'Calendar', look: 'material', design: calendarDesign, behavior: calendarBehavior,
-      anatomy: [{ variant: 'confirm', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }],
+      anatomy: [{ variant: 'confirm', html: '<h5-field-date class="open" label="Label" value="2025-05-14"></h5-field-date>' }],
       accessibility: '<p>A grid of days. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on.</p>',
     },
     {
       file: 'date-range.html', picker: 'date-range', title: 'Date range', look: 'material', design: dateRangePickerDesign, behavior: dateRangePickerBehavior,
-      anatomy: [{ variant: 'range', html: '<h5-date-range-field class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-date-range-field>' }],
+      anatomy: [{ variant: 'range', html: '<h5-field-date-range class="open" label="Label" start="2025-05-14" end="2025-05-18"></h5-field-date-range>' }],
       accessibility: '<p>A grid of days, like the calendar. It announces whether the start or the end is chosen next. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on.</p>',
     },
     {
       file: 'time-picker.html', picker: 'time-picker', title: 'Time picker', look: 'material', design: timePickerDesign, behavior: timePickerBehavior,
-      anatomy: [{ variant: 'dial', html: '<h5-time-field class="open" label="Label" value="14:30" locale="en-US"></h5-time-field>' },
-        { variant: 'input', html: '<h5-time-field class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-time-field>' }],
+      anatomy: [{ variant: 'dial', html: '<h5-field-time class="open" label="Label" value="14:30" locale="en-US"></h5-field-time>' },
+        { variant: 'input', html: '<h5-field-time class="open" mode="input" label="Label" value="14:30" locale="en-US"></h5-field-time>' }],
       accessibility: '<p>The dial is a slider for hours, then minutes: the arrow keys move it by one, Page Up and Page Down by three hours or five minutes. The inputs have their names below them. The focus goes to the dial, or to the hour. The time is a draft until OK.</p>',
     },
     {
       file: 'color-picker.html', picker: 'color-picker', title: 'Color picker', look: 'material', design: colorPickerDesign, behavior: colorPickerBehavior,
-      anatomy: [{ variant: 'picker', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
+      anatomy: [{ variant: 'picker', html: '<h5-field-color class="open" label="Label" value="#6750a4"></h5-field-color>' }],
       accessibility: '<p>The models are radio buttons, the arrow keys choose one. Every value has a native slider and a number with the same name; the slider announces its value with the unit. The focus goes to the first slider, Enter takes the color like OK.</p>',
     },
     {
@@ -718,7 +718,7 @@ const pickerPages: Record<Look, PickerPage[]> = {
 const compactPicker = (picker: string, design: Design, patch: Partial<PickerPage> = {}): PickerPage =>
   ({ ...pickerPages.material.find((p) => p.picker === picker)!, file: `compact-${picker}.html`, look: 'compact', design, ...patch });
 pickerPages.compact = [
-  compactPicker('calendar', calendarCompact, { anatomy: [{ variant: 'single', html: '<h5-date-field class="open" label="Label" value="2025-05-14"></h5-date-field>' }] }),
+  compactPicker('calendar', calendarCompact, { anatomy: [{ variant: 'single', html: '<h5-field-date class="open" label="Label" value="2025-05-14"></h5-field-date>' }] }),
   compactPicker('date-range', dateRangePickerCompact),
   compactPicker('time-picker', timePickerCompact),
   compactPicker('color-picker', colorPickerCompact),
@@ -1001,7 +1001,7 @@ async function theme(look: Look, { intro, fields, samples, scheme, palettes, abo
         id: 'configure', title: 'Configure',
         html: `<form id="config">
 ${fields}
-  <h5-text-field id="name" label="Theme name" required maxlength="40"></h5-text-field>
+  <h5-field-text id="name" label="Theme name" required maxlength="40"></h5-field-text>
   <div class="controls">
     <h5-button type="submit" variant="filled">Save theme</h5-button>
     <h5-button variant="outlined" id="discard">Discard changes</h5-button>
@@ -1052,13 +1052,13 @@ ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 
     intro: `<p>All color roles for light and dark are computed from one source color, following the
 <a href="https://material-foundation.github.io/material-theme-builder/">Material Theme Builder</a>.</p>`,
     fields: `  <div class="fields">
-    <h5-color-field id="source" label="Source color" required></h5-color-field>
+    <h5-field-color id="source" label="Source color" required></h5-field-color>
     ${select('style', 'Style', Object.entries(STYLES).map(([value, [label]]) => [value, label] as const))}
     ${select('contrast', 'Contrast', CONTRASTS.map(([label, level]) => [String(level), label] as const))}
   </div>
   <fieldset><legend>Own colors (optional, otherwise derived from the source color)</legend><div class="fields">
 ${OVERRIDES.map((key) => `    <div>${toggle('h5-checkbox', `own-${key}`, label(key))}
-      <h5-color-field id="own-${key}-color" label="${label(key)} color" required disabled></h5-color-field></div>`).join('\n')}
+      <h5-field-color id="own-${key}-color" label="${label(key)} color" required disabled></h5-field-color></div>`).join('\n')}
   </div></fieldset>`,
   };
 }
@@ -1073,7 +1073,7 @@ function compactTheme(): ThemePage {
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
 Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.</p>`,
     fields: `  <div class="fields">
-    <h5-color-field id="accent" label="Accent color" required></h5-color-field>
+    <h5-field-color id="accent" label="Accent color" required></h5-field-color>
     ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}
   </div>`,
     scheme: [

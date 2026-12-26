@@ -4,15 +4,15 @@ import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from '
 import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
 import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
 import type { CheckboxElement } from '../components/values/checkbox/element';
-import type { ColorFieldElement } from '../components/values/color-field/element';
+import type { FieldColorElement } from '../components/values/field-color/element';
 import type { DialogElement } from '../components/containers/dialog/element';
 import type { MenuActionDetail } from '../components/others/menu/element';
 import type { SelectElement } from '../components/values/select/element';
-import type { TextFieldElement } from '../components/values/text-field/element';
+import type { FieldTextElement } from '../components/values/field-text/element';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');
-const name = $<TextFieldElement>('#name');
+const name = $<FieldTextElement>('#name');
 const status = $<HTMLElement>('#status');
 const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
@@ -30,8 +30,8 @@ interface Editor<T extends NamedTheme> {
 }
 
 function materialEditor(): Editor<ThemeConfig> {
-  const source = $<ColorFieldElement>('#source'), style = $<SelectElement>('#style'), contrast = $<SelectElement>('#contrast');
-  const own = (key: Override) => ({ on: $<CheckboxElement>(`#own-${key}`), color: $<ColorFieldElement>(`#own-${key}-color`) });
+  const source = $<FieldColorElement>('#source'), style = $<SelectElement>('#style'), contrast = $<SelectElement>('#contrast');
+  const own = (key: Override) => ({ on: $<CheckboxElement>(`#own-${key}`), color: $<FieldColorElement>(`#own-${key}-color`) });
   return {
     start: { name: BASELINE, source: '#6750a4', style: 'tonal-spot', contrast: 0, overrides: {} },
     read(name) {
@@ -55,7 +55,7 @@ function materialEditor(): Editor<ThemeConfig> {
 }
 
 function compactEditor(): Editor<CompactTheme> {
-  const accent = $<ColorFieldElement>('#accent'), neutral = $<SelectElement>('#neutral');
+  const accent = $<FieldColorElement>('#accent'), neutral = $<SelectElement>('#neutral');
   return {
     start: COMPACT_BASELINE,
     read: (name) => ({ name, accent: accent.value, neutral: neutral.value as Neutral }),
@@ -157,7 +157,7 @@ form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
   // While a color is typed, it is not one yet: the preview stays.
-  if ((e.target as Element).localName === 'h5-color-field' && !(e.target as ColorFieldElement).value) return;
+  if ((e.target as Element).localName === 'h5-field-color' && !(e.target as FieldColorElement).value) return;
   editor.sync?.();
   draft = true;
   output.textContent = show(read());

@@ -1,6 +1,6 @@
 ## Purpose
 Fields take one value in one line: text field, number field, combobox, date field, date range field, time field, color field and file field.
-They are as high as each other, so that they line up in a form.
+They are as high as each other, so that they line up in a form. Their tags begin with `h5-field-`, for example `h5-field-text` (ADR 017).
 
 ## In common
 - **Anatomy.** An input; before it an optional icon, `<svg slot="leading-icon">`; after it none, one or two buttons (ADR 016):

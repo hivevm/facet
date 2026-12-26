@@ -1,9 +1,9 @@
 import type { BadgeElement } from './element';
-import type { TextFieldElement } from '../../values/text-field/element';
+import type { FieldTextElement } from '../../values/field-text/element';
 import { create, demo } from '../../../catalog/demo';
 
 const badge = create<BadgeElement>();
-const value = document.querySelector<TextFieldElement>('#value')!;
+const value = document.querySelector<FieldTextElement>('#value')!;
 badge.append(document.querySelector('#types svg')!.cloneNode(true));
 badge.style.cssText = 'width: 24px; height: 24px';
 const update = () => { badge.value = value.value; };

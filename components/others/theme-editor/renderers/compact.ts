@@ -6,7 +6,7 @@ import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color, focusRing, font } from '../../../shared/compact/css';
 import '../../../actions/button/renderers/compact';
-import '../../../values/color-field/renderers/compact';
+import '../../../values/field-color/renderers/compact';
 import '../../../actions/icon-button/renderers/compact';
 
 const d = design.sizes.default;
@@ -19,8 +19,8 @@ export class H5ThemeEditor extends ThemeEditorElement {
   protected readonly icons = { reset: icons.reset, image: icons.image, check: icons.check };
 
   protected colorField(f: PaletteField) {
-    return html`<h5-color-field part=${f.part} label=${f.label} supporting=${f.supporting} .value=${f.value}
-      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-color-field>`;
+    return html`<h5-field-color part=${f.part} label=${f.label} supporting=${f.supporting} .value=${f.value}
+      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-field-color>`;
   }
 
   protected resetButton(b: EditorButton) {

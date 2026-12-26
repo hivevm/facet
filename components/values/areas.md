@@ -1,6 +1,6 @@
 ## Purpose
 Areas take a value that needs more room than one line: text area, file area, chip area, checkbox group and radio group.
-Their height follows what they hold, lines of text, files, chosen values or options.
+Their height follows what they hold, lines of text, files, chosen values or options. Their tags begin with `h5-area-`, for example `h5-area-text` (ADR 017).
 
 ## In common
 - **Label, supporting text, error.** Like a field, an area has a label, and below it the supporting text or the error. Every area needs a label;

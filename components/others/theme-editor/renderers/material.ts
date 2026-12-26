@@ -6,7 +6,7 @@ import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
 import '../../../actions/button/renderers/material';
-import '../../../values/color-field/renderers/material';
+import '../../../values/field-color/renderers/material';
 import '../../../actions/icon-button/renderers/material';
 
 const d = design.sizes.default;
@@ -19,8 +19,8 @@ export class H5ThemeEditor extends ThemeEditorElement {
   protected readonly icons = { reset: icons.reset, image: icons.image, check: icons.check };
 
   protected colorField(f: PaletteField) {
-    return html`<h5-color-field part=${f.part} variant="outlined" label=${f.label} supporting=${f.supporting} .value=${f.value}
-      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-color-field>`;
+    return html`<h5-field-color part=${f.part} variant="outlined" label=${f.label} supporting=${f.supporting} .value=${f.value}
+      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-field-color>`;
   }
 
   protected resetButton(b: EditorButton) {

@@ -21,5 +21,5 @@ contrasts and target sizes. Keyboard, screen reader, forced colors and enlarged 
 
 ## Components in the catalog
 
-The catalog uses our own components wherever they exist, for example `h5-button` and `h5-text-field`.
+The catalog uses our own components wherever they exist, for example `h5-button` and `h5-field-text`.
 Native HTML controls are only a stand-in for components that are not implemented yet.

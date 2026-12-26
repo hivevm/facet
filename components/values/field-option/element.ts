@@ -1,0 +1,125 @@
+/** Binding of the combobox: the input that filters, the chips with multiple, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { FieldOptionBehavior } from './behavior';
+import { OptionsFieldElement } from '../../shared/options-field-element';
+import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
+
+/** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on a chosen value with multiple. */
+export interface FieldOptionIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
+
+/** An input that filters its options while typing. Reads them from <option> and <optgroup> children. */
+export abstract class FieldOptionElement extends OptionsFieldElement {
+  static properties: PropertyDeclarations = {
+    free: { type: Boolean },
+  };
+  /** Also accepts a text that is none of the options; then it is the value. */
+  declare free: boolean;
+
+  /** Icons of the design, see FieldOptionIcons. */
+  protected abstract readonly icons: FieldOptionIcons;
+  /** Icon of the clear button, from the design. */
+  protected abstract readonly clearIcon: SVGTemplateResult;
+
+  protected behavior = new FieldOptionBehavior((reaction) => this.react(reaction));
+
+  constructor(variant: FieldOptionElement['variant']) {
+    super(variant);
+    this.free = false;
+  }
+
+  protected config() { return { ...super.config(), free: this.free }; }
+
+  protected get control() { return this.find('input'); }
+
+  /** Whether the clear button is there: with a text or a value, when the combobox is not required (ADR 016). */
+  protected get clearable() { return !this.required && this.behavior.canClear; }
+
+  render() {
+    const { error, open, active, text, values } = this.behavior.state;
+    const chosen = this.multiple && values.length > 0;
+    const clear = this.clearable
+      ? [clearButton(this.texts.messages.clear, this.clearIcon, () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
+    const buttons = [...clear, html`<span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
+          <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>`];
+    const side = sides(this, buttons.length);
+    return html`
+      <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''} ${side.classes}" style=${side.style}>
+        ${leading(this, () => this.requestUpdate())}
+        ${this.multiple ? this.chips() : nothing}
+        <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
+          role="combobox" aria-autocomplete="list" aria-expanded=${open} aria-controls="menu"
+          aria-activedescendant=${open && active >= 0 ? `option-${active}` : nothing}
+          aria-describedby=${chosen ? 'chosen support' : 'support'} aria-required=${this.required} aria-invalid=${!!error}
+          @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @click=${() => this.act(() => this.behavior.open())}
+          @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>
+        ${trailing(buttons)}
+        <label part="label" id="label" for="input">${this.label}${this.required ? ' *' : ''}</label>
+      </div>
+      ${this.menu(this.behavior.visible)}
+      ${this.supportText(error, this.required)}`;
+  }
+
+  /**
+   * The chosen values with multiple. A press removes one, Backspace in the empty input the last one.
+   * Screen readers hear them as the description of the input, not as buttons of their own. The chip area shows chips with buttons.
+   */
+  protected chips() {
+    const { values } = this.behavior.state, { labels } = this.behavior, m = this.texts.messages;
+    return html`<span part="chips" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()}>${values.map((value, i) => html`
+      <span part="chip" title=${m.remove(labels[i]!)} @click=${(e: Event) => { e.stopPropagation(); this.act(() => this.behavior.remove(value)); }}>
+        <span part="chip-label">${labels[i]}</span><svg part="remove" viewBox="0 0 24 24">${this.icons.remove}</svg></span>`)}</span>
+      <span id="chosen" hidden>${labels.length ? m.chosen(labels.join(', ')) : ''}</span>`;
+  }
+
+  private onInput(e: Event) {
+    e.stopPropagation();
+    this.act(() => this.behavior.input((e.target as HTMLInputElement).value));
+  }
+
+  /** The button does not take the focus from the input, so that the input is not completed in between. */
+  private onButton() {
+    if (this.disabled) return;
+    this.find('input').focus();
+    this.act(() => this.behavior.toggle());
+  }
+
+  private onKey(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    this.push();
+    const b = this.behavior;
+    const { open, active, text, multiple, values } = b.state;
+    const chosen = open && active >= 0;
+    const keys: Record<string, () => void> = open ? {
+      ArrowDown: () => (e.altKey ? undefined : b.move(1)), ArrowUp: () => (e.altKey ? b.close() : b.move(-1)),
+      PageDown: () => b.move(10), PageUp: () => b.move(-10), Escape: () => b.close(),
+    } : {
+      ArrowDown: () => b.open(), ArrowUp: () => b.open(),
+      ...(text ? { Escape: () => b.clear() } : {}),
+    };
+    if (e.key === 'Tab') {
+      // The focus moves on. With multiple, the values are what was chosen before.
+      if (chosen && !multiple) b.select();
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (chosen) b.select();
+      else if (!(multiple && text.trim() && b.take())) {
+        b.commit();
+        // The form checks and sends what the update passes on to it.
+        this.updateComplete.then(() => this.internals.form?.requestSubmit());
+      }
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Backspace' && multiple && !text && values.length && !(e.target as HTMLInputElement).selectionEnd) {
+      b.remove(values[values.length - 1]!);
+      e.preventDefault();
+      return;
+    }
+    if (!Object.hasOwn(keys, e.key)) return;
+    keys[e.key]!();
+    // Not further: a dialog around the combobox stays open.
+    e.preventDefault();
+    e.stopPropagation();
+  }
+}

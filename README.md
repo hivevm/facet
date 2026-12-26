@@ -34,7 +34,7 @@ Import the theme once, and every component that you use. The import registers it
 
 ```js
 import '@hivevm/facet/theme.css';
-import '@hivevm/facet/text-field';   // <h5-text-field>
+import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
 ```
 
@@ -86,7 +86,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | theme editor | `value` (own colors by palette, `{ primary: "#006a6a" }`), `css` to read | `input` while choosing, `change` when completed or reset |
 
 ```js
-const field = document.querySelector('h5-text-field');
+const field = document.querySelector('h5-field-text');
 field.value = user.name;                                             // data to field
 field.addEventListener('change', () => { user.name = field.value; }); // field to data
 ```
@@ -105,8 +105,8 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 
 ```html
 <form>
-  <h5-text-field name="name" label="Name" required></h5-text-field>
-  <h5-date-field name="arrival" label="Arrival" min="2025-05-01"></h5-date-field>
+  <h5-field-text name="name" label="Name" required></h5-field-text>
+  <h5-field-date name="arrival" label="Arrival" min="2025-05-01"></h5-field-date>
   <h5-button type="submit">Save</h5-button>
 </form>
 ```
@@ -142,7 +142,7 @@ With TypeScript, `Messages` names every text. Dates, times and numbers are writt
 From version 19 on. `onInput` and `onChange` work as usual:
 
 ```jsx
-<h5-text-field label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+<h5-field-text label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
 <h5-checkbox aria-label="Active" checked={active} onChange={(e) => setActive(e.currentTarget.checked)} />
 <h5-select label="Country" value={code} onChange={(e) => setCode(e.currentTarget.value)}>
   {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
@@ -169,7 +169,7 @@ Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => 
 ([Vue documentation](https://vuejs.org/guide/extras/web-components.html)).
 
 ```html
-<h5-text-field label="Name" v-model="name"></h5-text-field>
+<h5-field-text label="Name" v-model="name"></h5-field-text>
 <h5-checkbox aria-label="Active" :checked="active" @change="active = $event.target.checked"></h5-checkbox>
 <h5-select label="Country" :value="code" @change="code = $event.target.value">
   <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
@@ -180,14 +180,14 @@ Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => 
 Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
 
 ```html
-<h5-text-field label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-text-field>
+<h5-field-text label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-field-text>
 ```
 
 ### Svelte
 From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the property and listen to the event:
 
 ```svelte
-<h5-text-field label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-text-field>
+<h5-field-text label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-field-text>
 <h5-checkbox aria-label="Active" checked={active} onchange={(e) => (active = e.currentTarget.checked)}></h5-checkbox>
 <h5-select label="Country" value={code} onchange={(e) => (code = e.currentTarget.value)}>
   {#each countries as c (c.code)}<option value={c.code}>{c.name}</option>{/each}
@@ -211,9 +211,9 @@ All properties, events and keys of a component are on its page in the catalog (`
 For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
 
 ```ts
-import { H5TextField } from '@hivevm/facet/text-field';
+import { H5FieldText } from '@hivevm/facet/field-text';
 
-export class EmailField extends H5TextField {
+export class EmailField extends H5FieldText {
   constructor() {
     super();
     this.label = 'Email';
@@ -294,7 +294,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md)
+- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md); fields are named `field-<type>`, areas `area-<type>` ([ADR 017](docs/adr/017-field-and-area-names.md))
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)

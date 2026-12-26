@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { defineMessages, describe, en, messagesFor, onMessages } from '../components/shared/messages';
-import { DateFieldBehavior } from '../components/values/date-field/behavior';
-import { TimeFieldBehavior } from '../components/values/time-field/behavior';
+import { FieldDateBehavior } from '../components/values/field-date/behavior';
+import { FieldTimeBehavior } from '../components/values/field-time/behavior';
 
 test('English texts of the problems', () => {
   expect([
@@ -35,12 +35,12 @@ test('changes are added to a language and reported', () => {
 });
 
 test('the format of a date uses the names of the language, the order of the locale', () => {
-  const date = new DateFieldBehavior();
+  const date = new FieldDateBehavior();
   date.configure({ locale: 'de' });
   expect(date.hint({ day: 'TT', month: 'MM', year: 'JJJJ' })).toBe('TT.MM.JJJJ');
   date.configure({ locale: 'en-US' });
   expect(date.hint(en.dateFields)).toBe('MM/DD/YYYY');
-  const time = new TimeFieldBehavior();
+  const time = new FieldTimeBehavior();
   time.configure({ locale: 'en-US' });
   expect(describe({ code: 'format' }, en, time.hint())).toBe('Format: 9:30 AM');
 });
