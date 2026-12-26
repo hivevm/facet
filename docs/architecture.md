@@ -85,6 +85,10 @@ its value, several values as an entry each under the attribute `name` (`submit`)
 not the import: the packages stay flat, `@hivevm/facet/select`. `test/architecture.test.ts` checks that every component is in a category,
 every binding builds on `FacetElement` and every view on `ViewElement`.
 
+Every category is described in `components/<category>/<category>.md`: its purpose and what its components have in common.
+The catalog makes a page of it, with a table of its components, their purpose and the classes they build on, read from the sources.
+A new category needs this file and its name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
+
 ## Packages
 
 The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,

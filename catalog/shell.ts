@@ -138,10 +138,16 @@ addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) refres
 addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) refresh(); });
 render();
 
-/** Categories of the navigation that are closed, for the next page. The script COLLAPSED in generate.ts applies them. */
-for (const details of document.querySelectorAll<HTMLDetailsElement>('#navigation details[data-category]')) {
-  details.addEventListener('toggle', () => {
-    const category = details.dataset.category!, others = stored().collapsed!.filter((c) => c !== category);
-    store({ collapsed: details.open ? others : [...others, category] });
+/**
+ * The name of a category in the navigation leads to its page, the button beside it shows and hides its pages.
+ * Closed categories are stored for the next page, the script COLLAPSED in generate.ts applies them.
+ */
+for (const group of document.querySelectorAll<HTMLElement>('#navigation .category')) {
+  const button = group.querySelector<HTMLButtonElement>('.expand')!, list = group.querySelector('ul')!;
+  button.addEventListener('click', () => {
+    const open = list.hidden, category = group.dataset.category!, others = stored().collapsed!.filter((c) => c !== category);
+    list.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    store({ collapsed: open ? others : [...others, category] });
   });
 }

@@ -18,6 +18,7 @@ also had the same code several times, above all the form: `formAssociated`, `att
 - The category is not part of the package: the entry points stay `@hivevm/facet/<name>`, so a component can change its category
   without breaking an application.
 - The catalog groups its navigation by category. It takes the category from the folder, there is no second list.
+  Each category has a page, from `components/<category>/<category>.md`, with what its components have in common.
 - Tags, properties, events and markup stay as they are. Only the bindings of components that had no `internals` now have one.
 
 ## Open

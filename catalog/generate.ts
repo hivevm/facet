@@ -114,8 +114,11 @@ type Look = 'material' | 'compact';
 /** The categories of components/<category>/<name>, in the order of the navigation. */
 const CATEGORIES = { controls: 'Controls', views: 'Views', containers: 'Containers', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
-const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: new URL('..', import.meta.url).pathname })]
+const ROOT = new URL('..', import.meta.url).pathname;
+const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
   .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
+/** Page of a category in a design. */
+const categoryFile = (look: Look, category: Category) => (look === 'material' ? `${category}.html` : `compact-${category}.html`);
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
 const NAMES = { material: 'Material', compact: 'Compact' };
@@ -616,7 +619,11 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
   const file = (name: string) => Bun.file(new URL(`../${folder(component)}/${name}.md`, import.meta.url));
   const own = file(`${component}.${look}`);
   // A design has its own description only where the usage differs.
-  const text = await own.exists() ? await own.text() : translate(await file(component).text());
+  return split(await own.exists() ? await own.text() : translate(await file(component).text()));
+}
+
+/** A description in Markdown: the first section becomes the introduction, the others remain sections. */
+function split(text: string): { intro: string; sections: Section[] } {
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -624,6 +631,40 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
     return { id, title: title.trim(), html: Bun.markdown.html(body.join('\n')) };
   });
   return { intro: Bun.markdown.html(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
+}
+
+/** Every class of the components to the class it extends. */
+const PARENTS = new Map<string, string>();
+for (const path of new Bun.Glob('components/**/*.ts').scanSync({ cwd: ROOT })) {
+  for (const [, name, base] of (await Bun.file(`${ROOT}${path}`).text()).matchAll(/class (\w+)(?:<[^>{]*>)? extends (\w+)/g)) PARENTS.set(name!, base!);
+}
+
+/** What the binding of a component builds on, up to FacetElement. Read from the sources, so it is always right. */
+async function bases(component: string): Promise<string[]> {
+  const [, name] = /export abstract class (\w+)/.exec(await Bun.file(`${ROOT}${folder(component)}/element.ts`).text()) ?? [];
+  const chain: string[] = [];
+  for (let at = PARENTS.get(name!); at && at !== 'LitElement'; at = PARENTS.get(at)) chain.push(at);
+  return chain;
+}
+
+/** The first paragraph of "Purpose" in the description of a component. */
+async function purpose(component: string): Promise<string> {
+  const text = await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text();
+  const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
+  return Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, '');
+}
+
+/** Page of a category: its description, and the components in it with what they build on. */
+async function overview(look: Look, category: Category): Promise<string> {
+  const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
+  const rows = await Promise.all(pages[look].filter((p) => CATEGORY[p.component] === category).map(async (p) => [
+    `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
+  ]));
+  return frame({
+    look, file: categoryFile(look, category), other: categoryFile(look === 'material' ? 'compact' : 'material', category), title: CATEGORIES[category],
+    intro, sections: [{ id: 'components', title: 'Components', html: table(['Component', 'Tag', 'Purpose', 'Builds on'], rows) }, ...sections],
+    scripts: [`../${look}.ts`, '../shell.ts'],
+  });
 }
 
 /** Color roles of a variant. Other values, such as a shadow, are not colors. */
@@ -841,7 +882,11 @@ const EARLY = `<script>try {
  */
 const COLLAPSED = `<script>try {
   const closed = JSON.parse(localStorage.getItem('h5-catalog') || '{}').collapsed || [];
-  for (const d of document.querySelectorAll('#navigation details')) if (closed.includes(d.dataset.category) && !d.querySelector('[aria-current]')) d.open = false;
+  for (const c of document.querySelectorAll('#navigation .category')) {
+    if (!closed.includes(c.dataset.category) || c.querySelector('[aria-current]')) continue;
+    c.querySelector('ul').hidden = true;
+    c.querySelector('.expand').setAttribute('aria-expanded', 'false');
+  }
 } catch {}</script>`;
 
 /** Start page: the first component in the design that was selected last. */
@@ -860,8 +905,8 @@ interface Frame {
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
-  const link = (p: { file: string; title: string }) =>
-    `<li><a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a></li>`;
+  const anchor = (p: { file: string; title: string }) => `<a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a>`;
+  const link = (p: { file: string; title: string }) => `<li>${anchor(p)}</li>`;
   return `<!doctype html>
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -884,8 +929,10 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
-    ${Object.entries(CATEGORIES).map(([category, name]) => `<details class="category" data-category="${category}" open><summary><h2>${name}</h2></summary>
-    <ul>${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul></details>`).join('\n    ')}
+    ${(Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => `<div class="category" data-category="${category}">
+      <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
+        <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
+      <ul id="nav-${category}">${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul></div>`).join('\n    ')}
     ${COLLAPSED}
     <h2>Theming</h2>
     <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
@@ -914,6 +961,7 @@ const files: Record<string, string> = {
   [THEME_FILES.compact]: await theme('compact', compactTheme()),
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
+for (const look of ['material', 'compact'] as const) for (const category of Object.keys(CATEGORIES) as Category[]) files[categoryFile(look, category)] = await overview(look, category);
 // Pages of earlier versions would end up in the demo build.
 await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
 for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);

@@ -1,0 +1,17 @@
+## Purpose
+Controls are the simple components: each takes one action or one input, or shows one value. Buttons, fields, sliders, checkboxes,
+progress and badge.
+
+## In common
+- **Part of a form.** Every control that takes input is a form control like a native one: `name`, `disabled`, validation,
+  reset and `FormData`. Several values, such as those of a multiple select, are an entry each under the same name.
+- **Value and events.** The value is a property, `value` or, where the value is a state, `checked` or `selected`. A change by the user
+  is reported with `input` while it happens and `change` when it is completed. Setting a property reports nothing.
+- **Fields.** Controls with a label, a supporting text and an error message share `label`, `supporting`, `error` and `required`. An error is shown
+  when the field is left, `error` of the application at once. Enter in a field submits its form.
+- **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and `focus()` reach it.
+- **Show only.** Progress and badge take no input, are not part of the form and report nothing.
+
+## Builds on
+`ControlElement` in `components/shared/control-element.ts`, the fields on `FieldElement`. Progress and badge on `FacetElement`.
+Segmented button and radio group share the choice of one option with the tabs, `ChoiceFieldElement`. See ADR 010.
