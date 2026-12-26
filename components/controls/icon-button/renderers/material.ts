@@ -32,13 +32,18 @@ export class H5IconButton extends IconButtonElement {
     :host(:focus-visible) [part="container"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
     [part="icon"] { display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; }
     ::slotted(*) { width: 100%; height: 100%; fill: currentColor; }
-    :host([disabled]) { cursor: default; opacity: .38; }
-    :host([disabled]) [part="container"]::after { display: none; }
   `, unsafeCSS(variantCss), css`
+    /* As the button: container in on-surface at 10 %, icon at 38 %. standard and outlined have no container, outlined keeps its outline. */
+    :host([disabled]) { cursor: default; }
+    :host([disabled]) [part="container"] {
+      background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);
+      color: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent);
+    }
+    :host([disabled]:is([variant="standard"], [variant="outlined"])) [part="container"] { background: transparent; }
+    :host([disabled]) [part="container"]::after { display: none; }
     /* Backgrounds and shadows are not shown there. The standard variant has no container. */
     @media (forced-colors: active) {
       :host(:not([variant="standard"])) [part="container"] { padding: ${px(d.padding - 1)}; border: 1px solid ButtonText; }
-      :host([disabled]) { opacity: 1; }
       :host([disabled]) [part="container"] { color: GrayText; border-color: GrayText; }
     }
   `];

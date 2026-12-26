@@ -26,9 +26,9 @@ The proposal was one element, `h5-button`, that is an icon button when its label
 ## Decision
 - `h5-button` and `h5-icon-button` stay, sharing `ButtonBehavior`.
 - **`aria-label` on `h5-button`** is passed on to the native button, like `aria-haspopup`, `aria-expanded` and `aria-description`. Before, it named nothing.
-- Still to align, each on its own:
-  - **Disabled of the icon button** as in Material 3 and the button: container in `on-surface` at 10 %, icon in `on-surface` at 38 %, instead of the opacity.
-  - **Sizes of the icon button** `xs` to `xl`, as in Material 3, once they are needed.
+- **Disabled of the icon button** in Material as in Material 3 and the button: container in `on-surface` at 10 %, icon in `on-surface` at 38 %,
+  instead of the opacity. In compact both already lower their opacity to 45 %.
+- Still to align: **sizes of the icon button** `xs` to `xl`, as in Material 3, once they are needed.
 - `standard` and `text` stay different: they have different colors.
 
 ## Consequences

@@ -24,6 +24,6 @@
     "hovered": "State layer at 8 % in the icon color",
     "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
     "pressed": "State layer at 10 % in the icon color",
-    "disabled": "The whole component at 38 % opacity"
+    "disabled": "Container in on-surface at 10 %, icon in on-surface at 38 %. standard and outlined: no container, the outline stays"
   }
 }
