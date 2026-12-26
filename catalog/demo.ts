@@ -1,4 +1,4 @@
-/** Interactive demo of a component page: the component in the stage follows the controls. spec.ts draws its measurements. */
+/** Interactive demo of a component page: the component in the stage follows the controls. Its measurements have their own section. */
 import type { LitElement } from 'lit';
 
 type Demo = LitElement & { variant?: string; size?: string; disabled?: boolean };

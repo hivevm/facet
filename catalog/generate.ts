@@ -645,9 +645,8 @@ async function component(page: Page): Promise<string> {
       html: `<div class="controls">
   ${page.controls}
   ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
-  ${toggle('h5-switch', 'show', 'Show measurements', 'checked')}
 </div>
-<div class="scroll frame"><div id="stage" data-tag="${page.tag}"><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
+<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
     },
     {
       id: 'types', title: 'Types',
