@@ -117,7 +117,8 @@ function measure(c: Canvas): Measured[] {
 function drawMeasurements(c: Canvas): Value[] {
   c.svg.replaceChildren();
   const all = measure(c), drawn = all.filter((m) => m.edges);
-  const container = c.find(design.anatomy.find((a) => c.applies(a))!.part);
+  // Without an entry of the anatomy for this variant, there is nothing to measure against.
+  const part = design.anatomy.find((a) => c.applies(a))?.part, container = part && c.find(part);
   if (!container || !drawn.length) return all;
   const outer = union([c.box(container), ...drawn.flatMap((m) => m.edges!.map((e) => c.box(e.el)))]);
   const lanes: Record<Side, [number, number][][]> = { left: [], right: [], top: [], bottom: [] };
