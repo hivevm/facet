@@ -498,7 +498,8 @@ const material: Page[] = ([
     anatomy: [{ variant: 'selected', html: '<h5-radio-group label="Group label" value="1" supporting="Supporting text"><option value="1">Label</option><option value="2">Label</option></h5-radio-group>' }], zoom: 1.5,
     sample: (v) => (v === 'error' ? '' : `<h5-radio-group label="Size" ${v === 'selected' ? 'value="s"' : ''}>
   <option value="s">Small</option><option value="m">Medium</option></h5-radio-group>`),
-    controls: `${toggle('h5-checkbox', 'required', 'Required')}
+    controls: `${variants(F)}
+  ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
   },

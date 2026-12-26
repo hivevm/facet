@@ -48,7 +48,7 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | button | `variant="tonal"`, `"elevated"` | like `outlined` |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
-| text field, text area, number field, select, combobox, date field, date range field, time field, color field, file field, chip area, checkbox group | `variant="filled"` | like `outlined` |
+| text field, text area, number field, select, combobox, date field, date range field, time field, color field, file field, chip area, checkbox group, radio group | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 

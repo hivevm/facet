@@ -4,13 +4,16 @@ import { RadioGroupBehavior, type RadioGroupState } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import { Texts } from '../../shared/texts';
 
-/** Reads its radio buttons from <option> children. */
+/** Reads its radio buttons from <option> children. They are in an area like the field of the other areas. */
 export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupState> {
   static properties: PropertyDeclarations = {
+    variant: { reflect: true },
     supporting: {},
     error: {},
     required: { type: Boolean },
   };
+  /** A design may show several values the same way, but accepts all of them. */
+  declare variant: 'filled' | 'outlined';
   declare supporting: string;
   /** Own error message. Shown immediately, makes the group invalid until it is cleared. */
   declare error: string;
@@ -20,8 +23,9 @@ export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupSta
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
 
-  constructor() {
+  constructor(variant: RadioGroupElement['variant']) {
     super();
+    this.variant = variant;
     this.supporting = '';
     this.error = '';
     this.required = false;
@@ -46,11 +50,11 @@ export abstract class RadioGroupElement extends ChoiceFieldElement<RadioGroupSta
       <div part="group" class=${state.error ? 'error' : ''} role="radiogroup" aria-labelledby="label" aria-describedby="support"
         aria-required=${this.required} aria-invalid=${!!state.error} aria-disabled=${this.disabled}>
         <span part="label" id="label" @mousedown=${this.onLabel}>${this.label}${this.required ? ' *' : ''}</span>
-        ${state.options.map((option, i) => html`
+        <div part="area">${state.options.map((option, i) => html`
           <button part="option" type="button" role="radio" aria-checked=${i === selected} tabindex=${i === entry ? 0 : -1}
             ?disabled=${this.disabled || option.disabled} @click=${() => this.choose(i)} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>
             ${this.circle()}<span part="text">${option.label}</span>
-          </button>`)}
+          </button>`)}</div>
       </div>
       <div part="support" id="support" class="${state.error ? 'error' : ''} ${text ? '' : 'empty'}" aria-live="polite">${text}</div>`;
   }

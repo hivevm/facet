@@ -9,12 +9,25 @@ const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
 export class H5RadioGroup extends RadioGroupElement {
+  constructor() { super('filled'); }
+
   protected circle() { return html`<span part="container"><span part="state"></span><span part="dot"></span></span>`; }
 
   static styles = [css`
     :host { display: inline-block; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
-    [part="group"] { display: flex; flex-direction: column; align-items: start; }
-    [part="label"] { font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default; }
+    /* The group is the area, as the field of a text field: the label at its top, the radio buttons below it. */
+    [part="group"] {
+      --line: ${color(c.areaOutline)}; --width: ${px(d.areaOutline)}; --layer: 0%;
+      display: flex; flex-direction: column; align-items: stretch; padding: ${px(d.areaPaddingBlock)} ${px(d.areaPadding)}; border-radius: ${px(d.areaRadius)};
+    }
+    [part="group"]:hover { --line: ${color(c.hover)}; --layer: 8%; }
+    [part="group"]:focus-within { --line: ${color(c.focus)}; --width: ${px(d.areaOutlineFocus)}; }
+    [part="group"].error { --line: ${color(error.outline)}; }
+    :host([variant="filled"]) [part="group"] { background: color-mix(in srgb, ${color(c.hover)} var(--layer), ${color(c.container)}); }
+    :host([variant="outlined"]) [part="group"] { box-shadow: inset 0 0 0 var(--width) var(--line); }
+    [part="area"] { display: flex; flex-direction: column; align-items: start; }
+    [part="label"] { font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; color: ${color(c.label)}; cursor: default; }
+    [part="group"]:not(.error):focus-within [part="label"] { color: ${color(c.focus)}; }
     .error [part="label"] { color: ${color(error.outline)}; }
     [part="label"]:empty { display: none; }
 
@@ -41,7 +54,7 @@ export class H5RadioGroup extends RadioGroupElement {
     [part="option"]:focus-visible [part="state"], [part="option"]:active [part="state"] { opacity: .1; }
     [part="option"]:focus-visible [part="container"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 
-    [part="support"] { font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
+    [part="support"] { padding: ${px(d.supportGap)} ${px(d.areaPadding)} 0; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
     [part="support"].error { color: ${color(error.outline)}; }
     [part="support"].empty { display: none; }
     [part="option"]:disabled { cursor: default; opacity: .38; }
@@ -49,6 +62,10 @@ export class H5RadioGroup extends RadioGroupElement {
     :host([disabled]) { opacity: .38; }
     :host([disabled]) [part="option"] { opacity: 1; }
     @media (forced-colors: active) { [aria-checked="true"]:not(:disabled) { --ring: Highlight !important; } }
+    @media (forced-colors: active) {
+      [part="group"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+      [part="group"]:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
   `];
 }
 

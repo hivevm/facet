@@ -9,11 +9,22 @@ const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
 export class H5RadioGroup extends RadioGroupElement {
+  constructor() { super('outlined'); }
+
   protected circle() { return html`<span part="container"><span part="dot"></span></span>`; }
 
   static styles = [css`
     :host { display: inline-block; vertical-align: top; font-family: ${font}; }
-    [part="group"] { display: flex; flex-direction: column; align-items: start; }
+    [part="group"] { display: flex; flex-direction: column; align-items: stretch; }
+    /* The radio buttons are in an area like the field of the other areas, the label above it. */
+    [part="area"] {
+      --line: ${color(c.areaOutline)}; --width: ${px(d.areaOutline)};
+      display: flex; flex-direction: column; align-items: start; padding: ${px(d.areaPaddingBlock)} ${px(d.areaPadding)}; border-radius: ${px(d.areaRadius)};
+      background: ${color(c.container)}; box-shadow: inset 0 0 0 var(--width) var(--line);
+    }
+    [part="area"]:hover { --line: ${color(c.hover)}; }
+    [part="area"]:focus-within { --line: ${color(c.focus)}; --width: ${px(d.areaOutlineFocus)}; }
+    .error [part="area"] { --line: ${color(error.outline)}; }
     [part="label"] { margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default; }
     [part="label"]:empty { display: none; }
 
@@ -45,6 +56,7 @@ export class H5RadioGroup extends RadioGroupElement {
     :host([disabled]) { opacity: .45; }
     :host([disabled]) [part="option"] { opacity: 1; }
     @media (forced-colors: active) { [part="dot"] { border-color: CanvasText !important; } }
+    @media (forced-colors: active) { [part="area"] { outline: 1px solid CanvasText; outline-offset: -1px; } }
   `];
 }
 
