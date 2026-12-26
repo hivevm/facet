@@ -20,7 +20,6 @@ export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
     cancel: () => this.behavior.close(),
   });
   protected get action() { return this.texts.messages.chooseTime; }
-  protected readonly kind = 'dialog' as const;
 
   private wasOpen = false;
   /** Whether the time picker gets the focus after the next update: when it opens. */

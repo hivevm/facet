@@ -1,18 +1,18 @@
 /** State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. */
-import { EMPTY, PickerBehavior, type PickerState, type Reaction } from '../../shared/picker';
+import { EMPTY, DateTimeBehavior, type DateTimeState, type Reaction } from '../../shared/picker';
 import { formatTime, isTime, pad } from '../../shared/pickers/time-picker/behavior';
 
 export type { Reaction };
 export { isTime, pad };
-export type TimeFieldState = PickerState;
+export type TimeFieldState = DateTimeState;
 
-export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
+export class TimeFieldBehavior extends DateTimeBehavior<TimeFieldState> {
   constructor(notify?: (reaction?: Reaction) => void) {
     super({ ...EMPTY }, notify);
   }
 
   /** Chooses the time of the time picker. */
-  confirm(value: string) { if (isTime(value)) this.choose(value); }
+  confirm(value: string) { this.confirmChoice(value); }
 
   hint(): string { return this.format('09:30'); }
 
@@ -34,8 +34,6 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
     const time = `${pad(hour)}:${match[2] ?? '00'}`;
     return isTime(time) ? time : undefined;
   }
-
-  protected opening() { return {}; }
 
   /** Only if there is a time within the limits. */
   open() { const { min, max } = this.state; if (!min || !max || min <= max) super.open(); }

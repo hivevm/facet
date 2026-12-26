@@ -1,7 +1,7 @@
 /** Binding of the number field: adds limits, step, locale, keyboard and ARIA to the common part of the fields. A renderer adds the look. */
-import { html, nothing, type PropertyDeclarations } from 'lit';
+import { type PropertyDeclarations } from 'lit';
 import { NumberFieldBehavior, type NumberFieldConfig, type NumberFieldState } from './behavior';
-import { TypedFieldElement } from '../../shared/field-element';
+import { TypedFieldElement, type InputAttributes } from '../../shared/field-element';
 
 export abstract class NumberFieldElement extends TypedFieldElement<NumberFieldState> {
   static properties: PropertyDeclarations = {
@@ -37,21 +37,16 @@ export abstract class NumberFieldElement extends TypedFieldElement<NumberFieldSt
 
   protected get hint() { return this.behavior.hint; }
 
-  render() {
-    const { error, text } = this.behavior.state, { min, max } = this.behavior.limits, n = this.behavior.number;
-    return html`
-      <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}">
-        <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
-          role="spinbutton" inputmode=${min !== undefined && min >= 0 ? 'decimal' : 'text'}
-          aria-valuenow=${n ?? nothing} aria-valuemin=${min ?? nothing} aria-valuemax=${max ?? nothing} aria-valuetext=${text || nothing}
-          ?required=${this.required} aria-required=${this.required} aria-invalid=${!!error} aria-describedby="support"
-          @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @blur=${() => this.behavior.commit()} @keydown=${this.onKey}>
-        ${this.labelText()}
-      </div>
-      ${this.support()}`;
+  /** A spin button, with the number and the limits. */
+  protected inputAttributes(): InputAttributes {
+    const { text } = this.behavior.state, { min, max } = this.behavior.limits;
+    return {
+      role: 'spinbutton', inputmode: min !== undefined && min >= 0 ? 'decimal' : 'text', autocomplete: 'off', spellcheck: false,
+      valuenow: this.behavior.number, valuemin: min, valuemax: max, valuetext: text,
+    };
   }
 
-  private onKey(e: KeyboardEvent) {
+  protected onKey(e: KeyboardEvent) {
     if (e.isComposing) return;
     this.push();
     const steps: Record<string, number> = { ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 };

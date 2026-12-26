@@ -11,7 +11,6 @@ export abstract class DateFieldElement extends DateTimeElement<DateFieldState> {
   protected behavior = new DateFieldBehavior((reaction) => this.react(reaction));
   protected abstract readonly icons: PickerIcons;
   protected get action() { return this.texts.messages.chooseDate; }
-  protected readonly kind = 'dialog';
   /** The look of the calendar, and whether a chosen day is a draft until OK, with menus for month and year. From the design. */
   protected abstract readonly calendar: CalendarLook;
   /** Media query of the windows in which the calendar opens as a modal dialog. From the design, empty: never. */
@@ -57,11 +56,5 @@ export abstract class DateFieldElement extends DateTimeElement<DateFieldState> {
     const { open } = this.behavior.state;
     super.onKey(e);
     if (!open && this.behavior.state.open) this.focusCalendar = true;
-  }
-
-  protected onEscape(e: KeyboardEvent) {
-    const { open } = this.behavior.state;
-    super.onEscape(e);
-    if (open && !this.behavior.state.open) this.find('button').focus();
   }
 }

@@ -1,109 +1,35 @@
-/** Binding of the combobox: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/** Binding of the combobox: the input that filters, the chips with multiple, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
-import { ComboboxBehavior, type ComboboxConfig } from './behavior';
-import { reveal } from '../../shared/reveal';
-import { observeOptions, readOptions } from '../../shared/options';
-import { optionList } from '../../shared/pickers/option-list/view';
-import { FieldElement } from '../../shared/control-element';
-import { same } from '../../shared/facet-element';
+import { ComboboxBehavior } from './behavior';
+import { OptionsFieldElement } from '../../shared/options-field-element';
 
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on a chosen value with multiple. */
 export interface ComboboxIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
 
 /** An input that filters its options while typing. Reads them from <option> and <optgroup> children. */
-export abstract class ComboboxElement extends FieldElement {
+export abstract class ComboboxElement extends OptionsFieldElement {
   static properties: PropertyDeclarations = {
-    variant: { reflect: true },
-    value: {},
-    values: { attribute: false },
-    multiple: { type: Boolean, reflect: true },
     free: { type: Boolean },
   };
-  /** A design may show several values the same way, but accepts all of them. */
-  declare variant: 'filled' | 'outlined';
-  /** Value of the chosen option, with free also a typed text. With multiple the first value. Setting it chooses only this value. */
-  declare value: string;
-  /** All chosen values, in the order of the options. */
-  declare values: string[];
-  /** Several values can be chosen. They are shown in the field, every one is an entry of its own in the form. */
-  declare multiple: boolean;
-  /** Also accepts a text that is none of the options. */
+  /** Also accepts a text that is none of the options; then it is the value. */
   declare free: boolean;
 
   /** Icons of the design, see ComboboxIcons. */
   protected abstract readonly icons: ComboboxIcons;
 
-  protected behavior = new ComboboxBehavior((reaction) => {
-    const { value, values } = this.behavior.state;
-    this.value = value;
-    if (!same(this.values, values)) this.values = [...values];
-    this.requestUpdate();
-    this.emit(reaction);
-  });
-  private observer?: MutationObserver;
-  private started = false;
+  protected behavior = new ComboboxBehavior((reaction) => this.react(reaction));
 
   constructor(variant: ComboboxElement['variant']) {
-    super();
-    this.variant = variant;
-    this.value = '';
-    this.values = [];
-    this.multiple = false;
+    super(variant);
     this.free = false;
   }
 
-  connectedCallback() {
-    super.connectedCallback();
-    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
-    this.observer = observeOptions(this, read);
-    // As with a native select, <option selected> is the initial value with multiple, unless the application set one.
-    if (!this.started && this.multiple && !this.value && !this.values.length) this.values = this.defaults();
-    this.started = true;
-    read();
-  }
+  protected config() { return { ...super.config(), free: this.free }; }
 
-  disconnectedCallback() {
-    super.disconnectedCallback();
-    this.observer?.disconnect();
-    this.behavior.close();
-  }
-
-  /** Initial values: the attribute value, with multiple also <option selected>. */
-  private defaults(): string[] {
-    const value = this.getAttribute('value');
-    if (value || !this.multiple) return value ? [value] : [];
-    return [...this.querySelectorAll('option')].filter((o) => o.defaultSelected).map((o) => o.value);
-  }
-
-  /** Properties to behavior. A changed value chooses only this value, otherwise values counts. */
-  private push() {
-    const s = this.behavior.state;
-    const config: Partial<ComboboxConfig> = { multiple: this.multiple, free: this.free, required: this.required, disabled: this.disabled, customError: this.error };
-    const changed = (Object.keys(config) as (keyof ComboboxConfig)[]).some((key) => s[key] !== config[key]);
-    if (this.value !== s.value) config.value = this.value;
-    else if (!same(this.values, s.values)) config.values = this.values;
-    else if (!changed) return;
-    this.behavior.configure(config);
-  }
-
-  willUpdate() { this.push(); }
-
-  updated() {
-    this.submit(this.multiple ? this.values : this.value);
-    this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('input'));
-
-    const { open, active } = this.behavior.state;
-    const list = this.find('menu');
-    if (this.isConnected && open !== list.matches(':popover-open')) list.togglePopover(open);
-    if (open) reveal(list, this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
-  }
-
-  formResetCallback() { this.behavior.reset(this.defaults()); }
-
-  private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
+  protected get control() { return this.find('input'); }
 
   render() {
-    const { error, open, active, options, text, values } = this.behavior.state;
+    const { error, open, active, text, values } = this.behavior.state;
     const chosen = this.multiple && values.length > 0;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''}">
@@ -118,10 +44,7 @@ export abstract class ComboboxElement extends FieldElement {
         <span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
           <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>
       </div>
-      <div part="menu" id="menu" role="listbox" aria-labelledby="label" aria-multiselectable=${this.multiple ? 'true' : nothing} popover="manual"
-        @mousedown=${(e: Event) => e.preventDefault()}>
-        ${optionList({ options, visible: this.behavior.visible, active, isSelected: (i) => this.behavior.isSelected(i), select: (i) => this.act(() => this.behavior.select(i)) })}
-      </div>
+      ${this.menu(this.behavior.visible)}
       ${this.supportText(error, this.required)}`;
   }
 
@@ -135,13 +58,6 @@ export abstract class ComboboxElement extends FieldElement {
       <span part="chip" title=${m.remove(labels[i]!)} @click=${(e: Event) => { e.stopPropagation(); this.act(() => this.behavior.remove(value)); }}>
         <span part="chip-label">${labels[i]}</span><svg part="remove" viewBox="0 0 24 24">${this.icons.remove}</svg></span>`)}</span>
       <span id="chosen" hidden>${labels.length ? m.chosen(labels.join(', ')) : ''}</span>`;
-  }
-
-
-  /** Runs an action with the current properties, even if they were set just before. */
-  private act(action: () => void) {
-    this.push();
-    action();
   }
 
   private onInput(e: Event) {

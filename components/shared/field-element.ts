@@ -1,12 +1,30 @@
 /**
  * Common binding of the fields on FieldBehavior (ADR 011): text field, text area, number, date, time and color field.
- * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets;
- * PickerFieldElement adds opening and closing what a button opens beside the input.
+ * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets,
+ * and writes the field with one input (group A of ADR 014); PickerFieldElement adds the button and what it opens beside the input (group B).
  */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { FieldBehavior, FieldState, Reaction } from './field';
+import type { PickerFieldState } from './picker';
 import { FieldElement } from './control-element';
+
+/** Attributes of the input that differ between the fields. One that is not given is not set. */
+export interface InputAttributes {
+  role?: string;
+  inputmode?: string;
+  autocomplete?: string;
+  spellcheck?: boolean;
+  autocapitalize?: string;
+  placeholder?: string;
+  maxlength?: number;
+  /** Default: the supporting text. */
+  describedby?: string;
+  valuenow?: number;
+  valuemin?: number;
+  valuemax?: number;
+  valuetext?: string;
+}
 
 export abstract class TypedFieldElement<S extends FieldState = FieldState> extends FieldElement {
   static properties: PropertyDeclarations = {
@@ -74,6 +92,48 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
     this.updateComplete.then(() => this.internals.form?.requestSubmit());
   }
 
+  /** The field with one input, see InputAttributes and the parts beforeInput, afterInput, popup and below. The text area writes its own. */
+  render() {
+    const { error, text } = this.behavior.state, a = this.inputAttributes();
+    return html`
+      <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''} ${this.fieldClasses()}">
+        ${this.beforeInput()}
+        <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} ?required=${this.required}
+          role=${a.role ?? nothing} inputmode=${a.inputmode ?? nothing} autocomplete=${a.autocomplete ?? nothing}
+          spellcheck=${a.spellcheck === undefined ? nothing : String(a.spellcheck)} autocapitalize=${a.autocapitalize ?? nothing}
+          placeholder=${a.placeholder || nothing} maxlength=${a.maxlength ?? nothing}
+          aria-valuenow=${a.valuenow ?? nothing} aria-valuemin=${a.valuemin ?? nothing} aria-valuemax=${a.valuemax ?? nothing}
+          aria-valuetext=${a.valuetext || nothing} aria-invalid=${error ? 'true' : 'false'} aria-describedby=${a.describedby ?? 'support'}
+          @input=${this.onInput} @change=${this.onChange} @blur=${this.onBlur} @keydown=${this.onKey}>
+        ${this.afterInput()}
+        ${this.labelText()}
+      </div>
+      ${this.popup()}
+      ${this.below()}`;
+  }
+
+  /** See InputAttributes. */
+  protected inputAttributes(): InputAttributes { return {}; }
+  /** Further classes of the field. */
+  protected fieldClasses(): string { return ''; }
+  /** In the field, before and after the input. */
+  protected beforeInput(): unknown { return nothing; }
+  protected afterInput(): unknown { return nothing; }
+  /** What opens beside the field. */
+  protected popup(): unknown { return nothing; }
+  /** Below the field: the supporting text or the problem. */
+  protected below(): unknown { return this.support(); }
+
+  /** Enter completes and sends the form. A field adds its keys. */
+  protected onKey(e: KeyboardEvent) {
+    if (e.key === 'Enter' && !e.isComposing) this.enter();
+  }
+
+  /** Leaving the input completes it. */
+  protected onBlur() { this.behavior.commit(); }
+  /** Only the field reports change, see react(). */
+  protected onChange(e: Event) { e.stopPropagation(); }
+
   protected labelText() { return html`<label part="label" for="input">${this.label}${this.required ? ' *' : ''}</label>`; }
 
   /** Supporting text or the problem, below the field. kept: keeps its room also without text. */
@@ -88,9 +148,9 @@ export function holds(host: Element, node: Node | null): boolean {
   return false;
 }
 
+export type { PickerFieldState };
 /** What a field with a picker needs of its behavior. */
-export interface PickerFieldState extends FieldState { open: boolean }
-export interface Opening { close(): void; toggle(): void }
+export interface Opening { open(): void; close(): void; toggle(): void }
 
 export abstract class PickerFieldElement<S extends PickerFieldState = PickerFieldState> extends TypedFieldElement<S> {
   protected abstract behavior: FieldBehavior<S> & Opening;
@@ -146,6 +206,38 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
     }
   }
 
+  /** Name of the button, what it does. */
+  protected abstract get action(): string;
+  /** Content of the button: an icon, or the swatch of the color. */
+  protected abstract trigger(): unknown;
+
+  protected inputAttributes(): InputAttributes { return { autocomplete: 'off', spellcheck: false }; }
+
+  /** The button that opens what is beside the field, with the id popup. */
+  protected afterInput() {
+    return html`<button part="button" type="button" aria-label=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
+      aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`;
+  }
+
+  /** The input completes on change and when the focus leaves the whole field, not when it moves into the picker. */
+  protected onBlur() {}
+  protected onChange(e: Event) {
+    e.stopPropagation();
+    this.behavior.commit();
+  }
+
+  /** ArrowDown opens, Escape closes. */
+  protected onKey(e: KeyboardEvent) {
+    if (e.isComposing) return;
+    this.onEscape(e);
+    if (e.key === 'ArrowDown' && !this.behavior.state.open) {
+      e.preventDefault();
+      this.behavior.open();
+    } else if (e.key === 'Enter') {
+      this.enter();
+    }
+  }
+
   /** Whether it opens as a modal dialog. */
   protected blocks() { return false; }
   /** After it opened beside the field. */
@@ -167,11 +259,14 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
 
   protected onButton() { this.behavior.toggle(); }
 
+  /** Closes. From the picker, the focus goes back to the button; in the input, it stays there. */
   protected onEscape(e: KeyboardEvent) {
     if (e.key !== 'Escape' || !this.behavior.state.open) return;
     // Not further: a dialog around the field stays open.
     e.preventDefault();
     e.stopPropagation();
+    const inPicker = !!(this.renderRoot as ShadowRoot).activeElement?.closest('#popup');
     this.behavior.close();
+    if (inPicker) this.find('button').focus();
   }
 }

@@ -17,5 +17,5 @@ progress and badge.
 ## Builds on
 `ControlElement` in `components/shared/control-element.ts`, the fields on `FieldElement`. Text field, text area, number, date, time and
 color field on `TypedFieldElement` in `components/shared/field-element.ts`, the binding of `FieldBehavior` (ADR 011); those with a picker
-on `PickerFieldElement`. Progress and badge on `FacetElement`.
+on `PickerFieldElement`. Select and combobox on `OptionsFieldElement` in `components/shared/options-field-element.ts`. See ADR 014. Progress and badge on `FacetElement`.
 Segmented button and radio group share the choice of one option with the tabs, `ChoiceFieldElement`. See ADR 010.

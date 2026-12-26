@@ -67,6 +67,8 @@ classDiagram
   ControlElement <|-- FieldElement
   FieldElement <|-- TypedFieldElement
   TypedFieldElement <|-- PickerFieldElement
+  PickerFieldElement <|-- DateTimeElement
+  FieldElement <|-- OptionsFieldElement
   FacetElement <|-- ViewElement
   FacetElement <|-- ChoiceElement
   ChoiceElement <|-- ChoiceFieldElement
@@ -80,7 +82,10 @@ classDiagram
   FieldElement : texts
   TypedFieldElement : variant, value
   TypedFieldElement : behavior FieldBehavior
-  PickerFieldElement : opens and closes
+  TypedFieldElement : render() one input
+  PickerFieldElement : button, popup, opens and closes
+  DateTimeElement : min, max, locale
+  OptionsFieldElement : value, values, multiple, options, menu
   ViewElement : label, value, values, disabled
   ViewElement : texts
 ```
@@ -123,11 +128,13 @@ Components that behave alike share a base class:
 | `control-element.ts` | controls | `ControlElement` and `FieldElement`: label, supporting text and its line below the field (`supportText`), own error, `required` |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
-| `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, label and supporting text. `PickerFieldElement` (date, time and color field) adds opening and closing what the button opens, as a popover or a modal dialog (ADR 011) |
+| `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, and the field with one input: a field gives the attributes of the input and what is before, after and below it (group A of ADR 014; the text area writes its own). `PickerFieldElement` (date, time and color field) adds the button, what it opens as a popover or a modal dialog, and its keys (group B, ADR 011) |
 | `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
 | `field.ts` | text field, text area, number field, date field, time field, color field; file field | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. The file field is on `CheckedBehavior` (ADR 011) |
 | `pickers/<picker>/` | date field, date range field, time field, color field, select, combobox | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
-| `picker.ts`, `date-time-element.ts` | date field, time field | a field whose value can also be chosen from what a button opens, within `min` and `max`, written in the `locale` |
+| `picker.ts` | date field, time field, color field | `PickerBehavior`: a field whose value can also be chosen from what a button opens: opening, closing, a choice that completes. `DateTimeBehavior` on it, for date and time field: within `min` and `max`, the hint of the format (ADR 014) |
+| `date-time-element.ts` | date field, time field | `min`, `max`, `locale`, the hint of the format and the icon of the button |
+| `options-field-element.ts` | select, combobox | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of ADR 014). Each one writes its field |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
 | `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |

@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { TextFieldBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
+import type { InputAttributes } from '../../shared/field-element';
 
 export abstract class TextFieldElement extends TextElement {
   static properties: PropertyDeclarations = {
@@ -29,36 +30,33 @@ export abstract class TextFieldElement extends TextElement {
 
   private has(slot: string) { return !!this.querySelector(`:scope > [slot="${slot}"]`); }
 
-  render() {
-    const { error } = this.behavior.state;
-    const clear = this.clearable && this.behavior.canClear;
-    const leading = this.has('leading-icon'), trailing = this.clearable || this.has('trailing-icon');
+  protected inputAttributes(): InputAttributes { return { describedby: 'prefix suffix support counter' }; }
+
+  protected fieldClasses() {
+    return `${this.has('leading-icon') ? 'with-leading' : ''} ${this.clearable || this.has('trailing-icon') ? 'with-trailing' : ''}`;
+  }
+
+  /** Leading icon and prefix. */
+  protected beforeInput() {
     const update = () => this.requestUpdate();
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${this.value ? 'populated' : ''} ${leading ? 'with-leading' : ''} ${trailing ? 'with-trailing' : ''}">
-        <span part="leading" class="icon" ?hidden=${!leading}><slot name="leading-icon" @slotchange=${update}></slot></span>
-        ${this.prefixText ? html`<span part="prefix" id="prefix" class="affix">${this.prefixText}</span>` : nothing}
-        <input part="input" id="input" class="control" .value=${this.value} ?disabled=${this.disabled}
-          ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="prefix suffix support counter"
-          @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()}
-          @blur=${() => this.behavior.commit()}
-          @keydown=${this.onKey}>
-        ${this.suffixText ? html`<span part="suffix" id="suffix" class="affix">${this.suffixText}</span>` : nothing}
-        <span part="trailing" class="icon" ?hidden=${!trailing}>
-          ${clear ? html`<span class="clear" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onClear}>${this.clearButton()}</span>` : nothing}
-          <slot name="trailing-icon" ?hidden=${clear} @slotchange=${update}></slot></span>
-        ${this.labelText()}
-      </div>
-      ${this.below()}`;
+      <span part="leading" class="icon" ?hidden=${!this.has('leading-icon')}><slot name="leading-icon" @slotchange=${update}></slot></span>
+      ${this.prefixText ? html`<span part="prefix" id="prefix" class="affix">${this.prefixText}</span>` : nothing}`;
+  }
+
+  /** Suffix, and the trailing icon or the clear button. */
+  protected afterInput() {
+    const clear = this.clearable && this.behavior.canClear, update = () => this.requestUpdate();
+    return html`
+      ${this.suffixText ? html`<span part="suffix" id="suffix" class="affix">${this.suffixText}</span>` : nothing}
+      <span part="trailing" class="icon" ?hidden=${!(this.clearable || this.has('trailing-icon'))}>
+        ${clear ? html`<span class="clear" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onClear}>${this.clearButton()}</span>` : nothing}
+        <slot name="trailing-icon" ?hidden=${clear} @slotchange=${update}></slot></span>`;
   }
 
   /** A press on the button does not take the focus from the input, so that the input is not completed in between. */
   private onClear() {
     this.input.focus();
     this.behavior.clear();
-  }
-
-  private onKey(e: KeyboardEvent) {
-    if (e.key === 'Enter' && !e.isComposing) this.enter();
   }
 }

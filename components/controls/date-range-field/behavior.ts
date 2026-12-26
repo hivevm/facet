@@ -3,7 +3,7 @@
  * The calendar with its range: shared/pickers/calendar/behavior.ts. Dates are calculated in UTC, so that no time zone shifts them.
  */
 import { DateFieldBehavior, isDate } from '../date-field/behavior';
-import type { DateFields, PickerConfig } from '../../shared/picker';
+import type { DateFields, DateTimeConfig } from '../../shared/picker';
 import { custom, type Problem } from '../../shared/problem';
 
 export type Reaction = 'input' | 'change';
@@ -50,7 +50,7 @@ export class DateRangeFieldBehavior {
 
   configure({ start, end, customError, ...patch }: Partial<DateRangeFieldConfig>) {
     if (customError !== undefined) this.state.customError = customError;
-    const shared: Partial<PickerConfig> = patch;
+    const shared: Partial<DateTimeConfig> = patch;
     this.from.configure({ ...shared, ...(start === undefined ? {} : { value: start }) });
     this.to.configure({ ...shared, ...(end === undefined ? {} : { value: end }) });
     if (start !== undefined || end !== undefined) this.reported = this.committed = this.pair;

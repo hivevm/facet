@@ -2,18 +2,18 @@
  * State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. The days to choose from:
  * shared/pickers/calendar/behavior.ts. Dates are calculated in UTC, so that no time zone shifts them.
  */
-import { EMPTY, PickerBehavior, dateFormat, type DateFields, type PickerState, type Reaction } from '../../shared/picker';
+import { EMPTY, DateTimeBehavior, dateFormat, type DateFields, type DateTimeState, type Reaction } from '../../shared/picker';
 import { isDate, today } from '../../shared/pickers/calendar/behavior';
 
 export type { Reaction };
 export { addDays, addMonths, isDate } from '../../shared/pickers/calendar/behavior';
-export type DateFieldState = PickerState;
+export type DateFieldState = DateTimeState;
 
 const time = (date: string) => Date.parse(`${date}T00:00Z`);
 const pad = (n: number, digits = 2) => String(n).padStart(digits, '0');
 const FIELD = { year: 'numeric', month: '2-digit', day: '2-digit' } as const;
 
-export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
+export class DateFieldBehavior extends DateTimeBehavior<DateFieldState> {
   constructor(notify?: (reaction?: Reaction) => void, private now: () => Date = () => new Date()) {
     super({ ...EMPTY }, notify);
   }
@@ -22,7 +22,7 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
   get today(): string { return today(this.now()); }
 
   /** A day from the calendar: the value, and the calendar closes. */
-  pick(date: string) { if (isDate(date)) this.choose(date); }
+  pick(date: string) { this.confirmChoice(date); }
 
   /** For example MM/DD/YYYY: the order and separators of the locale, with the names of the fields. */
   hint(fields: DateFields): string {
@@ -52,7 +52,4 @@ export class DateFieldBehavior extends PickerBehavior<DateFieldState> {
     const date = `${year}-${part('month').padStart(2, '0')}-${part('day').padStart(2, '0')}`;
     return isDate(date) ? date : undefined;
   }
-
-  /** The calendar opens at the value, see shared/pickers/calendar/behavior.ts. */
-  protected opening() { return {}; }
 }
