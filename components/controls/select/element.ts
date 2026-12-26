@@ -2,7 +2,8 @@
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { SelectBehavior, type SelectConfig } from './behavior';
 import { reveal } from '../../shared/reveal';
-import { observeOptions, readOptions, type Option } from '../../shared/options';
+import { observeOptions, readOptions } from '../../shared/options';
+import type { OptionListElement } from '../../pickers/option-list/element';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 
@@ -10,6 +11,10 @@ import { same } from '../../shared/facet-element';
 export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
 
 /** Reads its options from <option> and <optgroup> children. With multiple, <option selected> are selected at first. */
+/** Start of the ids of the options. */
+const OPTION = 'option-';
+
+/** The options are shown by the option list (pickers/option-list) of the same design, in the light DOM of the list in the shadow root of the select. */
 export abstract class SelectElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -90,12 +95,13 @@ export abstract class SelectElement extends FieldElement {
     const { open, active } = this.behavior.state;
     const list = this.find('menu');
     if (this.isConnected && open !== list.matches(':popover-open')) list.togglePopover(open);
-    if (open) reveal(list, this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
+    // After the list, which shows the options.
+    if (open) this.find<OptionListElement>('list').updateComplete.then(() => reveal(list, this.renderRoot.querySelector<HTMLElement>(`#${OPTION}${active}`)));
   }
 
   formResetCallback() { this.behavior.reset(this.defaults()); }
 
-  private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
+  private find<T extends HTMLElement = HTMLElement>(name: string) { return this.renderRoot.querySelector<T>(`[part="${name}"]`)!; }
 
   /** What the field shows: the labels of the selected options. */
   protected get text(): string {
@@ -104,35 +110,30 @@ export abstract class SelectElement extends FieldElement {
   }
 
   render() {
-    const { error, open, active, options } = this.behavior.state;
+    const { error, open, active, options, values } = this.behavior.state, query = '';
     const message = this.texts.problem(error) || this.supporting;
     const { text } = this;
-    const groups = options.map((o) => o.group).filter((g, i, all) => i === 0 || g !== all[i - 1]);
-    let index = 0;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}" @click=${() => this.act(() => this.behavior.toggle())}>
         <div part="control" class="control" role="combobox" tabindex=${this.disabled ? -1 : 0}
-          aria-haspopup="listbox" aria-controls="menu" aria-expanded=${open} aria-activedescendant=${open ? `option-${active}` : nothing}
+          aria-haspopup="listbox" aria-controls="listbox" aria-expanded=${open} aria-activedescendant=${open ? `option-${active}` : nothing}
           aria-labelledby="label" aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}><span>${text}</span></div>
         <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
         <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${open ? this.icons.collapse : this.icons.expand}</svg>
       </div>
-      <div part="menu" id="menu" role="listbox" aria-labelledby="label" aria-multiselectable=${this.multiple ? 'true' : nothing} popover="manual"
-        @mousedown=${(e: Event) => e.preventDefault()}>
-        ${groups.map((group) => {
-          const items = [];
-          while (index < options.length && options[index]!.group === group) items.push(this.item(options[index]!, index++));
-          return group ? html`<div role="group" aria-label=${group}><div part="group" aria-hidden="true">${group}</div>${items}</div>` : items;
-        })}
+      <div part="menu" id="menu" popover="manual" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onPick}>
+        <h5-option-list part="list" id="listbox" controlled prefix="option-" aria-labelledby="label" .options=${options} .values=${values}
+          ?multiple=${this.multiple} .query=${query} .active=${active} ?disabled=${this.disabled}></h5-option-list>
       </div>
       <div part="support" id="support" class="${error ? 'error' : ''} ${message || this.required ? '' : 'empty'}" aria-live="polite">${message}</div>`;
   }
 
-  private item(option: Option, index: number) {
-    return html`<div part="option" id="option-${index}" role="option" class=${index === this.behavior.state.active ? 'active' : ''}
-      aria-selected=${this.behavior.isSelected(index)} aria-disabled=${option.disabled}
-      @click=${() => this.act(() => this.behavior.select(index))}>${option.label}</div>`;
+
+  /** A press on an option. The list only shows the options, see OptionListElement. */
+  private onPick(e: Event) {
+    const option = (e.target as Element).closest('[role="option"]');
+    if (option) this.act(() => this.behavior.select(Number(option.id.slice(OPTION.length))));
   }
 
   /** Runs an action with the current properties, even if they were set just before. */

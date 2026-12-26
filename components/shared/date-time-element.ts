@@ -51,7 +51,7 @@ export abstract class DateTimeElement<S extends PickerState = PickerState> exten
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
           placeholder=${this.hint} ?required=${this.required} aria-invalid=${!!error} aria-describedby="support"
           role=${combo ? 'combobox' : nothing} aria-haspopup=${combo ? 'listbox' : nothing} aria-expanded=${combo ? open : nothing}
-          aria-controls=${combo ? 'popup' : nothing} aria-activedescendant=${this.active() ?? nothing}
+          aria-controls=${combo ? 'listbox' : nothing} aria-activedescendant=${this.active() ?? nothing}
           @input=${(e: Event) => { e.stopPropagation(); this.behavior.input((e.target as HTMLInputElement).value); }}
           @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}
           @keydown=${this.onKey}>

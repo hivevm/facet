@@ -1,6 +1,6 @@
 /** State, actions and reactions. Without Lit, without DOM. Opening and moving: shared/list.ts. */
 import { ListBehavior, type ListState } from '../../shared/list';
-import { inOrder, toggled } from '../../shared/option';
+import { fold, inOrder, matching, toggled } from '../../shared/option';
 import { custom, type Problem } from '../../shared/problem';
 
 export interface ComboboxState extends ListState {
@@ -27,8 +27,7 @@ export type Reaction = 'input' | 'change';
 /** values takes precedence over value. */
 export type ComboboxConfig = Pick<ComboboxState, 'options' | 'value' | 'values' | 'multiple' | 'free' | 'required' | 'disabled' | 'customError'>;
 
-/** For comparing texts: without case and accents, so that "e" also finds "É". */
-export const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+export { fold };
 
 const same = (a: readonly string[], b: readonly string[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
@@ -80,8 +79,7 @@ export class ComboboxBehavior extends ListBehavior<ComboboxState> {
 
   /** Indices of the options that contain the query, in their order. */
   get visible(): number[] {
-    const query = fold(this.state.query.trim());
-    return this.state.options.flatMap((o, i) => (fold(o.label).includes(query) ? [i] : []));
+    return matching(this.state.options, this.state.query);
   }
 
   /** Typing filters the options and opens the list, as long as some of them contain the text. */

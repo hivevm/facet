@@ -11,3 +11,12 @@ export function inOrder(options: readonly Option[], values: Iterable<string>): s
 export function toggled(options: readonly Option[], values: readonly string[], value: string): string[] {
   return inOrder(options, values.includes(value) ? values.filter((v) => v !== value) : [...values, value]);
 }
+
+/** For comparing texts: without case and accents, so that "e" also finds "É". */
+export const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
+/** Indices of the options whose label contains a text, in their order. Empty text: all. */
+export function matching(options: readonly Option[], query: string): number[] {
+  const text = fold(query.trim());
+  return options.flatMap((o, i) => (fold(o.label).includes(text) ? [i] : []));
+}

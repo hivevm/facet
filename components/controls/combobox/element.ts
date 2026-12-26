@@ -2,7 +2,8 @@
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ComboboxBehavior, type ComboboxConfig } from './behavior';
 import { reveal } from '../../shared/reveal';
-import { observeOptions, readOptions, type Option } from '../../shared/options';
+import { observeOptions, readOptions } from '../../shared/options';
+import type { OptionListElement } from '../../pickers/option-list/element';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 
@@ -10,6 +11,10 @@ import { same } from '../../shared/facet-element';
 export interface ComboboxIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
 
 /** An input that filters its options while typing. Reads them from <option> and <optgroup> children. */
+/** Start of the ids of the options. */
+const OPTION = 'option-';
+
+/** The options are shown by the option list (pickers/option-list) of the same design, in the light DOM of the list in the shadow root of the combobox. */
 export abstract class ComboboxElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -94,25 +99,23 @@ export abstract class ComboboxElement extends FieldElement {
     const { open, active } = this.behavior.state;
     const list = this.find('menu');
     if (this.isConnected && open !== list.matches(':popover-open')) list.togglePopover(open);
-    if (open) reveal(list, this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
+    // After the list, which shows the options.
+    if (open) this.find<OptionListElement>('list').updateComplete.then(() => reveal(list, this.renderRoot.querySelector<HTMLElement>(`#${OPTION}${active}`)));
   }
 
   formResetCallback() { this.behavior.reset(this.defaults()); }
 
-  private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
+  private find<T extends HTMLElement = HTMLElement>(name: string) { return this.renderRoot.querySelector<T>(`[part="${name}"]`)!; }
 
   render() {
-    const { error, open, active, options, text, values } = this.behavior.state;
+    const { error, open, active, options, text, values, query } = this.behavior.state;
     const message = this.texts.problem(error) || this.supporting;
-    const visible = this.behavior.visible;
-    const groups = visible.map((i) => options[i]!.group).filter((g, i, all) => i === 0 || g !== all[i - 1]);
     const chosen = this.multiple && values.length > 0;
-    let at = 0;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''}">
         ${this.multiple ? this.chips() : nothing}
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
-          role="combobox" aria-autocomplete="list" aria-expanded=${open} aria-controls="menu"
+          role="combobox" aria-autocomplete="list" aria-expanded=${open} aria-controls="listbox"
           aria-activedescendant=${open && active >= 0 ? `option-${active}` : nothing}
           aria-describedby=${chosen ? 'chosen support' : 'support'} aria-required=${this.required} aria-invalid=${!!error}
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @click=${() => this.act(() => this.behavior.open())}
@@ -121,13 +124,9 @@ export abstract class ComboboxElement extends FieldElement {
         <span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
           <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>
       </div>
-      <div part="menu" id="menu" role="listbox" aria-labelledby="label" aria-multiselectable=${this.multiple ? 'true' : nothing} popover="manual"
-        @mousedown=${(e: Event) => e.preventDefault()}>
-        ${groups.map((group) => {
-          const items = [];
-          while (at < visible.length && options[visible[at]!]!.group === group) items.push(this.item(options[visible[at]!]!, visible[at++]!));
-          return group ? html`<div role="group" aria-label=${group}><div part="group" aria-hidden="true">${group}</div>${items}</div>` : items;
-        })}
+      <div part="menu" id="menu" popover="manual" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onPick}>
+        <h5-option-list part="list" id="listbox" controlled prefix="option-" aria-labelledby="label" .options=${options} .values=${values}
+          ?multiple=${this.multiple} .query=${query} .active=${active} ?disabled=${this.disabled}></h5-option-list>
       </div>
       <div part="support" id="support" class="${error ? 'error' : ''} ${message || this.required ? '' : 'empty'}" aria-live="polite">${message}</div>`;
   }
@@ -144,10 +143,11 @@ export abstract class ComboboxElement extends FieldElement {
       <span id="chosen" hidden>${labels.length ? m.chosen(labels.join(', ')) : ''}</span>`;
   }
 
-  private item(option: Option, index: number) {
-    return html`<div part="option" id="option-${index}" role="option" class=${index === this.behavior.state.active ? 'active' : ''}
-      aria-selected=${this.behavior.isSelected(index)} aria-disabled=${option.disabled}
-      @click=${() => this.act(() => this.behavior.select(index))}>${option.label}</div>`;
+
+  /** A press on an option. The list only shows the options, see OptionListElement. */
+  private onPick(e: Event) {
+    const option = (e.target as Element).closest('[role="option"]');
+    if (option) this.act(() => this.behavior.select(Number(option.id.slice(OPTION.length))));
   }
 
   /** Runs an action with the current properties, even if they were set just before. */

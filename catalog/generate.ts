@@ -33,6 +33,9 @@ import colorPickerBehavior from '../components/pickers/color-picker/spec/behavio
 import timePickerDesign from '../components/pickers/time-picker/spec/design.json';
 import timePickerCompact from '../components/pickers/time-picker/spec/design.compact.json';
 import timePickerBehavior from '../components/pickers/time-picker/spec/behavior.json';
+import optionListDesign from '../components/pickers/option-list/spec/design.json';
+import optionListCompact from '../components/pickers/option-list/spec/design.compact.json';
+import optionListBehavior from '../components/pickers/option-list/spec/behavior.json';
 import snackbarDesign from '../components/others/snackbar/spec/design.json';
 import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
@@ -378,6 +381,15 @@ const material: Page[] = ([
     accessibility: '<p>The dial is a slider for hours, then minutes: the arrow keys move it by one, Page Up and Page Down by three hours or five minutes. The inputs have their names below them. The focus goes to the dial, or to the hour. The time is a draft until OK.</p>',
   },
   {
+    file: 'option-list.html', component: 'option-list', title: 'Option list', tag: 'h5-option-list',
+    design: optionListDesign, behavior: optionListBehavior,
+    sample: () => '<h5-option-list aria-label="Fruit" value="banana"><optgroup label="Sweet"><option value="apple">Apple</option><option value="banana">Banana</option></optgroup><option value="lemon">Lemon</option></h5-option-list>',
+    anatomy: [{ variant: 'list', html: '<h5-option-list aria-label="Fruit" value="banana"><optgroup label="Sweet"><option value="apple">Apple</option><option value="banana">Banana</option></optgroup><option value="lemon">Lemon</option></h5-option-list>' }],
+    controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
+  ${toggle('h5-checkbox', 'filter', 'Only with l')}`,
+    accessibility: '<p>A listbox. It takes the focus, and the screen reader hears the active option; the arrow keys move it, typing goes to an option. In a field the focus stays in the input, which names the active option.</p>',
+  },
+  {
     file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
     design: snackbarDesign, behavior: snackbarBehavior, wide: true,
     sample: (v) => (v === 'action' ? '<h5-snackbar message="Theme deleted" action="Undo"></h5-snackbar>' : '<h5-snackbar message="Color copied"></h5-snackbar>'),
@@ -628,6 +640,7 @@ const compacts: Page[] = [
   }),
   compact('color-picker', colorPickerCompact),
   compact('time-picker', timePickerCompact),
+  compact('option-list', optionListCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),

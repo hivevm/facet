@@ -17,6 +17,7 @@ import '../components/controls/icon-button/renderers/material';
 import '../components/views/list/renderers/material';
 import '../components/others/menu/renderers/material';
 import '../components/controls/number-field/renderers/material';
+import '../components/pickers/option-list/renderers/material';
 import '../components/controls/progress/renderers/material';
 import '../components/controls/radio-group/renderers/material';
 import '../components/controls/range-slider/renderers/material';

@@ -1,6 +1,8 @@
 import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { SelectElement } from '../element';
+// The option list of the same design, see the binding.
+import '../../../pickers/option-list/renderers/compact';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color } from '../../../shared/compact/css';

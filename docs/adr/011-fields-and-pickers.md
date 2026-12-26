@@ -111,10 +111,13 @@ a calendar for example, and every field that needs it uses the same one.
 - **Value:** `value` and `values` with `multiple`, from `<option>` and `<optgroup>` children.
 - **Shows:** the options, filtered by a text if the field gives one.
 - **Keyboard and ARIA:** listbox; moving, typing to search, the active option (`shared/list.ts`).
-- **Comes from:** `shared/list.ts`, the menus of select and combobox (`shared/<design>/menu.ts`).
+- **Comes from:** `shared/list.ts`, the menus of select and combobox (`shared/<design>/menu.ts`), the filter of the combobox (now `matching()` in `shared/option.ts`).
 - **Used by:** combobox, select, the time field of compact (its list of times), and later other fields with suggestions.
 - **Focus:** stays in the input of the field, which names the active option with `aria-activedescendant`. That reference cannot reach into
-  the shadow root of the option list, so its options must lie in the tree of the field.
+  the shadow root of the option list, so its options must lie in the tree of the field. Decided: the option list renders in its light DOM,
+  and the field sets `controlled`: then the field moves the active option and chooses on a press, as before, and the list only shows them.
+  On its own, the list takes the focus and names the active option itself. Its renderer adds its styles to the root it is in, with selectors
+  that begin with its tag; in a field, the field gives the options their look, so the fields look as before.
 
 ## Decided
 Today the fields differ in these points. With one base they behave alike (decided 2026-12-26):
@@ -138,7 +141,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    the others.
 4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field. Enter now sends the form
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
-5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar, time picker), each with behavior, specification, renderers, catalog page,
+5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar, time picker, option list), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
 7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.
