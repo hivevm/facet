@@ -28,6 +28,10 @@ input, each had what it happened to need: the text field an optional icon before
 - Choosing, checking and removing files is `FileBehavior` in `components/shared/file.ts`, which both share. The file field has no text that
   is typed, so it builds on `FieldElement` and writes its field itself, with the parts of `field-parts.ts`. After clearing, the focus goes to its button.
 
+## Addendum: the areas
+- Of the areas, only the **text area** has the clear button, beside its first line: it holds one value like a field. The chip area, a combobox
+  with several values, has none (`clearable` of the combobox), every chip removes its own value; nor have file area, checkbox group and radio group.
+
 ## Consequences
 - A field without `required` and with a value can always be emptied with one press, also a date, a time, a color or a number.
 - Breaking for the text field: `clearable` and `slot="trailing-icon"` have no effect any more.

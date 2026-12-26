@@ -31,10 +31,13 @@ export abstract class ComboboxElement extends OptionsFieldElement {
 
   protected get control() { return this.find('input'); }
 
+  /** Whether the clear button is there: with a text or a value, when the combobox is not required (ADR 016). */
+  protected get clearable() { return !this.required && this.behavior.canClear; }
+
   render() {
     const { error, open, active, text, values } = this.behavior.state;
     const chosen = this.multiple && values.length > 0;
-    const clear = !this.required && this.behavior.canClear
+    const clear = this.clearable
       ? [clearButton(this.texts.messages.clear, this.clearIcon, () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
     const buttons = [...clear, html`<span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
           <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>`];

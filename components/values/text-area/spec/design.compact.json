@@ -1,13 +1,16 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "paddingBlock": 6, "counterGap": 8 } },
+  "sizes": {
+    "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "paddingBlock": 6, "counterGap": 8, "icon": 16, "iconTarget": 24, "iconGap": 8 }
+  },
   "variants": {
     "outlined": { "container": "surface", "outline": "outline-strong" }
   },
-  "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error" },
+  "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error", "icon": "on-surface-muted" },
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true },
     { "name": "Label text", "part": "label", "side": "top" },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
+    { "name": "Clear button, with a text and not required", "part": "clear", "side": "right" },
     { "name": "Supporting text", "part": "support", "side": "right" },
     { "name": "Character counter (optional)", "part": "counter", "side": "right" }
   ],

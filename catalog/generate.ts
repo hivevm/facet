@@ -480,7 +480,7 @@ const material: Page[] = ([
     anatomy: F.map((v) => ({ variant: v, html: `<h5-chip-area variant="${v}" label="Label" supporting="Supporting text"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-chip-area>` })),
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'free', 'Values of their own')}
-  ${toggle('h5-checkbox', 'required', 'Required, without clear button')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The input is a combobox with a list of several values. The chips are a group named "Chosen values", every remove button names its value, and after removing one the focus stays among the chips. Values can be removed without a pointer, with Delete or Backspace.</p>',
   },

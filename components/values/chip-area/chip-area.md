@@ -10,7 +10,7 @@ The field grows with the chips. Use it when there are more options than a
 - **Chips**: one for every value, in the order of the options. Its button, or Delete and Backspace on it, removes the value, and the focus moves on to the next chip.
   Backspace in the empty input removes the last one.
 - `free` also takes typed values that are none of the options, with Enter.
-- The clear button removes every value, unless the area is `required`.
+- There is no clear button: every chip removes its own value. Of the areas, only the text area has one.
 - **filled** is the default in forms, **outlined** for many fields or a colored background.
 - Material 3 has no chip area. It is a filled or outlined text field with input chips in it.
 

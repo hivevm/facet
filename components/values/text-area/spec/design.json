@@ -1,14 +1,17 @@
 {
-  "sizes": { "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2 } },
+  "sizes": {
+    "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16 }
+  },
   "variants": {
     "filled": { "container": "surface-container" },
     "outlined": { "outline": "outline" }
   },
-  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error" },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "icon": "on-surface-variant" },
   "anatomy": [
     { "name": "Container", "part": "field", "side": "left", "ring": true },
     { "name": "Label text", "part": "label", "side": "top" },
     { "name": "Input text", "part": "input", "side": "bottom", "at": 0.62 },
+    { "name": "Clear button, with a text and not required", "part": "clear", "side": "right" },
     { "name": "Supporting text", "part": "support", "side": "right" },
     { "name": "Character counter (optional)", "part": "counter", "side": "right" }
   ],

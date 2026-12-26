@@ -1,5 +1,9 @@
-/** Binding of the text area: the markup, everything else comes from the common part with the text field. A renderer adds the look. */
+/**
+ * Binding of the text area: the markup, everything else comes from the common part with the text field. As the only area it has the clear button
+ * of the fields (ADR 016), beside its first line. A renderer adds the look.
+ */
 import { html, type PropertyDeclarations } from 'lit';
+import { trailing } from '../../shared/field-parts';
 import { TextAreaBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 
@@ -22,12 +26,14 @@ export abstract class TextAreaElement extends TextElement {
   }
 
   render() {
-    const { error } = this.behavior.state;
+    const { error } = this.behavior.state, buttons = this.buttons();
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${this.value ? 'populated' : ''}" style="--rows: ${this.rows}; --max-rows: ${this.maxRows}">
+      <div part="field" class="${error ? 'error' : ''} ${this.value ? 'populated' : ''} ${buttons.length ? 'with-trailing' : ''}"
+        style="--rows: ${this.rows}; --max-rows: ${this.maxRows}; --buttons: ${buttons.length}">
         <textarea part="input" id="input" class="control" rows=${this.rows} .value=${this.value} ?disabled=${this.disabled}
           ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter"
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @blur=${() => this.behavior.commit()}></textarea>
+        ${trailing(buttons)}
         ${this.labelText()}
       </div>
       ${this.below()}`;

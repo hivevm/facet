@@ -32,6 +32,9 @@ export abstract class ChipAreaElement extends ComboboxElement {
     this.follow = -1;
   }
 
+  /** No clear button: of the areas, only the text area has one. Every chip removes its value. */
+  protected get clearable() { return false; }
+
   /**
    * A chip for every chosen value in the field, kept by its value, the input after them. Its button names the value, Delete and Backspace on it
    * remove it as well. The input is still described by the chosen values.

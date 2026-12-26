@@ -9,6 +9,8 @@ Their height follows what they hold, lines of text, files, chosen values or opti
   an error of the area when it is left.
 - **Area.** Text area, chip area, checkbox group and radio group hold their content in an area like the field of a text field, **filled** or **outlined**;
   the file area in its drop area, with a dashed outline.
+- **Clear button.** Only the text area has one, as the fields: with a text and when it is not `required`. The chip area and the file area remove
+  every value with its own chip, the groups uncheck an option.
 - **Height.** No fixed height: the text area grows with its text up to `max-rows`, the file area with the chips of its files, the chip area with the lines of its chips, the groups with their options.
   Place them below each other, not in a row with fields.
 - **Enter** begins a new line in the text area and opens the choice of files in the file area. In the chip area it adds the active option or the typed value. In the groups it submits the form, as in a field; Space checks an option.
