@@ -1,6 +1,8 @@
-import { css, unsafeCSS } from 'lit';
+import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { ColorFieldElement } from '../element';
+// The color picker of the same design, see the binding.
+import '../../../pickers/color-picker/renderers/compact';
 import { dropdown, px } from '../../../shared/css';
 import { color, focusRing } from '../../../shared/compact/css';
 import { compactFieldStyles } from '../../../shared/compact/field';
@@ -10,15 +12,6 @@ const { panel } = design.variants;
 /** Space of the color button around the color. */
 const around = (d.swatchTarget - d.swatch) / 2;
 
-/** The browsers name the parts of a slider differently, and one unknown name makes a whole rule invalid. */
-const track = css`box-sizing: border-box; height: ${px(d.track)}; border-radius: ${px(d.track / 2)}; background: var(--track);
-  box-shadow: inset 0 0 0 1px ${color(panel.outline)};`;
-const thumb = css`appearance: none; box-sizing: border-box; width: ${px(d.handle)}; height: ${px(d.handle)}; border: 2px solid ${color(panel.handleOutline)};
-  border-radius: 50%; background: ${color(panel.handle)};`;
-const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz-range-track', '-moz-range-thumb']].map(([line, handle]) => `
-  [part="slider"]::${line} { ${track} }
-  [part="slider"]::${handle} { ${thumb} }
-  [part="slider"]:focus-visible::${handle} { ${focusRing} }`).join('');
 
 export class H5ColorField extends ColorFieldElement {
   constructor() { super('outlined'); }
@@ -40,20 +33,17 @@ export class H5ColorField extends ColorFieldElement {
     [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(design.colors.swatch)} 50%, transparent calc(50% + 1px)); }
 
     [part="panel"] {
-      ${dropdown} padding: ${px(d.panelPadding)};
+      ${dropdown} padding: 0;
       width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(d.height / 2 + 4)});
       border-radius: ${px(d.radius)}; background: ${color(panel.container)}; color: ${color(panel.label)};
       box-shadow: inset 0 0 0 1px ${color(panel.outline)}, 0 4px 16px rgb(0 0 0 / .16);
       font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
     }
-    .slider { display: flex; flex-wrap: wrap; justify-content: space-between; }
-    .slider + .slider { margin-top: ${px(d.sliderGap)}; }
-    [part="slider"] {
-      appearance: none; width: 100%; height: ${px(d.sliderHeight)}; margin: 0; background: none; cursor: pointer; outline: none; forced-color-adjust: none;
-    }
-    [part="slider"]::-webkit-slider-thumb { margin-top: ${px((d.track - d.handle) / 2)}; }
+    /* The panel draws the container, with its corners. */
+    [part="picker"] { inline-size: auto; }
+    [part="picker"]::part(container) { background: transparent; }
     @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `, unsafeCSS(parts)];
+  `];
 }
 
 customElements.define('h5-color-field', H5ColorField);

@@ -5,6 +5,7 @@ import '../components/controls/checkbox/renderers/material';
 import '../components/controls/checkbox-group/renderers/material';
 import '../components/controls/chip/renderers/material';
 import '../components/controls/color-field/renderers/material';
+import '../components/pickers/color-picker/renderers/material';
 import '../components/controls/combobox/renderers/material';
 import '../components/views/data-table/renderers/material';
 import '../components/controls/date-field/renderers/material';

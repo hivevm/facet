@@ -1,5 +1,5 @@
 ## Purpose
-A color field accepts one color, typed as a hex value or chosen with sliders.
+A color field accepts one color, typed as a hex value or chosen with the color picker.
 
 ## Usage
 - Every field needs a label. It always stands above the field.

@@ -1,6 +1,6 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
+Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field, color picker,
 checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
@@ -64,6 +64,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | Component | Property | Events |
 |---|---|---|
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
+| color picker | `value` | `input` while choosing, `change` when a slider is released |
 | date range field | `start`, `end` | `input` while typing or choosing, `change` when completed or when the end is chosen |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
 | combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |

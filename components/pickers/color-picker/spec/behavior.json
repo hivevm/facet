@@ -1,0 +1,7 @@
+{
+  "state": { "value": "string (#rrggbb, empty: none)", "hsv": "{ h, s, v }", "disabled": "boolean" },
+  "actions": { "configure": "a color from the application or the field; the sliders follow it", "pick": "change hue, saturation or brightness", "commit": "release a slider" },
+  "reactions": { "input": "on every new color", "change": "when a slider is released, if the color changed since the last time" },
+  "keyboard": { "Tab": "hue, saturation, then brightness", "Arrow keys": "move the focused slider by one", "Page up, Page down, Home, End": "move the focused slider further" },
+  "rules": ["The value is the color of the sliders, #rrggbb in small letters", "A value that is not a color is none: empty", "Hue and saturation are kept when a color turns grey or black, and while there is no color; at first the sliders are at black", "Setting value does not trigger an event", "The focus goes to the first slider", "No confirming: every move is taken over at once", "Not part of a form; in a field, the field is"]
+}

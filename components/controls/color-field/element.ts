@@ -1,6 +1,7 @@
-/** Binding of the color field: adds the swatch and the sliders to the common part of the fields. A renderer adds the look. */
+/** Binding of the color field: adds the swatch and the color picker to the common part of the fields. A renderer adds the look. */
 import { html, nothing } from 'lit';
-import { ColorFieldBehavior, toHex, type ColorFieldState, type Hsv } from './behavior';
+import { ColorFieldBehavior, type ColorFieldState } from './behavior';
+import type { ColorPickerElement } from '../../pickers/color-picker/element';
 import { PickerFieldElement } from '../../shared/field-element';
 
 export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldState> {
@@ -10,11 +11,10 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
   protected behavior = new ColorFieldBehavior((reaction) => this.react(reaction));
 
   protected get hint() { return this.behavior.hint; }
-  protected opened(panel: HTMLElement) { panel.querySelector('input')!.focus(); }
+  protected opened(panel: HTMLElement) { panel.querySelector<HTMLElement>('[part="picker"]')!.focus(); }
 
   render() {
-    const { error, text, hsv, open, value } = this.behavior.state, m = this.texts.messages;
-    const { h, s, v } = hsv;
+    const { error, text, open, value } = this.behavior.state, m = this.texts.messages;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}">
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} maxlength="7"
@@ -30,20 +30,11 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
       </div>
       <div part="panel" id="panel" role="dialog" aria-label=${this.label || m.color} popover="manual"
         @keydown=${this.onEscape} @mousedown=${this.keepFocus}>
-        ${this.slider('h', m.hue, 360, '°', 'red, yellow, lime, cyan, blue, magenta, red')}
-        ${this.slider('s', m.saturation, 100, ' %', `${toHex({ h, s: 0, v })}, ${toHex({ h, s: 100, v })}`)}
-        ${this.slider('v', m.brightness, 100, ' %', `#000, ${toHex({ h, s, v: 100 })}`)}
+        <h5-color-picker part="picker" .value=${value} ?disabled=${this.disabled}
+          @input=${(e: Event) => { e.stopPropagation(); this.behavior.choose((e.target as ColorPickerElement).value); }}
+          @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}></h5-color-picker>
       </div>
       ${this.support()}`;
-  }
-
-  private slider(key: keyof Hsv, name: string, max: number, unit: string, gradient: string) {
-    const value = Math.round(this.behavior.state.hsv[key]);
-    return html`<label class="slider"><span>${name}</span><span>${value}${unit}</span>
-      <input part="slider" type="range" min="0" max=${max} .value=${String(value)} aria-label=${name} aria-valuetext="${value}${unit}"
-        style="--track: linear-gradient(to right, ${gradient})"
-        @input=${(e: Event) => { e.stopPropagation(); this.behavior.pick({ [key]: Number((e.target as HTMLInputElement).value) }); }}
-        @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}></label>`;
   }
 
   private onKey(e: KeyboardEvent) {
@@ -57,8 +48,8 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
     if (open && !this.behavior.state.open) this.find('button').focus();
   }
 
-  /** A press beside the sliders must not take the focus away from them. */
+  /** A press beside the sliders must not take the focus away from them. They are in the shadow root of the picker. */
   private keepFocus(e: Event) {
-    if (!(e.target as Element).matches('input')) e.preventDefault();
+    if (!(e.composedPath()[0] as Element).matches('input')) e.preventDefault();
   }
 }

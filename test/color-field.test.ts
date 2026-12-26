@@ -37,17 +37,6 @@ test('wrong format is shown after commit, reset clears it', () => {
   expect(b.state).toMatchObject({ text: '#000000', error: null });
 });
 
-test('sliders: hue and saturation survive grey and black', () => {
-  const b = new ColorFieldBehavior();
-  b.configure({ value: '#0000ff' });
-  b.pick({ v: 0 });
-  expect(b.state.value).toBe('#000000');
-  b.pick({ v: 100 });
-  expect(b.state.value).toBe('#0000ff');
-  b.pick({ s: 0 }); b.pick({ s: 100 });
-  expect(b.state.value).toBe('#0000ff');
-});
-
 test('own error first; disabled closes and does not react', () => {
   const react = mock(), b = new ColorFieldBehavior(react);
   b.configure({ customError: 'Taken' });
@@ -55,23 +44,23 @@ test('own error first; disabled closes and does not react', () => {
   b.toggle();
   b.configure({ disabled: true });
   expect(b.state).toMatchObject({ open: false, error: null });
-  b.toggle(); b.input('#ffffff'); b.pick({ v: 50 });
+  b.toggle(); b.input('#ffffff'); b.choose('#808080');
   expect(b.state).toMatchObject({ open: false, value: '' });
   expect(react.mock.calls.flat()).toEqual([]);
 });
 
-test('empty at first: no color, the sliders at black', () => {
+test('empty at first: no color', () => {
   const b = new ColorFieldBehavior();
-  expect(b.state).toMatchObject({ value: '', text: '', hsv: { h: 0, s: 0, v: 0 }, error: null });
+  expect(b.state).toMatchObject({ value: '', text: '', error: null });
   b.configure({ value: 'red' });
   expect(b.state.value).toBe('');
 });
 
-test('text that is not a color empties the value, the sliders stay', () => {
+test('text that is not a color empties the value', () => {
   const react = mock(), b = new ColorFieldBehavior(react);
   b.configure({ value: '#0000ff' });
   b.input('#0000f');
-  expect(b.state).toMatchObject({ value: '', text: '#0000f', hsv: { h: 240, s: 100, v: 100 } });
+  expect(b.state).toMatchObject({ value: '', text: '#0000f' });
   expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input']);
   b.commit();
   expect(b.state.error).toEqual({ code: 'format' });
@@ -85,6 +74,6 @@ test('required: an error once the empty field was left', () => {
   expect(b.problem).toEqual({ code: 'required' });
   b.commit();
   expect(b.state.error).toEqual({ code: 'required' });
-  b.pick({ v: 50 });
-  expect(b.state).toMatchObject({ value: '#808080', error: null });
+  b.choose('#808080');
+  expect(b.state).toMatchObject({ value: '#808080', text: '#808080', error: null });
 });

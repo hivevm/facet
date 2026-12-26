@@ -50,12 +50,13 @@ Dependencies point in one direction only: a behavior never knows its element, an
 
 ## Categories
 
-Every component is in one of four categories, the folder `components/<category>/<name>`. Components of a category behave alike,
+Every component is in one of five categories, the folder `components/<category>/<name>`. Components of a category behave alike,
 and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
 
 | Category | Components | Builds on |
 |---|---|---|
 | `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
+| `pickers`: show the values of one kind and let choose one, on their own or in the field that opens them | color picker | `PickerElement`: `value`, `min`, `max`, `locale`, `disabled`. Not part of a form, the field is (ADR 011) |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor | `FacetElement` |
@@ -67,6 +68,7 @@ classDiagram
   ControlElement <|-- FieldElement
   FieldElement <|-- TypedFieldElement
   TypedFieldElement <|-- PickerFieldElement
+  FacetElement <|-- PickerElement
   FacetElement <|-- ViewElement
   FacetElement <|-- ChoiceElement
   ChoiceElement <|-- ChoiceFieldElement
@@ -81,6 +83,7 @@ classDiagram
   TypedFieldElement : variant, value
   TypedFieldElement : behavior FieldBehavior
   PickerFieldElement : opens and closes
+  PickerElement : value, min, max, locale, disabled
   ViewElement : label, value, values, disabled
   ViewElement : texts
 ```
@@ -121,6 +124,7 @@ Components that behave alike share a base class:
 |---|---|---|
 | `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
 | `control-element.ts` | controls | `ControlElement` and `FieldElement` |
+| `picker-element.ts` | pickers | `PickerElement`: value, limits, locale and texts of a picker |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
 | `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, label and supporting text. `PickerFieldElement` (date, time and color field) adds opening and closing what the button opens, as a popover or a modal dialog (ADR 011) |

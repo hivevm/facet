@@ -5,6 +5,7 @@ import '../components/controls/checkbox/renderers/compact';
 import '../components/controls/checkbox-group/renderers/compact';
 import '../components/controls/chip/renderers/compact';
 import '../components/controls/color-field/renderers/compact';
+import '../components/pickers/color-picker/renderers/compact';
 import '../components/controls/combobox/renderers/compact';
 import '../components/views/data-table/renderers/compact';
 import '../components/controls/date-field/renderers/compact';

@@ -24,6 +24,9 @@ import segmentedBehavior from '../components/controls/segmented-button/spec/beha
 import colorDesign from '../components/controls/color-field/spec/design.json';
 import colorCompact from '../components/controls/color-field/spec/design.compact.json';
 import colorBehavior from '../components/controls/color-field/spec/behavior.json';
+import colorPickerDesign from '../components/pickers/color-picker/spec/design.json';
+import colorPickerCompact from '../components/pickers/color-picker/spec/design.compact.json';
+import colorPickerBehavior from '../components/pickers/color-picker/spec/behavior.json';
 import snackbarDesign from '../components/others/snackbar/spec/design.json';
 import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
@@ -112,7 +115,7 @@ interface Design {
 }
 type Look = 'material' | 'compact';
 /** The categories of components/<category>/<name>, in the order of the navigation. */
-const CATEGORIES = { controls: 'Controls', views: 'Views', containers: 'Containers', others: 'Others' };
+const CATEGORIES = { controls: 'Controls', pickers: 'Pickers', views: 'Views', containers: 'Containers', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
 const ROOT = new URL('..', import.meta.url).pathname;
 const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
@@ -336,7 +339,15 @@ const material: Page[] = ([
       { variant: 'panel', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The sliders open as a dialog and take the focus. Each one announces its name and value.</p>',
+    accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
+  },
+  {
+    file: 'color-picker.html', component: 'color-picker', title: 'Color picker', tag: 'h5-color-picker',
+    design: colorPickerDesign, behavior: colorPickerBehavior,
+    sample: () => '<h5-color-picker value="#6750a4"></h5-color-picker>',
+    anatomy: [{ variant: 'picker', html: '<h5-color-picker value="#6750a4"></h5-color-picker>' }],
+    controls: '',
+    accessibility: '<p>Three native sliders. Each one announces its name and its value with the unit, and is moved with the arrow keys. They have no label of their own: name the picker in the text around it.</p>',
   },
   {
     file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
@@ -584,6 +595,7 @@ const compacts: Page[] = [
       { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
   }),
   compact('color-field', colorCompact),
+  compact('color-picker', colorPickerCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),

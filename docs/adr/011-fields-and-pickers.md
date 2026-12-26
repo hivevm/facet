@@ -95,8 +95,9 @@ a calendar for example, and every field that needs it uses the same one.
 
 ### `h5-color-picker`
 - **Value:** a color, `#rrggbb`.
-- **Shows:** an area of saturation and brightness, and a slider for the hue.
-- **Keyboard and ARIA:** the area as two sliders, the hue as a slider.
+- **Shows:** for now three sliders, hue, saturation and brightness, as the panel of the color field did; an area of saturation and
+  brightness with a slider for the hue is a later change of its look. Nothing to confirm, so no `cancel`: Escape closes the field around it.
+- **Keyboard and ARIA:** three native sliders, each with its name and its value with the unit.
 - **Comes from:** `color-field/behavior.ts` (`Hsv`, `toHex`, `toHsv`) and the panel in its binding.
 - **Used by:** color field. The theme editor may use it later.
 
@@ -129,7 +130,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    the others.
 4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field. Enter now sends the form
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
-5. The category `pickers` with `PickerElement`, then one picker after the other, each with behavior, specification, renderers, catalog page,
+5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
 7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.
