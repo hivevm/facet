@@ -1,98 +1,98 @@
 /** Generates the catalog pages. Structure modeled after https://material-web.dev */
 import { rm } from 'node:fs/promises';
-import buttonDesign from '../components/button/spec/design.json';
-import buttonCompact from '../components/button/spec/design.compact.json';
-import buttonBehavior from '../components/button/spec/behavior.json';
-import fieldDesign from '../components/text-field/spec/design.json';
-import fieldCompact from '../components/text-field/spec/design.compact.json';
-import fieldBehavior from '../components/text-field/spec/behavior.json';
-import checkboxDesign from '../components/checkbox/spec/design.json';
-import checkboxCompact from '../components/checkbox/spec/design.compact.json';
-import checkboxBehavior from '../components/checkbox/spec/behavior.json';
-import switchDesign from '../components/switch/spec/design.json';
-import switchCompact from '../components/switch/spec/design.compact.json';
-import switchBehavior from '../components/switch/spec/behavior.json';
-import selectDesign from '../components/select/spec/design.json';
-import selectCompact from '../components/select/spec/design.compact.json';
-import selectBehavior from '../components/select/spec/behavior.json';
-import iconDesign from '../components/icon-button/spec/design.json';
-import iconCompact from '../components/icon-button/spec/design.compact.json';
-import iconBehavior from '../components/icon-button/spec/behavior.json';
-import segmentedDesign from '../components/segmented-button/spec/design.json';
-import segmentedCompact from '../components/segmented-button/spec/design.compact.json';
-import segmentedBehavior from '../components/segmented-button/spec/behavior.json';
-import colorDesign from '../components/color-field/spec/design.json';
-import colorCompact from '../components/color-field/spec/design.compact.json';
-import colorBehavior from '../components/color-field/spec/behavior.json';
-import snackbarDesign from '../components/snackbar/spec/design.json';
-import snackbarCompact from '../components/snackbar/spec/design.compact.json';
-import snackbarBehavior from '../components/snackbar/spec/behavior.json';
-import dialogDesign from '../components/dialog/spec/design.json';
-import dialogCompact from '../components/dialog/spec/design.compact.json';
-import dialogBehavior from '../components/dialog/spec/behavior.json';
-import menuDesign from '../components/menu/spec/design.json';
-import menuCompact from '../components/menu/spec/design.compact.json';
-import menuBehavior from '../components/menu/spec/behavior.json';
-import radioDesign from '../components/radio-group/spec/design.json';
-import radioCompact from '../components/radio-group/spec/design.compact.json';
-import radioBehavior from '../components/radio-group/spec/behavior.json';
-import areaDesign from '../components/text-area/spec/design.json';
-import areaCompact from '../components/text-area/spec/design.compact.json';
-import areaBehavior from '../components/text-area/spec/behavior.json';
-import tabsDesign from '../components/tabs/spec/design.json';
-import tabsCompact from '../components/tabs/spec/design.compact.json';
-import tabsBehavior from '../components/tabs/spec/behavior.json';
-import tooltipDesign from '../components/tooltip/spec/design.json';
-import tooltipCompact from '../components/tooltip/spec/design.compact.json';
-import tooltipBehavior from '../components/tooltip/spec/behavior.json';
-import progressDesign from '../components/progress/spec/design.json';
-import progressCompact from '../components/progress/spec/design.compact.json';
-import progressBehavior from '../components/progress/spec/behavior.json';
-import badgeDesign from '../components/badge/spec/design.json';
-import badgeCompact from '../components/badge/spec/design.compact.json';
-import badgeBehavior from '../components/badge/spec/behavior.json';
-import sliderDesign from '../components/slider/spec/design.json';
-import sliderCompact from '../components/slider/spec/design.compact.json';
-import sliderBehavior from '../components/slider/spec/behavior.json';
-import rangeSliderDesign from '../components/range-slider/spec/design.json';
-import rangeSliderCompact from '../components/range-slider/spec/design.compact.json';
-import rangeSliderBehavior from '../components/range-slider/spec/behavior.json';
-import chipDesign from '../components/chip/spec/design.json';
-import chipCompact from '../components/chip/spec/design.compact.json';
-import chipBehavior from '../components/chip/spec/behavior.json';
-import dateDesign from '../components/date-field/spec/design.json';
-import dateCompact from '../components/date-field/spec/design.compact.json';
-import dateBehavior from '../components/date-field/spec/behavior.json';
-import dateRangeDesign from '../components/date-range-field/spec/design.json';
-import dateRangeCompact from '../components/date-range-field/spec/design.compact.json';
-import dateRangeBehavior from '../components/date-range-field/spec/behavior.json';
-import timeDesign from '../components/time-field/spec/design.json';
-import timeCompact from '../components/time-field/spec/design.compact.json';
-import timeBehavior from '../components/time-field/spec/behavior.json';
-import comboboxDesign from '../components/combobox/spec/design.json';
-import comboboxCompact from '../components/combobox/spec/design.compact.json';
-import comboboxBehavior from '../components/combobox/spec/behavior.json';
-import numberDesign from '../components/number-field/spec/design.json';
-import numberCompact from '../components/number-field/spec/design.compact.json';
-import numberBehavior from '../components/number-field/spec/behavior.json';
-import checkboxGroupDesign from '../components/checkbox-group/spec/design.json';
-import checkboxGroupCompact from '../components/checkbox-group/spec/design.compact.json';
-import checkboxGroupBehavior from '../components/checkbox-group/spec/behavior.json';
-import fileDesign from '../components/file-field/spec/design.json';
-import fileCompact from '../components/file-field/spec/design.compact.json';
-import fileBehavior from '../components/file-field/spec/behavior.json';
-import listDesign from '../components/list/spec/design.json';
-import listCompact from '../components/list/spec/design.compact.json';
-import listBehavior from '../components/list/spec/behavior.json';
-import treeDesign from '../components/tree/spec/design.json';
-import treeCompact from '../components/tree/spec/design.compact.json';
-import treeBehavior from '../components/tree/spec/behavior.json';
-import tableDesign from '../components/data-table/spec/design.json';
-import tableCompact from '../components/data-table/spec/design.compact.json';
-import tableBehavior from '../components/data-table/spec/behavior.json';
-import themeEditorDesign from '../components/theme-editor/spec/design.json';
-import themeEditorCompact from '../components/theme-editor/spec/design.compact.json';
-import themeEditorBehavior from '../components/theme-editor/spec/behavior.json';
+import buttonDesign from '../components/controls/button/spec/design.json';
+import buttonCompact from '../components/controls/button/spec/design.compact.json';
+import buttonBehavior from '../components/controls/button/spec/behavior.json';
+import fieldDesign from '../components/controls/text-field/spec/design.json';
+import fieldCompact from '../components/controls/text-field/spec/design.compact.json';
+import fieldBehavior from '../components/controls/text-field/spec/behavior.json';
+import checkboxDesign from '../components/controls/checkbox/spec/design.json';
+import checkboxCompact from '../components/controls/checkbox/spec/design.compact.json';
+import checkboxBehavior from '../components/controls/checkbox/spec/behavior.json';
+import switchDesign from '../components/controls/switch/spec/design.json';
+import switchCompact from '../components/controls/switch/spec/design.compact.json';
+import switchBehavior from '../components/controls/switch/spec/behavior.json';
+import selectDesign from '../components/controls/select/spec/design.json';
+import selectCompact from '../components/controls/select/spec/design.compact.json';
+import selectBehavior from '../components/controls/select/spec/behavior.json';
+import iconDesign from '../components/controls/icon-button/spec/design.json';
+import iconCompact from '../components/controls/icon-button/spec/design.compact.json';
+import iconBehavior from '../components/controls/icon-button/spec/behavior.json';
+import segmentedDesign from '../components/controls/segmented-button/spec/design.json';
+import segmentedCompact from '../components/controls/segmented-button/spec/design.compact.json';
+import segmentedBehavior from '../components/controls/segmented-button/spec/behavior.json';
+import colorDesign from '../components/controls/color-field/spec/design.json';
+import colorCompact from '../components/controls/color-field/spec/design.compact.json';
+import colorBehavior from '../components/controls/color-field/spec/behavior.json';
+import snackbarDesign from '../components/others/snackbar/spec/design.json';
+import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
+import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
+import dialogDesign from '../components/containers/dialog/spec/design.json';
+import dialogCompact from '../components/containers/dialog/spec/design.compact.json';
+import dialogBehavior from '../components/containers/dialog/spec/behavior.json';
+import menuDesign from '../components/others/menu/spec/design.json';
+import menuCompact from '../components/others/menu/spec/design.compact.json';
+import menuBehavior from '../components/others/menu/spec/behavior.json';
+import radioDesign from '../components/controls/radio-group/spec/design.json';
+import radioCompact from '../components/controls/radio-group/spec/design.compact.json';
+import radioBehavior from '../components/controls/radio-group/spec/behavior.json';
+import areaDesign from '../components/controls/text-area/spec/design.json';
+import areaCompact from '../components/controls/text-area/spec/design.compact.json';
+import areaBehavior from '../components/controls/text-area/spec/behavior.json';
+import tabsDesign from '../components/containers/tabs/spec/design.json';
+import tabsCompact from '../components/containers/tabs/spec/design.compact.json';
+import tabsBehavior from '../components/containers/tabs/spec/behavior.json';
+import tooltipDesign from '../components/others/tooltip/spec/design.json';
+import tooltipCompact from '../components/others/tooltip/spec/design.compact.json';
+import tooltipBehavior from '../components/others/tooltip/spec/behavior.json';
+import progressDesign from '../components/controls/progress/spec/design.json';
+import progressCompact from '../components/controls/progress/spec/design.compact.json';
+import progressBehavior from '../components/controls/progress/spec/behavior.json';
+import badgeDesign from '../components/controls/badge/spec/design.json';
+import badgeCompact from '../components/controls/badge/spec/design.compact.json';
+import badgeBehavior from '../components/controls/badge/spec/behavior.json';
+import sliderDesign from '../components/controls/slider/spec/design.json';
+import sliderCompact from '../components/controls/slider/spec/design.compact.json';
+import sliderBehavior from '../components/controls/slider/spec/behavior.json';
+import rangeSliderDesign from '../components/controls/range-slider/spec/design.json';
+import rangeSliderCompact from '../components/controls/range-slider/spec/design.compact.json';
+import rangeSliderBehavior from '../components/controls/range-slider/spec/behavior.json';
+import chipDesign from '../components/controls/chip/spec/design.json';
+import chipCompact from '../components/controls/chip/spec/design.compact.json';
+import chipBehavior from '../components/controls/chip/spec/behavior.json';
+import dateDesign from '../components/others/date-field/spec/design.json';
+import dateCompact from '../components/others/date-field/spec/design.compact.json';
+import dateBehavior from '../components/others/date-field/spec/behavior.json';
+import dateRangeDesign from '../components/others/date-range-field/spec/design.json';
+import dateRangeCompact from '../components/others/date-range-field/spec/design.compact.json';
+import dateRangeBehavior from '../components/others/date-range-field/spec/behavior.json';
+import timeDesign from '../components/others/time-field/spec/design.json';
+import timeCompact from '../components/others/time-field/spec/design.compact.json';
+import timeBehavior from '../components/others/time-field/spec/behavior.json';
+import comboboxDesign from '../components/controls/combobox/spec/design.json';
+import comboboxCompact from '../components/controls/combobox/spec/design.compact.json';
+import comboboxBehavior from '../components/controls/combobox/spec/behavior.json';
+import numberDesign from '../components/controls/number-field/spec/design.json';
+import numberCompact from '../components/controls/number-field/spec/design.compact.json';
+import numberBehavior from '../components/controls/number-field/spec/behavior.json';
+import checkboxGroupDesign from '../components/controls/checkbox-group/spec/design.json';
+import checkboxGroupCompact from '../components/controls/checkbox-group/spec/design.compact.json';
+import checkboxGroupBehavior from '../components/controls/checkbox-group/spec/behavior.json';
+import fileDesign from '../components/controls/file-field/spec/design.json';
+import fileCompact from '../components/controls/file-field/spec/design.compact.json';
+import fileBehavior from '../components/controls/file-field/spec/behavior.json';
+import listDesign from '../components/views/list/spec/design.json';
+import listCompact from '../components/views/list/spec/design.compact.json';
+import listBehavior from '../components/views/list/spec/behavior.json';
+import treeDesign from '../components/views/tree/spec/design.json';
+import treeCompact from '../components/views/tree/spec/design.compact.json';
+import treeBehavior from '../components/views/tree/spec/behavior.json';
+import tableDesign from '../components/views/data-table/spec/design.json';
+import tableCompact from '../components/views/data-table/spec/design.compact.json';
+import tableBehavior from '../components/views/data-table/spec/behavior.json';
+import themeEditorDesign from '../components/others/theme-editor/spec/design.json';
+import themeEditorCompact from '../components/others/theme-editor/spec/design.compact.json';
+import themeEditorBehavior from '../components/others/theme-editor/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -111,6 +111,13 @@ interface Design {
   states: Record<string, string>;
 }
 type Look = 'material' | 'compact';
+/** The categories of components/<category>/<name>, in the order of the navigation. */
+const CATEGORIES = { controls: 'Controls', views: 'Views', containers: 'Containers', others: 'Others' };
+type Category = keyof typeof CATEGORIES;
+const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: new URL('..', import.meta.url).pathname })]
+  .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
+/** Folder of a component, from the root. */
+const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
 const NAMES = { material: 'Material', compact: 'Compact' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-' };
 
@@ -606,7 +613,7 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
     const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
     return !variant || !(variant in page(component).design.variants) || variant in design.variants;
   }).join('\n'));
-  const file = (name: string) => Bun.file(new URL(`../components/${component}/${name}.md`, import.meta.url));
+  const file = (name: string) => Bun.file(new URL(`../${folder(component)}/${name}.md`, import.meta.url));
   const own = file(`${component}.${look}`);
   // A design has its own description only where the usage differs.
   const text = await own.exists() ? await own.text() : translate(await file(component).text());
@@ -699,7 +706,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
-    scripts: [`../${look}.ts`, '../shell.ts', `../../components/${page.component}/demo.ts`, '../spec.ts'],
+    scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
   });
 }
 
@@ -868,8 +875,8 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
-    <h2>Components</h2>
-    <ul>${pages[look].map(link).join('')}</ul>
+    ${Object.entries(CATEGORIES).map(([category, name]) => `<h2>${name}</h2>
+    <ul>${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul>`).join('\n    ')}
     <h2>Theming</h2>
     <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
   </nav>
@@ -898,7 +905,7 @@ const files: Record<string, string> = {
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 // Pages of earlier versions would end up in the demo build.
-await rm(new URL('./.out/', import.meta.url), { recursive: true, force: true });
+await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
 for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
 
 export const fileNames = Object.keys(files);

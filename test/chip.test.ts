@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ChipBehavior } from '../components/chip/behavior';
+import { ChipBehavior } from '../components/controls/chip/behavior';
 
 test('press: toggles a selectable chip, otherwise only passes the click on', () => {
   const react = mock(), b = new ChipBehavior(react);

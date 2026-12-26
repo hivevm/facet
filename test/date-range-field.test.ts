@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { DateRangeFieldBehavior } from '../components/date-range-field/behavior';
+import { DateRangeFieldBehavior } from '../components/others/date-range-field/behavior';
 
 const now = () => new Date(2025, 4, 14, 12);
 function create(locale = 'en-US') {

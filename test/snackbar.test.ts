@@ -1,5 +1,5 @@
 import { expect, jest, mock, test, beforeEach, afterEach } from 'bun:test';
-import { SnackbarBehavior } from '../components/snackbar/behavior';
+import { SnackbarBehavior } from '../components/others/snackbar/behavior';
 
 beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.useRealTimers(); });

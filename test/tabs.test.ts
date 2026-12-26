@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TabsBehavior } from '../components/tabs/behavior';
+import { TabsBehavior } from '../components/containers/tabs/behavior';
 
 const options = ['a', 'b', 'c', 'd'].map((value) => ({ value, label: value, group: '', disabled: value === 'a' }));
 

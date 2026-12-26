@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { RadioGroupBehavior } from '../components/radio-group/behavior';
+import { RadioGroupBehavior } from '../components/controls/radio-group/behavior';
 
 // Selecting and moving are shared with the segmented button, see segmented-button.test.ts.
 function create() {

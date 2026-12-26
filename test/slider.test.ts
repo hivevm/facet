@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { SliderBehavior } from '../components/slider/behavior';
+import { SliderBehavior } from '../components/controls/slider/behavior';
 
 function create() {
   const react = mock(), b = new SliderBehavior(react);

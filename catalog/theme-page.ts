@@ -3,12 +3,12 @@ import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selecte
 import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from './themes/common';
 import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
 import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
-import type { CheckboxElement } from '../components/checkbox/element';
-import type { ColorFieldElement } from '../components/color-field/element';
-import type { DialogElement } from '../components/dialog/element';
-import type { MenuActionDetail } from '../components/menu/element';
-import type { SelectElement } from '../components/select/element';
-import type { TextFieldElement } from '../components/text-field/element';
+import type { CheckboxElement } from '../components/controls/checkbox/element';
+import type { ColorFieldElement } from '../components/controls/color-field/element';
+import type { DialogElement } from '../components/containers/dialog/element';
+import type { MenuActionDetail } from '../components/others/menu/element';
+import type { SelectElement } from '../components/controls/select/element';
+import type { TextFieldElement } from '../components/controls/text-field/element';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');

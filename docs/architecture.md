@@ -22,7 +22,7 @@ flowchart BT
   compactSpec["design.compact.json<br>+ theme/compact.css"] -.-> compact
 ```
 
-| Layer | File in `components/<name>/` | Knows | Shared by all designs |
+| Layer | File in `components/<category>/<name>/` | Knows | Shared by all designs |
 |---|---|---|---|
 | Behavior | `behavior.ts`, described in `spec/behavior.json` | neither Lit nor the DOM | yes |
 | Binding | `element.ts` | the behavior, Lit, the browser | yes |
@@ -47,6 +47,43 @@ Dependencies point in one direction only: a behavior never knows its element, an
 2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
 3. The binding updates its properties, dispatches the reaction as an event and renders again.
 4. The styles of the renderer show the new state.
+
+## Categories
+
+Every component is in one of four categories, the folder `components/<category>/<name>`. Components of a category behave alike,
+and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
+
+| Category | Components | Builds on |
+|---|---|---|
+| `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
+| `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
+| `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
+| `others`: not in a category yet | date field, date range field, time field, menu, tooltip, snackbar, theme editor | what fits them: the fields build on `FieldElement`, the others on `FacetElement` |
+
+```mermaid
+classDiagram
+  LitElement <|-- FacetElement
+  FacetElement <|-- ControlElement
+  ControlElement <|-- FieldElement
+  FacetElement <|-- ViewElement
+  FacetElement <|-- ChoiceElement
+  ChoiceElement <|-- ChoiceFieldElement
+  FacetElement : internals
+  FacetElement : emit(reaction)
+  FacetElement : submit(value)
+  FacetElement : validate(problem, anchor)
+  ControlElement : formAssociated
+  ControlElement : disabled
+  FieldElement : label, supporting, error, required
+  FieldElement : texts
+  ViewElement : label, value, values, disabled
+  ViewElement : texts
+```
+
+`FacetElement` is the root of every binding. It has `internals`, sends a reaction as an event that bubbles (`emit`), gives the form
+its value, several values as an entry each under the attribute `name` (`submit`), and its validity (`validate`). The category is the folder,
+not the import: the packages stay flat, `@hivevm/facet/select`. `test/architecture.test.ts` checks that every component is in a category,
+every binding builds on `FacetElement` and every view on `ViewElement`.
 
 ## Packages
 
@@ -73,6 +110,9 @@ Components that behave alike share a base class:
 
 | Shared part | Used by | Contains |
 |---|---|---|
+| `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
+| `control-element.ts` | controls, the fields among the others | `ControlElement` and `FieldElement` |
+| `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
 | `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |
 | `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
@@ -132,9 +172,9 @@ customElements.define('h5-menu', H5Menu);
 ```
 
 ### Add a component
-1. Check whether a shared part already covers its behavior.
+1. Choose its category and create `components/<category>/<name>`. Check whether a shared part already covers its behavior.
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
-3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
+3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
    Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
    Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
 4. Add specification and renderer for every design.
@@ -144,7 +184,7 @@ customElements.define('h5-menu', H5Menu);
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
 
 `bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags,
-the imports between the layers, contrasts in every theme and target sizes of at least 24 px.
+the imports between the layers, categories and base classes, contrasts in every theme and target sizes of at least 24 px.
 The section "Measurements" of each catalog page compares the rendered component with its specification.
 
 ## Limits

@@ -1,54 +1,33 @@
 /** Common binding of text field and text area: properties, events, form, supporting text and counter. */
-import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import type { Reaction, TextBehavior } from './text';
-import { Texts } from './texts';
+import { FieldElement } from './control-element';
 
-export abstract class TextElement extends LitElement {
-  /** Texts in the language of the page, see shared/messages.ts. */
-  protected texts = new Texts(this);
-  static formAssociated = true;
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+export abstract class TextElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
-    label: {},
-    supporting: {},
-    error: {},
     value: {},
-    required: { type: Boolean },
     maxLength: { type: Number, attribute: 'maxlength' },
-    disabled: { type: Boolean, reflect: true },
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  declare label: string;
-  declare supporting: string;
-  /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
-  declare error: string;
   declare value: string;
-  declare required: boolean;
   declare maxLength: number;
-  declare disabled: boolean;
 
-  protected internals = this.attachInternals();
   protected abstract behavior: TextBehavior;
 
   constructor(variant: TextElement['variant']) {
     super();
     this.variant = variant;
-    this.label = '';
-    this.supporting = '';
-    this.error = '';
     this.value = '';
-    this.required = false;
     this.maxLength = 0;
-    this.disabled = false;
   }
 
   /** Behavior to properties and events. */
   protected react(reaction?: Reaction) {
     this.value = this.behavior.state.value;
     this.requestUpdate();
-    if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
+    this.emit(reaction);
   }
 
   willUpdate() {
@@ -61,9 +40,8 @@ export abstract class TextElement extends LitElement {
   }
 
   updated() {
-    this.internals.setFormValue(this.value);
-    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem);
-    this.internals.setValidity(problem ? { customError: true } : {}, problem, this.input);
+    this.submit(this.value);
+    this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.input);
   }
 
   protected get input() { return this.renderRoot.querySelector<HTMLInputElement | HTMLTextAreaElement>('.control')!; }

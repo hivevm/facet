@@ -1,45 +1,29 @@
 /** Common binding of date field and time field: properties, events, form, the input with its button, opening and closing. */
-import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { PickerBehavior, PickerConfig, PickerState, Reaction } from './picker';
-import { Texts } from './texts';
+import { FieldElement } from './control-element';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar or the times. */
 export interface PickerIcons { open: SVGTemplateResult }
 
-export abstract class PickerElement<S extends PickerState = PickerState> extends LitElement {
-  static formAssociated = true;
-  static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
+export abstract class PickerElement<S extends PickerState = PickerState> extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
-    label: {},
-    supporting: {},
-    error: {},
     value: {},
     min: {},
     max: {},
     locale: {},
-    required: { type: Boolean },
-    disabled: { type: Boolean, reflect: true },
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  declare label: string;
-  declare supporting: string;
-  /** Own error message. Shown immediately, makes the field invalid until it is cleared. */
-  declare error: string;
   /** In the format of ISO 8601, regardless of what the field shows. */
   declare value: string;
   declare min: string;
   declare max: string;
   /** Decides how values are written. Without it: the language of the page. */
   declare locale: string;
-  declare required: boolean;
-  declare disabled: boolean;
 
-  protected internals = this.attachInternals();
-  /** Texts in the language of the page, see shared/messages.ts. */
-  protected texts = new Texts(this);
   protected abstract behavior: PickerBehavior<S>;
   /** Whether what is open blocks the page, see dialog(). Decided anew every time it opens. */
   protected modal = false;
@@ -51,15 +35,10 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   constructor(variant: PickerElement['variant']) {
     super();
     this.variant = variant;
-    this.label = '';
-    this.supporting = '';
-    this.error = '';
     this.value = '';
     this.min = '';
     this.max = '';
     this.locale = '';
-    this.required = false;
-    this.disabled = false;
     // Only fires here when the focus leaves the whole component.
     this.addEventListener('focusout', () => {
       // The page behind a modal dialog cannot get the focus, only another window.
@@ -84,7 +63,7 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   protected react(reaction?: Reaction) {
     this.value = this.behavior.state.value;
     this.requestUpdate();
-    if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
+    this.emit(reaction);
   }
 
   /** Properties that the behavior needs. */
@@ -103,9 +82,8 @@ export abstract class PickerElement<S extends PickerState = PickerState> extends
   }
 
   updated() {
-    const problem = this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint);
-    this.internals.setFormValue(this.value);
-    this.internals.setValidity(problem ? { customError: true } : {}, problem, this.find('input'));
+    this.submit(this.value);
+    this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.find('input'));
     const { open } = this.behavior.state, popup = this.renderRoot.querySelector<HTMLElement>('[popover]')!;
     if (!this.isConnected) return;
     if (popup instanceof HTMLDialogElement && (popup.open || (open && this.modal))) {

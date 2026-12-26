@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { SegmentedButtonBehavior, type Reaction } from '../components/segmented-button/behavior';
+import { SegmentedButtonBehavior, type Reaction } from '../components/controls/segmented-button/behavior';
 
 function create(react: (reaction?: Reaction) => void = () => {}) {
   const b = new SegmentedButtonBehavior(react);

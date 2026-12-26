@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ButtonBehavior } from '../components/button/behavior';
+import { ButtonBehavior } from '../components/controls/button/behavior';
 
 test('disabled: no reaction', () => {
   const react = mock(), b = new ButtonBehavior(react);

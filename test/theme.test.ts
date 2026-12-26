@@ -20,7 +20,7 @@ const compact = await Bun.file('theme/compact.css').text();
 const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
 
 test('components use defined roles only', async () => {
-  for (const path of new Bun.Glob('components/*/spec/design*.json').scanSync()) {
+  for (const path of new Bun.Glob('components/*/*/spec/design*.json').scanSync()) {
     const roles = path.endsWith('compact.json') ? compactRoles : ROLES;
     const design = await Bun.file(path).json();
     for (const variant of Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} })) {

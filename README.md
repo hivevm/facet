@@ -289,12 +289,14 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
-- components/<name>/behavior.ts: state, actions, reactions
-- components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
-- components/<name>/renderers/material.ts: rendering with Lit
-- components/<name>/renderers/compact.ts, spec/design.compact.json: second design
-- components/shared: common parts of similar components, for example of select and menu; shared/material and shared/compact: looks of one design
+- components/<category>: the components by category, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md)
+- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
+- components/<category>/<name>/behavior.ts: state, actions, reactions
+- components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
+- components/<category>/<name>/renderers/material.ts: rendering with Lit
+- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design
+- components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
+  shared/material and shared/compact: looks of one design
 - build.ts: builds one package per design, including its package.json
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only

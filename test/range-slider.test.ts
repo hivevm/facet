@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { RangeSliderBehavior } from '../components/range-slider/behavior';
+import { RangeSliderBehavior } from '../components/controls/range-slider/behavior';
 
 function create() {
   const react = mock(), b = new RangeSliderBehavior(react);
