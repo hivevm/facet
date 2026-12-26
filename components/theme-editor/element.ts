@@ -1,19 +1,24 @@
 /** Binding of the theme editor: properties, events, ARIA and the markup that carries them. A renderer adds the look and its fields. */
 import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { ThemeEditorBehavior, type Reaction, type ThemeScheme } from './behavior';
-import { tonalPalette } from '../shared/tones';
+import { tonalPalette, tone } from '../shared/tones';
+import { imageColors } from '../shared/image-colors';
 import { Texts } from '../shared/texts';
 
-/** Icons of the design, in a box of 24 × 24. reset: the colors of the theme again. */
-export interface ThemeEditorIcons { reset: SVGTemplateResult }
+/** Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors from an image, check: the suggestion in use. */
+export interface ThemeEditorIcons { reset: SVGTemplateResult; image: SVGTemplateResult; check: SVGTemplateResult }
 
 /** Tones that are shown of a palette, from white to black. */
 export const TONES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
 /** Tone of the color that stands for a palette without an own color. */
 const KEY_TONE = 40;
+/** Width and height in pixels to which an image is reduced before its colors are counted. */
+const IMAGE_SIZE = 128;
 
 /** What the renderer needs to draw the color field of a palette. */
 export interface PaletteField {
+  /** field for a palette, source for the source color. */
+  part: 'field' | 'source';
   name: string;
   label: string;
   value: string;
@@ -60,6 +65,8 @@ export abstract class ThemeEditorElement extends LitElement {
   protected abstract resetButton(button: EditorButton): TemplateResult;
   /** Button that resets all palettes, with part="reset-all". */
   protected abstract resetAllButton(button: EditorButton): TemplateResult;
+  /** Button that chooses an image to take colors from, with part="image" and the icon image. */
+  protected abstract imageButton(button: EditorButton): TemplateResult;
 
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
@@ -71,6 +78,8 @@ export abstract class ThemeEditorElement extends LitElement {
   /** Colors of the theme file that stand for the palettes without own colors. */
   private themeColors: Record<string, string> = {};
   private canvas?: CanvasRenderingContext2D | null;
+  /** Announces the result of reading an image. */
+  private status = '';
 
   constructor() {
     super();
@@ -159,25 +168,81 @@ export abstract class ThemeEditorElement extends LitElement {
       <div part="label" id="label">${this.label}</div>
       <div part="palettes" role="group" aria-labelledby=${this.label ? 'label' : nothing}
         aria-label=${this.label ? nothing : this.getAttribute('aria-label') ?? nothing}>
+        ${b.derived.length ? this.sourceRow() : nothing}
         ${b.palettes.map((name) => this.row(name))}
       </div>
       <div part="actions">${this.resetAllButton({ label: m.resetColors, disabled: disabled || !Object.keys(b.state.colors).length, onClick: () => this.act(() => b.reset()) })}</div>
       <span part="probe" hidden></span>`;
   }
 
+  /** Tonal palette that a palette shows: of its own color, or of the color of the theme. */
+  private shown(name: string) {
+    const theme = this.themeColors[name];
+    return this.behavior.palette(name) ?? (theme ? tonalPalette(theme, this.scheme.palettes[name]?.maxChroma) : undefined);
+  }
+
+  /** Color in the field of a palette. */
+  private fieldValue(name: string) {
+    const palette = this.shown(name);
+    return this.behavior.state.colors[name] ?? (palette ? palette(KEY_TONE) : '#000000');
+  }
+
+  /** Source color, an image and the colors of the image, from which the palettes are derived. */
+  private sourceRow() {
+    const b = this.behavior, m = this.texts.messages, { source, suggestions } = b.state;
+    const pass = (done: boolean) => (e: Event) => {
+      e.stopPropagation();
+      this.act(() => b.derive((e.target as HTMLInputElement).value, done));
+    };
+    return html`<div part="derive">
+      ${this.colorField({ part: 'source', name: 'source', label: m.sourceColor, value: source ?? this.fieldValue(b.derived[0]!),
+        supporting: m.sourceSupporting, disabled: this.disabled, onInput: pass(false), onChange: pass(true) })}
+      ${this.imageButton({ label: m.fromImage, disabled: this.disabled, onClick: () => this.renderRoot.querySelector<HTMLInputElement>('[part="file"]')?.click() })}
+      <input part="file" type="file" accept="image/*" hidden tabindex="-1" aria-hidden="true" @change=${this.onImage}>
+      ${suggestions.length ? html`<div part="suggestions" role="group" aria-label=${m.imageColors}>${suggestions.map((color) => html`
+        <button part="suggestion" type="button" aria-pressed=${String(color === source)} aria-label=${color} title=${color}
+          ?disabled=${this.disabled} style=${`background:${color};color:${tone(color) > 60 ? '#000' : '#fff'}`}
+          @click=${() => this.act(() => b.derive(color, true))}>
+          <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.check}</svg>
+        </button>`)}</div>` : nothing}
+      <div part="status" role="status">${this.status}</div>
+    </div>`;
+  }
+
+  /** Counts the colors of the chosen image and offers the best of them as source colors. */
+  private onImage = async (e: Event) => {
+    const input = e.target as HTMLInputElement, file = input.files?.[0];
+    input.value = '';
+    if (!file) return;
+    const m = this.texts.messages;
+    try {
+      const bitmap = await createImageBitmap(file, { resizeWidth: IMAGE_SIZE, resizeHeight: IMAGE_SIZE, resizeQuality: 'medium' });
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = IMAGE_SIZE;
+      const context = canvas.getContext('2d', { willReadFrequently: true })!;
+      context.drawImage(bitmap, 0, 0);
+      bitmap.close();
+      const colors = imageColors(context.getImageData(0, 0, IMAGE_SIZE, IMAGE_SIZE).data);
+      this.status = colors.length ? m.imageColorsFound(colors.length) : m.imageFailed;
+      this.act(() => this.behavior.suggest(colors));
+    } catch {
+      this.status = m.imageFailed;
+      this.requestUpdate();
+    }
+  };
+
   private row(name: string) {
     const b = this.behavior, own = b.own(name), label = this.paletteLabel(name), m = this.texts.messages;
-    const theme = this.themeColors[name];
-    const palette = b.palette(name) ?? (theme ? tonalPalette(theme, this.scheme.palettes[name]?.maxChroma) : undefined);
-    const value = b.state.colors[name] ?? (palette ? palette(KEY_TONE) : '#000000');
+    const palette = this.shown(name);
     const pass = (done: boolean) => (e: Event) => {
       e.stopPropagation();
       this.act(() => b.choose(name, (e.target as HTMLInputElement).value, done));
     };
+    // The tones first, the field beside them: every row is as high as its field.
     return html`<div part="palette" data-palette=${name}>
-      ${this.colorField({ name, label, value, supporting: own ? m.ownColor : m.themeColor, disabled: this.disabled, onInput: pass(false), onChange: pass(true) })}
       <div part="tones" aria-hidden="true">${TONES.map((tone) => html`<span part="tone" title=${String(tone)}
         style=${palette ? `background:${palette(tone)}` : nothing}></span>`)}</div>
+      ${this.colorField({ part: 'field', name, label, value: this.fieldValue(name), supporting: own ? m.ownColor : m.themeColor, disabled: this.disabled, onInput: pass(false), onChange: pass(true) })}
       ${this.resetButton({ label: m.resetColor(label), disabled: this.disabled || !own, onClick: () => this.act(() => b.reset(name)) })}
     </div>`;
   }

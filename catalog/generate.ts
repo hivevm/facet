@@ -138,8 +138,6 @@ interface Page {
   controls: string;
   accessibility: string;
   extra?: Section[];
-  /** Variant that the stage is measured as, for components without the property variant. */
-  stage?: string;
 }
 
 const esc = (value: unknown) => Bun.escapeHTML(String(value));
@@ -402,7 +400,7 @@ const material: Page[] = ([
   },
   {
     file: 'file-field.html', component: 'file-field', title: 'File field', tag: 'h5-file-field',
-    design: fileDesign, behavior: fileBehavior, wide: true, stage: 'zone',
+    design: fileDesign, behavior: fileBehavior, wide: true,
     // demo.ts adds files to the fields with data-files, they cannot be written in HTML.
     anatomy: [{ variant: 'zone', html: '<h5-file-field label="Label" supporting="Supporting text" multiple></h5-file-field>' },
       { variant: 'file', html: '<h5-file-field data-files label="Label" multiple></h5-file-field>' }],
@@ -647,9 +645,8 @@ async function component(page: Page): Promise<string> {
       html: `<div class="controls">
   ${page.controls}
   ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
-  ${toggle('h5-switch', 'show', 'Show measurements', 'checked')}
 </div>
-<div class="scroll frame"><div id="stage" data-tag="${page.tag}"${page.stage ? ` data-variant="${page.stage}"` : ''}><svg id="overlay" class="spec" aria-hidden="true"></svg></div></div>`,
+<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
     },
     {
       id: 'types', title: 'Types',

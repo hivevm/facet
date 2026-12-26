@@ -1,7 +1,8 @@
 import { expect, mock, test } from 'bun:test';
 import { Contrast } from '@material/material-color-utilities';
 import { ThemeEditorBehavior, type ThemeScheme } from '../components/theme-editor/behavior';
-import { colorOf, lch, tonalPalette, tone } from '../components/shared/tones';
+import { colorOf, derive, lch, tonalPalette, tone } from '../components/shared/tones';
+import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
 import material from '../components/theme-editor/spec/design.json';
 import compact from '../components/theme-editor/spec/design.compact.json';
@@ -112,4 +113,60 @@ test('disabled: does not react', () => {
   b.choose('secondary', '#ffffff', true);
   b.reset();
   expect([b.state.colors, events()]).toEqual([{ primary: '#000000' }, []]);
+});
+
+test('a source color derives every palette with a rule, error keeps its color', () => {
+  const { b, events } = create();
+  b.choose('error', '#00ff00');
+  b.derive('#006A6A', true);
+  const { colors } = b.state;
+  expect(Object.keys(colors).sort()).toEqual(['error', 'neutral', 'neutral-variant', 'primary', 'secondary', 'tertiary']);
+  expect([colors.primary, colors.error, b.state.source]).toEqual(['#006a6a', '#00ff00', '#006a6a']);
+  const source = lch('#006a6a'), turn = (h: number) => ((h - source.h + 540) % 360) - 180;
+  expect(Math.abs(turn(lch(colors.secondary!).h))).toBeLessThan(3);
+  expect(Math.abs(turn(lch(colors.tertiary!).h) - 60)).toBeLessThan(3);
+  expect(lch(colors.secondary!).c).toBeCloseTo(16, 0);
+  expect(lch(colors.neutral!).c).toBeCloseTo(6, 0);
+  expect(events()).toEqual(['input', 'input', 'change']);
+  // Changing a derived palette on its own leaves the source.
+  b.choose('secondary', '#123456', true);
+  expect(b.state.source).toBeUndefined();
+});
+
+test('a gray source color gives gray palettes', () => {
+  const { b } = create();
+  b.derive('#808080');
+  for (const name of b.derived) expect(lch(b.state.colors[name]!).c).toBeLessThan(5);
+});
+
+test('compact derives accent and the tint of its grays', () => {
+  const { b } = create(schemes.compact);
+  b.derive('#c15f3c');
+  expect(b.state.colors).toEqual({ accent: '#c15f3c', neutral: derive('#c15f3c', { chroma: 6 }) });
+});
+
+const image = (...parts: [color: string, pixels: number][]) => new Uint8ClampedArray(parts.flatMap(([color, n]) => {
+  const v = parseInt(color.slice(1), 16);
+  return Array.from({ length: n }, () => [(v >> 16) & 255, (v >> 8) & 255, v & 255, 255]).flat();
+}));
+
+test('the colors of an image: the largest colorful areas first, distinct hues, no grays', () => {
+  const colors = imageColors(image(['#ffffff', 5000], ['#1565c0', 3000], ['#c62828', 1500], ['#1976d2', 500], ['#2e7d32', 400]));
+  expect(colors).toHaveLength(3);
+  expect(lch(colors[0]!).h).toBeCloseTo(lch('#1565c0').h, -1);
+  for (const [i, color] of colors.entries()) for (const other of colors.slice(i + 1)) {
+    expect(180 - Math.abs(Math.abs(lch(color).h - lch(other).h) - 180)).toBeGreaterThan(15);
+  }
+  expect(imageColors(image(['#202020', 10], ['#909090', 90]))).toEqual(['#909090']);
+  expect(imageColors(new Uint8ClampedArray([255, 0, 0, 0]))).toEqual([]);
+});
+
+test('suggest offers the colors of an image and derives from the best one', () => {
+  const { b, events } = create();
+  b.suggest(['#1565C0', '#c62828', 'nope']);
+  expect(b.state.suggestions).toEqual(['#1565c0', '#c62828']);
+  expect([b.state.source, b.state.colors.primary]).toEqual(['#1565c0', '#1565c0']);
+  expect(events()).toEqual(['input', 'change']);
+  b.reset();
+  expect(b.state.source).toBeUndefined();
 });

@@ -192,7 +192,6 @@ function drawAnatomy(c: Canvas) {
 const canvases = (section: string) => [...document.querySelectorAll<HTMLElement>(`#${section} .canvas`)]
   .map((el) => new Canvas(el, Number(el.dataset.zoom ?? 1)));
 const anatomy = canvases('anatomy'), measurements = canvases('measurements');
-const stage = new Canvas(document.querySelector('#stage')!);
 
 /** One column for each drawing. Differences to the specification stand out. */
 function table(columns: Value[][]) {
@@ -213,21 +212,12 @@ function table(columns: Value[][]) {
     ? `${bad} measured values differ from the specification.` : 'Measured on the components above. All values match the specification.';
 }
 
-async function drawStage() {
-  const { component } = stage;
-  await component.updateComplete;
-  await new Promise(requestAnimationFrame);
-  await Promise.allSettled(component.shadowRoot!.getAnimations().map((a) => a.finished));
-  if (document.querySelector<HTMLInputElement>('#show')!.checked) drawMeasurements(stage); else stage.svg.replaceChildren();
-}
 function drawAll() {
   anatomy.forEach(drawAnatomy);
   table(measurements.map(drawMeasurements));
-  drawStage();
 }
 
 await Promise.all([...anatomy, ...measurements].map((c) => c.component.updateComplete));
 await document.fonts.ready;
 drawAll();
-for (const type of ['change', 'input', 'focusin', 'focusout']) document.querySelector('#demo')!.addEventListener(type, drawStage);
 new ResizeObserver(drawAll).observe(document.querySelector('.column')!);
