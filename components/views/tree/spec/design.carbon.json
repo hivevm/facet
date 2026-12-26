@@ -1,0 +1,37 @@
+{
+  "sizes": {
+    "default": { "height": 32, "padding": 16, "treePadding": 0, "indent": 16, "gap": 4, "radius": 0, "itemRadius": 0, "toggle": 16, "fontSize": 14, "lineHeight": 18, "labelSize": 12, "labelLineHeight": 16, "labelGap": 8, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16 }
+  },
+  "variants": {
+    "tree": { "container": "background", "outline": "border-subtle", "text": "text-primary", "toggle": "text-primary", "active": "layer-accent", "check": "text-primary" }
+  },
+  "colors": { "label": "text-secondary", "focus": "focus", "supporting": "text-helper", "error": "support-error" },
+  "minTouchTarget": 28,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "tree", "side": "left", "ring": true },
+    { "name": "Expand icon", "part": "toggle", "side": "left" },
+    { "name": "Headline", "part": "headline", "side": "right" },
+    { "name": "Children of an expanded node", "part": "group", "side": "left" },
+    { "name": "Check mark", "part": "mark", "side": "right" },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Item height", "size": "height", "from": "item.top", "to": "item.bottom", "side": "left" },
+    { "name": "Tree, top padding", "size": "treePadding", "from": "tree.top", "to": "item.top", "side": "left", "zone": true, "across": "tree" },
+    { "name": "Item, left padding", "size": "padding", "from": "item.left", "to": "toggle.left", "side": "top", "zone": true, "across": "item" },
+    { "name": "Indentation per level", "size": "indent", "from": "toggle.left", "to": "group toggle.left", "side": "bottom", "zone": true },
+    { "name": "Expand icon", "size": "toggle", "from": "toggle.left", "to": "toggle.right", "side": "top" },
+    { "name": "Check mark", "size": "icon", "from": "mark.left", "to": "mark.right", "side": "top" },
+    { "name": "Corner radius", "size": "radius", "part": "tree", "style": "border-top-left-radius" },
+    { "name": "Item corner radius", "size": "itemRadius", "part": "item", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "fontSize", "part": "headline", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance, like a list. Every level is indented by 16 px. A check mark shows the selected nodes",
+    "hovered": "Item: 6 % of the text color",
+    "focused": "Inner outline of 2 px in the focus color around the tree. Active item: the selected background",
+    "error": "Outline and message in the error color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

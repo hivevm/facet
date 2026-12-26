@@ -9,8 +9,6 @@ import { FacetElement } from '../../shared/facet-element';
 /** Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors from an image, check: the suggestion in use. */
 export interface ThemeEditorIcons { reset: SVGTemplateResult; image: SVGTemplateResult; check: SVGTemplateResult }
 
-/** Tones that are shown of a palette, from white to black. */
-export const TONES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
 /** Tone of the color that stands for a palette without an own color. */
 const KEY_TONE = 40;
 /** Width and height in pixels to which an image is reduced before its colors are counted. */
@@ -241,8 +239,8 @@ export abstract class ThemeEditorElement extends FacetElement {
     };
     // The tones first, the field beside them: every row is as high as its field.
     return html`<div part="palette" data-palette=${name}>
-      <div part="tones" aria-hidden="true">${TONES.map((tone) => html`<span part="tone" title=${String(tone)}
-        style=${palette ? `background:${palette(tone)}` : nothing}></span>`)}</div>
+      <div part="tones" aria-hidden="true">${b.steps.map((step) => html`<span part="tone" title=${String(step)}
+        style=${palette ? `background:${palette(b.tone(step))}` : nothing}></span>`)}</div>
       ${this.colorField({ part: 'field', name, label, value: this.fieldValue(name), supporting: own ? m.ownColor : m.themeColor, disabled: this.disabled, onInput: pass(false), onChange: pass(true) })}
       ${this.resetButton({ label: m.resetColor(label), disabled: this.disabled || !own, onClick: () => this.act(() => b.reset(name)) })}
     </div>`;

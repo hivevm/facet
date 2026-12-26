@@ -31,9 +31,6 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ADR 007)', async (
   }
 });
 
-/** Components that the Carbon design does not have yet (ADR 018, step 2). */
-const CARBON_PENDING = ['badge', 'data-table', 'list', 'progress', 'range-slider', 'slider', 'tabs', 'theme-editor', 'tree'];
-
 test('every design has all components, with the same tags and class names', async () => {
   const registered = async (design: string) => {
     const found: Record<string, string> = {};
@@ -45,9 +42,7 @@ test('every design has all components, with the same tags and class names', asyn
   const material = await registered('material');
   expect(Object.keys(material)).toHaveLength([...new Bun.Glob('components/*/*/element.ts').scanSync()].length);
   expect(await registered('compact')).toEqual(material);
-  const carbon = await registered('carbon');
-  expect(Object.keys(material).filter((name) => !(name in carbon)).sort()).toEqual(CARBON_PENDING);
-  for (const [name, tag] of Object.entries(carbon)) expect(tag).toBe(material[name]!);
+  expect(await registered('carbon')).toEqual(material);
 });
 
 test('the catalog loads every component of a design', async () => {

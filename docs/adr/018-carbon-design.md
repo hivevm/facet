@@ -1,5 +1,5 @@
 # ADR 018: Carbon as the third design
-Status: accepted (2026-12-26)
+Status: accepted (2026-12-26, step 2 done the same day)
 
 A third design makes it easier to compare: whether the layers of ADR 001 and ADR 006 hold for a design that was not planned with them,
 and how much of a component is really the same in every design. The third one is [Carbon](https://carbondesignsystem.com), the design system
@@ -28,13 +28,19 @@ focus inside the element, a dark checked checkbox, a green switch.
   | chip | `outlined`, `elevated` | outline tag, gray tag |
   | fields and areas | `variant="filled"` | like `outlined`: Carbon has one look, the field with a line at the bottom |
   | segmented button | | the content switcher |
+  | tabs | `variant="secondary"` | like `primary`, the line tabs |
   | snackbar | | the toast, inverse with a bar in the accent color |
 
-- **Two steps.** Step 1 (this ADR): the theme, the shared looks, the catalog with three designs, and every component that the frame of the
+- **Two steps.** Step 1: the theme, the shared looks, the catalog with three designs, and every component that the frame of the
   catalog uses or that is a field: button, icon button, segmented button, checkbox, switch, select, chip, tooltip, snackbar, menu, dialog,
-  the eight fields, the five areas and the five pickers. Step 2: badge, progress, slider, range slider, list, tree, data table, tabs and
-  theme editor. Until then, the package `dist/carbon` lacks them, and `CARBON_PENDING` in `test/spec.test.ts` names them. In the catalog, their
-  pages lead to the page of their category in Carbon.
+  the eight fields, the five areas and the five pickers. Step 2: badge (red, as the notifications of Carbon), progress (a bar of 8 px with
+  square ends), slider and range slider (a thin dark track, the handle grows in the accent color with the focus), list, tree, data table
+  (rows of 40 px on the layer color, header of 48 px) and tabs (the line tabs of Carbon), and the theme editor. Since step 2, Carbon has every
+  component, as the other designs. While a design lacks pages, they lead to the page of their category in the catalog.
+- **Steps in the theme editor.** The theme editor computes tonal palettes, in which tone 100 is white. Carbon counts the other way: step 0 is
+  white, step 100 the darkest. Its scheme therefore has `steps`, the tone of every step of the IBM palette (gray 60 is tone 47, for example),
+  and the editor shows the steps from 0 to 100. Roles that are white in dark mode, focus and tertiary, name `accent 0`: step 0 is white in
+  every family.
 - **Icons.** For now the shapes of Material, as in compact, in `shared/carbon/icons.ts`. The icons of Carbon are under the Apache license
   and can replace them later without touching a binding.
 - **Typeface.** IBM Plex Sans where it is installed, otherwise Helvetica Neue and Arial. The design loads no fonts, like the others.

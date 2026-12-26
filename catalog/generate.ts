@@ -143,6 +143,15 @@ import carbonColorPickerPicker from '../components/shared/pickers/color-picker/s
 import carbonDateRangePicker from '../components/shared/pickers/date-range/spec/design.carbon.json';
 import carbonOptionListPicker from '../components/shared/pickers/option-list/spec/design.carbon.json';
 import carbonTimePickerPicker from '../components/shared/pickers/time-picker/spec/design.carbon.json';
+import carbonBadge from '../components/others/badge/spec/design.carbon.json';
+import carbonDataTable from '../components/views/data-table/spec/design.carbon.json';
+import carbonList from '../components/views/list/spec/design.carbon.json';
+import carbonProgress from '../components/values/progress/spec/design.carbon.json';
+import carbonRangeSlider from '../components/values/range-slider/spec/design.carbon.json';
+import carbonSlider from '../components/values/slider/spec/design.carbon.json';
+import carbonTabs from '../components/containers/tabs/spec/design.carbon.json';
+import carbonThemeEditor from '../components/others/theme-editor/spec/design.carbon.json';
+import carbonTree from '../components/views/tree/spec/design.carbon.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { ACCENTS, CARBON_PALETTES, PAIRINGS, carbonThemes } from './themes/carbon';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
@@ -703,8 +712,8 @@ const compacts: Page[] = [
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
-/** Specifications of the Carbon design, by component. Components without one follow in step 2 (ADR 018). */
-const CARBON: Record<string, Design> = { 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+/** Specifications of the Carbon design, by component. */
+const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
