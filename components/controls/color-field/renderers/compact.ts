@@ -4,7 +4,7 @@ import { ColorFieldElement } from '../element';
 import { px } from '../../../shared/css';
 import { color, focusRing } from '../../../shared/compact/css';
 import { compactFieldStyles } from '../../../shared/compact/field';
-import { compactColorPickerStyles } from '../../../shared/compact/color-picker';
+import { compactColorPicker, compactColorPickerStyles } from '../../../shared/compact/color-picker';
 
 const d = design.sizes.default;
 /** Space of the color button around the color. */
@@ -12,6 +12,7 @@ const around = (d.swatchTarget - d.swatch) / 2;
 
 
 export class H5ColorField extends ColorFieldElement {
+  protected readonly colorPicker = compactColorPicker;
   constructor() { super('outlined'); }
 
   static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), css`

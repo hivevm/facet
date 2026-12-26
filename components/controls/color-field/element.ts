@@ -1,7 +1,7 @@
 /** Binding of the color field: adds the swatch and the color picker to the common part of the fields. A renderer adds the look. */
 import { html, nothing } from 'lit';
 import { ColorFieldBehavior, type ColorFieldState } from './behavior';
-import { ColorPickerView } from '../../shared/pickers/color-picker/view';
+import { ColorPickerView, type ColorPickerLook } from '../../shared/pickers/color-picker/view';
 import { PickerFieldElement } from '../../shared/field-element';
 
 export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldState> {
@@ -9,13 +9,19 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
   declare value: string;
 
   protected behavior = new ColorFieldBehavior((reaction) => this.react(reaction));
+  /** Cancel and OK of the color picker. From the design. */
+  protected abstract readonly colorPicker: ColorPickerLook;
   private picker = new ColorPickerView(this, this.texts, {
-    input: (value) => this.behavior.choose(value),
-    change: () => this.behavior.commit(),
+    change: (value) => { this.behavior.confirm(value); this.find('button').focus(); },
+    cancel: () => { this.behavior.close(); this.find('button').focus(); },
   });
 
   protected get hint() { return this.behavior.hint; }
-  protected opened(panel: HTMLElement) { panel.querySelector('input')!.focus(); }
+  /** Every opening begins anew at the color of the field; the focus goes to the first slider. */
+  protected opened(panel: HTMLElement) {
+    this.picker.open();
+    this.updateComplete.then(() => panel.querySelector<HTMLElement>('[part="slider"]')!.focus());
+  }
 
   render() {
     const { error, text, open, value } = this.behavior.state, m = this.texts.messages;
@@ -34,7 +40,7 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
       </div>
       <div part="panel" id="panel" role="dialog" aria-label=${this.label || m.color} popover="manual"
         @keydown=${this.onEscape} @mousedown=${this.keepFocus}>
-        ${this.picker.render({ value, disabled: this.disabled })}
+        ${this.picker.render({ value, disabled: this.disabled }, this.colorPicker)}
       </div>
       ${this.support()}`;
   }
@@ -50,8 +56,8 @@ export abstract class ColorFieldElement extends PickerFieldElement<ColorFieldSta
     if (open && !this.behavior.state.open) this.find('button').focus();
   }
 
-  /** A press beside the sliders must not take the focus away from them. */
+  /** A press beside the sliders and buttons must not take the focus away from the picker. */
   private keepFocus(e: Event) {
-    if (!(e.target as Element).matches('input')) e.preventDefault();
+    if (!(e.target as Element).closest('input, button, h5-button')) e.preventDefault();
   }
 }

@@ -65,9 +65,19 @@ export interface Messages {
   chooseColor: string;
   /** Name of the color panel, if the field has no label. */
   color: string;
+  /** Name of the switch between the color models HSV, RGB, HSL and CMYK, and the values of the models. */
+  colorModel: string;
   hue: string;
   saturation: string;
   brightness: string;
+  red: string;
+  green: string;
+  blue: string;
+  lightness: string;
+  cyan: string;
+  magenta: string;
+  yellow: string;
+  black: string;
 
   /** Handles of a range slider, with its label if it has one. */
   rangeStart: (label: string) => string;
@@ -155,9 +165,18 @@ export const en: Messages = {
 
   chooseColor: 'Choose color',
   color: 'Color',
+  colorModel: 'Color model',
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  lightness: 'Lightness',
+  cyan: 'Cyan',
+  magenta: 'Magenta',
+  yellow: 'Yellow',
+  black: 'Black',
 
   rangeStart: (label) => (label ? `${label}, minimum` : 'Minimum'),
   rangeEnd: (label) => (label ? `${label}, maximum` : 'Maximum'),

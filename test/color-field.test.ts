@@ -77,3 +77,12 @@ test('required: an error once the empty field was left', () => {
   b.choose('#808080');
   expect(b.state).toMatchObject({ value: '#808080', text: '#808080', error: null });
 });
+
+test('OK in the picker: its color, completed, and the picker closes', () => {
+  const react = mock(), b = new ColorFieldBehavior(react);
+  b.configure({ value: '#0000ff' });
+  b.toggle();
+  b.confirm('#ff0000');
+  expect(b.state).toMatchObject({ value: '#ff0000', text: '#ff0000', open: false, touched: true });
+  expect(react.mock.calls.flat().filter(Boolean)).toEqual(['input', 'change']);
+});

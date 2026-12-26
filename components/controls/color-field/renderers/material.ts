@@ -4,11 +4,12 @@ import { ColorFieldElement } from '../element';
 import { px } from '../../../shared/css';
 import { color } from '../../../shared/material/css';
 import { fieldStyles } from '../../../shared/material/field';
-import { colorPickerStyles } from '../../../shared/material/color-picker';
+import { colorPicker, colorPickerStyles } from '../../../shared/material/color-picker';
 
 const d = design.sizes.default;
 
 export class H5ColorField extends ColorFieldElement {
+  protected readonly colorPicker = colorPicker;
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), css`

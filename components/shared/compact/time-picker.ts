@@ -2,9 +2,8 @@ import { css, html } from 'lit';
 import { px } from '../css';
 import { color, focusRing, font, tint } from './css';
 import { icons } from './icons';
-import { compactPanelStyles } from './panel';
+import { compactPanelStyles, compactPickerActions } from './panel';
 import type { TimePickerLook } from '../pickers/time-picker/view';
-import '../../controls/button/renderers/compact';
 import '../../controls/icon-button/renderers/compact';
 import design from '../pickers/time-picker/spec/design.compact.json';
 
@@ -67,9 +66,7 @@ export const compactTimePickerStyles = [compactPanelStyles(d.panelRadius, { cont
 /** Cancel and OK, with the switch between dial and inputs in front of them. In a panel beside the field, not modal. */
 export const compactTimePicker: TimePickerLook = {
   modal: false,
-  actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => html`<div part="actions">
-    <h5-icon-button part="mode" aria-label=${mode === 'input' ? m.useClock : m.typeTime} ?disabled=${disabled} @click=${toggle}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${mode === 'input' ? icons.clock : icons.keyboard}</svg></h5-icon-button>
-    <h5-button variant="outlined" @click=${cancel}>${m.cancel}</h5-button>
-    <h5-button variant="filled" ?disabled=${!canConfirm} @click=${confirm}>${m.ok}</h5-button></div>`,
+  actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => compactPickerActions(m, cancel, confirm, canConfirm,
+    html`<h5-icon-button part="mode" aria-label=${mode === 'input' ? m.useClock : m.typeTime} ?disabled=${disabled} @click=${toggle}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${mode === 'input' ? icons.clock : icons.keyboard}</svg></h5-icon-button>`),
 };

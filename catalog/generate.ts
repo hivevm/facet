@@ -647,7 +647,7 @@ const pickerPages: Record<Look, PickerPage[]> = {
     {
       file: 'color-picker.html', picker: 'color-picker', title: 'Color picker', look: 'material', design: colorPickerDesign, behavior: colorPickerBehavior,
       anatomy: [{ variant: 'picker', html: '<h5-color-field class="open" label="Label" value="#6750a4"></h5-color-field>' }],
-      accessibility: '<p>Three native sliders. Each one announces its name and its value with the unit, and is moved with the arrow keys. The focus goes to the first one.</p>',
+      accessibility: '<p>The models are radio buttons, the arrow keys choose one. Every value has a native slider and a number with the same name; the slider announces its value with the unit. The focus goes to the first slider, Enter takes the color like OK.</p>',
     },
     {
       file: 'option-list.html', picker: 'option-list', title: 'Option list', look: 'material', design: optionListDesign, behavior: optionListBehavior,

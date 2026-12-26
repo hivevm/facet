@@ -1,49 +1,90 @@
 /**
  * Binding of the color picker: a part of the field that opens it, not an element of its own (ADR 012). It renders into the shadow root of the field.
- * Three sliders: hue, saturation and brightness. The look comes from the field's design.
+ * A switch between the models HSV, RGB, HSL and CMYK, a slider with a number for every value of the model, and Cancel and OK. The look comes from the field's design.
  */
 import { html, type ReactiveControllerHost, type TemplateResult } from 'lit';
-import { ColorPickerBehavior, toHex, type ColorPickerConfig, type Hsv } from './behavior';
+import { CHANNELS, ColorPickerBehavior, MODELS, fromModel, type ColorPickerConfig, type Model } from './behavior';
+import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
 
-/** What the field gets: the color while a slider moves, and the end of the move. */
-export interface ColorPickerCallbacks {
-  input(value: string): void;
-  change(): void;
+/** What the design adds: Cancel and OK. */
+export interface ColorPickerLook {
+  actions(m: Messages, cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
 }
+
+/** What the field gets: the confirmed color, or the end without one. */
+export interface ColorPickerCallbacks {
+  change(value: string): void;
+  cancel(): void;
+}
+
+/** Colors along a slider, from 0 to its largest value: seven, enough for the hue. */
+const STOPS = 7;
 
 export class ColorPickerView {
   protected behavior = new ColorPickerBehavior((reaction) => {
     if (this.quiet) return;
     this.host.requestUpdate();
-    if (reaction === 'input') this.callbacks.input(this.behavior.state.value);
-    else if (reaction === 'change') this.callbacks.change();
+    if (reaction === 'change') this.callbacks.change(this.behavior.state.draft);
+    else if (reaction === 'cancel') this.callbacks.cancel();
   });
   /** While the picker takes the value, during the render: no further update. */
   private quiet = false;
 
   constructor(private host: ReactiveControllerHost, private texts: Texts, private callbacks: ColorPickerCallbacks) {}
 
-  render(config: ColorPickerConfig): TemplateResult {
+  /** Begins anew at the color of the field. The model stays from the last time. */
+  open() { this.behavior.start(); }
+
+  render(config: ColorPickerConfig, look: ColorPickerLook): TemplateResult {
     const b = this.behavior, st = b.state;
     if (st.value !== config.value || st.disabled !== config.disabled) {
       this.quiet = true;
       try { b.configure(config); } finally { this.quiet = false; }
     }
-    const { h, s, v } = st.hsv, m = this.texts.messages;
-    return html`<div part="picker" class=${config.disabled ? 'disabled' : ''}>
-      ${this.slider('h', m.hue, 360, '°', 'red, yellow, lime, cyan, blue, magenta, red', config.disabled)}
-      ${this.slider('s', m.saturation, 100, ' %', `${toHex({ h, s: 0, v })}, ${toHex({ h, s: 100, v })}`, config.disabled)}
-      ${this.slider('v', m.brightness, 100, ' %', `#000, ${toHex({ h, s, v: 100 })}`, config.disabled)}
+    const m = this.texts.messages, { model, draft, disabled } = st;
+    return html`<div part="picker" class=${disabled ? 'disabled' : ''} @keydown=${(e: KeyboardEvent) => this.onKey(e)}>
+      <div part="models" role="radiogroup" aria-label=${m.colorModel} @keydown=${(e: KeyboardEvent) => this.onModelKey(e)}>
+        ${MODELS.map((name) => html`<button part="model${name === model ? ' current' : ''}" type="button" role="radio" aria-checked=${name === model}
+          tabindex=${name === model ? 0 : -1} ?disabled=${disabled} @click=${() => b.show(name)}>${name.toUpperCase()}</button>`)}
+      </div>
+      ${CHANNELS[model].map((_, i) => this.slider(i))}
+      <div part="footer">
+        <span part="preview" class=${draft ? '' : 'empty'} style=${draft ? `background: ${draft}` : ''}></span>
+        <span part="hex">${draft}</span>
+        ${look.actions(m, () => b.cancel(), () => b.accept(), b.canConfirm)}
+      </div>
     </div>`;
   }
 
-  private slider(key: keyof Hsv, name: string, max: number, unit: string, gradient: string, disabled: boolean) {
-    const value = Math.round(this.behavior.state.hsv[key]);
-    return html`<label class="slider"><span>${name}</span><span>${value}${unit}</span>
-      <input part="slider" type="range" min="0" max=${max} .value=${String(value)} ?disabled=${disabled} aria-label=${name} aria-valuetext="${value}${unit}"
-        style="--track: linear-gradient(to right, ${gradient})"
-        @input=${(e: Event) => { e.stopPropagation(); this.behavior.pick({ [key]: Number((e.target as HTMLInputElement).value) }); }}
-        @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}></label>`;
+  private slider(index: number) {
+    const { model, values, disabled } = this.behavior.state, channel = CHANNELS[model][index]!;
+    const name = this.texts.messages[channel.name], value = Math.round(values[index] ?? 0), id = `color-${index}`;
+    const stops = Array.from({ length: STOPS }, (_, i) => fromModel(model, values.map((v, j) => (j === index ? (i * channel.max) / (STOPS - 1) : v))));
+    const pick = (e: Event) => { e.stopPropagation(); this.behavior.pick(index, Number((e.target as HTMLInputElement).value)); };
+    return html`<div class="slider">
+      <label for=${id}>${name}</label>
+      <span class="number"><input part="number" type="number" min="0" max=${channel.max} step="1" .value=${String(value)} ?disabled=${disabled}
+        aria-label=${name} @input=${pick} @change=${(e: Event) => e.stopPropagation()}>${channel.unit.trim()}</span>
+      <input part="slider" id=${id} type="range" min="0" max=${channel.max} .value=${String(value)} ?disabled=${disabled} aria-valuetext="${value}${channel.unit}"
+        style="--track: linear-gradient(to right, ${stops.join(', ')})" @input=${pick} @change=${(e: Event) => e.stopPropagation()}></div>`;
+  }
+
+  /** Enter in a slider or a number: OK. */
+  private onKey(e: KeyboardEvent) {
+    if (e.key !== 'Enter' || e.isComposing || !(e.target as Element).matches('input')) return;
+    e.preventDefault();
+    this.behavior.accept();
+  }
+
+  /** The arrow keys choose the previous or the next model, like radio buttons. */
+  private onModelKey(e: KeyboardEvent) {
+    const step = ({ ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 } as Record<string, number>)[e.key];
+    if (!step || this.behavior.state.disabled) return;
+    e.preventDefault();
+    const at = MODELS.indexOf(this.behavior.state.model), next = MODELS[(at + step + MODELS.length) % MODELS.length] as Model;
+    this.behavior.show(next);
+    const group = e.currentTarget as HTMLElement;
+    this.host.updateComplete.then(() => group.querySelector<HTMLElement>('[aria-checked="true"]')?.focus());
   }
 }

@@ -30,6 +30,14 @@ export class ColorFieldBehavior extends FieldBehavior<ColorFieldState> {
     if (!this.state.disabled) this.change(value, value);
   }
 
+  /** OK in the picker: its color, completed, and the picker closes. */
+  confirm(value: string) {
+    if (this.state.disabled) return;
+    this.choose(value);
+    this.commit();
+    this.close();
+  }
+
   toggle() {
     if (!this.state.disabled) this.update({ open: !this.state.open });
   }
