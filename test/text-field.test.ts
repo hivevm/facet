@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TextFieldBehavior } from '../components/controls/text-field/behavior';
+import { TextFieldBehavior } from '../components/values/text-field/behavior';
 
 test('error only after commit', () => {
   const b = new TextFieldBehavior();

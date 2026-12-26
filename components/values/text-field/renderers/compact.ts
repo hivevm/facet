@@ -5,7 +5,7 @@ import { px } from '../../../shared/css';
 import { color } from '../../../shared/compact/css';
 import { icons } from '../../../shared/compact/icons';
 import { compactFieldStyles } from '../../../shared/compact/field';
-import '../../icon-button/renderers/compact';
+import '../../../actions/icon-button/renderers/compact';
 
 const d = design.sizes.default;
 

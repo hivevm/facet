@@ -1,5 +1,5 @@
 import type { BadgeElement } from './element';
-import type { TextFieldElement } from '../text-field/element';
+import type { TextFieldElement } from '../../values/text-field/element';
 import { create, demo } from '../../../catalog/demo';
 
 const badge = create<BadgeElement>();

@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { CheckboxGroupBehavior } from '../components/controls/checkbox-group/behavior';
+import { CheckboxGroupBehavior } from '../components/values/checkbox-group/behavior';
 
 function create() {
   const react = mock(), b = new CheckboxGroupBehavior(react);

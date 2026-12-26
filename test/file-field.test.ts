@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FileFieldBehavior, accepts, formatSize } from '../components/controls/file-field/behavior';
+import { FileFieldBehavior, accepts, formatSize } from '../components/values/file-field/behavior';
 
 const file = (name: string, size = 100, type = '') => ({ name, size, type });
 function create(config: Parameters<FileFieldBehavior['configure']>[0] = {}) {

@@ -5,7 +5,7 @@ import { px } from '../../../shared/css';
 import { color } from '../../../shared/material/css';
 import { icons } from '../../../shared/material/icons';
 import { fieldStyles } from '../../../shared/material/field';
-import '../../icon-button/renderers/material';
+import '../../../actions/icon-button/renderers/material';
 
 const d = design.sizes.default;
 

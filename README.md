@@ -292,7 +292,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<category>: the components by category, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md)
+- components/<category>: the components by category, actions, values, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md)
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)

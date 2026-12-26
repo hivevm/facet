@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TimeFieldBehavior } from '../components/controls/time-field/behavior';
+import { TimeFieldBehavior } from '../components/values/time-field/behavior';
 
 function create(locale = 'en-US') {
   const react = mock(), b = new TimeFieldBehavior(react);

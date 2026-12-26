@@ -25,3 +25,4 @@ also had the same code several times, above all the form: `formAssociated`, `att
 - Whether the base classes become entry points of the package, for projects that build their own components on them.
 - Where the components in others belong. Menu, tooltip and snackbar could become a category for overlays.
   Date field, date range field and time field moved to controls with ADR 011.
+- The controls are divided into actions and values by [ADR 015](015-actions-and-values.md).
