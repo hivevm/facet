@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TimeFieldBehavior } from '../components/others/time-field/behavior';
+import { TimeFieldBehavior } from '../components/controls/time-field/behavior';
 
 const now = () => new Date(2025, 4, 14, 9, 40);
 function create(locale = 'en-US') {

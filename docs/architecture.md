@@ -55,10 +55,10 @@ and their bindings share a base class in `components/shared`. See [ADR 010](adr/
 
 | Category | Components | Builds on |
 |---|---|---|
-| `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
+| `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
-| `others`: not in a category yet | date field, date range field, time field, menu, tooltip, snackbar, theme editor | what fits them: the fields build on `FieldElement`, the others on `FacetElement` |
+| `others`: not in a category yet | menu, tooltip, snackbar, theme editor | `FacetElement` |
 
 ```mermaid
 classDiagram
@@ -115,7 +115,7 @@ Components that behave alike share a base class:
 | Shared part | Used by | Contains |
 |---|---|---|
 | `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
-| `control-element.ts` | controls, the fields among the others | `ControlElement` and `FieldElement` |
+| `control-element.ts` | controls | `ControlElement` and `FieldElement` |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
 | `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |

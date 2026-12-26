@@ -1,5 +1,5 @@
 import type { TimeFieldElement } from './element';
-import type { SelectElement } from '../../controls/select/element';
+import type { SelectElement } from '../select/element';
 import { checked, create, demo } from '../../../catalog/demo';
 
 const field = create<TimeFieldElement>();

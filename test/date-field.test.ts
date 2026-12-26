@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { DateFieldBehavior, addDays, addMonths, isDate } from '../components/others/date-field/behavior';
+import { DateFieldBehavior, addDays, addMonths, isDate } from '../components/controls/date-field/behavior';
 import { en } from '../components/shared/messages';
 
 const now = () => new Date(2025, 4, 14, 23, 30);

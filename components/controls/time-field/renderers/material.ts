@@ -7,7 +7,7 @@ import { color } from '../../../shared/material/css';
 import { fieldStyles } from '../../../shared/material/field';
 import { pickerFieldStyles } from '../../../shared/material/picker-field';
 import { pickerActions, pickerDialogStyles } from '../../../shared/material/picker-dialog';
-import '../../../controls/icon-button/renderers/material';
+import '../../icon-button/renderers/material';
 
 const d = design.sizes.default;
 const { dial, input } = design.variants;

@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { defineMessages, describe, en, messagesFor, onMessages } from '../components/shared/messages';
-import { DateFieldBehavior } from '../components/others/date-field/behavior';
-import { TimeFieldBehavior } from '../components/others/time-field/behavior';
+import { DateFieldBehavior } from '../components/controls/date-field/behavior';
+import { TimeFieldBehavior } from '../components/controls/time-field/behavior';
 
 test('English texts of the problems', () => {
   expect([

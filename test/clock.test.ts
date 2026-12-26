@@ -1,5 +1,5 @@
 import { expect, test } from 'bun:test';
-import { ClockBehavior } from '../components/others/time-field/clock';
+import { ClockBehavior } from '../components/controls/time-field/clock';
 
 function create(value = '14:30', locale = 'en-US', min = '', max = '') {
   const c = new ClockBehavior();
