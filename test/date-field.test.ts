@@ -66,43 +66,6 @@ test('limits and required are shown after commit, reset clears them', () => {
   expect(b.state).toMatchObject({ value: '', text: '', error: null });
 });
 
-test('calendar opens at the value, otherwise today, always within the limits', () => {
-  const { b } = create();
-  b.open();
-  expect(b.state.active).toBe('2025-05-14');
-  b.close(); b.configure({ min: '2025-07-01' }); b.open();
-  expect(b.state.active).toBe('2025-07-01');
-  b.close(); b.configure({ value: '2025-08-05' }); b.open();
-  expect(b.state.active).toBe('2025-08-05');
-});
-
-test('weeks: six rows, first day of the week from the locale', () => {
-  const { b } = create('de');
-  b.configure({ value: '2025-05-14' }); b.open();
-  expect(b.weeks).toHaveLength(6);
-  // 2025-05-01 was a Thursday.
-  expect(b.weeks[0]!.map((d) => (d && !d.outside ? d.day : 0))).toEqual([0, 0, 0, 1, 2, 3, 4]);
-  expect(b.weekdays.map((d) => d.long)[0]).toBe('Montag');
-  b.configure({ locale: 'en-US' });
-  expect(b.weeks[0]!.map((d) => (d && !d.outside ? d.day : 0))).toEqual([0, 0, 0, 0, 1, 2, 3]);
-  expect(b.weekdays.map((d) => d.long)[0]).toBe('Sunday');
-  expect(b.weeks.flat().filter((d) => !d!.outside)).toHaveLength(31);
-  expect(b.weeks[0]![0]).toEqual({ date: '2025-04-27', day: 27, disabled: false, outside: true });
-  b.close(); b.configure({ value: '0001-01-01' });
-  expect(b.weeks[0]!.filter((d) => !d)).toHaveLength(1);
-});
-
-test('moving stays within the limits', () => {
-  const { b } = create('de');
-  b.configure({ value: '2025-05-14', min: '2025-05-05', max: '2025-06-20' }); b.open();
-  b.moveInWeek(1); expect(b.state.active).toBe('2025-05-18');
-  b.moveInWeek(-1); expect(b.state.active).toBe('2025-05-12');
-  b.move(-7); b.move(-7); expect(b.state.active).toBe('2025-05-05');
-  expect([b.canMove(-1), b.canMove(1)]).toEqual([false, true]);
-  b.moveMonths(12); expect(b.state.active).toBe('2025-06-20');
-  expect(b.canMove(1)).toBe(false);
-});
-
 test('pick closes and reports once, days beyond the limits cannot be chosen', () => {
   const { b, events } = create();
   b.configure({ max: '2025-05-20' }); b.open();
@@ -122,39 +85,4 @@ test('own error first; disabled closes and does not react; a wrong value counts 
   b.open(); b.input('05/14/2025'); b.pick('2025-05-14');
   expect(b.state).toMatchObject({ open: false, value: '' });
   expect(events()).toEqual([]);
-});
-
-test('a selected day is a draft until it is confirmed', () => {
-  const { b, events } = create();
-  b.open();
-  expect([b.canConfirm, b.headline]).toEqual([false, '']);
-  b.select('2025-06-01');
-  expect(b.state).toMatchObject({ open: true, value: '', draft: '2025-06-01', active: '2025-06-01' });
-  expect(b.headline).toBe('Sun, Jun 1');
-  b.close(); b.open();
-  expect(b.state.draft).toBe('');
-  b.select('2025-06-01'); b.confirm();
-  expect(b.state).toMatchObject({ open: false, value: '2025-06-01' });
-  expect(events()).toEqual(['input', 'change']);
-});
-
-test('an open calendar follows typing', () => {
-  const { b } = create();
-  b.open(); b.input('07/04/2026');
-  expect(b.state).toMatchObject({ active: '2026-07-04', draft: '2026-07-04' });
-});
-
-test('menus: months and years within the limits, then the days again', () => {
-  const { b } = create();
-  b.configure({ value: '2025-05-31', min: '2024-03-01', max: '2025-06-20' }); b.open();
-  b.show('months');
-  expect(b.months.filter((m) => !m.disabled).map((m) => m.label)).toEqual(['January', 'February', 'March', 'April', 'May', 'June']);
-  b.jump(b.months[1]!.value);
-  expect(b.state).toMatchObject({ view: 'days', active: '2025-02-28' });
-  expect(b.years.map((y) => y.label)).toEqual(['2024', '2025']);
-  b.jump(b.years[0]!.value);
-  expect(b.state.active).toBe('2024-03-01');
-  expect([b.canMove(-12), b.canMove(12)]).toEqual([false, true]);
-  b.configure({ min: '', max: '' });
-  expect([b.years[0]!.label, b.years.at(-1)!.label]).toEqual(['1900', '2100']);
 });

@@ -1,8 +1,8 @@
 {
-  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconTarget": 24, "iconGap": 8, "separatorGap": 6, "panelPadding": 8, "panelRadius": 8, "header": 28, "title": 14, "cell": 28, "day": 28, "dayRadius": 6, "daySize": 13, "weekdaySize": 12 } },
+  "sizes": { "default": { "height": 32, "padding": 10, "radius": 8, "outline": 1, "outlineFocus": 2, "fontSize": 14, "lineHeight": 20, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "icon": 16, "iconTarget": 24, "iconGap": 8, "separatorGap": 6, "panelRadius": 8 } },
   "variants": {
     "outlined": { "container": "surface", "outline": "outline-strong" },
-    "calendar": { "container": "surface", "outline": "outline", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "range": "accent", "today": "outline-strong" }
+    "calendar": { "container": "surface", "outline": "outline" }
   },
   "colors": { "input": "on-surface", "label": "on-surface", "supporting": "on-surface-muted", "hover": "on-surface-muted", "focus": "accent", "error": "error", "icon": "on-surface-muted" },
   "minTouchTarget": 24,
@@ -13,11 +13,8 @@
     { "name": "End date", "part": "end", "side": "bottom", "at": 0.5, "variants": ["outlined"] },
     { "name": "Supporting text", "part": "support", "side": "right", "variants": ["outlined"] },
     { "name": "Button", "part": "icon", "side": "top", "variants": ["outlined"] },
-    { "name": "Calendar", "part": "panel", "side": "left", "ring": true, "variants": ["calendar"] },
-    { "name": "Month and year", "part": "title", "side": "top", "variants": ["calendar"] },
-    { "name": "Weekday", "part": "weekday", "side": "right", "variants": ["calendar"] },
-    { "name": "Start and end", "part": "selected", "side": "bottom", "variants": ["calendar"] },
-    { "name": "Days in the range, in 16 % of the accent", "part": "between", "side": "right", "variants": ["calendar"] }
+    { "name": "Panel", "part": "panel", "side": "left", "ring": true, "variants": ["calendar"] },
+    { "name": "Calendar", "part": "picker", "side": "right", "variants": ["calendar"] }
   ],
   "measurements": [
     { "name": "Left padding", "size": "padding", "from": "field.left", "to": "input.content.left", "side": "top", "zone": true, "variants": ["outlined"] },
@@ -30,14 +27,7 @@
     { "name": "Corner radius", "size": "radius", "part": "field", "style": "border-top-left-radius", "variants": ["outlined"] },
     { "name": "Input font size", "size": "fontSize", "part": "input", "style": "font-size", "variants": ["outlined"] },
     { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["outlined"] },
-    { "name": "Calendar padding, left", "size": "panelPadding", "from": "panel.left", "to": "calendar.left", "side": "bottom", "zone": true, "across": "panel", "variants": ["calendar"] },
-    { "name": "Calendar padding, top", "size": "panelPadding", "from": "panel.top", "to": "header.top", "side": "left", "zone": true, "across": "panel", "variants": ["calendar"] },
-    { "name": "Header", "size": "header", "from": "header.top", "to": "header.bottom", "side": "left", "variants": ["calendar"] },
-    { "name": "Weekdays", "size": "cell", "from": "weekday.top", "to": "weekday.bottom", "side": "left", "variants": ["calendar"] },
-    { "name": "Day, width", "size": "day", "from": "selected.left", "to": "selected.right", "side": "top", "variants": ["calendar"] },
-    { "name": "Day corner radius", "size": "dayRadius", "part": "selected", "style": "border-top-left-radius", "variants": ["calendar"] },
-    { "name": "Calendar corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["calendar"] },
-    { "name": "Day font size", "size": "daySize", "part": "day", "style": "font-size", "variants": ["calendar"] }
+    { "name": "Panel corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["calendar"] }
   ],
   "states": {
     "enabled": "Default appearance. The label always stands above the field",

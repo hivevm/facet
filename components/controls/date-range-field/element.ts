@@ -1,15 +1,15 @@
 /** Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
-import { DateRangeFieldBehavior, type DateRangeFieldConfig, type Day, type Reaction } from './behavior';
+import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
+import { DateRangeFieldBehavior, type DateRangeFieldConfig, type Reaction } from './behavior';
+import type { CalendarElement } from '../../pickers/calendar/element';
 import { FieldElement } from '../../shared/control-element';
+import { holds } from '../../shared/field-element';
 
-/** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar, previous and next: buttons to the month before and after. */
-export interface DateRangeFieldIcons { open: SVGTemplateResult; previous: SVGTemplateResult; next: SVGTemplateResult }
+/** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
+export interface DateRangeFieldIcons { open: SVGTemplateResult }
 
-/** The day that the keyboard is on. */
-const DAY = '[part~="day"][tabindex="0"]';
-
-/** Two dates, typed or chosen in one calendar: first the start, then the end. */
+/** Two dates, typed or chosen in one calendar with range (pickers/calendar): first the start, then the end. */
 export abstract class DateRangeFieldElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -35,9 +35,12 @@ export abstract class DateRangeFieldElement extends FieldElement {
   protected abstract readonly icons: DateRangeFieldIcons;
 
   protected behavior = new DateRangeFieldBehavior((reaction) => this.react(reaction));
-  /** What gets the focus after the next update. */
-  private follow = '';
+  /** Whether the calendar gets the focus after the next update. */
+  private focusCalendar = false;
   private rendering = false;
+  /** Every opening gets a new calendar, at the dates. */
+  private openings = 0;
+  private wasOpen = false;
 
   constructor(variant: DateRangeFieldElement['variant']) {
     super();
@@ -48,7 +51,10 @@ export abstract class DateRangeFieldElement extends FieldElement {
     this.max = '';
     this.locale = '';
     // Only fires here when the focus leaves the whole component. An update may remove the element with the focus.
-    this.addEventListener('focusout', () => { if (!this.rendering) this.behavior.commit(); });
+    this.addEventListener('focusout', (e) => {
+      // Browsers do not report a focus that stays in the component, other environments do.
+      if (!this.rendering && !holds(this, e.relatedTarget as Node | null)) this.behavior.commit();
+    });
   }
 
   disconnectedCallback() {
@@ -76,7 +82,12 @@ export abstract class DateRangeFieldElement extends FieldElement {
     if ((Object.keys(config) as (keyof DateRangeFieldConfig)[]).some((key) => s[key] !== config[key])) this.behavior.configure(config);
   }
 
-  willUpdate() { this.push(); }
+  willUpdate() {
+    this.push();
+    const { open } = this.behavior.state;
+    if (open && !this.wasOpen) this.openings++;
+    this.wasOpen = open;
+  }
 
   updated() {
     // Both under the name, first the start. Nothing while both are empty.
@@ -84,9 +95,9 @@ export abstract class DateRangeFieldElement extends FieldElement {
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.find('start'));
     const { open } = this.behavior.state, popup = this.find('panel');
     if (this.isConnected && open !== popup.matches(':popover-open')) popup.togglePopover(open);
-    if (!this.follow) return;
-    this.renderRoot.querySelector<HTMLElement>(this.follow)?.focus();
-    this.follow = '';
+    if (!this.focusCalendar || !open) return;
+    this.focusCalendar = false;
+    this.find('picker').focus();
   }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('start') ?? '', this.getAttribute('end') ?? ''); }
@@ -123,41 +134,16 @@ export abstract class DateRangeFieldElement extends FieldElement {
   }
 
   private popup() {
-    const b = this.behavior, { open, anchor } = b.state, m = this.texts.messages;
-    return html`<div part="panel" id="popup" role="dialog" aria-label=${m.chooseDates} popover="manual"
-      @mousedown=${this.keepFocus} @keydown=${this.onEscape} @mouseleave=${() => b.hover('')}>
-      <div part="header">
-        ${this.page(-1, m.previousMonth)}
-        <span part="title" id="title" aria-live=${open ? 'polite' : nothing}>${b.title}</span>
-        ${this.page(1, m.nextMonth)}
-      </div>
-      <span class="name" aria-live=${open ? 'polite' : nothing}>${anchor ? m.endDate : m.startDate}</span>
-      <table part="calendar" role="grid" aria-labelledby="title" @keydown=${this.onGridKey}>
-        <thead><tr>${b.weekdays.map(({ short, long }) => html`<th part="weekday" scope="col"><span aria-hidden="true">${short}</span><span class="name">${long}</span></th>`)}</tr></thead>
-        <tbody>${b.weeks.map((week) => html`<tr>${week.map((day) => (day && !day.outside ? this.day(day) : html`<td></td>`))}</tr>`)}</tbody>
-      </table></div>`;
+    const { start, end, min, max, locale } = this.behavior.state, stop = (e: Event) => e.stopPropagation();
+    return html`<div part="panel" id="popup" role="dialog" aria-label=${this.texts.messages.chooseDates} popover="manual" @keydown=${this.onEscape}>
+      ${keyed(this.openings, html`<h5-calendar part="picker" range .start=${start} .end=${end} .min=${min} .max=${max} .locale=${locale} ?disabled=${this.disabled}
+        @input=${stop} @change=${(e: Event) => { stop(e); this.choose(e.target as CalendarElement); }}></h5-calendar>`)}</div>`;
   }
 
-  /** Button to the previous (-1) or next (1) month. Not disabled at the limits: the focus would be lost. */
-  private page(months: number, name: string) {
-    const icon = months < 0 ? this.icons.previous : this.icons.next;
-    return html`<button part="month" type="button" aria-label=${name} aria-disabled=${!this.behavior.canMove(months)}
-      @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
-  }
-
-  /** A day, with its place in the range as part: start, end, between, or single for a range of one day. */
-  private day({ date, day, disabled }: Day) {
-    const b = this.behavior, { active } = b.state, today = date === b.today, place = b.place(date);
-    return html`<td role="gridcell" part="cell ${place}" aria-selected=${!!place}><button part="day ${place} ${place && place !== 'between' ? 'selected' : ''} ${today ? 'today' : ''}"
-      type="button" tabindex=${date === active ? 0 : -1} aria-label=${b.name(date)} aria-current=${today ? 'date' : nothing} aria-disabled=${disabled}
-      @mouseenter=${() => b.hover(disabled ? '' : date)} @click=${() => { if (!disabled) this.pick(date); }}>${day}</button></td>`;
-  }
-
-  /** Chooses a day. After the end, the calendar closes and the focus returns to the button. */
-  private pick(date?: string) {
-    this.behavior.pick(date);
-    if (this.behavior.state.open) this.follow = DAY;
-    else this.find('button').focus();
+  /** A range chosen in the calendar. It closes, and the focus returns to the button. */
+  private choose({ start, end }: CalendarElement) {
+    this.behavior.pick(start, end);
+    this.find('button').focus();
   }
 
   /** Runs an action with the current properties, even if they were set just before. */
@@ -168,7 +154,7 @@ export abstract class DateRangeFieldElement extends FieldElement {
 
   private onButton() {
     this.act(() => this.behavior.toggle());
-    if (this.behavior.state.open) this.follow = DAY;
+    if (this.behavior.state.open) this.focusCalendar = true;
   }
 
   private onKey(e: KeyboardEvent) {
@@ -177,7 +163,7 @@ export abstract class DateRangeFieldElement extends FieldElement {
     if (e.key === 'ArrowDown' && !this.behavior.state.open) {
       e.preventDefault();
       this.act(() => this.behavior.open());
-      this.follow = DAY;
+      this.focusCalendar = true;
     } else if (e.key === 'Enter') {
       this.behavior.commit();
       // The form checks and sends what the update passes on to it.
@@ -194,21 +180,4 @@ export abstract class DateRangeFieldElement extends FieldElement {
     this.find('button').focus();
   }
 
-  private onGridKey(e: KeyboardEvent) {
-    const b = this.behavior;
-    const keys: Record<string, () => void> = {
-      ArrowRight: () => b.move(1), ArrowLeft: () => b.move(-1), ArrowDown: () => b.move(7), ArrowUp: () => b.move(-7),
-      Home: () => b.moveInWeek(-1), End: () => b.moveInWeek(1),
-      PageDown: () => b.moveMonths(e.shiftKey ? 12 : 1), PageUp: () => b.moveMonths(e.shiftKey ? -12 : -1),
-    };
-    if (!Object.hasOwn(keys, e.key)) return;
-    e.preventDefault();
-    keys[e.key]!();
-    this.follow = DAY;
-  }
-
-  /** A press beside the buttons must not take the focus out of the calendar. */
-  private keepFocus(e: Event) {
-    if (!(e.target as Element).closest('button')) e.preventDefault();
-  }
 }

@@ -3,7 +3,7 @@
  * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets;
  * PickerFieldElement adds opening and closing what a button opens beside the input.
  */
-import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { FieldBehavior, FieldState, Reaction } from './field';
 import { FieldElement } from './control-element';
@@ -83,6 +83,12 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   }
 }
 
+/** Whether a node is the host or in it, also in the shadow roots of what it contains. */
+export function holds(host: Element, node: Node | null): boolean {
+  for (let at = node; at; at = at.parentNode ?? (at as ShadowRoot).host ?? null) if (at === host) return true;
+  return false;
+}
+
 /** What a field with a picker needs of its behavior. */
 export interface PickerFieldState extends FieldState { open: boolean }
 export interface Opening { close(): void; toggle(): void }
@@ -99,10 +105,10 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   constructor(variant: PickerFieldElement['variant']) {
     super(variant);
     // Only fires here when the focus leaves the whole component.
-    this.addEventListener('focusout', () => {
+    this.addEventListener('focusout', (e) => {
       // The page behind a modal dialog cannot get the focus, only another window.
       // An update may remove the element with the focus and then give the focus to another one.
-      if (this.rendering || (this.shown && this.modal)) return;
+      if (this.rendering || (this.shown && this.modal) || this.within(e)) return;
       this.behavior.close();
       this.behavior.commit();
     });
@@ -112,6 +118,9 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
     super.disconnectedCallback();
     this.behavior.close();
   }
+
+  /** Whether the focus stays in the component, for example in a picker. Browsers report that not at all, other environments do. */
+  private within(e: FocusEvent) { return holds(this, e.relatedTarget as Node | null); }
 
   protected performUpdate() {
     this.rendering = true;
@@ -143,10 +152,14 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   /** After it opened beside the field. */
   protected opened(_popup: HTMLElement) {}
 
-  /** Frame for a popup that can be modal. Everything in it is a draft until it is confirmed. */
-  protected dialog(content: TemplateResult, labelledBy: string): TemplateResult {
+  /**
+   * Frame for a popup that can be modal. Everything in it is a draft until it is confirmed. Its name: the element labelledBy,
+   * or label for content in the shadow root of a picker, which labelledBy cannot reach.
+   */
+  protected dialog(content: TemplateResult, labelledBy: string, label = ''): TemplateResult {
     const stop = (e: Event) => e.stopPropagation();
-    return html`<dialog part="panel" id="popup" popover="manual" class=${this.modal ? 'modal' : ''} aria-labelledby=${labelledBy}
+    return html`<dialog part="panel" id="popup" popover="manual" class=${this.modal ? 'modal' : ''}
+      aria-labelledby=${label ? nothing : labelledBy} aria-label=${label || nothing}
       @cancel=${(e: Event) => { e.preventDefault(); this.behavior.close(); }} @close=${() => { if (this.modal) this.behavior.close(); }}
       @input=${stop} @change=${stop} @keydown=${this.onEscape}
       @pointerdown=${(e: PointerEvent) => { this.outside = this.modal && isOutside(e); }}

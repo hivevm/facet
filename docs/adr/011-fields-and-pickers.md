@@ -70,7 +70,7 @@ a calendar for example, and every field that needs it uses the same one.
 - **Events:** `input` when something is chosen, `change` when it is final, `cancel` when the choice is given up (Escape, Cancel).
   Without confirming, `input` and `change` come together.
 - **Confirming:** with `confirm`, a choice is a draft until OK, as Material does for date and time. Compact takes a choice over at once.
-  The buttons belong to the picker, so it confirms the same way on its own and in a field. This replaces `date-field/dialog.ts`,
+  The buttons belong to the picker, so it confirms the same way on its own and in a field. This replaces `date-field/dialog.ts` (done),
   `time-field/dialog.ts` and `shared/material/picker-dialog.ts`.
 - **Focus:** either the picker has it (calendar, time picker, color picker), or it stays in the input of the field and the picker follows the keys
   that the field passes on, with `aria-activedescendant` (option list, ARIA combobox pattern). The base supports both.
@@ -82,7 +82,9 @@ a calendar for example, and every field that needs it uses the same one.
 - **Value:** a day, `yyyy-mm-dd`. With `range`: `start` and `end`, the second day chosen ends the range, the day under the pointer shows it.
 - **Shows:** the days of a month as a grid, and a view of the months and the years to jump.
 - **Keyboard and ARIA:** grid of days; arrows by day and week, Page Up and Page Down by month, Home and End to the start and end of the week.
-- **Designs:** Material with menus for month and year, confirmed with OK; compact plain, taken over at once.
+- **Designs:** Material with `confirm`: menus for month and year, confirmed with OK, as the date field has it; without, plain, as the date
+  range field has it. Compact always plain, taken over at once. `modal` is set by the field when it shows the calendar as a modal dialog:
+  a headline, the years in a grid. The dialog is named by the field with `aria-label`: `aria-labelledby` cannot reach the shadow root of the calendar.
 - **Comes from:** `date-field/behavior.ts` (days, weeks, views), `date-range-field/behavior.ts` (anchor, preview), the markup of both bindings.
 - **Used by:** date field, date range field.
 
@@ -130,7 +132,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    the others.
 4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field. Enter now sends the form
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
-5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker), each with behavior, specification, renderers, catalog page,
+5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
 7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.

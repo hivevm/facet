@@ -20,46 +20,20 @@ test('typing in both inputs, short forms on completion, one change for both', ()
   expect(events()).toEqual(['input', 'input', 'change']);
 });
 
-test('the calendar chooses the start, then the end, and closes', () => {
+test('a range from the calendar closes it and is completed at once', () => {
   const { b, events } = create();
-  b.open();
-  expect(b.state).toMatchObject({ open: true, active: '2025-05-14', anchor: '' });
-  b.pick('2025-05-20');
-  expect(b.state).toMatchObject({ open: true, anchor: '2025-05-20', start: '' });
-  b.pick('2025-05-18');
-  expect(b.state).toMatchObject({ anchor: '2025-05-18', active: '2025-05-18' });
-  b.pick('2025-05-22');
-  expect(b.state).toMatchObject({ open: false, start: '2025-05-18', end: '2025-05-22', startText: '05/18/2025', anchor: '' });
+  b.pick('2025-05-18', '2025-05-22');
+  expect(b.state.start).toBe('');
+  b.open(); b.pick('2025-05-18', '2025-05-22');
+  expect(b.state).toMatchObject({ open: false, start: '2025-05-18', end: '2025-05-22', startText: '05/18/2025', touched: true });
   expect(events()).toEqual(['input', 'change']);
-});
-
-test('places of the days, also while the end is chosen', () => {
-  const { b } = create();
-  b.configure({ start: '2025-05-10', end: '2025-05-12' });
-  expect(['2025-05-09', '2025-05-10', '2025-05-11', '2025-05-12'].map((d) => b.place(d))).toEqual(['', 'start', 'between', 'end']);
-  b.open(); b.pick('2025-05-20');
-  expect(b.place('2025-05-10')).toBe('');
-  expect(b.place('2025-05-20')).toBe('single');
-  b.hover('2025-05-23');
-  expect(['2025-05-20', '2025-05-21', '2025-05-23'].map((d) => b.place(d))).toEqual(['start', 'between', 'end']);
-  b.hover(''); b.move(2);
-  expect(b.place('2025-05-22')).toBe('end');
-});
-
-test('closing before the end keeps the old range', () => {
-  const { b, events } = create();
-  b.configure({ start: '2025-05-10', end: '2025-05-12' });
-  b.open(); b.pick('2025-05-20'); b.close();
-  expect(b.state).toMatchObject({ start: '2025-05-10', end: '2025-05-12', anchor: '' });
-  expect(events()).toEqual([]);
 });
 
 test('limits: days beyond cannot be chosen, typed ones are errors', () => {
   const { b } = create();
   b.configure({ min: '2025-05-10', max: '2025-05-31' });
-  b.open(); b.pick('2025-05-05');
-  expect(b.state.anchor).toBe('');
-  expect(b.weeks.flat().find((d) => d?.date === '2025-05-05')?.disabled).toBe(true);
+  b.open(); b.pick('2025-05-05', '2025-05-12');
+  expect(b.state).toMatchObject({ open: true, start: '' });
   b.input('end', '06/02/2025'); b.commit();
   expect(b.state.error).toEqual({ code: 'after', limit: '05/31/2025' });
 });

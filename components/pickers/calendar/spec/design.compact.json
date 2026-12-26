@@ -1,0 +1,33 @@
+{
+  "sizes": { "default": { "padding": 8, "header": 28, "title": 14, "cell": 28, "day": 28, "dayRadius": 6, "daySize": 13, "weekdaySize": 12, "icon": 16 } },
+  "variants": {
+    "calendar": { "container": "surface", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "today": "outline-strong", "range": "accent" }
+  },
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Month and year", "part": "title", "side": "top" },
+    { "name": "Weekday", "part": "weekday", "side": "right" },
+    { "name": "Selected day", "part": "selected", "side": "bottom" },
+    { "name": "Days in the range", "part": "between", "side": "right", "variants": ["range"] }
+  ],
+  "measurements": [
+    { "name": "Padding, left", "size": "padding", "from": "container.left", "to": "calendar.left", "side": "bottom", "zone": true, "across": "container" },
+    { "name": "Padding, right", "size": "padding", "from": "calendar.right", "to": "container.right", "side": "bottom", "zone": true, "across": "container" },
+    { "name": "Padding, top", "size": "padding", "from": "container.top", "to": "header.top", "side": "left", "zone": true, "across": "container" },
+    { "name": "Header", "size": "header", "from": "header.top", "to": "header.bottom", "side": "left" },
+    { "name": "Weekdays", "size": "cell", "from": "weekday.top", "to": "weekday.bottom", "side": "left" },
+    { "name": "Day, width", "size": "day", "from": "selected.left", "to": "selected.right", "side": "top" },
+    { "name": "Day, height", "size": "day", "from": "selected.top", "to": "selected.bottom", "side": "right" },
+    { "name": "Day corner radius", "size": "dayRadius", "part": "selected", "style": "border-top-left-radius" },
+    { "name": "Day font size", "size": "daySize", "part": "day", "style": "font-size" },
+    { "name": "Weekday font size", "size": "weekdaySize", "part": "weekday", "style": "font-size" },
+    { "name": "Month and year font size", "size": "title", "part": "title", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Shade of 6 % on buttons and days. With range: the range up to the day under the pointer",
+    "focused": "Focus ring of 2 px on the buttons and on a day, for keyboard focus only",
+    "pressed": "Shade of 12 %",
+    "disabled": "Days beyond the limits at 38 % opacity"
+  }
+}
