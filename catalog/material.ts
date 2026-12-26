@@ -11,6 +11,7 @@ import '../components/values/date-field/renderers/material';
 import '../components/values/date-range-field/renderers/material';
 import '../components/containers/dialog/renderers/material';
 import '../components/values/file-area/renderers/material';
+import '../components/values/file-field/renderers/material';
 import '../components/actions/icon-button/renderers/material';
 import '../components/views/list/renderers/material';
 import '../components/others/menu/renderers/material';

@@ -2,7 +2,8 @@
  * The parts beside the input that every field has (ADR 016): before it an optional icon, slot leading-icon; after it the clear button,
  * when the field has a value and is not required, and the button of a picker. The looks: sideStyles in shared/<design>/field.ts.
  */
-import { html, nothing, type SVGTemplateResult } from 'lit';
+import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 
 /** Whether the host has an icon in the slot leading-icon. */
 export const hasLeading = (host: Element) => !!host.querySelector(':scope > [slot="leading-icon"]');
@@ -16,8 +17,12 @@ export const clearButton = (label: string, icon: SVGTemplateResult, clear: () =>
   html`<button part="clear" type="button" aria-label=${label} @mousedown=${(e: Event) => e.preventDefault()} @click=${clear}><svg
     part="clear-icon" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
 
-/** The buttons after the input, in their order: clear, then the picker. */
-export const trailing = (buttons: unknown[]) => (buttons.length ? html`<span class="trailing">${buttons}</span>` : nothing);
+/**
+ * The buttons after the input, in their order: clear, then the picker. Each one is kept by its template, so that the button of the picker stays the
+ * same element when the clear button appears or goes, and keeps the focus.
+ */
+export const trailing = (buttons: TemplateResult[]) =>
+  (buttons.length ? html`<span class="trailing">${repeat(buttons, (button) => button.strings, (button) => button)}</span>` : nothing);
 
 /** Classes of the field for its sides, and the number of buttons, which the label leaves room for. */
 export const sides = (host: Element, buttons: number) => ({

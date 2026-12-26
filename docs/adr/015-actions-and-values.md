@@ -30,7 +30,8 @@ an entry in the form, validation and `required`.
 
 ## Consequences
 - The entry points of the package stay `@hivevm/facet/<name>`: the categories change nothing for applications.
-  The new name of the file area does: `<h5-file-field>` and `@hivevm/facet/file-field` are gone.
+  The new name of the file area does: `<h5-file-field>` and `@hivevm/facet/file-field` no longer take several files. Since ADR 016 they are
+  a field for one file.
 - Imports between components that are now in different categories have one level more, for example the text field and its icon button.
 
 ## Open

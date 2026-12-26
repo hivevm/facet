@@ -128,7 +128,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   protected beforeInput(): unknown { return nothing; }
   protected afterInput(): unknown { return nothing; }
   /** The buttons after the input: clear, when there is a value and the field is not required. A field with a picker adds its button. */
-  protected buttons(): unknown[] {
+  protected buttons(): TemplateResult[] {
     return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon!, () => this.onClear())] : [];
   }
   /** Whether the field offers to clear its value. */

@@ -1,5 +1,6 @@
 ## Purpose
 A file area lets people choose files for a form, with a button or by dropping them onto it. The chosen files are listed below, each with a button that removes it.
+For one file in a line like the other fields, use the [file field](file-field.html).
 
 ## Usage
 - Every file area needs a label.

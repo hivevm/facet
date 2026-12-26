@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
-checkbox, checkbox group, file area, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
+file field, checkbox, checkbox group, file area, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -48,7 +48,7 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | button | `variant="tonal"`, `"elevated"` | like `outlined` |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
-| text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
+| text field, text area, number field, select, combobox, date field, date range field, time field, color field, file field | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
@@ -72,6 +72,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | range slider | `start`, `end` (numbers) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
 | checkbox group | `value` (array) | `input`, then `change` |
+| file field | `file` (a `File` or `null`) | `input`, then `change`, when the file is chosen, replaced or removed |
 | file area | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
 | list | `value`, `values` (array) | `input`, then `change` on selection |
 | tree | `value`, `values` (array), `items`, `expanded` (array) | `input`, then `change` on selection; `toggle` when a node is expanded or collapsed |

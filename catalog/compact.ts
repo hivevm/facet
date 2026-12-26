@@ -11,6 +11,7 @@ import '../components/values/date-field/renderers/compact';
 import '../components/values/date-range-field/renderers/compact';
 import '../components/containers/dialog/renderers/compact';
 import '../components/values/file-area/renderers/compact';
+import '../components/values/file-field/renderers/compact';
 import '../components/actions/icon-button/renderers/compact';
 import '../components/views/list/renderers/compact';
 import '../components/others/menu/renderers/compact';

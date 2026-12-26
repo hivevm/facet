@@ -93,6 +93,9 @@ import numberBehavior from '../components/values/number-field/spec/behavior.json
 import checkboxGroupDesign from '../components/values/checkbox-group/spec/design.json';
 import checkboxGroupCompact from '../components/values/checkbox-group/spec/design.compact.json';
 import checkboxGroupBehavior from '../components/values/checkbox-group/spec/behavior.json';
+import fileFieldDesign from '../components/values/file-field/spec/design.json';
+import fileFieldCompact from '../components/values/file-field/spec/design.compact.json';
+import fileFieldBehavior from '../components/values/file-field/spec/behavior.json';
 import fileDesign from '../components/values/file-area/spec/design.json';
 import fileCompact from '../components/values/file-area/spec/design.compact.json';
 import fileBehavior from '../components/values/file-area/spec/behavior.json';
@@ -138,7 +141,7 @@ type Category = keyof typeof CATEGORIES;
 interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
   values: [
-    { id: 'fields', title: 'Fields', components: ['text-field', 'number-field', 'combobox', 'date-field', 'date-range-field', 'time-field', 'color-field'] },
+    { id: 'fields', title: 'Fields', components: ['text-field', 'number-field', 'combobox', 'date-field', 'date-range-field', 'time-field', 'color-field', 'file-field'] },
     { id: 'areas', title: 'Areas', components: ['text-area', 'file-area', 'checkbox-group', 'radio-group'] },
   ],
 };
@@ -372,6 +375,17 @@ const material: Page[] = ([
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
+  },
+  {
+    file: 'file-field.html', component: 'file-field', title: 'File field', tag: 'h5-file-field',
+    design: fileFieldDesign, behavior: fileFieldBehavior, wide: true,
+    // demo.ts adds a file to the fields with data-file, it cannot be written in HTML.
+    sample: (v) => `<h5-file-field variant="${v}" label="Contract" data-file></h5-file-field>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-file-field variant="${v}" label="Label" supporting="Supporting text" data-file></h5-file-field>` })),
+    controls: `${variants(F)}
+  ${toggle('h5-checkbox', 'required', 'Required, without clear button')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The button is announced with the label of the field and what it does, and described by the chosen file. A file can be chosen without dragging, with the button. After clearing, the focus is on the button.</p>',
   },
   {
     file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
@@ -616,6 +630,7 @@ const compacts: Page[] = [
   compact('date-range-field', dateRangeCompact),
   compact('time-field', timeCompact),
   compact('color-field', colorCompact),
+  compact('file-field', fileFieldCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),

@@ -20,6 +20,14 @@ input, each had what it happened to need: the text field an optional icon before
   places icon and buttons in the middle of its growing field. Every field specification has `icon`, `iconTarget` and `iconGap`, and the color `icon`.
   The picker styles (`picker-field.ts`) keep only the anchor of the picker and the hint of the format.
 
+## Addendum: the file field
+- The fields have an eighth member, the **file field** (`<h5-file-field>`): one file, shown as a chip in the place of the input. The button after it
+  opens the choice of files of the system, the clear button removes the file. It is a field like the others: label, variants, supporting text,
+  and the same parts beside the value. For several files and a large area to drop them onto, there is the file area.
+- Its name is the old one of the file area (ADR 015). An application that still uses `<h5-file-field multiple>` gets one file only.
+- Choosing, checking and removing files is `FileBehavior` in `components/shared/file.ts`, which both share. The file field has no text that
+  is typed, so it builds on `FieldElement` and writes its field itself, with the parts of `field-parts.ts`. After clearing, the focus goes to its button.
+
 ## Consequences
 - A field without `required` and with a value can always be emptied with one press, also a date, a time, a color or a number.
 - Breaking for the text field: `clearable` and `slot="trailing-icon"` have no effect any more.
