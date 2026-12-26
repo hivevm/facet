@@ -1,9 +1,8 @@
 import { expect, mock, test } from 'bun:test';
-import { TimeFieldBehavior } from '../components/time-field/behavior';
+import { TimeFieldBehavior } from '../components/controls/time-field/behavior';
 
-const now = () => new Date(2025, 4, 14, 9, 40);
 function create(locale = 'en-US') {
-  const react = mock(), b = new TimeFieldBehavior(react, now);
+  const react = mock(), b = new TimeFieldBehavior(react);
   b.configure({ locale });
   return { b, events: () => react.mock.calls.flat().filter(Boolean) };
 }
@@ -37,37 +36,26 @@ test('an hour alone counts on commit only', () => {
   expect([b.state.value, events()]).toEqual(['09:00', ['input', 'change']]);
 });
 
-test('suggestions within the limits, other times can be typed', () => {
+test('a time beyond the limits can be typed, but is an error', () => {
   const { b } = create();
-  expect(b.times).toHaveLength(48);
-  b.configure({ step: 45, min: '09:00', max: '11:00' });
-  expect(b.times).toEqual(['09:00', '09:45', '10:30']);
+  b.configure({ min: '09:00', max: '11:00' });
   b.input('10:07');
   expect([b.state.value, b.problem]).toEqual(['10:07', null]);
-  b.configure({ step: 0 });
-  expect(b.times).toHaveLength(5);
+  b.input('11:01');
+  expect(b.problem).toMatchObject({ code: 'after' });
 });
 
-test('opens at the value or the next suggestion, follows typing, moves to both ends', () => {
+test('without a time within the limits it does not open', () => {
   const { b } = create();
-  b.open(); expect(b.times[b.state.active]).toBe('10:00');
-  b.input('15:10'); expect(b.times[b.state.active]).toBe('15:30');
-  b.move(-100); expect(b.state.active).toBe(0);
-  b.move(100); expect(b.state.active).toBe(47);
-  b.pick();
-  expect(b.state).toMatchObject({ open: false, value: '23:30', text: '11:30 PM' });
-});
-
-test('without a suggestion it does not open', () => {
-  const { b } = create();
-  b.configure({ min: '10:01', max: '10:02' }); b.open();
+  b.configure({ min: '10:02', max: '10:01' }); b.open();
   expect(b.state.open).toBe(false);
+  b.configure({ min: '10:01', max: '10:01' }); b.open();
+  expect(b.state.open).toBe(true);
 });
 
 test('any time can be confirmed within the limits', () => {
   const { b, events } = create();
   b.configure({ max: '18:00' }); b.open();
-  expect(b.start).toBe('09:40');
   b.confirm('18:01'); expect(b.state.open).toBe(true);
   b.confirm('17:07');
   expect(b.state).toMatchObject({ open: false, value: '17:07', text: '5:07 PM' });

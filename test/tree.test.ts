@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { TreeBehavior, type TreeItem } from '../components/tree/behavior';
+import { TreeBehavior, type TreeItem } from '../components/views/tree/behavior';
 
 const ITEMS: TreeItem[] = [
   { value: 'docs', label: 'Documents', children: [

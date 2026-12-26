@@ -49,8 +49,7 @@ export interface Messages {
   startDate: string;
   endDate: string;
 
-  /** Button of a time field that opens the list of times. */
-  showTimes: string;
+  /** Button of a time field that opens the time picker, and its name. */
   chooseTime: string;
   selectTime: string;
   enterTime: string;
@@ -144,7 +143,6 @@ export const en: Messages = {
   startDate: 'Start date',
   endDate: 'End date',
 
-  showTimes: 'Show times',
   chooseTime: 'Choose time',
   selectTime: 'Select time',
   enterTime: 'Enter time',

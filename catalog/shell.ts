@@ -1,7 +1,7 @@
 /** Frame of the catalog pages: navigation in narrow windows, selection of design, theme and light/dark. */
-import type { SegmentedButtonElement } from '../components/segmented-button/element';
-import type { SnackbarElement } from '../components/snackbar/element';
-import type { SelectElement } from '../components/select/element';
+import type { SegmentedButtonElement } from '../components/controls/segmented-button/element';
+import type { SnackbarElement } from '../components/others/snackbar/element';
+import type { SelectElement } from '../components/controls/select/element';
 import { BASELINE, type NamedTheme, type ThemeSystem } from './themes/common';
 import { compactThemes } from './themes/compact';
 import { materialThemes } from './themes/material';
@@ -34,13 +34,13 @@ const MODES = ['light dark', 'light', 'dark'];
 interface State { mode: string; selected: string; saved: NamedTheme[] }
 
 /** Everything in the storage, including the themes of the other design. */
-function stored(): { mode?: string; design?: string; themes: Record<string, any> } {
+function stored(): { mode?: string; design?: string; collapsed?: string[]; themes: Record<string, any> } {
   let data: any;
   // Storage may be blocked, for example for files opened locally.
   try { data = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
   // Before themes were kept per design, there were only those of Material.
-  const { mode, design, themes, selected, saved, css } = data ?? {};
-  return { mode, design, themes: themes ?? { material: { selected, saved, css } } };
+  const { mode, design, collapsed, themes, selected, saved, css } = data ?? {};
+  return { mode, design, collapsed: Array.isArray(collapsed) ? collapsed : [], themes: themes ?? { material: { selected, saved, css } } };
 }
 function store(patch: object) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), ...patch })); } catch {}
@@ -137,3 +137,17 @@ addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) refres
 // Going back can show the page as it was left, with the other design selected.
 addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) refresh(); });
 render();
+
+/**
+ * The name of a category in the navigation leads to its page, the button beside it shows and hides its pages.
+ * Closed categories are stored for the next page, the script COLLAPSED in generate.ts applies them.
+ */
+for (const group of document.querySelectorAll<HTMLElement>('#navigation .category')) {
+  const button = group.querySelector<HTMLButtonElement>('.expand')!, list = group.querySelector('ul')!;
+  button.addEventListener('click', () => {
+    const open = list.hidden, category = group.dataset.category!, others = stored().collapsed!.filter((c) => c !== category);
+    list.hidden = !open;
+    button.setAttribute('aria-expanded', String(open));
+    store({ collapsed: open ? others : [...others, category] });
+  });
+}

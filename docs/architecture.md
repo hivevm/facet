@@ -22,7 +22,7 @@ flowchart BT
   compactSpec["design.compact.json<br>+ theme/compact.css"] -.-> compact
 ```
 
-| Layer | File in `components/<name>/` | Knows | Shared by all designs |
+| Layer | File in `components/<category>/<name>/` | Knows | Shared by all designs |
 |---|---|---|---|
 | Behavior | `behavior.ts`, described in `spec/behavior.json` | neither Lit nor the DOM | yes |
 | Binding | `element.ts` | the behavior, Lit, the browser | yes |
@@ -37,7 +37,7 @@ Dependencies point in one direction only: a behavior never knows its element, an
 | A file of the layer | may import |
 |---|---|
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
-| Binding: `element.ts`, `dialog.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
+| Binding: `element.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
 | Neutral look: `frame.ts`, `shared/css.ts` | neutral looks, Lit |
 | Design: `renderers/<design>.ts`, `shared/<design>/` | all of the above, and only its own design and specification |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
@@ -47,6 +47,52 @@ Dependencies point in one direction only: a behavior never knows its element, an
 2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
 3. The binding updates its properties, dispatches the reaction as an event and renders again.
 4. The styles of the renderer show the new state.
+
+## Categories
+
+Every component is in one of four categories, the folder `components/<category>/<name>`. Components of a category behave alike,
+and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
+
+| Category | Components | Builds on |
+|---|---|---|
+| `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
+| `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
+| `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
+| `others`: not in a category yet | menu, tooltip, snackbar, theme editor | `FacetElement` |
+
+```mermaid
+classDiagram
+  LitElement <|-- FacetElement
+  FacetElement <|-- ControlElement
+  ControlElement <|-- FieldElement
+  FieldElement <|-- TypedFieldElement
+  TypedFieldElement <|-- PickerFieldElement
+  FacetElement <|-- ViewElement
+  FacetElement <|-- ChoiceElement
+  ChoiceElement <|-- ChoiceFieldElement
+  FacetElement : internals
+  FacetElement : emit(reaction)
+  FacetElement : submit(value)
+  FacetElement : validate(problem, anchor)
+  ControlElement : formAssociated
+  ControlElement : disabled
+  FieldElement : label, supporting, error, required
+  FieldElement : texts
+  TypedFieldElement : variant, value
+  TypedFieldElement : behavior FieldBehavior
+  PickerFieldElement : opens and closes
+  ViewElement : label, value, values, disabled
+  ViewElement : texts
+```
+
+`FacetElement` is the root of every binding. It has `internals`, sends a reaction as an event that bubbles (`emit`), gives the form
+its value, several values as an entry each under the attribute `name` (`submit`), and its validity (`validate`). The category is the folder,
+not the import: the packages stay flat, `@hivevm/facet/select`. `test/architecture.test.ts` checks that every component is in a category,
+every binding builds on `FacetElement` and every view on `ViewElement`.
+
+Every category is described in `components/<category>/<category>.md`: its purpose and what its components have in common.
+The catalog makes a page of it, with a table of its components, their purpose and the classes they build on, read from the sources.
+A new category needs this file and its name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
 
 ## Packages
 
@@ -73,22 +119,30 @@ Components that behave alike share a base class:
 
 | Shared part | Used by | Contains |
 |---|---|---|
+| `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
+| `control-element.ts` | controls | `ControlElement` and `FieldElement`: label, supporting text and its line below the field (`supportText`), own error, `required` |
+| `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
-| `text.ts`, `text-element.ts` | text field, text area | typed text, checks, counter, form |
-| `picker.ts`, `picker-element.ts` | date field, time field | a value that is typed or chosen from what a button opens |
+| `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, label and supporting text. `PickerFieldElement` (date, time and color field) adds opening and closing what the button opens, as a popover or a modal dialog (ADR 011) |
+| `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
+| `field.ts` | text field, text area, number field, date field, time field, color field; file field | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. The file field is on `CheckedBehavior` (ADR 011) |
+| `pickers/<picker>/` | date field, date range field, time field, color field, select, combobox | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
+| `picker.ts`, `date-time-element.ts` | date field, time field | a field whose value can also be chosen from what a button opens, within `min` and `max`, written in the `locale` |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
 | `list.ts` | select, menu, combobox, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
 | `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
-Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
-adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
+Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
+calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact design takes a day over at
+once, and opens the time picker in a panel beside the field. The look also draws the panel or dialog around the picker, with the sizes and colors of its specification.
 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
-and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
+and `menu.ts`, the looks of the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact `panel.ts`.
+A look of a picker takes its sizes and colors from the specification of the picker, and gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
-The date range field reuses the date field: two of its behaviors for the inputs, a third for the calendar, and its `frame.ts`. Its looks use `field.ts` and `picker-field.ts`.
+The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
 `collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.
@@ -132,9 +186,9 @@ customElements.define('h5-menu', H5Menu);
 ```
 
 ### Add a component
-1. Check whether a shared part already covers its behavior.
+1. Choose its category and create `components/<category>/<name>`. Check whether a shared part already covers its behavior.
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
-3. Write `element.ts`. Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
+3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
    Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
    Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
 4. Add specification and renderer for every design.
@@ -144,7 +198,7 @@ customElements.define('h5-menu', H5Menu);
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
 
 `bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags,
-the imports between the layers, contrasts in every theme and target sizes of at least 24 px.
+the imports between the layers, categories and base classes, contrasts in every theme and target sizes of at least 24 px.
 The section "Measurements" of each catalog page compares the rendered component with its specification.
 
 ## Limits

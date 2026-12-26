@@ -1,0 +1,41 @@
+{
+  "sizes": { "default": { "padding": 12, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 8, "unitWidth": 56, "unitHeight": 40, "unitRadius": 6, "unitSize": 24, "separator": 16, "periodWidth": 40, "periodGap": 8, "periodSize": 12, "dialGap": 12, "dial": 200, "numberSize": 13, "handle": 28, "center": 6, "track": 2, "actionsGap": 12, "captionGap": 4, "captionSize": 12, "panelRadius": 8 } },
+  "variants": {
+    "dial": { "container": "surface", "panelOutline": "outline", "headline": "on-surface-muted", "unit": "fill", "unitText": "on-surface", "current": "accent-strong", "currentText": "on-accent", "outline": "outline", "period": "on-surface", "periodCurrent": "accent-strong", "periodCurrentText": "on-accent", "dial": "fill", "number": "on-surface", "hand": "accent-strong", "handText": "on-accent" },
+    "input": { "container": "surface", "text": "on-surface", "outline": "outline-strong", "focus": "accent", "caption": "on-surface-muted" }
+  },
+  "colors": { "error": "error" },
+  "anatomy": [
+    { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true, "at": 0.9, "variants": ["dial", "input"] },
+    { "name": "Container", "part": "picker", "side": "left", "ring": true, "variants": ["dial", "input"] },
+    { "name": "Hour and minute", "part": "unit", "side": "left", "variants": ["dial", "input"] },
+    { "name": "Half of the day", "part": "periods", "side": "right", "variants": ["dial", "input"] },
+    { "name": "Clock dial", "part": "dial", "side": "left", "ring": true, "variants": ["dial"] },
+    { "name": "Handle", "part": "handle", "side": "right", "variants": ["dial"] },
+    { "name": "Name of the input", "part": "caption", "side": "left", "variants": ["input"] },
+    { "name": "Switch between dial and input", "part": "mode", "side": "bottom", "variants": ["dial", "input"] },
+    { "name": "Cancel and OK", "part": "actions", "side": "right", "ring": true, "variants": ["dial", "input"] }
+  ],
+  "measurements": [
+    { "name": "Padding, top", "size": "padding", "from": "picker.top", "to": "headline.top", "side": "left", "zone": true, "across": "picker", "variants": ["dial", "input"] },
+    { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "clock.left", "side": "bottom", "zone": true, "across": "picker", "variants": ["dial", "input"] },
+    { "name": "Hour, width", "size": "unitWidth", "from": "unit.left", "to": "unit.right", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Hour, height", "size": "unitHeight", "from": "unit.top", "to": "unit.bottom", "side": "left", "variants": ["dial", "input"] },
+    { "name": "Half of the day, width", "size": "periodWidth", "from": "periods.left", "to": "periods.right", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Gap above the dial", "size": "dialGap", "from": "clock.bottom", "to": "dial.top", "side": "left", "zone": true, "variants": ["dial"] },
+    { "name": "Dial", "size": "dial", "from": "dial.top", "to": "dial.bottom", "side": "left", "variants": ["dial"] },
+    { "name": "Handle", "size": "handle", "from": "handle.top", "to": "handle.bottom", "side": "right", "variants": ["dial"] },
+    { "name": "Gap above the actions", "size": "actionsGap", "from": "dial.bottom", "to": "actions.top", "side": "left", "zone": true, "variants": ["dial"] },
+    { "name": "Hour, corner radius", "size": "unitRadius", "part": "unit", "style": "border-top-left-radius", "variants": ["dial", "input"] },
+    { "name": "Hour font size", "size": "unitSize", "part": "unit", "style": "font-size", "variants": ["dial", "input"] },
+    { "name": "Number font size", "size": "numberSize", "part": "number", "style": "font-size", "variants": ["dial"] },
+    { "name": "Panel, corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius", "variants": ["dial", "input"] }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "Shade of 6 % on the buttons",
+    "focused": "Focus ring of 2 px on the buttons and the dial, for keyboard focus only. An input: outline of 2 px in accent",
+    "pressed": "Shade of 12 %",
+    "disabled": "Numbers and buttons beyond the limits at 45 % opacity"
+  }
+}

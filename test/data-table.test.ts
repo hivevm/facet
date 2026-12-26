@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { DataTableBehavior, toColumn } from '../components/data-table/behavior';
+import { DataTableBehavior, toColumn } from '../components/views/data-table/behavior';
 
 const rows = [
   { id: 'a', name: 'Banana', price: 3 },

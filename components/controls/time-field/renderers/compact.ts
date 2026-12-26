@@ -1,0 +1,18 @@
+import design from '../spec/design.compact.json';
+import { TimeFieldElement } from '../element';
+import { icons } from '../../../shared/compact/icons';
+import { compactFieldStyles } from '../../../shared/compact/field';
+import { compactPickerFieldStyles } from '../../../shared/compact/picker-field';
+import { compactTimePicker, compactTimePickerStyles } from '../../../shared/compact/time-picker';
+
+const d = design.sizes.default;
+
+export class H5TimeField extends TimeFieldElement {
+  protected readonly icons = { open: icons.clock };
+  protected readonly timePicker = compactTimePicker;
+  constructor() { super('outlined'); }
+
+  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactPickerFieldStyles(d, design.colors), ...compactTimePickerStyles];
+}
+
+customElements.define('h5-time-field', H5TimeField);

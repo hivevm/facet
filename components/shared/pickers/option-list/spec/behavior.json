@@ -1,0 +1,7 @@
+{
+  "state": { "options": "{ value, label, group, disabled }[], from the <option> and <optgroup> children of the field", "visible": "number[], the options that are shown, for example after the filter of the combobox", "active": "number, the option that the keyboard is on, -1: none", "selected": "whether an option is chosen, from the field" },
+  "actions": { "select": "a press on an option: the field chooses it" },
+  "reactions": {},
+  "keyboard": { "Arrow down, Arrow up": "in the field: next or previous option", "Home, End": "in the field: first or last option", "Page up, Page down": "in the field: ten options further", "Enter": "in the field: choose the active option", "Characters": "select: go to the option that starts with them; combobox: filter" },
+  "rules": ["The option list only shows the options. The field keeps the active option and the choice, and moves with the keys", "The focus stays in the input of the field, which names the active option with aria-activedescendant. The options lie in the same shadow root, so the reference reaches them", "Options with the same group follow each other under its name; the group is a role group with its name", "Options that cannot be chosen are shown, but skipped and not chosen", "The active option is scrolled into view", "The ids of the options are option-<index>"]
+}

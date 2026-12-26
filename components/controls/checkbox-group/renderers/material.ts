@@ -1,0 +1,64 @@
+import { css, html } from 'lit';
+import design from '../spec/design.json';
+import { CheckboxGroupElement } from '../element';
+import { px } from '../../../shared/css';
+import { color } from '../../../shared/material/css';
+
+const d = design.sizes.default;
+const { unselected, selected, error } = design.variants;
+const c = design.colors;
+
+export class H5CheckboxGroup extends CheckboxGroupElement {
+  protected box() {
+    return html`<span part="container"><span part="state"></span>
+      <svg part="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 14 2 9l1.4-1.4L7 11.2l7.6-7.6L16 5z"></path></svg></span>`;
+  }
+
+  static styles = [css`
+    :host { display: inline-block; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
+    [part="group"] { display: flex; flex-direction: column; align-items: start; }
+    [part="label"] { font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default; }
+    .error [part="label"] { color: ${color(error.outline)}; }
+    [part="label"]:empty { display: none; }
+
+    [part="option"] {
+      --layer: ${color(c.text)};
+      display: flex; align-items: center; gap: ${px(d.gap)}; min-height: ${px(d.height)}; margin: 0; padding: ${px((d.height - d.lineHeight) / 2)} 0; border: 0;
+      background: transparent; color: ${color(c.text)}; outline: none; cursor: pointer; text-align: left;
+      font: inherit; font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; -webkit-tap-highlight-color: transparent;
+    }
+    [part="option"][aria-checked="true"] { --layer: ${color(selected.container)}; }
+    .error [part="option"] { --layer: ${color(error.outline)}; }
+    [part="container"] {
+      position: relative; flex: none; box-sizing: border-box; width: ${px(d.container)}; height: ${px(d.container)};
+      border: ${px(d.outline)} solid ${color(unselected.outline)}; border-radius: ${px(d.radius)};
+    }
+    [part="icon"] { position: absolute; inset: ${px(-d.outline)}; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: ${color(selected.icon)}; visibility: hidden; }
+    [aria-checked="true"] [part="container"] { border-color: ${color(selected.container)}; background: ${color(selected.container)}; }
+    [aria-checked="true"] [part="icon"] { visibility: visible; }
+    .error [part="container"] { border-color: ${color(error.outline)}; }
+    .error [aria-checked="true"] [part="container"] { background: ${color(error.container)}; }
+    .error [part="icon"] { fill: ${color(error.icon)}; }
+    [part="state"] {
+      position: absolute; top: 50%; left: 50%; width: ${px(d.stateLayer)}; height: ${px(d.stateLayer)}; transform: translate(-50%, -50%);
+      border-radius: 50%; background: var(--layer); opacity: 0; pointer-events: none;
+    }
+    [part="option"]:hover [part="state"] { opacity: .08; }
+    [part="option"]:focus-visible [part="state"], [part="option"]:active [part="state"] { opacity: .1; }
+    [part="option"]:focus-visible [part="container"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
+
+    [part="support"] { font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
+    [part="support"].error { color: ${color(error.outline)}; }
+    [part="support"].empty { display: none; }
+    [part="option"]:disabled { cursor: default; opacity: .38; }
+    [part="option"]:disabled [part="state"] { opacity: 0; }
+    :host([disabled]) { opacity: .38; }
+    :host([disabled]) [part="option"] { opacity: 1; }
+    @media (forced-colors: active) {
+      [part="container"] { border-color: CanvasText !important; }
+      [part="icon"] { fill: CanvasText !important; }
+    }
+  `];
+}
+
+customElements.define('h5-checkbox-group', H5CheckboxGroup);

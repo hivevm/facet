@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { NumberFieldBehavior, NumberFormat, type NumberFieldConfig } from '../components/number-field/behavior';
+import { NumberFieldBehavior, NumberFormat, type NumberFieldConfig } from '../components/controls/number-field/behavior';
 import { describe, en } from '../components/shared/messages';
 
 function create(config: Partial<NumberFieldConfig> = {}) {

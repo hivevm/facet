@@ -51,7 +51,6 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
-| time field | `mode` | no effect, there is no dialog |
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
 
@@ -91,7 +90,8 @@ field.addEventListener('change', () => { user.name = field.value; }); // field t
 ```
 
 Setting a property does not trigger an event. The value of date and time fields always has the format `2025-05-14` or `14:30`,
-that of a number field `1234.5`, regardless of how it is shown. It is empty while the input is not complete.
+that of a number field `1234.5` and that of a color field `#6750a4`, regardless of how it is shown. It is empty while the input is not complete,
+or not a value of the field.
 
 **Lists** are `<option>` children. They can change at any time:
 
@@ -108,6 +108,9 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
   <h5-button type="submit">Save</h5-button>
 </form>
 ```
+
+A reset of the form returns every field to its attribute `value` (for the date range field `start` and `end`), as a native `<input>` does,
+and empties a field without one. Text field and text area returned to empty before.
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
@@ -200,7 +203,7 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below.
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below. The pickers that fields open (calendar, date range, time picker, color picker, option list) have their own pages under "Pickers".
 
 ### Extend a component
 For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
@@ -289,12 +292,14 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
-- components/<name>/behavior.ts: state, actions, reactions
-- components/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
-- components/<name>/renderers/material.ts: rendering with Lit
-- components/<name>/renderers/compact.ts, spec/design.compact.json: second design
-- components/shared: common parts of similar components, for example of select and menu; shared/material and shared/compact: looks of one design
+- components/<category>: the components by category, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md)
+- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
+- components/<category>/<name>/behavior.ts: state, actions, reactions
+- components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
+- components/<category>/<name>/renderers/material.ts: rendering with Lit
+- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design
+- components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
+  shared/material and shared/compact: looks of one design
 - build.ts: builds one package per design, including its package.json
 - theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
 - catalog/themes: computes further themes for each design, demo only

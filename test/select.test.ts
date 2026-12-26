@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { SelectBehavior, type Reaction } from '../components/select/behavior';
+import { SelectBehavior, type Reaction } from '../components/controls/select/behavior';
 
 const option = (label: string, disabled = false) => ({ value: label.toLowerCase(), label, group: '', disabled });
 function create(react: (reaction?: Reaction) => void = () => {}) {

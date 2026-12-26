@@ -1,10 +1,12 @@
-/** Checks the layers of docs/architecture.md: which file may import which. */
+/** Checks the layers and categories of docs/architecture.md: which file may import which, and what every binding builds on. */
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const root = resolve(import.meta.dir, '..');
 const DESIGNS = ['material', 'compact'];
+/** components/<category>/<name>, besides components/shared. */
+const CATEGORIES = ['controls', 'views', 'containers', 'others'];
 const files = [...new Bun.Glob('components/**/*.ts').scanSync({ cwd: root })].sort();
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
 
@@ -30,7 +32,10 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
-  const [top, component, ...rest] = path.split('/');
+  // components/shared/<file>, components/shared/pickers/<picker>/<file> (ADR 012) or components/<category>/<component>/<file>
+  const [top, ...parts] = path.split('/');
+  const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
+  const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
   const name = rest.join('/');
   if (top !== 'components' || name === 'demo.ts') return 'catalog';
   if (name === 'spec/design.json') return 'spec:material';
@@ -116,3 +121,27 @@ test('behaviors compile without the DOM', async () => {
   expect(run.stdout.toString()).toBe('');
   expect(run.exitCode).toBe(0);
 }, 60_000);
+
+test('every component is in a category', () => {
+  const folders = new Set(files.map((f) => f.split('/')[1]!));
+  expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
+  const wrong = files.filter((f) => f.endsWith('/element.ts') && !(f.split('/').length === 4 && CATEGORIES.includes(f.split('/')[1]!)));
+  expect(wrong).toEqual([]);
+});
+
+test('every binding builds on FacetElement, every view on ViewElement', () => {
+  // Class to the class it extends, from the declarations of all files.
+  const parent = new Map<string, string>();
+  for (const source of Object.values(sources)) {
+    for (const [, name, base] of source.matchAll(/class (\w+)(?:<[^>{]*>)? extends (\w+)/g)) parent.set(name!, base!);
+  }
+  const chain = (name: string) => { const all = [name]; while (parent.has(all.at(-1)!)) all.push(parent.get(all.at(-1)!)!); return all; };
+  const wrong: string[] = [];
+  for (const file of files.filter((f) => f.endsWith('/element.ts'))) {
+    const [, name] = /export abstract class (\w+)/.exec(sources[file]!) ?? [];
+    const bases = chain(name!);
+    const needed = file.startsWith('components/views/') ? 'ViewElement' : 'FacetElement';
+    if (!bases.includes(needed) || bases.at(-1) !== 'LitElement') wrong.push(`${file}: ${bases.join(' → ')}`);
+  }
+  expect(wrong).toEqual([]);
+});

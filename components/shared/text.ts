@@ -1,49 +1,31 @@
-/** Typed text: common part of text field and text area. Without Lit, without DOM. */
-import { custom, type Problem } from './problem';
+/** Typed text: common part of text field and text area. Without Lit, without DOM. A field whose value is its text, see field.ts. */
+import type { Problem } from './problem';
+import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from './field';
 
-export interface TextState {
-  value: string;
-  required: boolean;
+export type { Reaction };
+
+export interface TextState extends FieldState {
+  /** Largest number of characters. 0: no limit. */
   maxLength: number;
-  disabled: boolean;
-  touched: boolean;
-  /** Set by the application, for checks the field does not know. */
-  customError: string;
-  /** The problem that is currently shown. */
-  error: Problem | null;
 }
-export type Reaction = 'input' | 'change';
+export type TextConfig = FieldConfig & Pick<TextState, 'maxLength'>;
 
-export class TextBehavior {
-  state: TextState = { value: '', required: false, maxLength: 0, disabled: false, touched: false, customError: '', error: null };
-  private initial = '';
-  private committed = '';
-
-  constructor(private notify: (reaction?: Reaction) => void = () => {}) {}
-
-  configure(patch: Partial<Pick<TextState, 'value' | 'required' | 'maxLength' | 'disabled' | 'customError'>>) {
-    if (patch.value !== undefined && patch.value !== this.state.value) this.committed = patch.value;
-    this.update(patch);
+export class TextBehavior extends FieldBehavior<TextState> {
+  constructor(notify?: (reaction?: Reaction) => void) {
+    super({ value: '', text: '', locale: 'en', required: false, maxLength: 0, disabled: false, touched: false, customError: '', error: null }, notify);
   }
 
+  configure(patch: Partial<TextConfig>) { super.configure(patch); }
+
+  /** Typing. Reports input on every call, also with the same text. */
   input(value: string) {
     if (this.state.disabled) return;
-    this.update({ value });
+    this.update({ value, text: value });
     this.notify('input');
   }
 
-  commit() {
-    if (this.state.disabled) return;
-    const changed = this.state.value !== this.committed;
-    this.committed = this.state.value;
-    this.update({ touched: true });
-    if (changed) this.notify('change');
-  }
-
-  reset() {
-    this.committed = this.initial;
-    this.update({ value: this.initial, touched: false });
-  }
+  /** Without a value: empty. */
+  reset(value = '') { super.reset(value); }
 
   /** Used and allowed characters. Empty without a limit. */
   get counter(): string {
@@ -51,19 +33,16 @@ export class TextBehavior {
     return maxLength > 0 ? `${value.length}/${maxLength}` : '';
   }
 
-  /** Error, regardless of whether it is shown yet. */
-  get problem(): Problem | null {
-    const { value, required, maxLength, customError } = this.state;
-    if (customError) return custom(customError);
+  /** Spaces only count as empty. */
+  protected check(value: string): Problem | null {
+    const { required, maxLength } = this.state;
     if (required && !value.trim()) return { code: 'required' };
     if (maxLength > 0 && value.length > maxLength) return { code: 'tooLong', max: maxLength };
     return null;
   }
 
-  private update(patch: Partial<TextState>) {
-    Object.assign(this.state, patch);
-    const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : null;
-    this.notify();
-  }
+  /** The text is the value. */
+  protected parse(text: string) { return text; }
+  protected format(value: string) { return value; }
+  protected normalize(value: string) { return value; }
 }

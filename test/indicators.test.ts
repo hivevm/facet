@@ -1,6 +1,6 @@
 import { expect, test } from 'bun:test';
-import { BadgeBehavior } from '../components/badge/behavior';
-import { ProgressBehavior } from '../components/progress/behavior';
+import { BadgeBehavior } from '../components/controls/badge/behavior';
+import { ProgressBehavior } from '../components/controls/progress/behavior';
 
 test('progress: fraction within 0 and 1, null when not known', () => {
   const b = new ProgressBehavior();

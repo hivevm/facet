@@ -1,10 +1,14 @@
 /** Common binding of segmented button, radio group and tabs: properties, events and keyboard. The form is in choice-field.ts. */
-import { LitElement, type PropertyDeclarations } from 'lit';
+import type { PropertyDeclarations } from 'lit';
 import type { ChoiceBehavior, ChoiceState, Reaction } from './choice';
+import { FacetElement } from './facet-element';
 import { observeOptions, readOptions } from './options';
 
-/** Reads its options from <option> children. Every option is a button with the role radio or tab. */
-export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends LitElement {
+/**
+ * Reads its options from <option> children. Every option is a button with the role radio or tab.
+ * Tabs organize content and are a container, segmented button and radio group are controls with the form of choice-field.ts.
+ */
+export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends FacetElement {
   static properties: PropertyDeclarations = {
     label: {},
     value: {},
@@ -53,7 +57,7 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
   protected react(reaction?: Reaction) {
     this.value = this.behavior.state.value;
     this.requestUpdate();
-    if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
+    this.emit(reaction);
   }
 
   willUpdate() { this.push(); }

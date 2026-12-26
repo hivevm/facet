@@ -1,7 +1,0 @@
-{
-  "state": { "value": "string (#rrggbb)", "text": "string", "hsv": "{ h, s, v }", "open": "boolean", "disabled": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
-  "actions": { "input": "type a hex value, the # is optional", "pick": "change hue, saturation or brightness", "commit": "complete the input (leave the field, Enter, release a slider)", "toggle": "open or close the sliders", "close": "close the sliders, keep the color", "reset": "reset to the initial value (attribute value)" },
-  "reactions": { "input": "on every new color", "change": "on commit, if changed", "submit": "Enter in the input submits the form" },
-  "keyboard": { "Tab": "input, color button, then the open sliders", "Enter, Space": "on the color button: open the sliders, or close them", "Arrow keys": "move the focused slider by one", "Page up, Page down, Home, End": "move the focused slider further", "Escape": "close the sliders, keep the color" },
-  "rules": ["The value is always the last valid color, incomplete text does not change it", "A wrong format is shown only after the first commit and makes the field invalid", "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared", "Hue and saturation are kept when a color turns grey or black", "The sliders close when the focus leaves the field"]
-}

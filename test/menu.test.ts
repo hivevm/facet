@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { MenuBehavior } from '../components/menu/behavior';
+import { MenuBehavior } from '../components/others/menu/behavior';
 
 const item = (label: string, disabled = false) => ({ value: label.toLowerCase(), label, group: '', disabled });
 function create() {

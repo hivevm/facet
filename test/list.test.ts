@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { ListBoxBehavior } from '../components/list/behavior';
+import { ListBoxBehavior } from '../components/views/list/behavior';
 
 const item = (label: string, disabled = false) => ({ value: label.toLowerCase(), label, supporting: '', group: '', disabled });
 function create(multiple = false) {

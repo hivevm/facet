@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FileFieldBehavior, accepts, formatSize } from '../components/file-field/behavior';
+import { FileFieldBehavior, accepts, formatSize } from '../components/controls/file-field/behavior';
 
 const file = (name: string, size = 100, type = '') => ({ name, size, type });
 function create(config: Parameters<FileFieldBehavior['configure']>[0] = {}) {
@@ -70,4 +70,14 @@ test('a disabled field takes and removes no files', () => {
   b.add([file('b.txt')]);
   b.remove(0);
   expect([b.state.files.map((f) => f.name), events()]).toEqual([['a.txt'], ['input', 'change']]);
+});
+
+test('the checks of every field: own error first, then files that were not added, then required; a refused file at once', () => {
+  const b = new FileFieldBehavior();
+  b.configure({ required: true, accept: '.pdf' });
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
+  b.add([{ name: 'a.txt', size: 1, type: 'text/plain' }]);
+  expect(b.state.error).toEqual({ code: 'fileType', name: 'a.txt' });
+  b.configure({ customError: 'Server' });
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Server' });
 });

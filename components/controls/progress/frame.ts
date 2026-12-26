@@ -1,0 +1,36 @@
+import { css } from 'lit';
+import { px } from '../../shared/css';
+
+interface ProgressSize { thickness: number; gap: number; diameter: number }
+
+/** Bar and circle. The same in every design, only sizes and colors differ. */
+export const progressFrame = (d: ProgressSize) => css`
+  :host { display: block; min-width: 40px; }
+  :host([variant="circular"]) { display: inline-block; min-width: 0; vertical-align: middle; }
+  [part="bar"] { position: relative; display: flex; gap: ${px(d.gap)}; height: ${px(d.thickness)}; border-radius: ${px(d.thickness / 2)}; overflow: hidden; }
+  [part="active"], [part="track"] { flex: 0 1 0; min-width: 0; border-radius: ${px(d.thickness / 2)}; }
+  .empty [part="active"], .complete [part="track"] { display: none; }
+  [part="circle"] { display: block; width: ${px(d.diameter)}; height: ${px(d.diameter)}; transform: rotate(-90deg); }
+  @media (prefers-reduced-motion: no-preference) {
+    [part="bar"]:not(.indeterminate) > * { transition: flex-grow .2s; }
+    circle { transition: stroke-dasharray .2s, stroke-dashoffset .2s; }
+  }
+
+  /* Without a value: a part of the line moves over the whole track. */
+  .indeterminate [part="track"] { position: absolute; inset: 0; }
+  .indeterminate > div[part="active"] { position: relative; z-index: 1; flex: none; width: 40%; animation: slide 1.6s ease-in-out infinite; }
+  svg.indeterminate { animation: turn 1.2s linear infinite; }
+  @keyframes slide { from { translate: -100%; } to { translate: 250%; } }
+  @keyframes turn { to { transform: rotate(270deg); } }
+  @keyframes fade { 50% { opacity: .3; } }
+  @media (prefers-reduced-motion: reduce) {
+    .indeterminate > div[part="active"] { width: 100%; animation: fade 2s ease-in-out infinite; }
+    svg.indeterminate { animation: none; }
+    svg.indeterminate [part="active"] { animation: fade 2s ease-in-out infinite; }
+  }
+  @media (forced-colors: active) {
+    [part="bar"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    div[part="active"] { background: Highlight !important; }
+    circle[part="active"] { stroke: Highlight !important; }
+  }
+`;

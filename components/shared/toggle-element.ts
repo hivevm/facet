@@ -1,29 +1,26 @@
 import { LitElement, type PropertyDeclarations } from 'lit';
 import type { ToggleBehavior, ToggleReaction } from './toggle';
+import { ControlElement } from './control-element';
 
 /**
  * Common binding of checkbox and switch: properties, events, form and semantics. The element itself is the control:
  * it has the role and the focus, so that a surrounding label names and toggles it.
  */
-export abstract class ToggleElement extends LitElement {
-  static formAssociated = true;
+export abstract class ToggleElement extends ControlElement {
+  static shadowRootOptions = LitElement.shadowRootOptions;
   static properties: PropertyDeclarations = {
     checked: { type: Boolean },
-    disabled: { type: Boolean, reflect: true },
     value: {},
   };
   declare checked: boolean;
-  declare disabled: boolean;
   /** Sent with the form when checked. */
   declare value: string;
 
-  protected internals = this.attachInternals();
   protected abstract behavior: ToggleBehavior;
 
   constructor(role: 'checkbox' | 'switch') {
     super();
     this.checked = false;
-    this.disabled = false;
     this.value = 'on';
     this.internals.role = role;
     this.addEventListener('click', (e) => {
@@ -45,7 +42,7 @@ export abstract class ToggleElement extends LitElement {
 
   protected react(reaction: ToggleReaction) {
     this.pull();
-    this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
+    this.emit(reaction);
   }
 
   willUpdate() { this.push(); }
@@ -54,7 +51,7 @@ export abstract class ToggleElement extends LitElement {
     this.tabIndex = this.disabled ? -1 : 0;
     this.internals.ariaChecked = String(this.checked);
     this.internals.ariaDisabled = String(this.disabled);
-    this.internals.setFormValue(this.checked ? this.value : null);
+    this.submit(this.checked ? this.value : null);
   }
 
   /** As with native controls, the attribute is the initial value. */

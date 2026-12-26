@@ -1,11 +1,11 @@
 import { expect, mock, test } from 'bun:test';
 import { Contrast } from '@material/material-color-utilities';
-import { ThemeEditorBehavior, type ThemeScheme } from '../components/theme-editor/behavior';
+import { ThemeEditorBehavior, type ThemeScheme } from '../components/others/theme-editor/behavior';
 import { colorOf, derive, lch, tonalPalette, tone } from '../components/shared/tones';
 import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
-import material from '../components/theme-editor/spec/design.json';
-import compact from '../components/theme-editor/spec/design.compact.json';
+import material from '../components/others/theme-editor/spec/design.json';
+import compact from '../components/others/theme-editor/spec/design.compact.json';
 
 const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme };
 const COLORS = ['#6750a4', '#006a6a', '#ffff00', '#ff0000', '#00ff00', '#0000ff', '#000000', '#ffffff', '#808080', '#c15f3c'];

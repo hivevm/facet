@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { CheckboxBehavior } from '../components/checkbox/behavior';
-import { SwitchBehavior } from '../components/switch/behavior';
+import { CheckboxBehavior } from '../components/controls/checkbox/behavior';
+import { SwitchBehavior } from '../components/controls/switch/behavior';
 
 for (const Behavior of [CheckboxBehavior, SwitchBehavior]) {
   test(`${Behavior.name}: toggle reports input and change`, () => {

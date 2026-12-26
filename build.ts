@@ -8,10 +8,10 @@ import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact'];
 /**
- * Entry points of a component without a design, besides its renderer: <name>/behavior, <name>/element and, where a design
- * confirms a choice, <name>/dialog. They register no tag, so other projects can build their own designs and components on them.
+ * Entry points of a component without a design, besides its renderer: <name>/behavior and <name>/element.
+ * They register no tag, so other projects can build their own designs and components on them.
  */
-const PARTS = ['behavior', 'element', 'dialog'];
+const PARTS = ['behavior', 'element'];
 /** Entry points of the whole library: the texts of every language (@hivevm/facet/messages). */
 const LIBRARY = { messages: 'components/shared/messages.ts' };
 const scan = (pattern: string) => [...new Glob(pattern).scanSync({ cwd: import.meta.dir, dot: true })].sort();
@@ -27,7 +27,7 @@ if (process.argv[2] === 'demo') {
 }
 
 async function buildPackage(design: string) {
-  const out = `dist/${design}`, renderers = scan(`components/*/renderers/${design}.ts`), parts = scan(`components/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
+  const out = `dist/${design}`, renderers = scan(`components/*/*/renderers/${design}.ts`), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
     extends: '../tsconfig.json', include: [...renderers, ...parts, ...library].map((file) => `../${file}`),
@@ -40,12 +40,14 @@ async function buildPackage(design: string) {
   ]);
   for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
 
-  const entries = renderers.map((file) => file.split('/')[1]!);
+  // components/<category>/<name>/<part>.ts: the category orders the sources, the entry points stay flat (@hivevm/facet/<name>/<part>).
+  const output = (file: string) => `./${file.slice('components/'.length, -'.ts'.length)}.js`;
+  const flat = (file: string) => `./${file.split('/').slice(2).join('/').slice(0, -'.ts'.length)}`;
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
     name, version, license, author, type: 'module',
     exports: {
-      ...Object.fromEntries(entries.map((entry) => [`./${entry}`, `./${entry}/renderers/${design}.js`])),
-      ...Object.fromEntries(parts.map((file) => file.slice('components/'.length, -'.ts'.length)).map((part) => [`./${part}`, `./${part}.js`])),
+      ...Object.fromEntries(renderers.map((file) => [`./${file.split('/')[2]}`, output(file)])),
+      ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
       ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
       './theme.css': './theme.css',
     },

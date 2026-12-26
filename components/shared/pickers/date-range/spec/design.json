@@ -1,0 +1,35 @@
+{
+  "sizes": { "default": { "padding": 12, "header": 64, "title": 14, "cell": 48, "day": 40, "dayRadius": 20, "daySize": 16, "weekdaySize": 16, "icon": 24, "panelWidth": 360, "panelRadius": 16 } },
+  "variants": {
+    "range": { "container": "surface-container-high", "menu": "on-surface-variant", "text": "on-surface", "weekday": "on-surface", "selected": "primary", "selectedText": "on-primary", "today": "primary", "range": "secondary-container", "rangeText": "on-secondary-container" }
+  },
+  "anatomy": [
+    { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true, "at": 0.9 },
+    { "name": "Container", "part": "picker", "side": "left", "ring": true },
+    { "name": "Month and year, with previous and next month", "part": "title", "side": "top" },
+    { "name": "Weekday", "part": "weekday", "side": "right" },
+    { "name": "Start and end", "part": "selected", "side": "bottom" },
+    { "name": "Days in the range", "part": "between", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "calendar.left", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Padding, right", "size": "padding", "from": "calendar.right", "to": "picker.right", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Header", "size": "header", "from": "header.top", "to": "header.bottom", "side": "left" },
+    { "name": "Weekdays", "size": "cell", "from": "weekday.top", "to": "weekday.bottom", "side": "left" },
+    { "name": "Day, width", "size": "day", "from": "selected.left", "to": "selected.right", "side": "top" },
+    { "name": "Day, height", "size": "day", "from": "selected.top", "to": "selected.bottom", "side": "right" },
+    { "name": "Day corner radius", "size": "dayRadius", "part": "selected", "style": "border-top-left-radius" },
+    { "name": "Day font size", "size": "daySize", "part": "day", "style": "font-size" },
+    { "name": "Weekday font size", "size": "weekdaySize", "part": "weekday", "style": "font-size" },
+    { "name": "Month and year font size", "size": "title", "part": "title", "style": "font-size" },
+    { "name": "Panel, width", "size": "panelWidth", "from": "panel.left", "to": "panel.right", "side": "top" },
+    { "name": "Panel, corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance. A band in the color of the range lies behind the days between start and end",
+    "hovered": "State layer at 8 % on buttons and days. Until the end is chosen: the range up to the day under the pointer",
+    "focused": "Focus ring in secondary on the buttons and on a day, for keyboard focus only. Until the end is chosen: the range up to the active day",
+    "pressed": "State layer at 10 %",
+    "disabled": "Days beyond the limits at 38 % opacity"
+  }
+}

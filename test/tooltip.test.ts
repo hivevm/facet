@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, expect, jest, test } from 'bun:test';
-import { HIDE_DELAY, SHOW_DELAY, TooltipBehavior } from '../components/tooltip/behavior';
+import { HIDE_DELAY, SHOW_DELAY, TooltipBehavior } from '../components/others/tooltip/behavior';
 
 beforeEach(() => { jest.useFakeTimers(); });
 afterEach(() => { jest.useRealTimers(); });

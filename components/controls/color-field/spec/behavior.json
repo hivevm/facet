@@ -1,0 +1,7 @@
+{
+  "state": { "value": "string (#rrggbb, empty: none)", "text": "string", "open": "boolean", "required": "boolean", "disabled": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
+  "actions": { "input": "type a hex value, the # is optional", "choose": "take over the color of the color picker", "commit": "complete the input (leave the field, Enter, release a slider of the picker)", "toggle": "open or close the color picker", "close": "close the color picker, keep the color", "reset": "reset to the initial value (attribute value), empty without one" },
+  "reactions": { "input": "on every new color, and when the text stops being one", "change": "on commit, if changed", "submit": "Enter in the input submits the form" },
+  "keyboard": { "Tab": "input, color button, then the sliders of the open color picker", "Enter, Space": "on the color button: open the color picker, or close it", "In the color picker": "see Color picker", "Escape": "close the color picker, keep the color" },
+  "rules": ["The value is the color of the text, empty while the text is no color (ADR 011)", "Empty at first, without the attribute value; the color picker then starts at black", "A wrong format, or with required no color, is shown only after the first commit and makes the field invalid", "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared", "The color picker closes when the focus leaves the field"]
+}

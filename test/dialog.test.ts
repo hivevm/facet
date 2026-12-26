@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { DialogBehavior } from '../components/dialog/behavior';
+import { DialogBehavior } from '../components/containers/dialog/behavior';
 
 function create() {
   const react = mock(), b = new DialogBehavior(react);
