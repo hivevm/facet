@@ -470,7 +470,7 @@ const material: Page[] = ([
     controls: `${toggle('h5-checkbox', 'multiple', 'Several files', 'checked')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. Every remove button names its file, and the focus stays in the list after removing one.</p>`,
+    accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. The files are a group of chips, every remove button names its file, and the focus stays among the files after removing one.</p>`,
   },
   {
     file: 'chip-area.html', component: 'chip-area', title: 'Chip area', tag: 'h5-chip-area',

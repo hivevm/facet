@@ -4,13 +4,15 @@ import { FileAreaElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
+// The chosen files are chips of this design.
+import '../../../others/chip/renderers/material';
 
 const d = design.sizes.default;
 const { zone, dragging, file } = design.variants;
 const c = design.colors;
 
 export class H5FileArea extends FileAreaElement {
-  protected readonly icons = { upload: icons.upload, file: icons.file, remove: icons.close };
+  protected readonly icons = { upload: icons.upload, file: icons.file };
 
   static styles = [css`
     :host { display: inline-block; width: 360px; max-width: 100%; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
@@ -44,34 +46,28 @@ export class H5FileArea extends FileAreaElement {
     [part="button"]:focus-visible { outline: 3px solid ${color(c.focus)}; outline-offset: 2px; }
     [part="hint"] { margin-top: ${px(d.hintGap)}; font-size: ${px(d.hintSize)}; line-height: ${px(d.hintLineHeight)}; color: ${color(zone.hint)}; }
 
-    [part="files"] { margin: 0; padding: 0; list-style: none; }
-    [part="file"] {
-      display: flex; align-items: center; gap: ${px(d.itemGap)}; height: ${px(d.itemHeight)}; padding-left: ${px(d.itemPadding)};
-      font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)};
-    }
-    [part="file-icon"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: ${color(file.icon)}; }
-    [part="name"] { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: ${color(file.name)}; }
-    [part="size"] { flex: none; font-size: ${px(d.sizeSize)}; line-height: 20px; color: ${color(file.size)}; font-variant-numeric: tabular-nums; }
-    [part="remove"] {
-      position: relative; flex: none; display: grid; place-items: center; width: ${px(d.remove)}; height: ${px(d.remove)};
-      margin: ${px((design.minTouchTarget - d.remove) / 2)}; padding: 0; border: 0; border-radius: 50%; background: transparent; color: ${color(file.remove)}; cursor: pointer; outline: none;
-    }
-    [part="remove"] svg { width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
-    [part="remove"]::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; }
-    [part="remove"]:hover::after { opacity: .08; }
-    [part="remove"]:is(:focus-visible, :active)::after { opacity: .1; }
-    [part="remove"]:focus-visible { outline: 3px solid ${color(c.focus)}; outline-offset: 2px; }
+    [part="icon"][hidden], [part="files"][hidden] { display: none; }
+    [part="choose"] { display: flex; flex-direction: column; align-items: center; }
+    /* With files: the chips at the top of the area, below them button and hint in a row. */
+    .with-files [part="zone"] { align-items: stretch; text-align: left; }
+    .with-files [part="choose"] { flex-direction: row; flex-wrap: wrap; gap: 0 ${px(d.chooseGap)}; }
+    .with-files [part="hint"] { margin-top: 0; }
+    [part="files"] { display: flex; flex-wrap: wrap; gap: ${px(d.chipGap)}; margin-bottom: ${px(d.filesGap)}; }
+    [part="file"] { max-width: 100%; }
+    [part="file-icon"] { fill: ${color(file.icon)}; }
+    [part="name"] { color: ${color(file.name)}; }
+    [part="size"] { color: ${color(file.size)}; font-variant-numeric: tabular-nums; }
 
-    [part="support"] { padding: ${px(d.supportGap)} ${px(d.itemPadding)} 0; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
+    [part="support"] { padding: ${px(d.supportGap)} ${px(d.supportPadding)} 0; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
     [part="support"].error { color: ${color(c.error)}; }
     [part="support"].empty { display: none; }
     :host([disabled]) { opacity: .38; }
-    :host([disabled]) :is([part="zone"], [part="file"]) { pointer-events: none; }
+    :host([disabled]) [part="zone"] { pointer-events: none; }
     @media (forced-colors: active) {
       [part="zone"] { outline-color: CanvasText; }
       .dragging [part="zone"] { outline-color: Highlight; }
       [part="button"] { border: 1px solid ButtonText; }
-      :is([part="icon"], [part="file-icon"], [part="remove"] svg) { fill: CanvasText; }
+      :is([part="icon"], [part="file-icon"]) { fill: CanvasText; }
     }
   `];
 }
