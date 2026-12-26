@@ -1,7 +1,7 @@
 ## Purpose
-Pickers show the values of one kind and let choose one of them: a day or a range of days, a color, later a time or options. Each one
+Pickers show the values of one kind and let choose one of them: a day or a range of days, a color, a time, later options. Each one
 stands on its own in a page, and the field that needs it opens it beside its input: the date field and the date range field the calendar,
-the color field the color picker. See ADR 011.
+the color field the color picker, the time field of Material the time picker. See ADR 011.
 
 ## In common
 - **Value.** `value` in the format of its kind, regardless of the language; empty: none. `min`, `max` and `locale` for kinds that have
@@ -11,8 +11,9 @@ the color field the color picker. See ADR 011.
 - **Not part of a form.** A picker has no label, no message and no form value. In forms, use its field, which has them.
 - **In a field.** The field writes the tag of its picker in its markup and decides where it opens. The renderer of the field loads the
   picker of the same design, so a field brings its picker and nothing else.
-- **Confirming.** With `confirm`, the calendar of Material keeps a chosen day as a draft until OK. The buttons belong to the picker.
-- **Focus.** The pickers take the focus themselves: the calendar on the day that the keyboard is on, the color picker on its first slider.
+- **Confirming.** With `confirm`, the calendar of Material keeps a chosen day as a draft until OK. The time picker always does. The buttons
+  belong to the picker.
+- **Focus.** The pickers take the focus themselves: the calendar on the day that the keyboard is on, the color picker on its first slider, the time picker on the dial or the input of the hour.
 - **A new one every time.** A field creates its picker anew whenever it opens, so that it starts at the value.
 
 ## Builds on

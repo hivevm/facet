@@ -8,10 +8,10 @@ import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact'];
 /**
- * Entry points of a component without a design, besides its renderer: <name>/behavior, <name>/element and, where a design
- * confirms a choice, <name>/dialog. They register no tag, so other projects can build their own designs and components on them.
+ * Entry points of a component without a design, besides its renderer: <name>/behavior and <name>/element.
+ * They register no tag, so other projects can build their own designs and components on them.
  */
-const PARTS = ['behavior', 'element', 'dialog'];
+const PARTS = ['behavior', 'element'];
 /** Entry points of the whole library: the texts of every language (@hivevm/facet/messages). */
 const LIBRARY = { messages: 'components/shared/messages.ts' };
 const scan = (pattern: string) => [...new Glob(pattern).scanSync({ cwd: import.meta.dir, dot: true })].sort();

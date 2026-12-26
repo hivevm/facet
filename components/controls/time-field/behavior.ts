@@ -1,18 +1,15 @@
 /** State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. */
-import { EMPTY, PickerBehavior, dateFormat, type PickerConfig, type PickerState, type Reaction } from '../../shared/picker';
+import { EMPTY, PickerBehavior, type PickerConfig, type PickerState, type Reaction } from '../../shared/picker';
+import { formatTime, isTime, pad, toTime } from '../../pickers/time-picker/behavior';
 
 export type { Reaction };
+export { isTime, pad };
 export interface TimeFieldState extends PickerState {
   /** Minutes between two suggestions. */
   step: number;
   /** Index of the suggestion that the keyboard is on, or -1. */
   active: number;
 }
-
-/** HH:MM in 24 hours. */
-export const isTime = (text: string) => /^([01]\d|2[0-3]):[0-5]\d$/.test(text);
-export const pad = (n: number) => String(n).padStart(2, '0');
-const toTime = (minutes: number) => `${pad(Math.floor(minutes / 60))}:${pad(minutes % 60)}`;
 
 export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
   constructor(notify?: (reaction?: Reaction) => void, private now: () => Date = () => new Date()) {
@@ -47,9 +44,9 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
     if (value) this.choose(value);
   }
 
-  /** Chooses any time, not only a suggested one. */
+  /** Chooses any time, not only a suggested one: from the time picker. */
   confirm(value: string) { if (isTime(value)) this.choose(value); }
-  /** Where a clock starts: at the value, otherwise at the current time. */
+  /** Where the list starts: at the value, otherwise at the current time. */
   get start(): string {
     const now = this.now();
     return this.state.value || toTime(now.getHours() * 60 + now.getMinutes());
@@ -59,9 +56,7 @@ export class TimeFieldBehavior extends PickerBehavior<TimeFieldState> {
 
   protected valid(value: string) { return isTime(value); }
   protected format(value: string) {
-    // Some locales put a narrow no-break space before AM and PM. It would be hard to type.
-    return isTime(value) ? dateFormat(this.state.locale, { hour: 'numeric', minute: '2-digit' })
-      .format(Date.parse(`1970-01-01T${value}Z`)).replace(/\s/g, ' ') : value;
+    return formatTime(this.state.locale, value);
   }
 
   /** 9:30, 9.30, 930, 9:30 pm, 21:30. short: also 9 and 9 pm. */

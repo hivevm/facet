@@ -71,7 +71,7 @@ a calendar for example, and every field that needs it uses the same one.
   Without confirming, `input` and `change` come together.
 - **Confirming:** with `confirm`, a choice is a draft until OK, as Material does for date and time. Compact takes a choice over at once.
   The buttons belong to the picker, so it confirms the same way on its own and in a field. This replaces `date-field/dialog.ts` (done),
-  `time-field/dialog.ts` and `shared/material/picker-dialog.ts`.
+  `time-field/dialog.ts` (done) and `shared/material/picker-dialog.ts`.
 - **Focus:** either the picker has it (calendar, time picker, color picker), or it stays in the input of the field and the picker follows the keys
   that the field passes on, with `aria-activedescendant` (option list, ARIA combobox pattern). The base supports both.
 - **Behavior without the DOM**, taken out of the fields, as every behavior (ADR 001).
@@ -89,11 +89,15 @@ a calendar for example, and every field that needs it uses the same one.
 - **Used by:** date field, date range field.
 
 ### `h5-time-picker`
-- **Value:** a time, `hh:mm`. `min`, `max`, a step in minutes, 12 or 24 hours by the locale.
-- **Shows:** Material a dial for hours and minutes, which can switch to typing; compact a list of times.
-- **Keyboard and ARIA:** the dial as sliders for hours and minutes, the list as listbox.
-- **Comes from:** `time-field/clock.ts` (`ClockBehavior`, dial), `time-field/behavior.ts` (list of times), `time-field/dialog.ts`.
-- **Used by:** time field.
+- **Value:** a time, `hh:mm`. `min`, `max`, 12 or 24 hours by the locale. Every minute; a step belongs to the list of times.
+- **Shows:** a dial for hours and minutes, which can switch to typing (`mode`), confirmed with OK. In both designs, compact with
+  smaller sizes. `modal` is set by the field when it shows the picker as a modal dialog: in low windows the dial stands beside the time.
+- **Keyboard and ARIA:** the dial as one slider, for the hours and then the minutes; two inputs with their names.
+- **Comes from:** `time-field/clock.ts` (`ClockBehavior`, now `TimePickerBehavior`) and `time-field/dialog.ts` (done).
+- **Used by:** the time field of Material. The list of times of compact is not a mode of the time picker but a case of `h5-option-list`
+  (decided): the focus stays in the input, and `aria-activedescendant` cannot reach into the shadow root of a picker. Until the option list
+  exists, the list stays in the time field. The option list has to solve this for combobox and select anyway, for example with the options
+  in the light DOM of the field.
 
 ### `h5-color-picker`
 - **Value:** a color, `#rrggbb`.
@@ -108,7 +112,9 @@ a calendar for example, and every field that needs it uses the same one.
 - **Shows:** the options, filtered by a text if the field gives one.
 - **Keyboard and ARIA:** listbox; moving, typing to search, the active option (`shared/list.ts`).
 - **Comes from:** `shared/list.ts`, the menus of select and combobox (`shared/<design>/menu.ts`).
-- **Used by:** combobox, select, and later other fields with suggestions.
+- **Used by:** combobox, select, the time field of compact (its list of times), and later other fields with suggestions.
+- **Focus:** stays in the input of the field, which names the active option with `aria-activedescendant`. That reference cannot reach into
+  the shadow root of the option list, so its options must lie in the tree of the field.
 
 ## Decided
 Today the fields differ in these points. With one base they behave alike (decided 2026-12-26):
@@ -132,7 +138,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    the others.
 4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field. Enter now sends the form
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
-5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar), each with behavior, specification, renderers, catalog page,
+5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar, time picker), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
 7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.
@@ -141,5 +147,4 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
 - Whether projects can add their own types (amount, IBAN, duration), and whether the types become entry points of the package.
 - How `h5-option-list` relates to `h5-list` (views): both are listboxes. The list is always visible and has the focus, the option list opens
   and usually follows the input. Perhaps one is the other.
-- Whether the time list of compact is an `h5-option-list` of times rather than a mode of `h5-time-picker`.
 - Whether text area belongs to the base at all: it has no picker and grows with its text.

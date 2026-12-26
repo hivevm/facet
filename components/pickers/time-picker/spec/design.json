@@ -1,0 +1,54 @@
+{
+  "sizes": { "default": { "padding": 24, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 20, "unitWidth": 96, "unitWidth24": 114, "unitHeight": 80, "unitRadius": 8, "unitSize": 57, "separator": 24, "periodWidth": 52, "periodGap": 12, "periodSize": 16, "dialGap": 36, "dial": 256, "numberSize": 16, "handle": 48, "center": 8, "track": 2, "actionsGap": 24, "inputHeight": 72, "inputSize": 45, "captionGap": 7, "captionSize": 12 } },
+  "variants": {
+    "dial": { "container": "surface-container-high", "headline": "on-surface-variant", "unit": "surface-container-highest", "unitText": "on-surface", "current": "primary-container", "currentText": "on-primary-container", "outline": "outline", "period": "on-surface-variant", "periodCurrent": "tertiary-container", "periodCurrentText": "on-tertiary-container", "dial": "surface-container-highest", "number": "on-surface", "hand": "primary", "handText": "on-primary" },
+    "input": { "container": "surface-container-highest", "text": "on-surface", "focus": "primary-container", "focusText": "on-primary-container", "outline": "primary", "caption": "on-surface-variant" }
+  },
+  "colors": { "error": "error" },
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true, "variants": ["dial", "input"] },
+    { "name": "Headline", "part": "headline", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Hour and minute", "part": "unit", "side": "left", "variants": ["dial", "input"] },
+    { "name": "Half of the day", "part": "periods", "side": "right", "variants": ["dial", "input"] },
+    { "name": "Clock dial", "part": "dial", "side": "left", "ring": true, "variants": ["dial"] },
+    { "name": "Handle", "part": "handle", "side": "right", "variants": ["dial"] },
+    { "name": "Name of the input", "part": "caption", "side": "left", "variants": ["input"] },
+    { "name": "Switch between dial and input", "part": "mode", "side": "bottom", "variants": ["dial", "input"] },
+    { "name": "Cancel and OK", "part": "actions", "side": "right", "ring": true, "variants": ["dial", "input"] }
+  ],
+  "measurements": [
+    { "name": "Padding, top", "size": "padding", "from": "container.top", "to": "headline.top", "side": "left", "zone": true, "across": "container", "variants": ["dial", "input"] },
+    { "name": "Padding, left", "size": "padding", "from": "container.left", "to": "clock.left", "side": "bottom", "zone": true, "across": "container", "variants": ["dial", "input"] },
+    { "name": "Padding, right", "size": "padding", "from": "clock.right", "to": "container.right", "side": "bottom", "zone": true, "across": "container", "variants": ["dial", "input"] },
+    { "name": "Padding, bottom", "size": "padding", "from": "actions.bottom", "to": "container.bottom", "side": "left", "zone": true, "across": "container", "variants": ["dial", "input"] },
+    { "name": "Headline, line height", "size": "headlineLineHeight", "from": "headline.top", "to": "headline.bottom", "side": "left", "variants": ["dial", "input"] },
+    { "name": "Gap below the headline", "size": "headlineGap", "from": "headline.bottom", "to": "unit.top", "side": "left", "zone": true, "variants": ["dial", "input"] },
+    { "name": "Hour, width", "size": "unitWidth", "from": "unit.left", "to": "unit.right", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Hour, height", "size": "unitHeight", "from": "unit.top", "to": "unit.bottom", "side": "left", "variants": ["dial"] },
+    { "name": "Separator, width", "size": "separator", "from": "separator.left", "to": "separator.right", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Half of the day, width", "size": "periodWidth", "from": "periods.left", "to": "periods.right", "side": "top", "variants": ["dial", "input"] },
+    { "name": "Half of the day, height", "size": "unitHeight", "from": "periods.top", "to": "periods.bottom", "side": "right", "variants": ["dial"] },
+    { "name": "Gap above the dial", "size": "dialGap", "from": "clock.bottom", "to": "dial.top", "side": "left", "zone": true, "variants": ["dial"] },
+    { "name": "Dial", "size": "dial", "from": "dial.top", "to": "dial.bottom", "side": "left", "variants": ["dial"] },
+    { "name": "Handle", "size": "handle", "from": "handle.top", "to": "handle.bottom", "side": "right", "variants": ["dial"] },
+    { "name": "Center", "size": "center", "from": "center.left", "to": "center.right", "side": "bottom", "variants": ["dial"] },
+    { "name": "Gap above the actions", "size": "actionsGap", "from": "dial.bottom", "to": "actions.top", "side": "left", "zone": true, "variants": ["dial"] },
+    { "name": "Input, height", "size": "inputHeight", "from": "unit.top", "to": "unit.bottom", "side": "left", "variants": ["input"] },
+    { "name": "Half of the day beside inputs, height", "size": "inputHeight", "from": "periods.top", "to": "periods.bottom", "side": "right", "variants": ["input"] },
+    { "name": "Gap to the name of the input", "size": "captionGap", "from": "unit.bottom", "to": "caption.top", "side": "left", "zone": true, "across": "unit", "variants": ["input"] },
+    { "name": "Gap above the actions, with inputs", "size": "actionsGap", "from": "clock.bottom", "to": "actions.top", "side": "right", "zone": true, "variants": ["input"] },
+    { "name": "Hour, corner radius", "size": "unitRadius", "part": "unit", "style": "border-top-left-radius", "variants": ["dial", "input"] },
+    { "name": "Headline font size", "size": "headlineSize", "part": "headline", "style": "font-size", "variants": ["dial", "input"] },
+    { "name": "Hour font size", "size": "unitSize", "part": "unit", "style": "font-size", "variants": ["dial"] },
+    { "name": "Input font size, dialog", "size": "inputSize", "part": "unit", "style": "font-size", "variants": ["input"] },
+    { "name": "Half of the day font size", "size": "periodSize", "part": "period", "style": "font-size", "variants": ["dial", "input"] },
+    { "name": "Number font size", "size": "numberSize", "part": "number", "style": "font-size", "variants": ["dial"] }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "State layer at 8 % on the buttons",
+    "focused": "Focus ring in secondary on the buttons and the dial, for keyboard focus only. An input: in the color for the focus, with an outline of 2 px",
+    "pressed": "State layer at 10 %",
+    "disabled": "Numbers and buttons beyond the limits at 38 % opacity"
+  }
+}

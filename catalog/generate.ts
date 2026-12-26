@@ -30,6 +30,9 @@ import calendarBehavior from '../components/pickers/calendar/spec/behavior.json'
 import colorPickerDesign from '../components/pickers/color-picker/spec/design.json';
 import colorPickerCompact from '../components/pickers/color-picker/spec/design.compact.json';
 import colorPickerBehavior from '../components/pickers/color-picker/spec/behavior.json';
+import timePickerDesign from '../components/pickers/time-picker/spec/design.json';
+import timePickerCompact from '../components/pickers/time-picker/spec/design.compact.json';
+import timePickerBehavior from '../components/pickers/time-picker/spec/behavior.json';
 import snackbarDesign from '../components/others/snackbar/spec/design.json';
 import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
@@ -332,7 +335,7 @@ const material: Page[] = ([
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The time can be typed in the field, set on the dial with the arrow keys, or typed in the dialog. The dial is announced as a slider for hours, then minutes.</p>',
+    accessibility: '<p>The time can be typed in the field, or chosen on the time picker, which opens as a dialog and takes the focus. Its dial is announced as a slider for hours, then minutes.</p>',
   },
   {
     file: 'color-field.html', component: 'color-field', title: 'Color field', tag: 'h5-color-field',
@@ -362,6 +365,17 @@ const material: Page[] = ([
     anatomy: [{ variant: 'picker', html: '<h5-color-picker value="#6750a4"></h5-color-picker>' }],
     controls: '',
     accessibility: '<p>Three native sliders. Each one announces its name and its value with the unit, and is moved with the arrow keys. They have no label of their own: name the picker in the text around it.</p>',
+  },
+  {
+    file: 'time-picker.html', component: 'time-picker', title: 'Time picker', tag: 'h5-time-picker',
+    design: timePickerDesign, behavior: timePickerBehavior,
+    sample: () => '<h5-time-picker value="14:30" locale="en-US"></h5-time-picker>',
+    anatomy: [{ variant: 'dial', html: '<h5-time-picker value="14:30" locale="en-US"></h5-time-picker>' },
+      { variant: 'input', html: '<h5-time-picker mode="input" value="14:30" locale="en-US"></h5-time-picker>' }],
+    controls: `${select('locale', 'Language', LOCALES, 'value="en-US"')}
+  ${toggle('h5-checkbox', 'typed', 'Start with inputs')}
+  ${toggle('h5-checkbox', 'limits', 'Limits')}`,
+    accessibility: '<p>The dial is a slider for hours, then minutes: the arrow keys move it by one, Page Up and Page Down by three hours or five minutes. The inputs have their names below them. The focus goes to the dial, or to the hour. The time is a draft until OK.</p>',
   },
   {
     file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
@@ -613,6 +627,7 @@ const compacts: Page[] = [
     anatomy: [{ variant: 'single', html: '<h5-calendar value="2025-05-14"></h5-calendar>' }, { variant: 'range', html: '<h5-calendar range start="2025-05-14" end="2025-05-18"></h5-calendar>' }],
   }),
   compact('color-picker', colorPickerCompact),
+  compact('time-picker', timePickerCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),

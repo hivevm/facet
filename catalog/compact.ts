@@ -30,5 +30,6 @@ import '../components/controls/text-area/renderers/compact';
 import '../components/controls/text-field/renderers/compact';
 import '../components/others/theme-editor/renderers/compact';
 import '../components/controls/time-field/renderers/compact';
+import '../components/pickers/time-picker/renderers/compact';
 import '../components/others/tooltip/renderers/compact';
 import '../components/views/tree/renderers/compact';

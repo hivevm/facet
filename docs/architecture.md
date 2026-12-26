@@ -37,7 +37,7 @@ Dependencies point in one direction only: a behavior never knows its element, an
 | A file of the layer | may import |
 |---|---|
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
-| Binding: `element.ts`, `dialog.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
+| Binding: `element.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
 | Neutral look: `frame.ts`, `shared/css.ts` | neutral looks, Lit |
 | Design: `renderers/<design>.ts`, `shared/<design>/` | all of the above, and only its own design and specification |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
@@ -56,7 +56,7 @@ and their bindings share a base class in `components/shared`. See [ADR 010](adr/
 | Category | Components | Builds on |
 |---|---|---|
 | `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
-| `pickers`: show the values of one kind and let choose one, on their own or in the field that opens them | calendar, color picker | `PickerElement`: `value`, `min`, `max`, `locale`, `disabled`. Not part of a form, the field is (ADR 011) |
+| `pickers`: show the values of one kind and let choose one, on their own or in the field that opens them | calendar, color picker, time picker | `PickerElement`: `value`, `min`, `max`, `locale`, `disabled`. Not part of a form, the field is (ADR 011) |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor | `FacetElement` |
@@ -137,13 +137,14 @@ Components that behave alike share a base class:
 | `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
-Where designs choose a value in different ways, a component has a second binding on the same behavior. `dialog.ts` of date field and time field
-adds what Material confirms with OK, the compact design uses the plain binding, which takes a choice over at once.
+Where designs choose a value in different ways, the renderer tells the binding by a flag. In Material, the date field confirms a day of the
+calendar with OK (`confirms`), and the time field opens the time picker in a modal dialog (`picker`). The compact design takes a day over at
+once, and its time field suggests times in a list, in which the focus stays in the input.
 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
 and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
-The date range field reuses the date field: two of its behaviors for the inputs, a third for the calendar, and its `frame.ts`. Its looks use `field.ts` and `picker-field.ts`.
+The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
 `collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.

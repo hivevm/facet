@@ -1,6 +1,6 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field, calendar, color picker,
+Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field, calendar, color picker, time picker,
 checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
@@ -51,7 +51,7 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
-| time field | `mode` | no effect, there is no dialog |
+| time field | `mode` | no effect: the time field suggests times in a list, without the time picker |
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
 
@@ -66,6 +66,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
 | calendar | `value`; with `range` `start`, `end` | `input` and `change` when a day or the end is chosen, with `confirm` on OK; `cancel` |
 | color picker | `value` | `input` while choosing, `change` when a slider is released |
+| time picker | `value` | `input` and `change` on OK; `cancel` |
 | date range field | `start`, `end` | `input` while typing or choosing, `change` when completed or when the end is chosen |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
 | combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |

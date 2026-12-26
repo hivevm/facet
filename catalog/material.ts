@@ -30,5 +30,6 @@ import '../components/controls/text-area/renderers/material';
 import '../components/controls/text-field/renderers/material';
 import '../components/others/theme-editor/renderers/material';
 import '../components/controls/time-field/renderers/material';
+import '../components/pickers/time-picker/renderers/material';
 import '../components/others/tooltip/renderers/material';
 import '../components/views/tree/renderers/material';

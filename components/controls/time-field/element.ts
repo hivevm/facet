@@ -1,20 +1,33 @@
-/** Binding of the time field: adds the list of suggestions to the common part with the date field. A renderer adds the look. */
+/**
+ * Binding of the time field: adds to the common part with the date field either the time picker (pickers/time-picker) in a modal dialog,
+ * or a list of suggestions in which the focus stays in the input. Which one: from the design. A renderer adds the look.
+ */
 import { html, type PropertyDeclarations } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
 import { TimeFieldBehavior, type TimeFieldState } from './behavior';
+import type { TimePickerElement } from '../../pickers/time-picker/element';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { reveal } from '../../shared/reveal';
 
-/** The focus stays in the input, the active suggestion is announced through it. */
 export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
   static properties: PropertyDeclarations = { mode: {}, step: { type: Number } };
-  /** Only for designs with a dialog. The list has no modes. */
+  /** Only for designs with the time picker: how it starts, with the dial or with inputs. */
   declare mode: 'dial' | 'input';
-  /** Minutes between two suggestions. Other times can still be typed. */
+  /** Only for designs with a list: minutes between two suggestions. Other times can still be typed. */
   declare step: number;
 
   protected behavior = new TimeFieldBehavior((reaction) => this.react(reaction));
-  protected get action() { return this.texts.messages.showTimes; }
-  protected readonly kind = 'listbox';
+  /** Whether the time is chosen on the time picker in a modal dialog. Without: in a list of suggestions. From the design. */
+  protected readonly picker: boolean = false;
+  protected get action() { return this.picker ? this.texts.messages.chooseTime : this.texts.messages.showTimes; }
+  /** The list: the focus stays in the input, the active suggestion is announced through it. */
+  protected get kind() { return this.picker ? 'dialog' as const : 'listbox' as const; }
+
+  /** Every opening gets a new time picker, at the value. */
+  private openings = 0;
+  private wasOpen = false;
+  /** Whether the time picker gets the focus after the next update: when it opens. */
+  private focusPicker = false;
 
   constructor(variant: TimeFieldElement['variant']) {
     super(variant);
@@ -22,16 +35,47 @@ export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
     this.step = 30;
   }
 
-  protected config() { return { ...super.config(), step: this.step }; }
-  protected active() { const { open, active } = this.behavior.state; return open && active >= 0 ? `option-${active}` : undefined; }
+  /** The time picker offers every minute. */
+  protected config() { return { ...super.config(), step: this.picker ? 1 : this.step }; }
+  protected blocks() { return this.picker; }
+  protected active() {
+    const { open, active } = this.behavior.state;
+    return !this.picker && open && active >= 0 ? `option-${active}` : undefined;
+  }
+
+  willUpdate() {
+    super.willUpdate();
+    const { open } = this.behavior.state;
+    if (open && !this.wasOpen && this.picker) {
+      // The mode that was used last stays for the next time.
+      const last = this.renderRoot.querySelector<TimePickerElement>('[part="picker"]');
+      if (last) this.mode = last.mode;
+      this.openings++;
+      this.focusPicker = true;
+    }
+    this.wasOpen = open;
+  }
 
   updated() {
     super.updated();
     const { open, active } = this.behavior.state;
-    if (open) reveal(this.find('menu'), this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
+    if (!open) return;
+    if (!this.picker) reveal(this.find('menu'), this.renderRoot.querySelector<HTMLElement>(`#option-${active}`));
+    else if (this.focusPicker) this.find('picker').focus();
+    this.focusPicker = false;
   }
 
-  protected popup() {
+  protected popup() { return this.picker ? this.clock() : this.list(); }
+
+  private clock() {
+    const { value, locale } = this.behavior.state, stop = (e: Event) => e.stopPropagation();
+    return this.dialog(html`${keyed(this.openings, html`<h5-time-picker part="picker" .value=${value} .min=${this.min} .max=${this.max} .locale=${locale}
+      .mode=${this.mode} ?modal=${this.modal} ?disabled=${this.disabled} @input=${stop}
+      @change=${(e: Event) => { stop(e); this.behavior.confirm((e.target as TimePickerElement).value); }}
+      @cancel=${(e: Event) => { stop(e); this.behavior.close(); }}></h5-time-picker>`)}`, '', this.texts.messages.selectTime);
+  }
+
+  private list() {
     const { value, active } = this.behavior.state;
     return html`<div part="menu" id="popup" role="listbox" aria-label=${this.label || this.texts.messages.time} popover="manual" @mousedown=${(e: Event) => e.preventDefault()}>
       ${this.behavior.times.map((time, i) => html`<div part="option" id="option-${i}" role="option" class=${i === active ? 'active' : ''}
@@ -40,7 +84,7 @@ export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
 
   protected onButton() {
     super.onButton();
-    this.find('input').focus();
+    if (!this.picker) this.find('input').focus();
   }
 
   protected onKey(e: KeyboardEvent) {
@@ -48,7 +92,7 @@ export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
     const keys: Record<string, () => void> = {
       ArrowDown: () => b.move(1), ArrowUp: () => b.move(-1), PageDown: () => b.move(10), PageUp: () => b.move(-10), Enter: () => b.pick(),
     };
-    if (!open || e.isComposing || !Object.hasOwn(keys, e.key)) return super.onKey(e);
+    if (this.picker || !open || e.isComposing || !Object.hasOwn(keys, e.key)) return super.onKey(e);
     e.preventDefault();
     keys[e.key]!();
   }
