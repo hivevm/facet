@@ -1,0 +1,35 @@
+{
+  "sizes": { "default": { "headerHeight": 32, "height": 32, "padding": 8, "gap": 4, "radius": 8, "fontSize": 14, "lineHeight": 20, "headingSize": 12, "sortIcon": 16, "box": 16, "boxRadius": 4, "icon": 16, "selectedBar": 3, "footerHeight": 36, "footerSize": 12, "footerGap": 4, "labelSize": 12, "labelLineHeight": 16, "labelGap": 4 } },
+  "variants": {
+    "single":   { "container": "surface", "text": "on-surface", "heading": "on-surface-muted", "divider": "outline", "header": "fill", "selected": "fill", "selectedBar": "accent" },
+    "multiple": { "container": "surface", "text": "on-surface", "box": "outline-strong", "checked": "accent", "check": "on-accent" }
+  },
+  "colors": { "label": "on-surface", "focus": "accent", "sort": "on-surface-muted", "footer": "on-surface-muted", "outline": "outline-strong" },
+  "minTouchTarget": 28,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "scroll", "side": "left", "ring": true },
+    { "name": "Header cell", "part": "heading", "side": "top", "at": 0.7 },
+    { "name": "Sort icon", "part": "sort", "side": "top" },
+    { "name": "Checkbox", "part": "mark", "side": "left", "variants": ["multiple"] },
+    { "name": "Data cell", "part": "cell", "side": "right" },
+    { "name": "Footer with pages (optional)", "part": "footer", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Header row height", "size": "headerHeight", "from": "heading.top", "to": "heading.bottom", "side": "left" },
+    { "name": "Row height", "size": "height", "from": "cell.top", "to": "cell.bottom", "side": "left" },
+    { "name": "Cell, left padding", "size": "padding", "from": "cell.left", "to": "cell.content.left", "side": "bottom", "zone": true, "across": "cell" },
+    { "name": "Sort icon", "size": "sortIcon", "from": "sort.left", "to": "sort.right", "side": "top" },
+    { "name": "Checkbox", "size": "box", "from": "mark.left", "to": "mark.right", "side": "top", "variants": ["multiple"] },
+    { "name": "Footer height", "size": "footerHeight", "from": "footer.top", "to": "footer.bottom", "side": "right" },
+    { "name": "Corner radius", "size": "radius", "part": "scroll", "style": "border-top-left-radius" },
+    { "name": "Cell font size", "size": "fontSize", "part": "cell", "style": "font-size" },
+    { "name": "Header font size", "size": "headingSize", "part": "heading", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Rows of 32 px between dividers in outline, the header row in fill. single: the selected row in fill with a bar in accent at its start. multiple: a checkbox at the start of every row and in the header",
+    "hovered": "Row: 6 % of the text color. Sortable header: its sort icon appears",
+    "focused": "The active cell: outline of 2 px in accent",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

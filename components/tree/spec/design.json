@@ -1,0 +1,36 @@
+{
+  "sizes": { "default": { "height": 48, "padding": 16, "paddingBlock": 8, "indent": 24, "gap": 8, "radius": 12, "itemRadius": 0, "toggle": 24, "fontSize": 16, "lineHeight": 24, "labelSize": 14, "labelLineHeight": 20, "labelGap": 4, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "box": 18, "outline": 2, "boxRadius": 2, "icon": 18 } },
+  "variants": {
+    "single":   { "container": "surface", "text": "on-surface", "toggle": "on-surface-variant", "selected": "secondary-container", "selectedText": "on-secondary-container" },
+    "multiple": { "container": "surface", "text": "on-surface", "toggle": "on-surface-variant", "box": "on-surface-variant", "checked": "primary", "check": "on-primary" }
+  },
+  "colors": { "label": "on-surface-variant", "focus": "secondary", "supporting": "on-surface-variant", "error": "error" },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "tree", "side": "left", "ring": true },
+    { "name": "Expand icon", "part": "toggle", "side": "left" },
+    { "name": "Headline", "part": "headline", "side": "right" },
+    { "name": "Children of an expanded node", "part": "group", "side": "left" },
+    { "name": "Checkbox", "part": "mark", "side": "right", "variants": ["multiple"] },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Item height", "size": "height", "from": "item.top", "to": "item.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "item.left", "to": "toggle.left", "side": "top", "zone": true, "across": "item" },
+    { "name": "Indentation per level", "size": "indent", "from": "toggle.left", "to": "group toggle.left", "side": "bottom", "zone": true },
+    { "name": "Expand icon", "size": "toggle", "from": "toggle.left", "to": "toggle.right", "side": "top" },
+    { "name": "Checkbox", "size": "box", "from": "mark.left", "to": "mark.right", "side": "top", "variants": ["multiple"] },
+    { "name": "Right padding", "size": "padding", "from": "mark.right", "to": "item.right", "side": "top", "zone": true, "across": "item", "variants": ["multiple"] },
+    { "name": "Corner radius", "size": "radius", "part": "tree", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "fontSize", "part": "headline", "style": "font-size" },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance, like a list. Every level is indented by 24 px. single: the selected node in secondary-container. multiple: a checkbox at the end of every node",
+    "hovered": "State layer at 8 % of the text color",
+    "focused": "The active node: state layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "error": "Label, checkboxes and message in the error color",
+    "disabled": "The whole component at 38 % opacity, also a single node and its children"
+  }
+}

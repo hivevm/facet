@@ -1,0 +1,36 @@
+{
+  "sizes": {
+    "default": { "width": 560, "gap": 16, "rowGap": 16, "fieldWidth": 220, "toneHeight": 40, "fieldHeight": 56, "fieldTop": 0, "button": 48, "toneRadius": 12, "labelSize": 22, "labelLineHeight": 28, "labelGap": 16, "actionsGap": 24, "icon": 24 }
+  },
+  "variants": {
+    "editor": { "text": "on-surface", "tone-outline": "outline-variant" }
+  },
+  "colors": { "label": "on-surface" },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Headline (optional)", "part": "label", "side": "top" },
+    { "name": "Color field of a palette", "part": "field", "side": "left" },
+    { "name": "Tones of the palette", "part": "tones", "side": "top" },
+    { "name": "Reset button of a palette", "part": "reset", "side": "right" },
+    { "name": "Reset all colors", "part": "reset-all", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height of the tones", "size": "toneHeight", "from": "tones.top", "to": "tones.bottom", "side": "right" },
+    { "name": "Gap between field and tones", "size": "gap", "from": "field.right", "to": "tones.left", "side": "bottom", "zone": true },
+    { "name": "Corner radius of the tones", "size": "toneRadius", "part": "tones", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": { "enabled": "Every palette with its color field, its tones from 100 to 0 and a button that resets it. Changes apply to the page at once", "focused": "The focused field or button shows its own focus indicator", "disabled": "Fields and buttons are disabled, the tones stay visible" },
+  "scheme": {
+    "prefix": "--md-sys-color-",
+    "palettes": {
+      "primary": { "key": "primary" },
+      "secondary": { "key": "secondary" },
+      "tertiary": { "key": "tertiary" },
+      "error": { "key": "error" },
+      "neutral": { "key": "inverse-surface", "maxChroma": 16 },
+      "neutral-variant": { "key": "outline", "maxChroma": 16 }
+    },
+    "roles": { "primary": ["primary", 40, 80], "on-primary": ["primary", 100, 20], "primary-container": ["primary", 90, 30], "on-primary-container": ["primary", 10, 90], "secondary": ["secondary", 40, 80], "on-secondary": ["secondary", 100, 20], "secondary-container": ["secondary", 90, 30], "on-secondary-container": ["secondary", 10, 90], "tertiary": ["tertiary", 40, 80], "on-tertiary": ["tertiary", 100, 20], "tertiary-container": ["tertiary", 90, 30], "on-tertiary-container": ["tertiary", 10, 90], "error": ["error", 40, 80], "on-error": ["error", 100, 20], "error-container": ["error", 90, 30], "on-error-container": ["error", 10, 90], "surface": ["neutral", 98, 6], "surface-dim": ["neutral", 87, 6], "surface-bright": ["neutral", 98, 24], "surface-container-lowest": ["neutral", 100, 4], "surface-container-low": ["neutral", 96, 10], "surface-container": ["neutral", 94, 12], "surface-container-high": ["neutral", 92, 17], "surface-container-highest": ["neutral", 90, 22], "surface-variant": ["neutral-variant", 90, 30], "on-surface": ["neutral", 10, 90], "on-surface-variant": ["neutral-variant", 30, 80], "outline": ["neutral-variant", 50, 60], "outline-variant": ["neutral-variant", 80, 30], "inverse-surface": ["neutral", 20, 90], "inverse-on-surface": ["neutral", 95, 20], "inverse-primary": ["primary", 80, 40], "primary-fixed": ["primary", 90, 90], "primary-fixed-dim": ["primary", 80, 80], "on-primary-fixed": ["primary", 10, 10], "on-primary-fixed-variant": ["primary", 30, 30], "secondary-fixed": ["secondary", 90, 90], "secondary-fixed-dim": ["secondary", 80, 80], "on-secondary-fixed": ["secondary", 10, 10], "on-secondary-fixed-variant": ["secondary", 30, 30], "tertiary-fixed": ["tertiary", 90, 90], "tertiary-fixed-dim": ["tertiary", 80, 80], "on-tertiary-fixed": ["tertiary", 10, 10], "on-tertiary-fixed-variant": ["tertiary", 30, 30], "shadow": ["neutral", 0, 0], "scrim": ["neutral", 0, 0] }
+  }
+}

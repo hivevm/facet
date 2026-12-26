@@ -84,6 +84,15 @@ import fileBehavior from '../components/file-field/spec/behavior.json';
 import listDesign from '../components/list/spec/design.json';
 import listCompact from '../components/list/spec/design.compact.json';
 import listBehavior from '../components/list/spec/behavior.json';
+import treeDesign from '../components/tree/spec/design.json';
+import treeCompact from '../components/tree/spec/design.compact.json';
+import treeBehavior from '../components/tree/spec/behavior.json';
+import tableDesign from '../components/data-table/spec/design.json';
+import tableCompact from '../components/data-table/spec/design.compact.json';
+import tableBehavior from '../components/data-table/spec/behavior.json';
+import themeEditorDesign from '../components/theme-editor/spec/design.json';
+import themeEditorCompact from '../components/theme-editor/spec/design.compact.json';
+import themeEditorBehavior from '../components/theme-editor/spec/behavior.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
@@ -152,6 +161,11 @@ const variants = (names: string[]) => select('variant', 'Variant', names.map((v)
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
 
 const PEN = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z"/></svg>';
+
+/** A data table with three rows. Columns and rows are JSON in its attributes. */
+const dataTable = (attributes: string) => `<h5-data-table ${attributes} sort-key="name"
+  columns='[{"key": "name", "label": "Name"}, {"key": "origin", "label": "Origin", "sortable": false}, {"key": "price", "label": "Price", "type": "number"}]'
+  rows='[{"id": "1", "name": "Apple", "origin": "Austria", "price": 1.2}, {"id": "2", "name": "Banana", "origin": "Ecuador", "price": 0.9}, {"id": "3", "name": "Cherry", "origin": "Italy", "price": 4.5}]'></h5-data-table>`;
 
 const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
 
@@ -427,6 +441,28 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${listDesign.minTouchTarget} px. The focus stays on the list, the active option is announced through it, with its second line.</p>`,
   },
   {
+    file: 'tree.html', component: 'tree', title: 'Tree', tag: 'h5-tree',
+    design: treeDesign, behavior: treeBehavior, wide: true,
+    // demo.ts gives the nodes to the trees with data-sample, they cannot be written in HTML.
+    anatomy: ['single', 'multiple'].map((v) => ({ variant: v, html: `<h5-tree data-sample label="Label" ${v === 'multiple' ? 'multiple' : ''} supporting="Supporting text"></h5-tree>` })),
+    sample: (v) => `<h5-tree data-sample aria-label="Folders, ${v}" ${v === 'multiple' ? 'multiple' : ''}></h5-tree>`,
+    controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
+  ${toggle('h5-checkbox', 'required', 'Required')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: `<p>Minimum touch target: ${treeDesign.minTouchTarget} px. The focus stays on the tree, the active node is announced through it, with its level, its position among its siblings and whether it is expanded.</p>`,
+  },
+  {
+    file: 'data-table.html', component: 'data-table', title: 'Data table', tag: 'h5-data-table',
+    design: tableDesign, behavior: tableBehavior, wide: true,
+    anatomy: ['single', 'multiple'].map((v) => ({ variant: v, html: dataTable(`label="Label" selectable="${v}" value="1" page-size="2"`) })),
+    sample: (v) => dataTable(`aria-label="Fruit, ${v}" selectable="${v}" value="1"`),
+    controls: `${toggle('h5-checkbox', 'single', 'Single selection')}
+  ${toggle('h5-checkbox', 'multiple', 'Multiple selection')}
+  ${toggle('h5-checkbox', 'pages', 'Pages')}`,
+    accessibility: `<p>Minimum touch target: ${tableDesign.minTouchTarget} px. The table is a grid: Tab leads to one cell, the arrow keys move between cells.
+Headers announce their sort order, rows whether they are selected.</p>`,
+  },
+  {
     file: 'tabs.html', component: 'tabs', title: 'Tabs', tag: 'h5-tabs',
     design: tabsDesign, behavior: tabsBehavior, wide: true,
     anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
@@ -483,6 +519,20 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'alert', 'Alert')}`,
     accessibility: '<p>Announced with its headline, with <code>alert</code> also with its content. The focus stays inside and returns when it closes.</p>',
   },
+  {
+    file: 'theme-editor.html', component: 'theme-editor', title: 'Theme editor', tag: 'h5-theme-editor',
+    design: themeEditorDesign, behavior: themeEditorBehavior, wide: true,
+    // Without own colors, the samples change nothing on the page.
+    anatomy: [{ variant: 'editor', html: '<h5-theme-editor label="Headline"></h5-theme-editor>' }],
+    sample: () => '<h5-theme-editor aria-label="Theme"></h5-theme-editor>',
+    controls: toggle('h5-checkbox', 'page', 'Apply to the whole page'),
+    accessibility: `<p>Minimum touch target: ${themeEditorDesign.minTouchTarget} px. The palettes are a group named by the headline, every field and button names its palette.
+Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
+    extra: [{
+      id: 'css', title: 'CSS of the own colors',
+      html: '<p>Changes in the demo give this file. Load it after the theme file, or store <code>value</code> and set it again.</p>\n<pre id="theme-css" tabindex="0"></pre>',
+    }],
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -534,6 +584,8 @@ const compacts: Page[] = [
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
+  compact('tree', treeCompact, { anatomy: [{ variant: 'tree', html: page('tree').anatomy[1]!.html }] }),
+  compact('data-table', tableCompact),
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),
@@ -542,6 +594,7 @@ const compacts: Page[] = [
   compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
+  compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
 const pages: Record<Look, Page[]> = { material, compact: compacts };
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
@@ -713,7 +766,8 @@ ${
     ],
   });
 }
-const samples = (look: Look) => pages[look].flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
+/** The theme editor is left out: the theme page has its own settings. */
+const samples = (look: Look) => pages[look].filter((p) => p.component !== 'theme-editor').flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
 
 function materialTheme(): ThemePage {
   const cell = (role: string, size = '') => colorCell('material', role, textRole(role), size);

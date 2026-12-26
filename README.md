@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
-checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tabs, menu, dialog, tooltip, snackbar, badge and progress, in Material 3 and in a compact design.
+checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -75,11 +75,14 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | checkbox group | `value` (array) | `input`, then `change` |
 | file field | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
 | list | `value`, `values` (array) | `input`, then `change` on selection |
+| tree | `value`, `values` (array), `items`, `expanded` (array) | `input`, then `change` on selection; `toggle` when a node is expanded or collapsed |
+| data table | `values` (array of row keys), `value`; `sortKey`, `sortDirection`, `page`; data in `columns`, `rows` | `input`, then `change` on selection; `sort` and `page` when they change |
 | chip | `selected` | `input`, then `change`; `remove` |
 | progress, badge | `value` | none |
 | menu | none | `action`, with `event.detail.value` |
 | dialog | `returnValue`, after `show()` | `closed` |
 | snackbar | none, open it with `show("Saved")` | `action`, `closed` |
+| theme editor | `value` (own colors by palette, `{ primary: "#006a6a" }`), `css` to read | `input` while choosing, `change` when completed or reset |
 
 ```js
 const field = document.querySelector('h5-text-field');
@@ -312,6 +315,9 @@ Every color is a tone of a tonal palette. The theme page shows which one, and th
 ```
 
 Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
+
+In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
+six in Material and three in compact. It keeps the tones of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
 
 ## References
 - [Material Design 3](https://m3.material.io): design system
