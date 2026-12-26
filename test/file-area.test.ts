@@ -1,9 +1,9 @@
 import { expect, mock, test } from 'bun:test';
-import { FileFieldBehavior, accepts, formatSize } from '../components/values/file-field/behavior';
+import { FileAreaBehavior, accepts, formatSize } from '../components/values/file-area/behavior';
 
 const file = (name: string, size = 100, type = '') => ({ name, size, type });
-function create(config: Parameters<FileFieldBehavior['configure']>[0] = {}) {
-  const react = mock(), b = new FileFieldBehavior(react);
+function create(config: Parameters<FileAreaBehavior['configure']>[0] = {}) {
+  const react = mock(), b = new FileAreaBehavior(react);
   b.configure(config);
   return { b, events: () => react.mock.calls.flat().filter(Boolean) };
 }
@@ -73,7 +73,7 @@ test('a disabled field takes and removes no files', () => {
 });
 
 test('the checks of every field: own error first, then files that were not added, then required; a refused file at once', () => {
-  const b = new FileFieldBehavior();
+  const b = new FileAreaBehavior();
   b.configure({ required: true, accept: '.pdf' });
   expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
   b.add([{ name: 'a.txt', size: 1, type: 'text/plain' }]);

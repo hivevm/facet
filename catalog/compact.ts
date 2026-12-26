@@ -1,16 +1,16 @@
 /** All components in the compact design. A page loads one design only, because the tags are the same. */
-import '../components/controls/badge/renderers/compact';
+import '../components/others/badge/renderers/compact';
 import '../components/actions/button/renderers/compact';
 import '../components/values/checkbox/renderers/compact';
 import '../components/values/checkbox-group/renderers/compact';
-import '../components/controls/chip/renderers/compact';
+import '../components/others/chip/renderers/compact';
 import '../components/values/color-field/renderers/compact';
 import '../components/values/combobox/renderers/compact';
 import '../components/views/data-table/renderers/compact';
 import '../components/values/date-field/renderers/compact';
 import '../components/values/date-range-field/renderers/compact';
 import '../components/containers/dialog/renderers/compact';
-import '../components/values/file-field/renderers/compact';
+import '../components/values/file-area/renderers/compact';
 import '../components/actions/icon-button/renderers/compact';
 import '../components/views/list/renderers/compact';
 import '../components/others/menu/renderers/compact';

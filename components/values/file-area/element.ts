@@ -1,14 +1,14 @@
-/** Binding of the file field: properties, events, form, drag and drop, ARIA and the markup that carries them. A renderer adds the look. */
+/** Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that carries them. A renderer adds the look. */
 import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
-import { FileFieldBehavior, formatSize, type FileFieldConfig, type Reaction } from './behavior';
+import { FileAreaBehavior, formatSize, type FileAreaConfig, type Reaction } from './behavior';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 
 /** Icons of the design, in a box of 24 × 24. upload: in the area for dropping, file: before every chosen file, remove: on its button. */
-export interface FileFieldIcons { upload: SVGTemplateResult; file: SVGTemplateResult; remove: SVGTemplateResult }
+export interface FileAreaIcons { upload: SVGTemplateResult; file: SVGTemplateResult; remove: SVGTemplateResult }
 
 /** Files chosen with a button or dropped onto the field. The native file input opens the choice of the system and stays hidden. */
-export abstract class FileFieldElement extends FieldElement {
+export abstract class FileAreaElement extends FieldElement {
   static properties: PropertyDeclarations = {
     accept: {},
     multiple: { type: Boolean },
@@ -23,10 +23,10 @@ export abstract class FileFieldElement extends FieldElement {
   /** The chosen files. */
   declare files: File[];
 
-  /** Icons of the design, see FileFieldIcons. */
-  protected abstract readonly icons: FileFieldIcons;
+  /** Icons of the design, see FileAreaIcons. */
+  protected abstract readonly icons: FileAreaIcons;
 
-  protected behavior = new FileFieldBehavior<File>((reaction) => this.react(reaction));
+  protected behavior = new FileAreaBehavior<File>((reaction) => this.react(reaction));
   /** Something is dragged over the field. Counts entering and leaving, which also fire for the elements inside. */
   private dragging = 0;
   /** What gets the focus after the next update, after a file was removed. */
@@ -52,11 +52,11 @@ export abstract class FileFieldElement extends FieldElement {
   /** Properties to behavior. */
   private push() {
     const s = this.behavior.state;
-    const config: Partial<FileFieldConfig<File>> = {
+    const config: Partial<FileAreaConfig<File>> = {
       accept: this.accept, multiple: this.multiple, maxSize: this.maxSize || 0, locale: this.texts.lang,
       required: this.required, disabled: this.disabled, customError: this.error,
     };
-    const changed = (Object.keys(config) as (keyof FileFieldConfig)[]).some((key) => s[key] !== config[key]);
+    const changed = (Object.keys(config) as (keyof FileAreaConfig)[]).some((key) => s[key] !== config[key]);
     if (changed || !same(s.files, this.files)) this.behavior.configure({ ...config, files: this.files });
   }
 

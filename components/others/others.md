@@ -1,11 +1,13 @@
 ## Purpose
 Components that are not in a category yet. Menu, tooltip and snackbar appear above the page for a moment, the theme editor changes
-the colors of the page.
+the colors of the page. Chip and badge are neither an action nor a value control alone (ADR 015).
 
 ## In common
 - **Above the page.** Menu, tooltip and snackbar are popovers. They close with Escape and do not move the page.
   They may become a category of their own, for overlays.
 - **Theme editor.** It changes the colors of the page and belongs to none of the others.
+- **Chip.** Without further properties a small button, with `selectable` on or off and part of the form, with `removable` an entered value with a button that removes it.
+- **Badge.** Shows that there is something new, or how much, on another component. It takes no input, is not part of the form and reports nothing.
 
 ## Builds on
-`FacetElement`. See ADR 010.
+`FacetElement`, the chip on `ControlElement` and the toggle of checkbox and switch (`ToggleBehavior`). See ADR 010 and ADR 015.

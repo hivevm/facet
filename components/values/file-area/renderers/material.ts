@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
-import { FileFieldElement } from '../element';
+import { FileAreaElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
@@ -9,7 +9,7 @@ const d = design.sizes.default;
 const { zone, dragging, file } = design.variants;
 const c = design.colors;
 
-export class H5FileField extends FileFieldElement {
+export class H5FileArea extends FileAreaElement {
   protected readonly icons = { upload: icons.upload, file: icons.file, remove: icons.close };
 
   static styles = [css`
@@ -76,4 +76,4 @@ export class H5FileField extends FileFieldElement {
   `];
 }
 
-customElements.define('h5-file-field', H5FileField);
+customElements.define('h5-file-area', H5FileArea);

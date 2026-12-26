@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
-checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
+checkbox, checkbox group, file area, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -72,7 +72,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | range slider | `start`, `end` (numbers) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
 | checkbox group | `value` (array) | `input`, then `change` |
-| file field | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
+| file area | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
 | list | `value`, `values` (array) | `input`, then `change` on selection |
 | tree | `value`, `values` (array), `items`, `expanded` (array) | `input`, then `change` on selection; `toggle` when a node is expanded or collapsed |
 | data table | `values` (array of row keys), `value`; `sortKey`, `sortDirection`, `page`; data in `columns`, `rows` | `input`, then `change` on selection; `sort` and `page` when they change |
@@ -292,7 +292,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<category>: the components by category, actions, values, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md)
+- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md)
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)

@@ -63,18 +63,18 @@ import tooltipBehavior from '../components/others/tooltip/spec/behavior.json';
 import progressDesign from '../components/values/progress/spec/design.json';
 import progressCompact from '../components/values/progress/spec/design.compact.json';
 import progressBehavior from '../components/values/progress/spec/behavior.json';
-import badgeDesign from '../components/controls/badge/spec/design.json';
-import badgeCompact from '../components/controls/badge/spec/design.compact.json';
-import badgeBehavior from '../components/controls/badge/spec/behavior.json';
+import badgeDesign from '../components/others/badge/spec/design.json';
+import badgeCompact from '../components/others/badge/spec/design.compact.json';
+import badgeBehavior from '../components/others/badge/spec/behavior.json';
 import sliderDesign from '../components/values/slider/spec/design.json';
 import sliderCompact from '../components/values/slider/spec/design.compact.json';
 import sliderBehavior from '../components/values/slider/spec/behavior.json';
 import rangeSliderDesign from '../components/values/range-slider/spec/design.json';
 import rangeSliderCompact from '../components/values/range-slider/spec/design.compact.json';
 import rangeSliderBehavior from '../components/values/range-slider/spec/behavior.json';
-import chipDesign from '../components/controls/chip/spec/design.json';
-import chipCompact from '../components/controls/chip/spec/design.compact.json';
-import chipBehavior from '../components/controls/chip/spec/behavior.json';
+import chipDesign from '../components/others/chip/spec/design.json';
+import chipCompact from '../components/others/chip/spec/design.compact.json';
+import chipBehavior from '../components/others/chip/spec/behavior.json';
 import dateDesign from '../components/values/date-field/spec/design.json';
 import dateCompact from '../components/values/date-field/spec/design.compact.json';
 import dateBehavior from '../components/values/date-field/spec/behavior.json';
@@ -93,9 +93,9 @@ import numberBehavior from '../components/values/number-field/spec/behavior.json
 import checkboxGroupDesign from '../components/values/checkbox-group/spec/design.json';
 import checkboxGroupCompact from '../components/values/checkbox-group/spec/design.compact.json';
 import checkboxGroupBehavior from '../components/values/checkbox-group/spec/behavior.json';
-import fileDesign from '../components/values/file-field/spec/design.json';
-import fileCompact from '../components/values/file-field/spec/design.compact.json';
-import fileBehavior from '../components/values/file-field/spec/behavior.json';
+import fileDesign from '../components/values/file-area/spec/design.json';
+import fileCompact from '../components/values/file-area/spec/design.compact.json';
+import fileBehavior from '../components/values/file-area/spec/behavior.json';
 import listDesign from '../components/views/list/spec/design.json';
 import listCompact from '../components/views/list/spec/design.compact.json';
 import listBehavior from '../components/views/list/spec/behavior.json';
@@ -129,11 +129,34 @@ interface Design {
 }
 type Look = 'material' | 'compact';
 /** The categories of components/<category>/<name>, in the order of the navigation. */
-const CATEGORIES = { actions: 'Actions', values: 'Values', controls: 'Controls', views: 'Views', containers: 'Containers', others: 'Others' };
+const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
+/**
+ * Groups within a category, only for the catalog: the folders stay components/<category>/<name> (ADR 015).
+ * Each one is described in components/<category>/<id>.md. Components of a category in no group stand beside its groups.
+ */
+interface Group { id: string; title: string; components: string[] }
+const GROUPS: Partial<Record<Category, Group[]>> = {
+  values: [
+    { id: 'fields', title: 'Fields', components: ['text-field', 'number-field', 'combobox', 'date-field', 'date-range-field', 'time-field', 'color-field'] },
+    { id: 'areas', title: 'Areas', components: ['text-area', 'file-area', 'checkbox-group', 'radio-group'] },
+  ],
+};
 const ROOT = new URL('..', import.meta.url).pathname;
 const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
   .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
+/** The pages of a category in a design: its groups, then the pages in none. */
+function grouped<P extends { component: string }>(list: P[], category: Category): { group?: Group; pages: P[] }[] {
+  const own = list.filter((p) => CATEGORY[p.component] === category);
+  const groups = (GROUPS[category] ?? []).map((group) => {
+    for (const c of group.components) if (CATEGORY[c] !== category) throw new Error(`Group ${group.title}: ${c} is not in ${category}`);
+    return { group, pages: group.components.flatMap((c) => own.filter((p) => p.component === c)) };
+  });
+  const inGroup = new Set(groups.flatMap((g) => g.pages));
+  return [...groups, { pages: own.filter((p) => !inGroup.has(p)) }].filter((g) => g.pages.length);
+}
+/** Page of a group in a design. */
+const groupFile = (look: Look, group: Group) => (look === 'material' ? `${group.id}.html` : `compact-${group.id}.html`);
 /** Page of a category in a design. */
 const categoryFile = (look: Look, category: Category) => (look === 'material' ? `${category}.html` : `compact-${category}.html`);
 /** Folder of a component, from the root. */
@@ -421,12 +444,12 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${checkboxGroupDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
   },
   {
-    file: 'file-field.html', component: 'file-field', title: 'File field', tag: 'h5-file-field',
+    file: 'file-area.html', component: 'file-area', title: 'File area', tag: 'h5-file-area',
     design: fileDesign, behavior: fileBehavior, wide: true,
     // demo.ts adds files to the fields with data-files, they cannot be written in HTML.
-    anatomy: [{ variant: 'zone', html: '<h5-file-field label="Label" supporting="Supporting text" multiple></h5-file-field>' },
-      { variant: 'file', html: '<h5-file-field data-files label="Label" multiple></h5-file-field>' }],
-    sample: (v) => (v === 'dragging' ? '' : `<h5-file-field label="Attachments" multiple ${v === 'file' ? 'data-files' : ''}></h5-file-field>`),
+    anatomy: [{ variant: 'zone', html: '<h5-file-area label="Label" supporting="Supporting text" multiple></h5-file-area>' },
+      { variant: 'file', html: '<h5-file-area data-files label="Label" multiple></h5-file-area>' }],
+    sample: (v) => (v === 'dragging' ? '' : `<h5-file-area label="Attachments" multiple ${v === 'file' ? 'data-files' : ''}></h5-file-area>`),
     controls: `${toggle('h5-checkbox', 'multiple', 'Several files', 'checked')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
@@ -599,7 +622,7 @@ const compacts: Page[] = [
   compact('chip', chipCompact, { zoom: 2 }),
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),
-  compact('file-field', fileCompact),
+  compact('file-area', fileCompact),
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),
@@ -720,15 +743,37 @@ async function purpose(component: string): Promise<string> {
   return Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, '');
 }
 
-/** Page of a category: its description, and the components in it with what they build on. */
+/** Table of components, with what they build on. */
+const componentTable = async (list: Page[]) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
+  `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
+])));
+
+/** Description of a group, components/<category>/<id>.md. */
+const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}components/${category}/${group.id}.md`).text();
+
+/** Page of a category: its description, and the components in it with what they build on, by group. */
 async function overview(look: Look, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
-  const rows = await Promise.all(pages[look].filter((p) => CATEGORY[p.component] === category).map(async (p) => [
-    `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
-  ]));
+  const groups = grouped(pages[look], category), named = groups.some((g) => g.group);
+  const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
+    if (!named) return componentTable(list);
+    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : '<h3>Others</h3>';
+    return head + await componentTable(list);
+  }));
   return frame({
     look, file: categoryFile(look, category), other: categoryFile(look === 'material' ? 'compact' : 'material', category), title: CATEGORIES[category],
-    intro, sections: [{ id: 'components', title: 'Components', html: table(['Component', 'Tag', 'Purpose', 'Builds on'], rows) }, ...sections],
+    intro, sections: [{ id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
+    scripts: [`../${look}.ts`, '../shell.ts'],
+  });
+}
+
+/** Page of a group: what its components have in common, and the components. */
+async function groupPage(look: Look, category: Category, group: Group): Promise<string> {
+  const { intro, sections } = split(await groupText(category, group), look);
+  const list = grouped(pages[look], category).find((g) => g.group === group)?.pages ?? [];
+  return frame({
+    look, file: groupFile(look, group), other: groupFile(look === 'material' ? 'compact' : 'material', group), title: group.title,
+    intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
 }
@@ -1073,7 +1118,9 @@ ${EARLY}
     ${(Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => `<div class="category" data-category="${category}">
       <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
-      <ul id="nav-${category}">${pages[look].filter((p) => CATEGORY[p.component] === category).map(link).join('')}</ul></div>`).join('\n    ')}
+      <ul id="nav-${category}">${grouped(pages[look], category).map(({ group, pages: list }) => (group
+        ? `<li class="group">${anchor({ file: groupFile(look, group), title: group.title }).replace('<a ', `<a class="group-title" id="nav-${group.id}" `)}<ul aria-labelledby="nav-${group.id}">${list.map(link).join('')}</ul></li>`
+        : list.map(link).join(''))).join('')}</ul></div>`).join('\n    ')}
 
     <div class="category" data-category="pickers">
       <div class="category-head"><h2>${anchor({ file: pickersFile(look), title: 'Pickers' })}</h2>
@@ -1109,7 +1156,10 @@ const files: Record<string, string> = {
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const look of ['material', 'compact'] as const) files[pickersFile(look)] = await pickerOverview(look);
-for (const look of ['material', 'compact'] as const) for (const category of Object.keys(CATEGORIES) as Category[]) files[categoryFile(look, category)] = await overview(look, category);
+for (const look of ['material', 'compact'] as const) for (const category of Object.keys(CATEGORIES) as Category[]) {
+  files[categoryFile(look, category)] = await overview(look, category);
+  for (const group of GROUPS[category] ?? []) files[groupFile(look, group)] = await groupPage(look, category, group);
+}
 // Pages of earlier versions would end up in the demo build.
 await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
 for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);

@@ -8,7 +8,7 @@ import type { Problem } from '../../shared/problem';
 /** What the behavior needs to know of a file. A File has all of it. */
 export interface FileInfo { name: string; size: number; type: string }
 
-export interface FileFieldState<F extends FileInfo = FileInfo> extends CheckedState {
+export interface FileAreaState<F extends FileInfo = FileInfo> extends CheckedState {
   /** Chosen files, in the order they were added. */
   files: F[];
   /** Like the attribute of a native file input: extensions and types, separated by commas, for example ".pdf, image/*". Empty: every file. */
@@ -22,7 +22,7 @@ export interface FileFieldState<F extends FileInfo = FileInfo> extends CheckedSt
   rejected: Problem | null;
 }
 export type Reaction = 'input' | 'change';
-export type FileFieldConfig<F extends FileInfo = FileInfo> = Pick<FileFieldState<F>, 'files' | 'accept' | 'multiple' | 'maxSize' | 'locale' | 'required' | 'disabled' | 'customError'>;
+export type FileAreaConfig<F extends FileInfo = FileInfo> = Pick<FileAreaState<F>, 'files' | 'accept' | 'multiple' | 'maxSize' | 'locale' | 'required' | 'disabled' | 'customError'>;
 
 const UNITS = [['byte', 1], ['kilobyte', 1e3], ['megabyte', 1e6], ['gigabyte', 1e9]] as const;
 const known = (locale: string) => { try { return !!Intl.getCanonicalLocales(locale)[0]; } catch { return false; } };
@@ -42,12 +42,12 @@ export function accepts(accept: string, { name, type }: FileInfo): boolean {
 
 const same = (a: FileInfo, b: FileInfo) => a.name === b.name && a.size === b.size && a.type === b.type;
 
-export class FileFieldBehavior<F extends FileInfo = FileInfo> extends CheckedBehavior<FileFieldState<F>> {
+export class FileAreaBehavior<F extends FileInfo = FileInfo> extends CheckedBehavior<FileAreaState<F>> {
   constructor(notify?: (reaction?: Reaction) => void) {
     super({ files: [], accept: '', multiple: false, maxSize: 0, locale: 'en', required: false, disabled: false, touched: false, customError: '', rejected: null, error: null }, notify);
   }
 
-  configure(patch: Partial<FileFieldConfig<F>>) {
+  configure(patch: Partial<FileAreaConfig<F>>) {
     if (patch.files) patch.files = [...patch.files];
     this.update(patch);
   }

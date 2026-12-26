@@ -83,7 +83,7 @@ export interface Messages {
   rangeStart: (label: string) => string;
   rangeEnd: (label: string) => string;
 
-  /** Button of a file field that opens the choice of files, with one file or several. */
+  /** Button of a file area that opens the choice of files, with one file or several. */
   chooseFile: string;
   chooseFiles: string;
   /** Beside that button, in the area that takes dropped files. */

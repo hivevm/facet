@@ -1,16 +1,16 @@
 /** All components in the Material design. A page loads one design only, because the tags are the same. */
-import '../components/controls/badge/renderers/material';
+import '../components/others/badge/renderers/material';
 import '../components/actions/button/renderers/material';
 import '../components/values/checkbox/renderers/material';
 import '../components/values/checkbox-group/renderers/material';
-import '../components/controls/chip/renderers/material';
+import '../components/others/chip/renderers/material';
 import '../components/values/color-field/renderers/material';
 import '../components/values/combobox/renderers/material';
 import '../components/views/data-table/renderers/material';
 import '../components/values/date-field/renderers/material';
 import '../components/values/date-range-field/renderers/material';
 import '../components/containers/dialog/renderers/material';
-import '../components/values/file-field/renderers/material';
+import '../components/values/file-area/renderers/material';
 import '../components/actions/icon-button/renderers/material';
 import '../components/views/list/renderers/material';
 import '../components/others/menu/renderers/material';
