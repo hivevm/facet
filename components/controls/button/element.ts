@@ -11,6 +11,7 @@ export abstract class ButtonElement extends ControlElement {
     size: { reflect: true },
     type: {},
     hasIcon: { state: true },
+    accessibleLabel: { attribute: 'aria-label' },
     popup: { attribute: 'aria-haspopup' },
     expanded: { attribute: 'aria-expanded' },
     description: { attribute: 'aria-description' },
@@ -21,6 +22,8 @@ export abstract class ButtonElement extends ControlElement {
   declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
   declare hasIcon: boolean;
+  /** Names the button instead of its text. Passed on, because the focus is on the button inside. */
+  declare accessibleLabel: string | null;
   /** Set by a menu that the button opens. Passed on, because the focus is on the button inside. */
   declare popup: string | null;
   declare expanded: string | null;
@@ -46,7 +49,7 @@ export abstract class ButtonElement extends ControlElement {
 
   render() {
     return html`
-      <button part="button" type="button" ?disabled=${this.disabled}
+      <button part="button" type="button" ?disabled=${this.disabled} aria-label=${this.accessibleLabel ?? nothing}
         aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing}
         aria-description=${this.description ?? nothing}>
         <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
