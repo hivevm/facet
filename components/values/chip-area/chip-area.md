@@ -1,0 +1,27 @@
+## Purpose
+A chip area takes several values out of many options. They are chosen in a [combobox](combobox.html) with several values, which filters its
+options while typing, and each chosen value is a chip below it, with a button that removes it. Use it when there are more options than a
+[checkbox group](checkbox-group.html) can show, or when people also add values of their own.
+
+## Usage
+- Every chip area needs a label.
+- Type to filter the options, Enter or a press adds one, and the list stays open for the next. A chosen option in the list removes it again.
+- **Chips**: one for every value, in the order of the options. Its button, or Delete and Backspace on it, removes the value, and the focus moves on to the next chip.
+  Backspace in the empty input removes the last one.
+- `free` also takes typed values that are none of the options, with Enter.
+- The clear button removes every value, unless the area is `required`.
+- **filled** is the default in forms, **outlined** for many fields or a colored background.
+- Material 3 has no chip area. It is a filled or outlined text field with input chips below it.
+
+## Values
+Like a select with `multiple`: the options are `<option>` children, `values` is the array of the chosen values, and every one is an entry of its own in the form.
+
+```html
+<h5-chip-area label="Languages" name="languages">
+  <option value="de" selected>German</option>
+  <option value="en" selected>English</option>
+  <option value="fr">French</option>
+</h5-chip-area>
+```
+
+`formData.getAll('languages')` gives `["de", "en"]`.

@@ -3,6 +3,7 @@ import '../components/others/badge/renderers/compact';
 import '../components/actions/button/renderers/compact';
 import '../components/values/checkbox/renderers/compact';
 import '../components/values/checkbox-group/renderers/compact';
+import '../components/values/chip-area/renderers/compact';
 import '../components/others/chip/renderers/compact';
 import '../components/values/color-field/renderers/compact';
 import '../components/values/combobox/renderers/compact';

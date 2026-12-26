@@ -32,6 +32,8 @@ export interface Messages {
   remove: (label: string) => string;
   /** The chosen values of a combobox with multiple, as a list, for screen readers. */
   chosen: (labels: string) => string;
+  /** Name of the group of chips of a chip area, the chosen values. */
+  chosenValues: string;
 
   chooseDate: string;
   selectDate: string;
@@ -139,6 +141,7 @@ export const en: Messages = {
   ok: 'OK',
   remove: (label) => `Remove ${label}`,
   chosen: (labels) => `Chosen: ${labels}`,
+  chosenValues: 'Chosen values',
 
   chooseDate: 'Choose date',
   selectDate: 'Select date',

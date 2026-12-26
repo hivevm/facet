@@ -3,6 +3,7 @@ import '../components/others/badge/renderers/material';
 import '../components/actions/button/renderers/material';
 import '../components/values/checkbox/renderers/material';
 import '../components/values/checkbox-group/renderers/material';
+import '../components/values/chip-area/renderers/material';
 import '../components/others/chip/renderers/material';
 import '../components/values/color-field/renderers/material';
 import '../components/values/combobox/renderers/material';

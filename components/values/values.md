@@ -3,7 +3,7 @@ Value controls show one value or let people change it: checkboxes, switches, cho
 dates, times, colors and files. Progress only shows its value. See ADR 015.
 
 The catalog shows two groups among them: the **fields**, one line with label, supporting text and error (text, number, combobox, date, date range,
-time, color and file field), and the **areas**, which take more room (text area, file area). The others stand beside them.
+time, color and file field), and the **areas**, which take more room (text area, file area, chip area, checkbox group, radio group). The others stand beside them.
 
 ## In common
 - **Part of a form.** Every control that takes input is a form control like a native one: `name`, `disabled`, validation,

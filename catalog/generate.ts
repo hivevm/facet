@@ -93,6 +93,9 @@ import numberBehavior from '../components/values/number-field/spec/behavior.json
 import checkboxGroupDesign from '../components/values/checkbox-group/spec/design.json';
 import checkboxGroupCompact from '../components/values/checkbox-group/spec/design.compact.json';
 import checkboxGroupBehavior from '../components/values/checkbox-group/spec/behavior.json';
+import chipAreaDesign from '../components/values/chip-area/spec/design.json';
+import chipAreaCompact from '../components/values/chip-area/spec/design.compact.json';
+import chipAreaBehavior from '../components/values/chip-area/spec/behavior.json';
 import fileFieldDesign from '../components/values/file-field/spec/design.json';
 import fileFieldCompact from '../components/values/file-field/spec/design.compact.json';
 import fileFieldBehavior from '../components/values/file-field/spec/behavior.json';
@@ -142,7 +145,7 @@ interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
   values: [
     { id: 'fields', title: 'Fields', components: ['text-field', 'number-field', 'combobox', 'date-field', 'date-range-field', 'time-field', 'color-field', 'file-field'] },
-    { id: 'areas', title: 'Areas', components: ['text-area', 'file-area', 'checkbox-group', 'radio-group'] },
+    { id: 'areas', title: 'Areas', components: ['text-area', 'file-area', 'chip-area', 'checkbox-group', 'radio-group'] },
   ],
 };
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -470,6 +473,17 @@ const material: Page[] = ([
     accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. Every remove button names its file, and the focus stays in the list after removing one.</p>`,
   },
   {
+    file: 'chip-area.html', component: 'chip-area', title: 'Chip area', tag: 'h5-chip-area',
+    design: chipAreaDesign, behavior: chipAreaBehavior, wide: true,
+    sample: (v) => `<h5-chip-area variant="${v}" label="Languages"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-chip-area>`,
+    anatomy: F.map((v) => ({ variant: v, html: `<h5-chip-area variant="${v}" label="Label" supporting="Supporting text"><option value="de" selected>German</option><option value="en" selected>English</option><option value="fr">French</option><option value="it">Italian</option></h5-chip-area>` })),
+    controls: `${variants(F)}
+  ${toggle('h5-checkbox', 'free', 'Values of their own')}
+  ${toggle('h5-checkbox', 'required', 'Required, without clear button')}
+  ${toggle('h5-checkbox', 'error', 'Own error')}`,
+    accessibility: '<p>The input is a combobox with a list of several values. The chips are a group named "Chosen values", every remove button names its value, and after removing one the focus stays among the chips. Values can be removed without a pointer, with Delete or Backspace.</p>',
+  },
+  {
     file: 'switch.html', component: 'switch', title: 'Switch', tag: 'h5-switch',
     design: switchDesign, behavior: switchBehavior,
     anatomy: ['off', 'on'].map((v) => ({ variant: v, html: `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>` })), zoom: 2,
@@ -638,6 +652,7 @@ const compacts: Page[] = [
   compact('checkbox', checkboxCompact, { zoom: 4 }),
   compact('checkbox-group', checkboxGroupCompact, { zoom: 2 }),
   compact('file-area', fileCompact),
+  compact('chip-area', chipAreaCompact),
   compact('switch', switchCompact, { zoom: 3 }),
   compact('radio-group', radioCompact, { zoom: 2 }),
   compact('list', listCompact, { anatomy: [{ variant: 'list', html: page('list').anatomy[1]!.html }] }),

@@ -33,7 +33,7 @@ export abstract class ComboboxElement extends OptionsFieldElement {
 
   render() {
     const { error, open, active, text, values } = this.behavior.state;
-    const chosen = this.multiple && values.length > 0;
+    const chosen = this.multiple && this.inline && values.length > 0;
     const clear = !this.required && this.behavior.canClear
       ? [clearButton(this.texts.messages.clear, this.clearIcon, () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
     const buttons = [...clear, html`<span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
@@ -42,7 +42,7 @@ export abstract class ComboboxElement extends OptionsFieldElement {
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''} ${side.classes}" style=${side.style}>
         ${leading(this, () => this.requestUpdate())}
-        ${this.multiple ? this.chips() : nothing}
+        ${this.multiple && this.inline ? this.chips() : nothing}
         <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
           role="combobox" aria-autocomplete="list" aria-expanded=${open} aria-controls="menu"
           aria-activedescendant=${open && active >= 0 ? `option-${active}` : nothing}
@@ -53,8 +53,15 @@ export abstract class ComboboxElement extends OptionsFieldElement {
         <label part="label" id="label" for="input">${this.label}${this.required ? ' *' : ''}</label>
       </div>
       ${this.menu(this.behavior.visible)}
+      ${this.belowField()}
       ${this.supportText(error, this.required)}`;
   }
+
+  /** Whether the chosen values with multiple are chips in the field. The chip area shows them below it. */
+  protected get inline() { return true; }
+
+  /** Between the field and the supporting text. */
+  protected belowField(): unknown { return nothing; }
 
   /**
    * The chosen values with multiple. A press removes one, Backspace in the empty input the last one.

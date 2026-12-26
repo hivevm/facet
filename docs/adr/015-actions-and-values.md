@@ -19,7 +19,7 @@ an entry in the form, validation and `required`.
 
 ### Groups among the values
 - The catalog shows the values in groups: **Fields** (text field, number field, combobox, date field, date range field, time field,
-  color field) and **Areas** (text area, file area, checkbox group, radio group). The others, select among them, stand beside the groups.
+  color field) and **Areas** (text area, file area, chip area, checkbox group, radio group). The others, select among them, stand beside the groups.
 - Each group is described in `components/values/<group>.md`, `fields.md` and `areas.md`: what its components have in common.
   It has a page in the catalog, linked from the navigation and from the page of the values.
 - **The file field is the file area:** tag `<h5-file-area>`, folder `components/values/file-area`, classes `FileAreaElement` and `H5FileArea`,
