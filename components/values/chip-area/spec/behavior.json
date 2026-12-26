@@ -13,7 +13,7 @@
     "An own error (property error) is shown immediately, takes precedence and makes the chip area invalid until it is cleared",
     "A disabled chip area does not open",
     "The options are shown by the option list, see Option list. The field keeps the active option and the choice",
-    "Always several values: there is no multiple. Every chosen value is a chip below the field, with a button that removes it, and an entry of its own in the form",
+    "Always several values: there is no multiple. Every chosen value is a chip in the field, before the input, with a button that removes it, and an entry of its own in the form",
     "After a chip was removed, the focus moves to the next chip, otherwise to the one before it, otherwise to the input",
     "value is the first chosen value. Setting it chooses only this value"
   ]

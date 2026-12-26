@@ -1,5 +1,5 @@
 /**
- * Binding of the chip area: a combobox with multiple whose chosen values are chips below the field, each with a button that removes it.
+ * Binding of the chip area: a combobox with multiple whose chosen values are chips in the field, before the input, each with a button that removes it.
  * Typing, the list, the keyboard and the form: combobox/element.ts. A renderer adds the look and registers h5-chip of its design.
  */
 import { html } from 'lit';
@@ -32,14 +32,15 @@ export abstract class ChipAreaElement extends ComboboxElement {
     this.follow = -1;
   }
 
-  /** The chosen values are below the field. */
-  protected get inline() { return false; }
-
-  /** A chip for every chosen value, kept by its value. Its button names the value, Delete and Backspace on it remove it as well. */
-  protected belowField() {
-    const { values } = this.behavior.state, { labels } = this.behavior;
-    return html`<div part="chips" role="group" aria-label=${this.texts.messages.chosenValues} ?hidden=${!values.length}>${repeat(values, (value) => value,
-      (value, i) => html`<h5-chip part="chip" removable ?disabled=${this.disabled} @remove=${(e: Event) => this.onRemove(e, value)}>${labels[i]}</h5-chip>`)}</div>`;
+  /**
+   * A chip for every chosen value in the field, kept by its value, the input after them. Its button names the value, Delete and Backspace on it
+   * remove it as well. The input is still described by the chosen values.
+   */
+  protected chips() {
+    const { values } = this.behavior.state, { labels } = this.behavior, m = this.texts.messages;
+    return html`<span part="chips" role="group" aria-label=${m.chosenValues} ?hidden=${!values.length}>${repeat(values, (value) => value,
+      (value, i) => html`<h5-chip part="chip" removable ?disabled=${this.disabled} @remove=${(e: Event) => this.onRemove(e, value)}>${labels[i]}</h5-chip>`)}</span>
+      <span id="chosen" hidden>${labels.length ? m.chosen(labels.join(', ')) : ''}</span>`;
   }
 
   /** The chip only asks to be removed. Its event stays in the area. */

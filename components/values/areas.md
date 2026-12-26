@@ -7,9 +7,9 @@ Their height follows what they hold, lines of text, files, chosen values or opti
   in a checkbox group and a radio group it names the whole group.
 - **Required and errors.** `required`: a text, a file, at least one chosen value or checked option, a chosen option. `error` of the application is shown at once,
   an error of the area when it is left.
-- **Height.** No fixed height: the text area grows with its text up to `max-rows`, the file area with its list, the chip area with its chips, the groups with their options.
+- **Height.** No fixed height: the text area grows with its text up to `max-rows`, the file area with its list, the chip area with the lines of its chips, the groups with their options.
   Place them below each other, not in a row with fields.
 - **Enter** begins a new line in the text area and opens the choice of files in the file area. In the chip area it adds the active option or the typed value. In the groups it submits the form, as in a field; Space checks an option.
 
 ## Builds on
-Text area on `TypedFieldElement`, file area and checkbox group on `FieldElement`, chip area on the combobox with `multiple` (`OptionsFieldElement`), whose chosen values it shows as `h5-chip` below the field, radio group on `ChoiceFieldElement` with the choice of the segmented button. See ADR 014.
+Text area on `TypedFieldElement`, file area and checkbox group on `FieldElement`, chip area on the combobox with `multiple` (`OptionsFieldElement`), whose chosen values it shows as `h5-chip` in the field, radio group on `ChoiceFieldElement` with the choice of the segmented button. See ADR 014.

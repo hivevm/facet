@@ -1,6 +1,7 @@
 ## Purpose
 A chip area takes several values out of many options. They are chosen in a [combobox](combobox.html) with several values, which filters its
-options while typing, and each chosen value is a chip below it, with a button that removes it. Use it when there are more options than a
+options while typing, and each chosen value is a chip in its field, before the input, with a button that removes it.
+The field grows with the chips. Use it when there are more options than a
 [checkbox group](checkbox-group.html) can show, or when people also add values of their own.
 
 ## Usage
@@ -11,7 +12,7 @@ options while typing, and each chosen value is a chip below it, with a button th
 - `free` also takes typed values that are none of the options, with Enter.
 - The clear button removes every value, unless the area is `required`.
 - **filled** is the default in forms, **outlined** for many fields or a colored background.
-- Material 3 has no chip area. It is a filled or outlined text field with input chips below it.
+- Material 3 has no chip area. It is a filled or outlined text field with input chips in it.
 
 ## Values
 Like a select with `multiple`: the options are `<option>` children, `values` is the array of the chosen values, and every one is an entry of its own in the form.
