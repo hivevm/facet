@@ -1,0 +1,31 @@
+/* Carbon theme: accent blue, themes White and Gray 100 */
+/* Behind each color: its tonal palette and tone, in light and dark */
+:root {
+  color-scheme: light dark;
+  --h5-carbon-background: light-dark(#ffffff, #161616); /* gray 0, gray 100 */
+  --h5-carbon-layer: light-dark(#f4f4f4, #262626); /* gray 10, gray 90 */
+  --h5-carbon-layer-accent: light-dark(#e0e0e0, #393939); /* gray 20, gray 80 */
+  --h5-carbon-field: light-dark(#f4f4f4, #262626); /* gray 10, gray 90 */
+  --h5-carbon-border-subtle: light-dark(#c6c6c6, #393939); /* gray 30, gray 80 */
+  --h5-carbon-border-strong: light-dark(#8d8d8d, #6f6f6f); /* gray 50, gray 60 */
+  --h5-carbon-text-primary: light-dark(#161616, #f4f4f4); /* gray 100, gray 10 */
+  --h5-carbon-text-secondary: light-dark(#525252, #c6c6c6); /* gray 70, gray 30 */
+  --h5-carbon-text-helper: light-dark(#6f6f6f, #a8a8a8); /* gray 60, gray 40 */
+  --h5-carbon-text-placeholder: light-dark(#a8a8a8, #6f6f6f); /* gray 40, gray 60 */
+  --h5-carbon-text-disabled: light-dark(#c6c6c6, #525252); /* gray 30, gray 70 */
+  --h5-carbon-text-on-color: #ffffff; /* gray 0 */
+  --h5-carbon-text-error: light-dark(#da1e28, #ff8389); /* red 60, red 40 */
+  --h5-carbon-text-inverse: light-dark(#ffffff, #161616); /* gray 0, gray 100 */
+  --h5-carbon-background-inverse: light-dark(#393939, #f4f4f4); /* gray 80, gray 10 */
+  --h5-carbon-interactive: light-dark(#0f62fe, #4589ff); /* accent 60, accent 50 */
+  --h5-carbon-focus: light-dark(#0f62fe, #ffffff); /* accent 60, gray 0 */
+  --h5-carbon-focus-inset: light-dark(#ffffff, #161616); /* gray 0, gray 100 */
+  --h5-carbon-link: light-dark(#0f62fe, #78a9ff); /* accent 60, accent 40 */
+  --h5-carbon-button-primary: #0f62fe; /* accent 60 */
+  --h5-carbon-button-secondary: light-dark(#393939, #6f6f6f); /* gray 80, gray 60 */
+  --h5-carbon-button-tertiary: light-dark(#0f62fe, #ffffff); /* accent 60, gray 0 */
+  --h5-carbon-support-error: light-dark(#da1e28, #fa4d56); /* red 60, red 50 */
+  --h5-carbon-support-success: light-dark(#24a148, #42be65); /* green 50, green 40 */
+  --h5-carbon-toggle-off: light-dark(#8d8d8d, #6f6f6f); /* gray 50, gray 60 */
+  --h5-carbon-highlight: light-dark(#d0e2ff, #002d9c); /* accent 20, accent 80 */
+}

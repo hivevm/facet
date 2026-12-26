@@ -1,0 +1,25 @@
+/** All components in the Carbon design. A page loads one design only, because the tags are the same. */
+import '../components/actions/button/renderers/carbon';
+import '../components/values/checkbox/renderers/carbon';
+import '../components/values/area-checkbox/renderers/carbon';
+import '../components/values/area-chip/renderers/carbon';
+import '../components/others/chip/renderers/carbon';
+import '../components/values/field-color/renderers/carbon';
+import '../components/values/field-option/renderers/carbon';
+import '../components/values/field-date/renderers/carbon';
+import '../components/values/field-date-range/renderers/carbon';
+import '../components/containers/dialog/renderers/carbon';
+import '../components/values/area-file/renderers/carbon';
+import '../components/values/field-file/renderers/carbon';
+import '../components/actions/icon-button/renderers/carbon';
+import '../components/others/menu/renderers/carbon';
+import '../components/values/field-number/renderers/carbon';
+import '../components/values/area-radio/renderers/carbon';
+import '../components/values/segmented-button/renderers/carbon';
+import '../components/values/select/renderers/carbon';
+import '../components/others/snackbar/renderers/carbon';
+import '../components/values/switch/renderers/carbon';
+import '../components/values/area-text/renderers/carbon';
+import '../components/values/field-text/renderers/carbon';
+import '../components/values/field-time/renderers/carbon';
+import '../components/others/tooltip/renderers/carbon';

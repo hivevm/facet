@@ -4,7 +4,7 @@ import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 
 const root = resolve(import.meta.dir, '..');
-const DESIGNS = ['material', 'compact'];
+const DESIGNS = ['material', 'compact', 'carbon'];
 /** components/<category>/<name>, besides components/shared. */
 const CATEGORIES = ['actions', 'values', 'views', 'containers', 'others'];
 const files = [...new Bun.Glob('components/**/*.ts').scanSync({ cwd: root })].sort();

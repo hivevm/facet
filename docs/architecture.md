@@ -1,7 +1,7 @@
 # Architecture
 
 Facet separates what a component does from how it looks. Every component has one implementation of its behavior.
-Each design (Material 3, compact) only adds a renderer on top.
+Each design (Material 3, compact, Carbon) only adds a renderer on top.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above all
 [ADR 001](adr/001-behavior-and-renderers.md) and [ADR 006](adr/006-designs.md). Every component meets WCAG 2.2 AA in every design,
@@ -15,11 +15,14 @@ flowchart BT
   element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA"]
   material["Material renderer<br>&lt;h5-select&gt;"]
   compact["Compact renderer<br>&lt;h5-select&gt;"]
+  carbon["Carbon renderer<br>&lt;h5-select&gt;"]
   element -->|uses| behavior
   material -->|extends| element
   compact -->|extends| element
+  carbon -->|extends| element
   materialSpec["design.json<br>+ theme/material.css"] -.-> material
   compactSpec["design.compact.json<br>+ theme/compact.css"] -.-> compact
+  carbonSpec["design.carbon.json<br>+ theme/carbon.css"] -.-> carbon
 ```
 
 | Layer | File in `components/<category>/<name>/` | Knows | Shared by all designs |
@@ -145,11 +148,11 @@ Components that behave alike share a base class:
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
 Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
-calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact design takes a day over at
-once, and opens the time picker in a panel beside the field. The look also draws the panel or dialog around the picker, with the sizes and colors of its specification.
+calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact and the Carbon design take a day over at
+once, and open the time picker in a panel beside the field. The look also draws the panel or dialog around the picker, with the sizes and colors of its specification.
 
-Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
-and `menu.ts`, the looks of the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact `panel.ts`.
+Looks are shared within a design, in `shared/material/`, `shared/compact/` and `shared/carbon/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
+and `menu.ts`, the looks of the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact and Carbon `panel.ts`.
 A look of a picker takes its sizes and colors from the specification of the picker, and gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
 The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
@@ -184,7 +187,9 @@ Where a design has no look of its own for one of them, its renderer shows the cl
    The renderer extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag and class name as the other designs.
 3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in `test/architecture.test.ts`,
    and a list of its components, `catalog/<design>.ts`.
-4. Extend the catalog, see the limits below.
+4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages and a theme page, to `themes` in
+   `catalog/shell.ts`, and its settings to `EDITORS` in `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
+   their category, and the test of its components names the missing ones (ADR 018).
 
 A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
 
@@ -202,7 +207,7 @@ customElements.define('h5-menu', H5Menu);
    Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
    Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
 4. Add specification and renderer for every design.
-5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts` and `catalog/compact.ts`.
+5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`.
    The build finds the entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
@@ -218,5 +223,5 @@ The section "Measurements" of each catalog page compares the rendered component 
   `circle()` of the radio area. Icons are given by the renderer, see above.
 - **A page shows one design only.** Two designs cannot register the same tag.
 - **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
-- **The catalog knows exactly two designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/style.css` name them, and the switch in the
-  app bar leads to "the other one". A third design requires changes there. The components themselves are not affected.
+- **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/theme-page.ts` list them, see "Add a design".
+  The switch in the app bar leads to the same page in every design. The components themselves are not affected.

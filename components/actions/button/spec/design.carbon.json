@@ -1,0 +1,31 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 16, "paddingEnd": 64, "icon": 16, "iconEnd": 16, "outline": 1, "radius": 0, "fontSize": 14, "lineHeight": 18, "fontWeight": 400 } },
+  "variants": {
+    "filled": { "container": "button-primary", "label": "text-on-color" },
+    "tonal": { "container": "button-secondary", "label": "text-on-color" },
+    "outlined": { "label": "button-tertiary", "outline": "button-tertiary" },
+    "text": { "label": "link" }
+  },
+  "minTouchTarget": 40,
+  "anatomy": [
+    { "name": "Container", "part": "button", "side": "left", "ring": true },
+    { "name": "Label text", "part": "label", "side": "bottom" },
+    { "name": "Icon (optional), at the end", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "button.top", "to": "button.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "button.left", "to": "label.left", "side": "top", "zone": true },
+    { "name": "Right padding, room for the icon", "size": "paddingEnd", "from": "label.right", "to": "button.right", "side": "bottom", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Gap after the icon", "size": "iconEnd", "from": "icon.right", "to": "button.right", "side": "top", "zone": true },
+    { "name": "Corner radius", "size": "radius", "part": "button", "style": "border-top-left-radius" },
+    { "name": "Font size", "size": "fontSize", "part": "button", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Primary (filled), secondary (tonal), tertiary (outlined) and ghost (text); elevated looks like secondary",
+    "hovered": "Filled and tonal 12 % darker. Outlined gets its color as container, ghost 8 % of the label color",
+    "focused": "Line of 1 px and inner ring of 1 px in the focus color, with a gap in the background color, for keyboard focus only",
+    "pressed": "Filled and tonal 24 % darker, the others like hovered with more of the color",
+    "disabled": "Container in the disabled color, label in the strong border color. Outlined and ghost without container"
+  }
+}

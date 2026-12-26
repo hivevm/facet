@@ -114,7 +114,37 @@ import tableBehavior from '../components/views/data-table/spec/behavior.json';
 import themeEditorDesign from '../components/others/theme-editor/spec/design.json';
 import themeEditorCompact from '../components/others/theme-editor/spec/design.compact.json';
 import themeEditorBehavior from '../components/others/theme-editor/spec/behavior.json';
+import carbonButton from '../components/actions/button/spec/design.carbon.json';
+import carbonIconButton from '../components/actions/icon-button/spec/design.carbon.json';
+import carbonDialog from '../components/containers/dialog/spec/design.carbon.json';
+import carbonChip from '../components/others/chip/spec/design.carbon.json';
+import carbonMenu from '../components/others/menu/spec/design.carbon.json';
+import carbonSnackbar from '../components/others/snackbar/spec/design.carbon.json';
+import carbonTooltip from '../components/others/tooltip/spec/design.carbon.json';
+import carbonAreaCheckbox from '../components/values/area-checkbox/spec/design.carbon.json';
+import carbonAreaChip from '../components/values/area-chip/spec/design.carbon.json';
+import carbonAreaFile from '../components/values/area-file/spec/design.carbon.json';
+import carbonAreaRadio from '../components/values/area-radio/spec/design.carbon.json';
+import carbonAreaText from '../components/values/area-text/spec/design.carbon.json';
+import carbonCheckbox from '../components/values/checkbox/spec/design.carbon.json';
+import carbonFieldColor from '../components/values/field-color/spec/design.carbon.json';
+import carbonFieldDateRange from '../components/values/field-date-range/spec/design.carbon.json';
+import carbonFieldDate from '../components/values/field-date/spec/design.carbon.json';
+import carbonFieldFile from '../components/values/field-file/spec/design.carbon.json';
+import carbonFieldNumber from '../components/values/field-number/spec/design.carbon.json';
+import carbonFieldOption from '../components/values/field-option/spec/design.carbon.json';
+import carbonFieldText from '../components/values/field-text/spec/design.carbon.json';
+import carbonFieldTime from '../components/values/field-time/spec/design.carbon.json';
+import carbonSegmentedButton from '../components/values/segmented-button/spec/design.carbon.json';
+import carbonSelect from '../components/values/select/spec/design.carbon.json';
+import carbonSwitch from '../components/values/switch/spec/design.carbon.json';
+import carbonCalendarPicker from '../components/shared/pickers/calendar/spec/design.carbon.json';
+import carbonColorPickerPicker from '../components/shared/pickers/color-picker/spec/design.carbon.json';
+import carbonDateRangePicker from '../components/shared/pickers/date-range/spec/design.carbon.json';
+import carbonOptionListPicker from '../components/shared/pickers/option-list/spec/design.carbon.json';
+import carbonTimePickerPicker from '../components/shared/pickers/time-picker/spec/design.carbon.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
+import { ACCENTS, CARBON_PALETTES, PAIRINGS, carbonThemes } from './themes/carbon';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
 
@@ -133,7 +163,10 @@ interface Design {
   /** The picker of a field, see ADR 012. */
   picker?: string;
 }
-type Look = 'material' | 'compact';
+const LOOKS = ['material', 'compact', 'carbon'] as const;
+type Look = (typeof LOOKS)[number];
+/** Pages of Material have no prefix, those of the other designs their name. */
+const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${look}-${file}`);
 /** The categories of components/<category>/<name>, in the order of the navigation. */
 const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
@@ -162,13 +195,13 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
   return [...groups, { pages: own.filter((p) => !inGroup.has(p)) }].filter((g) => g.pages.length);
 }
 /** Page of a group in a design. */
-const groupFile = (look: Look, group: Group) => (look === 'material' ? `${group.id}.html` : `compact-${group.id}.html`);
+const groupFile = (look: Look, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
-const categoryFile = (look: Look, category: Category) => (look === 'material' ? `${category}.html` : `compact-${category}.html`);
+const categoryFile = (look: Look, category: Category) => prefixed(look, `${category}.html`);
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-const NAMES = { material: 'Material', compact: 'Compact' };
-const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-' };
+const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon' };
+const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
 interface Section { id: string; title: string; html: string }
 interface Drawing { variant: string; html: string }
@@ -670,7 +703,17 @@ const compacts: Page[] = [
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
-const pages: Record<Look, Page[]> = { material, compact: compacts };
+/** Specifications of the Carbon design, by component. Components without one follow in step 2 (ADR 018). */
+const CARBON: Record<string, Design> = { 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+/** Page of the Carbon design: that of compact, with the Carbon specification. */
+const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
+  ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
+  controls: p.component === 'button' ? `${variants(Object.keys(carbonButton.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}` : p.controls,
+  anatomy: p.component === 'button' ? [{ ...p.anatomy[0]!, variant: Object.keys(carbonButton.variants)[0]! }] : p.anatomy,
+  accessibility: p.component === 'icon-button' ? p.accessibility.replace('28 px', '40 px') : p.accessibility.replace('Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.',
+    'Fields and buttons are 40 px high, the size medium of Carbon.'),
+}));
+const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 
 /** A picker is a part of the fields, not a component (ADR 012). Its page has no demo and no types: it is drawn in the fields that open it. */
 interface PickerPage {
@@ -680,7 +723,7 @@ interface PickerPage {
   anatomy: Drawing[];
   accessibility: string;
 }
-const pickersFile = (look: Look) => (look === 'material' ? 'pickers.html' : 'compact-pickers.html');
+const pickersFile = (look: Look) => prefixed(look, 'pickers.html');
 const pickerFolder = (picker: string) => `components/shared/pickers/${picker}`;
 const OPTIONS = '<optgroup label="Group"><option value="1">Option</option><option value="2">Chosen option with a long text</option></optgroup><option value="3">Option</option>';
 const pickerPages: Record<Look, PickerPage[]> = {
@@ -713,6 +756,7 @@ const pickerPages: Record<Look, PickerPage[]> = {
     },
   ],
   compact: [],
+  carbon: [],
 };
 /** The same pages in the compact design, with its specifications. */
 const compactPicker = (picker: string, design: Design, patch: Partial<PickerPage> = {}): PickerPage =>
@@ -724,9 +768,11 @@ pickerPages.compact = [
   compactPicker('color-picker', colorPickerCompact),
   compactPicker('option-list', optionListCompact),
 ];
+const CARBON_PICKERS: Record<string, Design> = { 'calendar': carbonCalendarPicker, 'color-picker': carbonColorPickerPicker, 'date-range': carbonDateRangePicker, 'option-list': carbonOptionListPicker, 'time-picker': carbonTimePickerPicker };
+pickerPages.carbon = pickerPages.compact.map((p) => ({ ...p, file: `carbon-${p.picker}.html`, look: 'carbon', design: CARBON_PICKERS[p.picker]! }));
 /** The fields that open a picker, from their design. */
 const usedBy = (look: Look, picker: string) => pages[look].filter((p) => p.design.picker === picker);
-const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html' };
+const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html', carbon: 'carbon-theme.html' };
 
 /** Splits the description: the first section becomes the introduction, the others remain sections. */
 async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
@@ -744,7 +790,7 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
 /** A description in Markdown: the first section becomes the introduction, the others remain sections. */
 function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
   // A link to another page goes to that page in the same design.
-  if (look === 'compact') text = text.replace(/\]\(([a-z-]+)\.html\)/g, '](compact-$1.html)');
+  if (look !== 'material') text = text.replace(/\]\(([a-z-]+)\.html\)/g, `](${look}-$1.html)`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -793,7 +839,7 @@ async function overview(look: Look, category: Category): Promise<string> {
     return head + await componentTable(list);
   }));
   return frame({
-    look, file: categoryFile(look, category), other: categoryFile(look === 'material' ? 'compact' : 'material', category), title: CATEGORIES[category],
+    look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: CATEGORIES[category],
     intro, sections: [{ id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -804,7 +850,7 @@ async function groupPage(look: Look, category: Category, group: Group): Promise<
   const { intro, sections } = split(await groupText(category, group), look);
   const list = grouped(pages[look], category).find((g) => g.group === group)?.pages ?? [];
   return frame({
-    look, file: groupFile(look, group), other: groupFile(look === 'material' ? 'compact' : 'material', group), title: group.title,
+    look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
     intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -890,7 +936,7 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
   ];
 
   return frame({
-    look, file: page.file, other: pages[look === 'material' ? 'compact' : 'material'].find((p) => p.component === page.component)!.file,
+    look, file: page.file, other: (l) => pages[l].find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
@@ -945,7 +991,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
 <h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
     },
   ];
-  const other = pickerPages[look === 'material' ? 'compact' : 'material'].find((p) => p.picker === picker)?.file ?? pickersFile(look === 'material' ? 'compact' : 'material');
+  const other = (l: Look) => pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l);
   return frame({
     look, file: page.file, other, title: page.title, sections,
     intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
@@ -963,7 +1009,7 @@ async function pickerOverview(look: Look): Promise<string> {
     return [`<a href="${p.file}">${esc(p.title)}</a>`, Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
-    look, file: pickersFile(look), other: pickersFile(look === 'material' ? 'compact' : 'material'), title: 'Pickers',
+    look, file: pickersFile(look), other: pickersFile, title: 'Pickers',
     intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -984,12 +1030,16 @@ function textRole(role: string): string {
 const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-role="${role}" data-name="${label(role)}"
   style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><span class="origin"><code></code><small></small></span></button>`;
 
-interface ThemePage { intro: string; fields: string; samples: string; scheme: string; palettes: readonly string[]; about: string }
+interface ThemePage {
+  intro: string; fields: string; samples: string; scheme: string; palettes: readonly string[]; about: string;
+  /** What a tone is. */
+  scale?: string;
+}
 /** What the theme pages of all designs have in common. */
-async function theme(look: Look, { intro, fields, samples, scheme, palettes, about }: ThemePage): Promise<string> {
+async function theme(look: Look, { intro, fields, samples, scheme, palettes, about, scale = 'A tone is the lightness of a color, from 0 (black) to 100 (white).' }: ThemePage): Promise<string> {
   const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
   return frame({
-    look, file: THEME_FILES[look], other: THEME_FILES[look === 'material' ? 'compact' : 'material'], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
+    look, file: THEME_FILES[look], other: (l) => THEME_FILES[l], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
   <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
   <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
@@ -1017,7 +1067,7 @@ ${fields}
       },
       {
         id: 'palettes', title: 'Tonal palettes',
-        html: `<p>${about} A tone is the lightness of a color, from 0 (black) to 100 (white). The marked tones are used in the current light or dark mode.</p>
+        html: `<p>${about} ${scale} The marked tones are used in the current light or dark mode.</p>
 ${
           palettes.map((name) => `<h3>${label(name)}</h3>\n<div class="palette" data-palette="${name}"></div>`).join('\n')}`,
       },
@@ -1085,6 +1135,32 @@ Every color role is a fixed tone of a palette, so contrasts stay the same in eve
   };
 }
 
+/** Carbon has fixed steps of the IBM palette for every role: the theme chooses the accent family and the pair of Carbon themes. */
+function carbonTheme(): ThemePage {
+  const row = (title: string, ...roles: [role: string, text: string][]) =>
+    `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('carbon', role, text, 'tall')).join('')}</div></div>`;
+  return {
+    samples: samples('carbon'), palettes: CARBON_PALETTES,
+    about: 'Accent is the family of the accent color, the others are the same in all themes.',
+    scale: carbonThemes.scale,
+    intro: `<p>A Carbon theme has two settings: the color family of the accent, and the pair of Carbon themes for light and dark mode:
+White and Gray 100, or Gray 10 and Gray 90. Every color role is a fixed step of the
+<a href="https://carbondesignsystem.com/elements/color/overview/">IBM color palette</a>, as in the themes of Carbon.</p>`,
+    fields: `  <div class="fields">
+    ${select('accent', 'Accent', Object.entries(ACCENTS))}
+    ${select('pairing', 'Themes', Object.entries(PAIRINGS))}
+  </div>`,
+    scheme: [
+      row('Backgrounds', ['background', 'text-primary'], ['layer', 'text-primary'], ['layer-accent', 'text-primary'], ['field', 'text-primary'], ['background-inverse', 'text-inverse']),
+      row('Text', ['text-primary', 'background'], ['text-secondary', 'background'], ['text-helper', 'background'], ['text-placeholder', 'background'],
+        ['text-disabled', 'background'], ['text-error', 'background'], ['text-on-color', 'button-primary'], ['text-inverse', 'background-inverse']),
+      row('Interactive', ['interactive', 'text-on-color'], ['focus', 'background'], ['focus-inset', 'text-primary'], ['link', 'background'], ['highlight', 'text-primary']),
+      row('Buttons', ['button-primary', 'text-on-color'], ['button-secondary', 'text-on-color'], ['button-tertiary', 'background'], ['support-error', 'text-on-color']),
+      row('Borders and controls', ['border-subtle', 'text-primary'], ['border-strong', 'text-on-color'], ['toggle-off', 'text-on-color'], ['support-success', 'text-on-color']),
+    ].join('\n'),
+  };
+}
+
 /** Applies the stored theme before the first paint, so that changing pages does not flash. See shell.ts.
  * Runs in the body: only then is the theme placed after the bundled stylesheet and overrides it. */
 const EARLY = `<script>try {
@@ -1113,13 +1189,13 @@ const START = `<!doctype html>
 <script>
   let design;
   try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
-  location.replace(design === 'compact' ? '${compacts[0]!.file}' : '${material[0]!.file}');
+  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}' }[design] || '${material[0]!.file}');
 </script></head><body><a href="${material[0]!.file}">HiveVM Facet</a></body></html>`;
 
 interface Frame {
   look: Look; data?: string; file: string;
-  /** The same page in the other design. */
-  other: string;
+  /** The same page in a design, or the page that comes closest. */
+  other: (look: Look) => string;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
@@ -1137,7 +1213,7 @@ ${EARLY}
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
   <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
-  <h5-segmented-button id="design-switch" label="Design" data-other="${other}">
+  <h5-segmented-button id="design-switch" label="Design" ${LOOKS.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
   <h5-select id="theme" variant="outlined" label="Theme"></h5-select>
@@ -1184,11 +1260,12 @@ const files: Record<string, string> = {
   'index.html': START,
   [THEME_FILES.material]: await theme('material', materialTheme()),
   [THEME_FILES.compact]: await theme('compact', compactTheme()),
+  [THEME_FILES.carbon]: await theme('carbon', carbonTheme()),
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
-for (const look of ['material', 'compact'] as const) files[pickersFile(look)] = await pickerOverview(look);
-for (const look of ['material', 'compact'] as const) for (const category of Object.keys(CATEGORIES) as Category[]) {
+for (const look of LOOKS) files[pickersFile(look)] = await pickerOverview(look);
+for (const look of LOOKS) for (const category of Object.keys(CATEGORIES) as Category[]) {
   files[categoryFile(look, category)] = await overview(look, category);
   for (const group of GROUPS[category] ?? []) files[groupFile(look, group)] = await groupPage(look, category, group);
 }

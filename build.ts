@@ -1,12 +1,12 @@
 /**
- * Builds one package per design in dist/<design>. Both have the same name, entry points, tags and properties:
+ * Builds one package per design in dist/<design>. All have the same name, entry points, tags and properties:
  * a project chooses the design by the package it installs, and nothing else depends on it.
  * With the argument "pack", also their package files. With "demo", standalone catalog pages (catalog/dist/) instead.
  */
 import { $, Glob } from 'bun';
 import { name, version, license, author, dependencies } from './package.json';
 
-const DESIGNS = ['material', 'compact'];
+const DESIGNS = ['material', 'compact', 'carbon'];
 /**
  * Entry points of a component without a design, besides its renderer: <name>/behavior and <name>/element.
  * They register no tag, so other projects can build their own designs and components on them.

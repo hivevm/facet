@@ -1,0 +1,52 @@
+{
+  "sizes": {
+    "default": { "padding": 16, "radius": 0, "outline": 1, "outlineDrag": 2, "icon": 16, "iconGap": 8, "buttonHeight": 32, "buttonPadding": 16, "buttonFontSize": 14, "buttonRadius": 0, "hintGap": 4, "hintSize": 12, "hintLineHeight": 16, "labelSize": 12, "labelLineHeight": 16, "labelGap": 8, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "chipGap": 4, "filesGap": 8, "chooseGap": 8 }
+  },
+  "variants": {
+    "zone": { "container": "background", "outline": "border-strong", "icon": "text-secondary", "hint": "text-helper", "button": "text-on-color", "buttonOutline": "button-primary", "buttonContainer": "button-primary" },
+    "dragging": { "outline": "focus", "container": "layer" },
+    "file": { "icon": "text-secondary", "name": "text-primary", "size": "text-secondary" }
+  },
+  "colors": { "label": "text-secondary", "supporting": "text-helper", "hover": "border-strong", "focus": "focus", "error": "support-error" },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Label text", "part": "label", "side": "top", "variants": ["zone"] },
+    { "name": "Drop area", "part": "zone", "side": "left", "ring": true, "variants": ["zone"] },
+    { "name": "Icon", "part": "icon", "side": "right", "variants": ["zone"] },
+    { "name": "Button", "part": "button", "side": "right", "variants": ["zone"] },
+    { "name": "Hint", "part": "hint", "side": "left", "variants": ["zone"] },
+    { "name": "Supporting text", "part": "support", "side": "bottom", "variants": ["zone"] },
+    { "name": "File: a removable chip with its icon, see Chip", "part": "file", "side": "left", "ring": true, "variants": ["file"] },
+    { "name": "File name", "part": "name", "side": "top", "variants": ["file"] },
+    { "name": "Size", "part": "size", "side": "bottom", "variants": ["file"] },
+    { "name": "Button", "part": "button", "side": "right", "variants": ["file"] },
+    { "name": "Hint", "part": "hint", "side": "bottom", "variants": ["file"] }
+  ],
+  "measurements": [
+    { "name": "Top padding", "size": "padding", "from": "zone.top", "to": "icon.top", "side": "left", "zone": true, "variants": ["zone"] },
+    { "name": "Icon", "size": "icon", "from": "icon.top", "to": "icon.bottom", "side": "right", "variants": ["zone"] },
+    { "name": "Gap to button", "size": "iconGap", "from": "icon.bottom", "to": "button.top", "side": "left", "zone": true, "variants": ["zone"] },
+    { "name": "Button height", "size": "buttonHeight", "from": "button.top", "to": "button.bottom", "side": "right", "variants": ["zone"] },
+    { "name": "Button, left padding", "size": "buttonPadding", "from": "button.left", "to": "button.content.left", "side": "top", "zone": true, "variants": ["zone"] },
+    { "name": "Gap to hint", "size": "hintGap", "from": "button.bottom", "to": "hint.top", "side": "left", "zone": true, "variants": ["zone"] },
+    { "name": "Bottom padding", "size": "padding", "from": "hint.bottom", "to": "zone.bottom", "side": "left", "zone": true, "variants": ["zone"] },
+    { "name": "Gap to label", "size": "labelGap", "from": "label.bottom", "to": "zone.top", "side": "right", "zone": true, "variants": ["zone"] },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "left", "variants": ["zone"] },
+    { "name": "Gap to supporting text", "size": "supportGap", "from": "zone.bottom", "to": "support.top", "side": "right", "zone": true, "variants": ["zone"] },
+    { "name": "Corner radius", "size": "radius", "part": "zone", "style": "border-top-left-radius", "variants": ["zone"] },
+    { "name": "Button font size", "size": "buttonFontSize", "part": "button", "style": "font-size", "variants": ["zone"] },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size", "variants": ["zone"] },
+    { "name": "Hint font size", "size": "hintSize", "part": "hint", "style": "font-size", "variants": ["zone"] },
+    { "name": "Top padding", "size": "padding", "from": "zone.top", "to": "file.top", "side": "left", "zone": true, "variants": ["file"] },
+    { "name": "Gap between files", "size": "chipGap", "from": "file.right", "to": "file.left", "side": "top", "zone": true, "variants": ["file"] },
+    { "name": "Gap to button", "size": "filesGap", "from": "file.bottom", "to": "button.top", "side": "left", "zone": true, "variants": ["file"] },
+    { "name": "Gap to hint", "size": "chooseGap", "from": "button.right", "to": "hint.left", "side": "bottom", "zone": true, "variants": ["file"] }
+  ],
+  "states": {
+    "enabled": "Dashed outline around the drop area. Without files: icon, button and hint in its middle. With files: a chip for every file at the top, button and hint in a row below them",
+    "hovered": "Drop area: 4 % of the text color. While files are dragged over it: solid outline of 2 px in the focus color on the layer color",
+    "focused": "Inner ring of 1 px in the focus color on the button, inner line of 2 px on the remove button of a chip, for keyboard focus only",
+    "error": "Outline and message in the error color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

@@ -1,6 +1,7 @@
 /** Theme page: configure, preview, save and export a theme. The settings differ per design, see EDITORS. */
 import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show, themes } from './shell';
 import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from './themes/common';
+import { CARBON_BASELINE, type Accent, type CarbonTheme, type Pairing } from './themes/carbon';
 import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
 import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
 import type { CheckboxElement } from '../components/values/checkbox/element';
@@ -66,13 +67,31 @@ function compactEditor(): Editor<CompactTheme> {
   };
 }
 
-const EDITORS = { material: materialEditor, compact: compactEditor };
+function carbonEditor(): Editor<CarbonTheme> {
+  const accent = $<SelectElement>('#accent'), pairing = $<SelectElement>('#pairing');
+  return {
+    start: CARBON_BASELINE,
+    read: (name) => ({ name, accent: accent.value as Accent, pairing: pairing.value as Pairing }),
+    write(theme) {
+      accent.value = theme.accent;
+      pairing.value = theme.pairing;
+    },
+  };
+}
+
+const EDITORS = { material: materialEditor, compact: compactEditor, carbon: carbonEditor };
 const editor = EDITORS[design]() as Editor<any>;
 const read = (): NamedTheme => editor.read(name.value.trim());
 
 /** Unsaved changes, and the selected theme they started from. */
 let draft = false;
 let shown: string | undefined;
+
+/** Whether black text is more readable on a color than white. */
+const light = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.18;
+};
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 /** Fills the palettes. Tones that the scheme uses have exactly its color. */
@@ -86,12 +105,12 @@ function drawPalettes(scheme: [role: string, { colors: string[]; references: str
       colors.set(Number(tone), values[i]!);
       if (i === mode) roles.set(Number(tone), [...roles.get(Number(tone)) ?? [], label(role)]);
     });
-    el.replaceChildren(...TONES.map((tone) => {
+    el.replaceChildren(...(themes.steps ?? TONES).map((tone) => {
       const cell = document.createElement('button'), users = roles.get(tone);
       cell.type = 'button';
       cell.className = users ? 'cell used' : 'cell';
       cell.dataset.name = `${label(name)} ${tone}`;
-      cell.style.cssText = `background:${colors.get(tone) ?? palettes[name]!(tone)};color:${tone >= 60 ? '#000' : '#fff'}`;
+      cell.style.cssText = `background:${colors.get(tone) ?? palettes[name]!(tone)};color:${light(colors.get(tone) ?? palettes[name]!(tone)) ? '#000' : '#fff'}`;
       cell.textContent = String(tone);
       cell.ariaLabel = users ? `${tone}, used by ${users.join(', ')}` : String(tone);
       return cell;

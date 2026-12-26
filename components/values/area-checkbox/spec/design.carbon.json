@@ -1,0 +1,41 @@
+{
+  "sizes": {
+    "default": { "height": 40, "padding": 16, "container": 16, "outline": 1, "radius": 2, "icon": 16, "gap": 8, "fontSize": 14, "lineHeight": 18, "labelSize": 12, "labelLineHeight": 16, "labelGap": 8, "supportSize": 12, "supportLineHeight": 16, "supportGap": 4, "areaPadding": 16, "areaPaddingBlock": 8, "areaRadius": 0, "areaOutline": 1, "areaOutlineFocus": 2 }
+  },
+  "variants": {
+    "unselected": { "container": "field", "outline": "text-primary" },
+    "selected": { "container": "text-primary", "icon": "field" },
+    "error": { "container": "support-error", "icon": "field", "outline": "support-error" }
+  },
+  "colors": { "label": "text-secondary", "text": "text-primary", "supporting": "text-helper", "container": "field", "areaOutline": "border-strong", "hover": "border-strong", "focus": "focus" },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Area", "part": "area", "side": "left", "ring": true },
+    { "name": "Checkbox", "part": "container", "side": "left", "ring": true },
+    { "name": "Label text", "part": "text", "side": "right" },
+    { "name": "Group label", "part": "label", "side": "top" },
+    { "name": "Supporting text (optional)", "part": "support", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Checkbox", "size": "container", "from": "container.left", "to": "container.right", "side": "top" },
+    { "name": "Gap to label text", "size": "gap", "from": "container.right", "to": "text.left", "side": "top", "zone": true, "across": "option" },
+    { "name": "Target size, height", "size": "minTouchTarget", "from": "option.top", "to": "option.bottom", "side": "left" },
+    { "name": "Group label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
+    { "name": "Gap to group label", "size": "labelGap", "from": "label.bottom", "to": "option.top", "side": "left", "zone": true, "across": "label" },
+    { "name": "Label text line height", "size": "lineHeight", "from": "text.top", "to": "text.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right" },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" },
+    { "name": "Label text font size", "size": "fontSize", "part": "text", "style": "font-size" },
+    { "name": "Group label font size", "size": "labelSize", "part": "label", "style": "font-size" },
+    { "name": "Area, left padding", "size": "areaPadding", "from": "area.left", "to": "container.left", "side": "bottom", "zone": true },
+    { "name": "Area, corner radius", "size": "areaRadius", "part": "area", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "The checkboxes in an area: filled or outlined, like the field of a text field",
+    "hovered": "The area gets 6 % of the text color",
+    "focused": "Inner outline of 2 px in the focus color around the area, for keyboard focus",
+    "pressed": "No change, as in Carbon",
+    "error": "Checkboxes and message in the error color",
+    "disabled": "Text, label and boxes in the disabled text color"
+  }
+}

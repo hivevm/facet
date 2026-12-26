@@ -1,0 +1,35 @@
+{
+  "sizes": {
+    "default": { "padding": 16, "labelSize": 12, "labelLineHeight": 16, "sliderHeight": 24, "sliderGap": 4, "track": 8, "handle": 16, "panelWidth": 240, "panelRadius": 0, "modelHeight": 32, "modelInset": 2, "modelRadius": 0, "modelSize": 12, "modelGap": 8, "numberWidth": 56, "numberHeight": 32, "numberRadius": 0, "preview": 16, "previewRadius": 0, "footerGap": 8 }
+  },
+  "variants": {
+    "picker": { "container": "layer", "outline": "border-subtle", "label": "text-primary", "handle": "background", "handleOutline": "text-primary", "models": "layer-accent", "modelCurrent": "background", "number": "text-primary", "numberOutline": "border-strong", "numberFocus": "focus" }
+  },
+  "anatomy": [
+    { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true },
+    { "name": "Container", "part": "picker", "side": "left", "ring": true },
+    { "name": "Switch between the color models", "part": "models", "side": "top" },
+    { "name": "Slider", "part": "slider", "side": "right" },
+    { "name": "Value as a number", "part": "number", "side": "right" },
+    { "name": "Chosen color", "part": "preview", "side": "bottom" },
+    { "name": "Cancel and OK", "part": "actions", "side": "right", "ring": true }
+  ],
+  "measurements": [
+    { "name": "Padding, left", "size": "padding", "from": "picker.left", "to": "slider.left", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Padding, right", "size": "padding", "from": "slider.right", "to": "picker.right", "side": "bottom", "zone": true, "across": "picker" },
+    { "name": "Slider height", "size": "sliderHeight", "from": "slider.top", "to": "slider.bottom", "side": "left" },
+    { "name": "Label font size", "size": "labelSize", "part": "picker", "style": "font-size" },
+    { "name": "Label line height", "size": "labelLineHeight", "part": "picker", "style": "line-height" },
+    { "name": "Model switch, height", "size": "modelHeight", "from": "models.top", "to": "models.bottom", "side": "left" },
+    { "name": "Number, width", "size": "numberWidth", "from": "number.left", "to": "number.right", "side": "top" },
+    { "name": "Number, height", "size": "numberHeight", "from": "number.top", "to": "number.bottom", "side": "right" },
+    { "name": "Chosen color", "size": "preview", "from": "preview.left", "to": "preview.right", "side": "bottom" },
+    { "name": "Panel, width", "size": "panelWidth", "from": "panel.left", "to": "panel.right", "side": "bottom" },
+    { "name": "Panel, corner radius", "size": "panelRadius", "part": "panel", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "focused": "Focus ring of 2 px on the handle of the slider or on the model that has the keyboard focus, for keyboard focus only. A number: outline of 2 px in the focus color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

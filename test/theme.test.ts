@@ -3,6 +3,7 @@ import { Contrast, Hct, argbFromHex } from '@material/material-color-utilities';
 import { CONTRASTS, PALETTES, PRESETS, ROLES, STYLES, colors, palettes, references, parseTheme, toCss, type Style } from '../catalog/themes/material';
 
 import { TONES, readCss } from '../catalog/themes/common';
+import { ACCENTS, CARBON_BASELINE, CARBON_PALETTES, CARBON_PRESETS, CARBON_ROLES, PAIRINGS, carbonColors, carbonThemes, type Accent, type Pairing } from '../catalog/themes/carbon';
 import { COMPACT_BASELINE, COMPACT_PALETTES, COMPACT_PRESETS, COMPACT_ROLES, NEUTRALS, compactColors, compactThemes, type Neutral } from '../catalog/themes/compact';
 
 const baseline = await Bun.file('theme/material.css').text();
@@ -18,10 +19,12 @@ test('baseline and computed themes define the same roles', () => {
 const compact = await Bun.file('theme/compact.css').text();
 
 const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
+const carbon = await Bun.file('theme/carbon.css').text();
+const carbonRoles = [...carbon.matchAll(/--h5-carbon-([a-z-]+):/g)].map((m) => m[1]!);
 
 test('components use defined roles only', async () => {
   for (const path of new Bun.Glob('components/*/*/spec/design*.json').scanSync()) {
-    const roles = path.endsWith('compact.json') ? compactRoles : ROLES;
+    const roles = path.endsWith('compact.json') ? compactRoles : path.endsWith('carbon.json') ? carbonRoles : ROLES;
     const design = await Bun.file(path).json();
     for (const variant of Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} })) {
       for (const role of Object.values(variant)) if (typeof role === 'string') expect(roles).toContain(role);
@@ -64,6 +67,8 @@ test('theme files name palette and tone of every color, and they are right', () 
     ...PRESETS.map((t) => ({ css: toCss(t), roles: ROLES, palettes: palettes(t), names: PALETTES, exact: true })),
     ...[COMPACT_BASELINE, ...COMPACT_PRESETS].map((t) => (
       { css: compactThemes.toCss(t), roles: COMPACT_ROLES, palettes: compactThemes.palettes(t), names: COMPACT_PALETTES, exact: true })),
+    ...[CARBON_BASELINE, ...CARBON_PRESETS].map((t) => (
+      { css: carbonThemes.toCss(t), roles: CARBON_ROLES, palettes: carbonThemes.palettes(t), names: CARBON_PALETTES, exact: true })),
   ];
   for (const { css, roles, palettes, names, exact } of themes) {
     const read = readCss(css);
@@ -126,4 +131,37 @@ test('stored themes are checked', () => {
   expect(parseTheme({ ...theme, overrides: { error: 'red', other: '#ffffff' } })?.overrides).toEqual({});
   for (const bad of [null, 'x', {}, { ...theme, name: 'baseline' }, { ...theme, source: 'red' },
     { ...theme, style: 'toString' }, { ...theme, contrast: 9 }]) expect(parseTheme(bad)).toBeUndefined();
+});
+
+test('carbon: baseline and computed themes define the same roles', () => {
+  expect(carbonRoles).toEqual(CARBON_ROLES);
+  expect([...carbonThemes.toCss(CARBON_PRESETS[0]!).matchAll(/--h5-carbon-([a-z-]+):/g)].map((m) => m[1]!)).toEqual(CARBON_ROLES);
+});
+
+test('carbon: the theme file is the computed baseline', () => {
+  const declarations = (css: string) => css.slice(css.indexOf(':root'));
+  expect(declarations(carbon)).toBe(declarations(carbonThemes.toCss(CARBON_BASELINE)));
+});
+
+test('carbon: text and controls have enough contrast with every accent and pair of themes, light and dark', () => {
+  const themes = (Object.keys(ACCENTS) as Accent[]).flatMap((accent) => (Object.keys(PAIRINGS) as Pairing[]).map((pairing) => carbonColors({ name: '', accent, pairing })));
+  const low: string[] = [];
+  for (const theme of themes) for (const [a, b, least] of [
+    ['text-primary', 'background', 4.5], ['text-secondary', 'background', 4.5], ['text-helper', 'background', 4.5], ['text-primary', 'layer', 4.5],
+    ['text-primary', 'layer-accent', 4.5], ['text-primary', 'field', 4.5], ['text-on-color', 'button-primary', 4.5], ['text-on-color', 'button-secondary', 4.5],
+    ['interactive', 'background', 3], ['border-strong', 'background', 3], ['border-strong', 'field', 2.5],
+    ['toggle-off', 'background', 3], ['text-error', 'background', 4.5], ['support-error', 'background', 3], ['focus', 'background', 3],
+    ['text-inverse', 'background-inverse', 4.5], ['link', 'background', 4.5],
+  ] as const) for (const mode of [0, 1]) {
+    const ratio = Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!));
+    if (ratio <= least) low.push(`${a} on ${b}, ${theme[b]![mode]}: ${ratio.toFixed(2)}`);
+  }
+  expect(low).toEqual([]);
+});
+
+test('carbon: stored themes are checked', () => {
+  const theme = { name: 'Mine', accent: 'teal' as const, pairing: 'g10-g90' as const };
+  expect(carbonThemes.parse(theme)).toEqual(theme);
+  for (const bad of [null, 'x', {}, { ...theme, name: 'baseline' }, { ...theme, name: 'Purple' }, { ...theme, accent: 'red' },
+    { ...theme, pairing: 'toString' }, teal]) expect(carbonThemes.parse(bad)).toBeUndefined();
 });

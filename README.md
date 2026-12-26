@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
-file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design. A third design, Carbon, has all but nine of them so far ([ADR 018](docs/adr/018-carbon-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -28,6 +28,7 @@ bun run pack
 # in your project (or npm install)
 bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
 # or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
+# or: bun add ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon, step 1 (ADR 018)
 ```
 
 Import the theme once, and every component that you use. The import registers its tag:
@@ -38,10 +39,10 @@ import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
 ```
 
-Both packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
+All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
 it replaces the first one, and your code stays as it is. A project has one design at a time.
 
-Both designs accept the same values. Compact has fewer looks and shows the closest one:
+All designs accept the same values. Compact has fewer looks and shows the closest one:
 
 | Component | Value | In compact |
 |---|---|---|
@@ -52,11 +53,14 @@ Both designs accept the same values. Compact has fewer looks and shows the close
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
-Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
+Carbon shows the values in its own way, see [ADR 018](docs/adr/018-carbon-design.md): the button variants are primary, secondary, tertiary and ghost,
+the fields have one look. Badge, progress, slider, range slider, list, tree, data table, tabs and theme editor follow in a second step.
+
+Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon and `outlined` in compact.
 
 A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
 
-Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in both designs and every theme: keyboard, screen readers,
+Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
 contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
 
 ### Bind data
@@ -299,29 +303,30 @@ How the parts work together, and how to add a design or a component: [docs/archi
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
 - components/<category>/<name>/renderers/material.ts: rendering with Lit
-- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design
+- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design; renderers/carbon.ts, spec/design.carbon.json: third design
 - components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
-  shared/material and shared/compact: looks of one design
+  shared/material, shared/compact and shared/carbon: looks of one design
 - build.ts: builds one package per design, including its package.json
-- theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
+- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values (Material 3 baseline, compact design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
 ## Themes
-The switch in the app bar shows the whole catalog in the Material or the compact design: components, measurements, colors and themes.
+The switch in the app bar shows the whole catalog in the Material, the compact or the Carbon design: components, measurements, colors and themes.
 Every page also lets you select a theme and switch between light, dark and system.
 
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
 - Compact: accent color and tint of the grays
+- Carbon: accent family and the pair of Carbon themes, White and Gray 100 or Gray 10 and Gray 90
 
-Every color is a tone of a tonal palette. The theme page shows which one, and the CSS names it behind each color:
+Every color is a tone of a tonal palette, in Carbon a step of the IBM color palette. The theme page shows which one, and the CSS names it behind each color:
 
 ```css
 --md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
 ```
 
-Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
+Saved themes stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
 six in Material and three in compact. It keeps the tones of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
