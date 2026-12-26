@@ -79,3 +79,18 @@ export function tonalPalette(hex: string, maxChroma = Infinity): (tone: number) 
     return color;
   };
 }
+
+/** Below this chroma, a color counts as gray: its hue is chance, so palettes derived from it stay gray as well. */
+const GRAY = 5;
+/** Tone of a derived color. Most hues show a medium chroma there. */
+const DERIVED_TONE = 50;
+
+/** How a palette follows a source color: hue turned by degrees, and a chroma of its own. Without chroma: that of the source. */
+export interface Derivation { hue?: number; chroma?: number }
+
+/** Color that stands for a palette derived from a source color. Without turn and chroma: the source itself. */
+export function derive(source: string, { hue = 0, chroma }: Derivation): string {
+  if (!hue && chroma === undefined) return source.toLowerCase();
+  const { c, h } = lch(source);
+  return colorOf(DERIVED_TONE, c < GRAY ? Math.min(c, chroma ?? c) : chroma ?? c, (h + hue + 360) % 360);
+}

@@ -13,6 +13,12 @@ ADR 005 computes themes in the catalog only, with `@material/material-color-util
   of the theme file stay, whatever color is chosen (ADR 007). Hue and chroma are those of CIELAB, not of HCT as in the catalog,
   so the same color gives slightly different tones there. The color library stays a development dependency.
 - The neutral palettes have a largest chroma (`maxChroma`), so surfaces stay calm.
+- A source color derives the palettes that have a rule (`derive`: a turn of the hue and a chroma) in `scheme`. Material follows tonal spot:
+  primary as chosen, secondary chroma 16, tertiary +60° with chroma 24, neutral 6, neutral variant 8. Compact: accent as chosen, neutral chroma 6.
+  The result is an own color per palette, so `value` and storing stay as they are. Hue and chroma are those of CIELAB, so a derived theme
+  is close to, but not the same as, the theme page of the catalog.
+- Colors of an image (`shared/image-colors.ts`): pixels counted in buckets of 4 bits per channel, scored as in Material by the share of
+  similar hues and a chroma close to 48, without its quantizer. The binding reduces the image to 128 × 128 pixels in a canvas.
 - The editor sets the roles as custom properties on `target`, by default the root of the page, and removes them again.
   `value` contains the own colors only, `css` a file to load after the theme file. Storing them is up to the application.
 

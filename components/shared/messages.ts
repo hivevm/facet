@@ -91,6 +91,14 @@ export interface Messages {
   /** Button that gives a palette the colors of the theme again, with its name. */
   resetColor: (palette: string) => string;
   resetColors: string;
+  /** Field of the source color that the palettes are derived from, with its supporting text. */
+  sourceColor: string;
+  sourceSupporting: string;
+  /** Button that takes colors from an image, the group of these colors, and what reading the image gave. */
+  fromImage: string;
+  imageColors: string;
+  imageColorsFound: (count: number) => string;
+  imageFailed: string;
 
   /** Data table: checkbox in the header, shown without rows, pages. rowRange: the rows on the page, already written as numbers. */
   selectAll: string;
@@ -170,6 +178,12 @@ export const en: Messages = {
   themeColor: 'Color of the theme',
   resetColor: (palette) => `Reset ${palette}`,
   resetColors: 'Reset all colors',
+  sourceColor: 'Source color',
+  sourceSupporting: 'Derives the palettes',
+  fromImage: 'From image',
+  imageColors: 'Colors of the image',
+  imageColorsFound: (count) => (count === 1 ? '1 color found in the image' : `${count} colors found in the image`),
+  imageFailed: 'The image could not be read',
 
   selectAll: 'Select all rows',
   noRows: 'No data',

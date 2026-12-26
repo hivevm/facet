@@ -1,5 +1,5 @@
 /** State, actions and reactions. Without Lit, without DOM. The colors of a tonal palette: shared/tones.ts. */
-import { isHex, tonalPalette } from '../shared/tones';
+import { derive, isHex, tonalPalette, type Derivation } from '../shared/tones';
 
 /** A tonal palette of a design. */
 export interface PaletteSpec {
@@ -7,6 +7,8 @@ export interface PaletteSpec {
   key: string;
   /** Largest chroma, for the grays. Without it, the chroma of the chosen color. */
   maxChroma?: number;
+  /** How the palette follows a source color, see derive. Without it, the palette keeps its color, as error does. */
+  derive?: Derivation;
 }
 
 /**
@@ -24,6 +26,10 @@ export interface ThemeEditorState {
   scheme: ThemeScheme;
   /** Own colors by palette, #rrggbb. A palette without one keeps the colors of the theme. */
   colors: Record<string, string>;
+  /** Source color that the palettes were last derived from. Gone when the own colors are given or reset. */
+  source?: string;
+  /** Colors of an image to choose a source from, the best first. */
+  suggestions: string[];
   disabled: boolean;
 }
 export type Reaction = 'input' | 'change';
@@ -34,15 +40,18 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
   Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
 
 export class ThemeEditorBehavior {
-  state: ThemeEditorState = { scheme: EMPTY, colors: {}, disabled: false };
+  state: ThemeEditorState = { scheme: EMPTY, colors: {}, suggestions: [], disabled: false };
   /** Own colors when the last change was reported. */
   private reported: Record<string, string> = {};
 
   constructor(private notify: (reaction?: Reaction) => void = () => {}) {}
 
   configure(patch: Partial<ThemeEditorConfig>) {
+    const before = this.state.colors;
     Object.assign(this.state, patch);
     this.state.colors = this.fit(this.state.colors);
+    // Colors from elsewhere were not derived from the source.
+    if (!same(before, this.state.colors)) this.state.source = undefined;
     this.reported = { ...this.state.colors };
     this.notify();
   }
@@ -62,16 +71,47 @@ export class ThemeEditorBehavior {
     const value = color.toLowerCase();
     if (this.state.colors[palette] !== value) {
       this.state.colors = { ...this.state.colors, [palette]: value };
+      // The palettes do not follow the source any more.
+      if (this.state.scheme.palettes[palette]!.derive) this.state.source = undefined;
       this.notify('input');
     }
     if (done) this.commit();
+  }
+
+  /** Palettes that follow a source color, in the order of the design. */
+  get derived(): string[] { return this.palettes.filter((name) => this.state.scheme.palettes[name]!.derive); }
+
+  /**
+   * Derives the colors of all palettes with a rule from one source color, as Material does from its source color.
+   * The other palettes keep their colors. Reports as choose does.
+   */
+  derive(source: string, done = false) {
+    if (this.state.disabled || !isHex(source)) return;
+    const value = source.toLowerCase();
+    const colors = { ...this.state.colors };
+    for (const name of this.derived) colors[name] = derive(value, this.state.scheme.palettes[name]!.derive!);
+    this.state.source = value;
+    if (!same(colors, this.state.colors)) {
+      this.state.colors = colors;
+      this.notify('input');
+    } else this.notify();
+    if (done) this.commit();
+  }
+
+  /** Offers the colors of an image as source colors and derives the palettes from the best one. */
+  suggest(colors: string[]) {
+    if (this.state.disabled) return;
+    this.state.suggestions = colors.filter(isHex).map((c) => c.toLowerCase());
+    if (this.state.suggestions.length) this.derive(this.state.suggestions[0]!, true);
+    else this.notify();
   }
 
   /** The palette takes the colors of the theme again. Without a palette: all of them. */
   reset(palette?: string) {
     if (this.state.disabled) return;
     const colors = palette === undefined ? {} : Object.fromEntries(Object.entries(this.state.colors).filter(([name]) => name !== palette));
-    if (same(colors, this.state.colors)) return;
+    if (palette === undefined) this.state.source = undefined;
+    if (same(colors, this.state.colors)) return this.notify();
     this.state.colors = colors;
     this.notify('input');
     this.commit();
