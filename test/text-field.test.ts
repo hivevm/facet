@@ -72,3 +72,12 @@ test('counter: only with a maximum length, also beyond it', () => {
   b.input('Anna');
   expect(b.counter).toBe('4/3');
 });
+
+test('reset returns to the given value, as to the attribute value of a form, and the field is untouched again', () => {
+  const b = new TextFieldBehavior();
+  b.configure({ value: 'Initial', required: true });
+  b.input(''); b.commit();
+  expect(b.state.error).toEqual({ code: 'required' });
+  b.reset('Initial');
+  expect(b.state).toMatchObject({ value: 'Initial', text: 'Initial', touched: false, error: null });
+});

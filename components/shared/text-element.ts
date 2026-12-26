@@ -18,9 +18,6 @@ export abstract class TextElement extends TypedFieldElement<TextState> {
 
   protected config() { return { ...super.config(), maxLength: this.maxLength }; }
 
-  // Until ADR 011 step 7, a text returns to empty, not to the attribute value.
-  formResetCallback() { this.behavior.reset(); }
-
   /** Supporting text or error, and the character counter. */
   protected below() {
     const { error } = this.behavior.state, { counter } = this.behavior;

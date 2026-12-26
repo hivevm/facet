@@ -114,6 +114,9 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 </form>
 ```
 
+A reset of the form returns every field to its attribute `value` (for the date range field `start` and `end`), as a native `<input>` does,
+and empties a field without one. Text field and text area returned to empty before.
+
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
 ### Languages

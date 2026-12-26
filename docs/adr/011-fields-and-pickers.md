@@ -146,7 +146,8 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
 6. File field on the base (done): `CheckedBehavior` in `shared/field.ts` holds the checks of every field and when a problem is shown;
    `FieldBehavior` and the file field build on it. The file field keeps its files and its ARIA. `FieldElement` gives every field its supporting
    text (`supportText`). Select, combobox, date range field and checkbox group can follow on `CheckedBehavior`; they have their own values.
-7. The other points under "Decided". Apart from the color field in step 3, only this step changes behavior, and the README describes it.
+7. The other points under "Decided" (done). Points 1, 3, 4 and 5 came with steps 3 and 4; this step adds point 2: text field and text area
+   return to the attribute `value` on a reset of the form. The README describes it.
 
 ## Open
 - Whether projects can add their own types (amount, IBAN, duration), and whether the types become entry points of the package.
