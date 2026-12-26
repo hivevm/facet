@@ -1,95 +1,102 @@
 /**
- * Binding of the calendar: properties, events, keyboard, ARIA and the markup that carries them. A renderer adds the look.
- * Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; with modal the layout of a dialog.
+ * Binding of the calendar: a part of the field that opens it, not an element of its own (ADR 012). It renders into the shadow root of the field,
+ * with keyboard and ARIA. Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; when modal the layout of a dialog.
+ * The look comes from the field's design.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
-import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type Reaction, type View } from './behavior';
-import { PickerElement } from '../../shared/picker-element';
+import { html, nothing, type ReactiveController, type ReactiveControllerHost, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { keyed } from 'lit/directives/keyed.js';
+import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View } from './calendar';
+import type { Messages } from '../messages';
+import type { Texts } from '../texts';
 
 /** Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and after. menu: on the buttons for month and year, chosen: at the selected month or year. */
 export interface CalendarIcons { previous: SVGTemplateResult; next: SVGTemplateResult; menu: SVGTemplateResult; chosen: SVGTemplateResult }
 
+/** What the design adds. confirms: whether it confirms a choice at all; without, confirm has no effect. actions: Cancel and OK. */
+export interface CalendarLook {
+  icons: CalendarIcons;
+  confirms: boolean;
+  actions(m: Messages, cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
+}
+
+export interface CalendarHost extends ReactiveControllerHost {
+  readonly renderRoot: HTMLElement | DocumentFragment;
+}
+
+/** What the field gets: the chosen day or range, or the end without one. */
+export interface CalendarCallbacks {
+  change(chosen: { value: string; start: string; end: string }): void;
+  cancel?(): void;
+}
+
 /** The day that the keyboard is on. */
-export const DAY = '[part~="day"][tabindex="0"]';
+const DAY = '[part~="day"][tabindex="0"]';
 /** Selected entry of the list of months or years. */
 const SELECTED = '[part~="chosen"]';
 
-export abstract class CalendarElement extends PickerElement {
-  static properties: PropertyDeclarations = {
-    start: {},
-    end: {},
-    range: { type: Boolean },
-    confirm: { type: Boolean },
-    modal: { type: Boolean, reflect: true },
-  };
-  /** With range: first and last day, yyyy-mm-dd. */
-  declare start: string;
-  declare end: string;
-  /** Chooses a start and an end. The first day pressed is the start, the second the end. */
-  declare range: boolean;
-  /** A chosen day is a draft until OK. Not with range. */
-  declare confirm: boolean;
-  /** Set by the field when it shows the calendar as a modal dialog: a headline, the years in a grid. */
-  declare modal: boolean;
-
-  /** Icons of the design, see CalendarIcons. */
-  protected abstract readonly icons: CalendarIcons;
-  /** Whether the design confirms a choice at all. Without, confirm has no effect. */
-  protected readonly confirms: boolean = true;
-  /** Buttons to cancel and confirm, with the design of the renderer. */
-  protected abstract actions(cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
-
+export class CalendarView implements ReactiveController {
   protected behavior: CalendarBehavior;
+  /** Every opening gets a new calendar, at the value. */
+  private openings = 0;
+  /** Whether the calendar has not yet taken the value and the limits. */
+  private fresh = true;
+  /** While the calendar takes them, during the render: no further update. */
+  private quiet = false;
   /** What gets the focus after the next update. */
-  protected follow = '';
+  private follow = '';
+  /** From the last render. */
+  private look!: CalendarLook;
+  private modal = false;
 
   /** now: for tests, the current time. */
-  constructor(now?: () => Date) {
-    super();
-    this.start = '';
-    this.end = '';
-    this.range = false;
-    this.confirm = false;
-    this.modal = false;
-    this.behavior = new CalendarBehavior((reaction) => this.react(reaction), now);
+  constructor(private host: CalendarHost, private texts: Texts, private callbacks: CalendarCallbacks, private now?: () => Date) {
+    this.behavior = this.create();
+    host.addController(this);
+  }
+
+  private create() {
+    return new CalendarBehavior((reaction) => {
+      if (this.quiet) return;
+      this.host.requestUpdate();
+      const { value, start, end } = this.behavior.state;
+      if (reaction === 'change') this.callbacks.change({ value, start, end });
+      else if (reaction === 'cancel') this.callbacks.cancel?.();
+    }, this.now);
+  }
+
+  /** A new calendar at the value of the field. */
+  open() {
+    this.behavior = this.create();
+    this.openings++;
+    this.fresh = true;
   }
 
   /** The focus goes to the day that the keyboard is on. */
-  focus(options?: FocusOptions) {
-    this.updateComplete.then(() => this.renderRoot.querySelector<HTMLElement>(DAY)?.focus(options));
-  }
+  focus() { this.find(DAY)?.focus(); }
 
-  /** Behavior to properties and events. */
-  protected react(reaction?: Reaction) {
-    const { value, start, end } = this.behavior.state;
-    Object.assign(this, { value, start, end });
-    this.requestUpdate();
-    this.emit(reaction);
-  }
+  private find(selector: string) { return this.host.renderRoot.querySelector<HTMLElement>(selector); }
 
-  willUpdate() {
-    const { value, start, end, range, disabled, min, max } = this;
-    const config: Partial<CalendarConfig> = { value, start, end, range, confirm: this.confirm && this.confirms && !range, min, max, disabled, locale: this.locale || this.texts.lang };
-    const s = this.behavior.state;
-    if ((Object.keys(config) as (keyof CalendarConfig)[]).some((key) => s[key] !== config[key])) {
-      this.behavior.configure(config);
-      // Not a date: none.
-      Object.assign(this, { value: s.value, start: s.start, end: s.end });
-    }
-  }
-
-  updated() {
+  hostUpdated() {
     // Before the focus moves there, so that the list does not only scroll to its edge.
-    if (this.follow === SELECTED) this.renderRoot.querySelector(SELECTED)?.scrollIntoView({ block: 'center' });
+    if (this.follow === SELECTED) this.find(SELECTED)?.scrollIntoView({ block: 'center' });
     if (!this.follow) return;
-    this.renderRoot.querySelector<HTMLElement>(this.follow)?.focus();
+    this.find(this.follow)?.focus();
     this.follow = '';
   }
 
-  render() {
-    const { confirm } = this.behavior.state;
-    return html`<div part="container" class="${confirm ? 'confirm' : 'plain'} ${this.modal ? 'modal' : ''}" @mousedown=${this.keepFocus} @keydown=${this.onEscape}
-      @mouseleave=${() => this.behavior.hover('')}>${confirm ? this.confirmed() : this.plain()}</div>`;
+  /** config.confirm: a chosen day is a draft until OK, if the look confirms at all. Not with range. modal: shown as a modal dialog, with a headline and the years in a grid. */
+  render(config: CalendarConfig, modal: boolean, look: CalendarLook): TemplateResult {
+    this.look = look;
+    this.modal = modal;
+    const b = this.behavior, st = b.state, wanted: CalendarConfig = { ...config, confirm: config.confirm && look.confirms && !config.range };
+    if (this.fresh || (Object.keys(wanted) as (keyof CalendarConfig)[]).some((key) => st[key] !== wanted[key])) {
+      this.quiet = true;
+      try { b.configure(wanted); } finally { this.quiet = false; }
+      this.fresh = false;
+    }
+    const { confirm } = st;
+    return keyed(this.openings, html`<div part="picker" class="${confirm ? 'confirm' : 'plain'} ${modal ? 'modal' : ''}" @mousedown=${this.keepFocus} @keydown=${(e: KeyboardEvent) => this.onEscape(e)}
+      @mouseleave=${() => this.behavior.hover('')}>${confirm ? this.confirmed() : this.plain()}</div>`) as TemplateResult;
   }
 
   /** The days of a month, a day is taken over at once. */
@@ -115,13 +122,13 @@ export abstract class CalendarElement extends PickerElement {
           <div class="group">${this.page(-12, m.previousYear)}${this.menu('years', b.year)}${this.page(12, m.nextYear)}</div>`}
       </div>
       ${view === 'days' ? this.days(draft, !modal) : this.list(view, view === 'months' ? b.months : b.years)}
-      ${view === 'days' || modal ? this.actions(() => b.cancel(), () => b.accept(), b.canConfirm) : nothing}`;
+      ${view === 'days' || modal ? this.look.actions(m, () => b.cancel(), () => b.accept(), b.canConfirm) : nothing}`;
   }
 
   /** Days of the shown month. outside: also those of the months before and after in the same weeks. */
   private days(selected: string, outside = false) {
     const b = this.behavior;
-    return html`<table part="calendar" role="grid" aria-labelledby="title" @keydown=${this.onGridKey}>
+    return html`<table part="calendar" role="grid" aria-labelledby="title" @keydown=${(e: KeyboardEvent) => this.onGridKey(e)}>
         <thead><tr>${b.weekdays.map(({ short, long }) => html`<th part="weekday" scope="col"><span aria-hidden="true">${short}</span><span class="name">${long}</span></th>`)}</tr></thead>
         <tbody>${b.weeks.map((week) => html`<tr>${week.map((day) => (day && (outside || !day.outside) ? this.day(day, selected) : html`<td></td>`))}</tr>`)}</tbody>
       </table>`;
@@ -143,7 +150,7 @@ export abstract class CalendarElement extends PickerElement {
 
   /** Button to the previous (-1) or next (1) month, or year (-12, 12). Not disabled at the limits: the focus would be lost. */
   private page(months: number, name: string) {
-    const icon = months < 0 ? this.icons.previous : this.icons.next;
+    const icon = months < 0 ? this.look.icons.previous : this.look.icons.next;
     return html`<button part="month" type="button" aria-label=${name} aria-disabled=${!this.behavior.canMove(months)}
       @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
   }
@@ -153,14 +160,14 @@ export abstract class CalendarElement extends PickerElement {
     const b = this.behavior, expanded = b.state.view === view;
     return html`<button part="menu-button" type="button" data-view=${view} aria-label=${`${this.viewName(view)}: ${text}`} aria-expanded=${expanded} aria-controls="choices"
       ?disabled=${b.state.view !== 'days' && !expanded} @click=${() => { if (expanded) this.back(); else { b.show(view); this.follow = SELECTED; } }}>${text}
-      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">${this.icons.menu}</svg></button>`;
+      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">${this.look.icons.menu}</svg></button>`;
   }
 
   private list(view: Exclude<View, 'days'>, choices: Choice[]) {
-    return html`<div part="choices" id="choices" class=${view} role="listbox" aria-label=${this.viewName(view)} @keydown=${this.onListKey}>
+    return html`<div part="choices" id="choices" class=${view} role="listbox" aria-label=${this.viewName(view)} @keydown=${(e: KeyboardEvent) => this.onListKey(e)}>
       ${choices.map(({ value, label, selected, disabled }) => html`<button part="choice ${selected ? 'chosen' : ''}" type="button" role="option"
         aria-selected=${selected} tabindex=${selected ? 0 : -1} ?disabled=${disabled}
-        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.icons.chosen}</svg>${label}</button>`)}</div>`;
+        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.look.icons.chosen}</svg>${label}</button>`)}</div>`;
   }
 
   private viewName(view: Exclude<View, 'days'>) { return view === 'months' ? this.texts.messages.month : this.texts.messages.year; }

@@ -1,8 +1,6 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { SelectElement } from '../element';
-// The option list of the same design, see the binding.
-import '../../../pickers/option-list/renderers/material';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';

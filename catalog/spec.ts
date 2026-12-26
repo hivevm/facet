@@ -43,9 +43,7 @@ class Canvas {
   find(path: string): HTMLElement | undefined {
     for (const option of path.split('|')) {
       const selector = option.split(' ').map((name) => `[part~="${name}"]`).join(' ');
-      // Without a shadow root, as the option list: the component itself and its children.
-      const { component } = this, el = component.shadowRoot ? component.shadowRoot.querySelector<HTMLElement>(selector)
-        : component.matches(selector) ? component : component.querySelector<HTMLElement>(selector);
+      const el = this.component.shadowRoot!.querySelector<HTMLElement>(selector);
       if (el && el.getBoundingClientRect().width > 0) return el;
     }
     return undefined;

@@ -24,18 +24,6 @@ import segmentedBehavior from '../components/controls/segmented-button/spec/beha
 import colorDesign from '../components/controls/color-field/spec/design.json';
 import colorCompact from '../components/controls/color-field/spec/design.compact.json';
 import colorBehavior from '../components/controls/color-field/spec/behavior.json';
-import calendarDesign from '../components/pickers/calendar/spec/design.json';
-import calendarCompact from '../components/pickers/calendar/spec/design.compact.json';
-import calendarBehavior from '../components/pickers/calendar/spec/behavior.json';
-import colorPickerDesign from '../components/pickers/color-picker/spec/design.json';
-import colorPickerCompact from '../components/pickers/color-picker/spec/design.compact.json';
-import colorPickerBehavior from '../components/pickers/color-picker/spec/behavior.json';
-import timePickerDesign from '../components/pickers/time-picker/spec/design.json';
-import timePickerCompact from '../components/pickers/time-picker/spec/design.compact.json';
-import timePickerBehavior from '../components/pickers/time-picker/spec/behavior.json';
-import optionListDesign from '../components/pickers/option-list/spec/design.json';
-import optionListCompact from '../components/pickers/option-list/spec/design.compact.json';
-import optionListBehavior from '../components/pickers/option-list/spec/behavior.json';
 import snackbarDesign from '../components/others/snackbar/spec/design.json';
 import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
@@ -124,7 +112,7 @@ interface Design {
 }
 type Look = 'material' | 'compact';
 /** The categories of components/<category>/<name>, in the order of the navigation. */
-const CATEGORIES = { controls: 'Controls', pickers: 'Pickers', views: 'Views', containers: 'Containers', others: 'Others' };
+const CATEGORIES = { controls: 'Controls', views: 'Views', containers: 'Containers', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
 const ROOT = new URL('..', import.meta.url).pathname;
 const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
@@ -349,45 +337,6 @@ const material: Page[] = ([
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
-  },
-  {
-    file: 'calendar.html', component: 'calendar', title: 'Calendar', tag: 'h5-calendar',
-    design: calendarDesign, behavior: calendarBehavior, wide: true,
-    sample: () => '<h5-calendar confirm value="2025-05-14"></h5-calendar>',
-    anatomy: [{ variant: 'confirm', html: '<h5-calendar confirm value="2025-05-14"></h5-calendar>' },
-      { variant: 'range', html: '<h5-calendar range start="2025-05-14" end="2025-05-18"></h5-calendar>' }],
-    controls: `${select('locale', 'Language', LOCALES, 'value="en-US"')}
-  ${toggle('h5-checkbox', 'range', 'Range')}
-  ${toggle('h5-checkbox', 'limits', 'Limits')}`,
-    accessibility: '<p>A grid of days. Every day is announced with weekday, month and year, the arrow keys move by day and week. The focus goes to the day that the keyboard is on. With range, it announces whether the start or the end is chosen next.</p>',
-  },
-  {
-    file: 'color-picker.html', component: 'color-picker', title: 'Color picker', tag: 'h5-color-picker',
-    design: colorPickerDesign, behavior: colorPickerBehavior,
-    sample: () => '<h5-color-picker value="#6750a4"></h5-color-picker>',
-    anatomy: [{ variant: 'picker', html: '<h5-color-picker value="#6750a4"></h5-color-picker>' }],
-    controls: '',
-    accessibility: '<p>Three native sliders. Each one announces its name and its value with the unit, and is moved with the arrow keys. They have no label of their own: name the picker in the text around it.</p>',
-  },
-  {
-    file: 'time-picker.html', component: 'time-picker', title: 'Time picker', tag: 'h5-time-picker',
-    design: timePickerDesign, behavior: timePickerBehavior,
-    sample: () => '<h5-time-picker value="14:30" locale="en-US"></h5-time-picker>',
-    anatomy: [{ variant: 'dial', html: '<h5-time-picker value="14:30" locale="en-US"></h5-time-picker>' },
-      { variant: 'input', html: '<h5-time-picker mode="input" value="14:30" locale="en-US"></h5-time-picker>' }],
-    controls: `${select('locale', 'Language', LOCALES, 'value="en-US"')}
-  ${toggle('h5-checkbox', 'typed', 'Start with inputs')}
-  ${toggle('h5-checkbox', 'limits', 'Limits')}`,
-    accessibility: '<p>The dial is a slider for hours, then minutes: the arrow keys move it by one, Page Up and Page Down by three hours or five minutes. The inputs have their names below them. The focus goes to the dial, or to the hour. The time is a draft until OK.</p>',
-  },
-  {
-    file: 'option-list.html', component: 'option-list', title: 'Option list', tag: 'h5-option-list',
-    design: optionListDesign, behavior: optionListBehavior,
-    sample: () => '<h5-option-list aria-label="Fruit" value="banana"><optgroup label="Sweet"><option value="apple">Apple</option><option value="banana">Banana</option></optgroup><option value="lemon">Lemon</option></h5-option-list>',
-    anatomy: [{ variant: 'list', html: '<h5-option-list aria-label="Fruit" value="banana"><optgroup label="Sweet"><option value="apple">Apple</option><option value="banana">Banana</option></optgroup><option value="lemon">Lemon</option></h5-option-list>' }],
-    controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
-  ${toggle('h5-checkbox', 'filter', 'Only with l')}`,
-    accessibility: '<p>A listbox. It takes the focus, and the screen reader hears the active option; the arrow keys move it, typing goes to an option. In a field the focus stays in the input, which names the active option.</p>',
   },
   {
     file: 'snackbar.html', component: 'snackbar', title: 'Snackbar', tag: 'h5-snackbar',
@@ -635,12 +584,6 @@ const compacts: Page[] = [
       { variant: 'menu', html: '<h5-time-field class="open" label="Label" value="14:30" min="14:00" max="15:00"></h5-time-field>' }],
   }),
   compact('color-field', colorCompact),
-  compact('calendar', calendarCompact, {
-    anatomy: [{ variant: 'single', html: '<h5-calendar value="2025-05-14"></h5-calendar>' }, { variant: 'range', html: '<h5-calendar range start="2025-05-14" end="2025-05-18"></h5-calendar>' }],
-  }),
-  compact('color-picker', colorPickerCompact),
-  compact('time-picker', timePickerCompact),
-  compact('option-list', optionListCompact),
   compact('snackbar', snackbarCompact),
   compact('slider', sliderCompact),
   compact('range-slider', rangeSliderCompact),

@@ -1,15 +1,14 @@
 /** Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
 import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
-import { keyed } from 'lit/directives/keyed.js';
 import { DateRangeFieldBehavior, type DateRangeFieldConfig, type Reaction } from './behavior';
-import type { CalendarElement } from '../../pickers/calendar/element';
+import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar-view';
 import { FieldElement } from '../../shared/control-element';
 import { holds } from '../../shared/field-element';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
 export interface DateRangeFieldIcons { open: SVGTemplateResult }
 
-/** Two dates, typed or chosen in one calendar with range (pickers/calendar): first the start, then the end. */
+/** Two dates, typed or chosen in one calendar with range (shared/pickers/calendar-view.ts): first the start, then the end. */
 export abstract class DateRangeFieldElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -33,13 +32,17 @@ export abstract class DateRangeFieldElement extends FieldElement {
 
   /** Icons of the design, see DateRangeFieldIcons. */
   protected abstract readonly icons: DateRangeFieldIcons;
+  /** The look of the calendar. From the design. */
+  protected abstract readonly calendar: CalendarLook;
 
   protected behavior = new DateRangeFieldBehavior((reaction) => this.react(reaction));
   /** Whether the calendar gets the focus after the next update. */
   private focusCalendar = false;
   private rendering = false;
-  /** Every opening gets a new calendar, at the dates. */
-  private openings = 0;
+  /** A range chosen in the calendar. It closes, and the focus returns to the button. */
+  private picker = new CalendarView(this, this.texts, {
+    change: ({ start, end }) => { this.behavior.pick(start, end); this.find('button').focus(); },
+  });
   private wasOpen = false;
 
   constructor(variant: DateRangeFieldElement['variant']) {
@@ -85,7 +88,7 @@ export abstract class DateRangeFieldElement extends FieldElement {
   willUpdate() {
     this.push();
     const { open } = this.behavior.state;
-    if (open && !this.wasOpen) this.openings++;
+    if (open && !this.wasOpen) this.picker.open();
     this.wasOpen = open;
   }
 
@@ -97,12 +100,12 @@ export abstract class DateRangeFieldElement extends FieldElement {
     if (this.isConnected && open !== popup.matches(':popover-open')) popup.togglePopover(open);
     if (!this.focusCalendar || !open) return;
     this.focusCalendar = false;
-    this.find('picker').focus();
+    this.picker.focus();
   }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('start') ?? '', this.getAttribute('end') ?? ''); }
 
-  protected find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part~="${name}"]`)!; }
+  protected find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
 
   /** Expected format, in the language of the page. */
   protected get hint() { return this.behavior.hint(this.texts.messages.dateFields); }
@@ -133,16 +136,10 @@ export abstract class DateRangeFieldElement extends FieldElement {
   }
 
   private popup() {
-    const { start, end, min, max, locale } = this.behavior.state, stop = (e: Event) => e.stopPropagation();
+    const { start, end, min, max, locale } = this.behavior.state;
+    const calendar = { value: '', start, end, range: true, confirm: false, min, max, locale, disabled: this.disabled };
     return html`<div part="panel" id="popup" role="dialog" aria-label=${this.texts.messages.chooseDates} popover="manual" @keydown=${this.onEscape}>
-      ${keyed(this.openings, html`<h5-calendar part="picker" range .start=${start} .end=${end} .min=${min} .max=${max} .locale=${locale} ?disabled=${this.disabled}
-        @input=${stop} @change=${(e: Event) => { stop(e); this.choose(e.target as CalendarElement); }}></h5-calendar>`)}</div>`;
-  }
-
-  /** A range chosen in the calendar. It closes, and the focus returns to the button. */
-  private choose({ start, end }: CalendarElement) {
-    this.behavior.pick(start, end);
-    this.find('button').focus();
+      ${this.picker.render(calendar, false, this.calendar)}</div>`;
   }
 
   /** Runs an action with the current properties, even if they were set just before. */

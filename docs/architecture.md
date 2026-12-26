@@ -50,13 +50,12 @@ Dependencies point in one direction only: a behavior never knows its element, an
 
 ## Categories
 
-Every component is in one of five categories, the folder `components/<category>/<name>`. Components of a category behave alike,
+Every component is in one of four categories, the folder `components/<category>/<name>`. Components of a category behave alike,
 and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
 
 | Category | Components | Builds on |
 |---|---|---|
 | `controls`: simple components that take an action, an input or show a value | button, icon button, segmented button, chip, checkbox, checkbox group, switch, radio group, slider, range slider, text field, text area, number field, date field, date range field, time field, select, combobox, color field, file field, progress, badge | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`. Progress and badge only show a value and build on `FacetElement` |
-| `pickers`: show the values of one kind and let choose one, on their own or in the field that opens them | calendar, color picker, time picker, option list | `PickerElement`: `value`, `min`, `max`, `locale`, `disabled`. Not part of a form, the field is (ADR 011) |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio group |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor | `FacetElement` |
@@ -68,7 +67,6 @@ classDiagram
   ControlElement <|-- FieldElement
   FieldElement <|-- TypedFieldElement
   TypedFieldElement <|-- PickerFieldElement
-  FacetElement <|-- PickerElement
   FacetElement <|-- ViewElement
   FacetElement <|-- ChoiceElement
   ChoiceElement <|-- ChoiceFieldElement
@@ -83,7 +81,6 @@ classDiagram
   TypedFieldElement : variant, value
   TypedFieldElement : behavior FieldBehavior
   PickerFieldElement : opens and closes
-  PickerElement : value, min, max, locale, disabled
   ViewElement : label, value, values, disabled
   ViewElement : texts
 ```
@@ -124,12 +121,12 @@ Components that behave alike share a base class:
 |---|---|---|
 | `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
 | `control-element.ts` | controls | `ControlElement` and `FieldElement`: label, supporting text and its line below the field (`supportText`), own error, `required` |
-| `picker-element.ts` | pickers | `PickerElement`: value, limits, locale and texts of a picker |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
 | `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, label and supporting text. `PickerFieldElement` (date, time and color field) adds opening and closing what the button opens, as a popover or a modal dialog (ADR 011) |
 | `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
 | `field.ts` | text field, text area, number field, date field, time field, color field; file field | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. The file field is on `CheckedBehavior` (ADR 011) |
+| `pickers/` | date field, date range field, time field, color field, select, combobox | the pickers, which are no elements but parts of the field that opens them (ADR 012): calendar, time picker and color picker each with a behavior (`calendar.ts`, …) and a view (`calendar-view.ts`, …) that renders into the shadow root of the field; the options of select, combobox and the compact time field (`option-list.ts`) |
 | `picker.ts`, `date-time-element.ts` | date field, time field | a field whose value can also be chosen from what a button opens, within `min` and `max`, written in the `locale` |
 | `choice.ts`, `choice-element.ts` | segmented button, radio group, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio group | adds the form to a choice |
@@ -137,12 +134,13 @@ Components that behave alike share a base class:
 | `option.ts`, `options.ts` | select, combobox, menu, segmented button, radio group, checkbox group, list, tree, tabs | an option, and reading it from `<option>` children |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
-Where designs choose a value in different ways, the renderer tells the binding by a flag. In Material, the date field confirms a day of the
-calendar with OK (`confirms`), and the time field opens the time picker in a modal dialog (`picker`). The compact design takes a day over at
-once, and its time field suggests times in a list, in which the focus stays in the input.
+Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
+calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker`). The compact design takes a day over at
+once, and its time field has no time picker: it suggests times in a list, in which the focus stays in the input.
 
 Looks are shared within a design, in `shared/material/` and `shared/compact/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
-and `menu.ts`, for Material also `picker-dialog.ts` and `toggle.ts`. `shared/css.ts` has what every design uses, such as `px()`.
+and `menu.ts`, the looks of the pickers `calendar.ts` and `color-picker.ts`, for Material also `time-picker.ts`, `picker-dialog.ts` and `toggle.ts`.
+A look of a picker takes its sizes and colors from the specification of the field, and gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as `px()`.
 Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
 The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 

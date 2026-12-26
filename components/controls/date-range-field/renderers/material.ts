@@ -1,19 +1,19 @@
 import { css } from 'lit';
 import design from '../spec/design.json';
 import { DateRangeFieldElement } from '../element';
-// The calendar of the same design, see the binding.
-import '../../../pickers/calendar/renderers/material';
 import { dropdown, px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
 import { fieldStyles } from '../../../shared/material/field';
 import { pickerFieldStyles } from '../../../shared/material/picker-field';
+import { calendar as look, calendarStyles, plainCalendarStyles } from '../../../shared/material/calendar';
 
 const d = design.sizes.default;
 const { calendar } = design.variants;
 
 export class H5DateRangeField extends DateRangeFieldElement {
   protected readonly icons = { open: icons.calendar };
+  protected readonly calendar = look(false);
   constructor() { super('filled'); }
 
   static styles = [fieldStyles(d, design.variants, design.colors), pickerFieldStyles(d, design.colors), css`
@@ -37,11 +37,8 @@ export class H5DateRangeField extends DateRangeFieldElement {
       box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15); font-family: inherit; text-align: start;
     }
     @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
-    /* The panel draws the container, with its corners. */
-    [part="picker"] { inline-size: auto; }
-    [part="picker"]::part(container) { background: transparent; }
     @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `];
+  `, calendarStyles(d, calendar), plainCalendarStyles(d, calendar)];
 }
 
 customElements.define('h5-date-range-field', H5DateRangeField);

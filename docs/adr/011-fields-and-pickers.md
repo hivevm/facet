@@ -1,5 +1,5 @@
 # ADR 011: Fields and pickers
-Status: accepted (2026-12-26)
+Status: accepted (2026-12-26). The part "Pickers", the pickers as components of their own, is replaced by [ADR 012](012-internal-pickers.md).
 
 Text field, text area, number field, date field, date range field, time field, color field, combobox, select and file field are all the same thing:
 an input for one or more values, often with a picker that opens beside it. Their looks are shared already (`shared/<design>/field.ts`,
@@ -59,6 +59,9 @@ This ADR has two parts: the fields, and the pickers as components of their own.
 - **Categories.** The fields are controls (ADR 010): date field, date range field and time field move from `others` to `controls`.
 
 ## Pickers
+
+> Replaced by [ADR 012](012-internal-pickers.md): the pickers are parts of the fields, in `components/shared/pickers/`, not elements.
+> What follows is kept as it was decided; behavior, keyboard and ARIA of each picker still hold.
 
 A picker shows the values of one kind and lets choose one of them. It is a component of its own, in a new category `components/pickers`
 with its own chapter in the catalog and its own entry point in the package (`@hivevm/facet/calendar`). It can stand on its own in a page,
@@ -143,6 +146,7 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
    after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
 5. The category `pickers` with `PickerElement`, then one picker after the other (done: color picker, calendar, time picker, option list), each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
+   Taken back by ADR 012: the pickers are parts of the fields, without tags, category and catalog pages.
 6. File field on the base (done): `CheckedBehavior` in `shared/field.ts` holds the checks of every field and when a problem is shown;
    `FieldBehavior` and the file field build on it. The file field keeps its files and its ARIA. `FieldElement` gives every field its supporting
    text (`supportText`). Select, combobox, date range field and checkbox group can follow on `CheckedBehavior`; they have their own values.

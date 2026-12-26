@@ -1,11 +1,10 @@
 import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { ColorFieldElement } from '../element';
-// The color picker of the same design, see the binding.
-import '../../../pickers/color-picker/renderers/compact';
 import { dropdown, px } from '../../../shared/css';
 import { color, focusRing } from '../../../shared/compact/css';
 import { compactFieldStyles } from '../../../shared/compact/field';
+import { compactColorPickerStyles } from '../../../shared/compact/color-picker';
 
 const d = design.sizes.default;
 const { panel } = design.variants;
@@ -39,11 +38,8 @@ export class H5ColorField extends ColorFieldElement {
       box-shadow: inset 0 0 0 1px ${color(panel.outline)}, 0 4px 16px rgb(0 0 0 / .16);
       font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
     }
-    /* The panel draws the container, with its corners. */
-    [part="picker"] { inline-size: auto; }
-    [part="picker"]::part(container) { background: transparent; }
     @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  `];
+  `, compactColorPickerStyles(d, panel)];
 }
 
 customElements.define('h5-color-field', H5ColorField);

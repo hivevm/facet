@@ -1,8 +1,6 @@
 import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { SelectElement } from '../element';
-// The option list of the same design, see the binding.
-import '../../../pickers/option-list/renderers/compact';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color } from '../../../shared/compact/css';
@@ -27,7 +25,7 @@ export class H5Select extends SelectElement {
     [part="menu"] { min-width: anchor-size(width); max-height: min(${px(d.menuMaxHeight)}, 50dvh - ${px(d.height / 2 + 4)}); }
     /* Check mark of the selected option. The others keep its place free. */
     [part="option"]::after {
-      content: ""; box-sizing: border-box; width: 6px; height: 11px; margin: -3px 3px 0 auto; border: solid; border-width: 0 2px 2px 0;
+      content: ""; box-sizing: border-box; flex: none; width: 6px; height: 11px; margin: -3px 3px 0 ${px(d.iconGap)}; border: solid; border-width: 0 2px 2px 0;
       transform: rotate(45deg); visibility: hidden;
     }
     [part="option"][aria-selected="true"]::after { visibility: visible; }

@@ -10,7 +10,7 @@ progress and badge.
 - **Fields.** Controls with a label, a supporting text and an error message share `label`, `supporting`, `error` and `required`. An error is shown
   when the field is left, `error` of the application at once. Enter in a field submits its form.
 - **Pickers.** Date field, date range field, time field, color field, select and combobox open a picker beside them: a calendar,
-  times, colors or options. Material shows the times always, and the calendar in narrow windows, in a modal dialog. See ADR 011.
+  times, colors or options. Material shows the times always, and the calendar in narrow windows, in a modal dialog. The pickers are parts of the fields, not components of their own. See ADR 011 and ADR 012.
 - **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and `focus()` reach it.
 - **Show only.** Progress and badge take no input, are not part of the form and report nothing.
 

@@ -1,6 +1,6 @@
 /**
  * State, actions and reactions. Without Lit, without DOM. Typing and checks come from two date fields: date-field/behavior.ts.
- * The calendar with its range: pickers/calendar. Dates are calculated in UTC, so that no time zone shifts them.
+ * The calendar with its range: shared/pickers/calendar.ts. Dates are calculated in UTC, so that no time zone shifts them.
  */
 import { DateFieldBehavior, isDate } from '../date-field/behavior';
 import type { DateFields, PickerConfig } from '../../shared/picker';

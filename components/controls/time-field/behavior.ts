@@ -1,6 +1,6 @@
 /** State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. */
 import { EMPTY, PickerBehavior, type PickerConfig, type PickerState, type Reaction } from '../../shared/picker';
-import { formatTime, isTime, pad, toTime } from '../../pickers/time-picker/behavior';
+import { formatTime, isTime, pad, toTime } from '../../shared/pickers/time-picker';
 
 export type { Reaction };
 export { isTime, pad };
