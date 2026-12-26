@@ -1,7 +1,7 @@
 /** Binding of the date field: adds the calendar to the common part with the time field. A press on a day chooses it. With confirmation: dialog.ts. A renderer adds the look. */
 import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { DateFieldBehavior, type DateFieldState, type Day } from './behavior';
-import { PickerElement, type PickerIcons } from '../../shared/picker-element';
+import { DateTimeElement, type PickerIcons } from '../../shared/date-time-element';
 
 /** The day that the keyboard is on. */
 export const DAY = '[part~="day"][tabindex="0"]';
@@ -9,7 +9,7 @@ export const DAY = '[part~="day"][tabindex="0"]';
 /** Icons of the design, in a box of 24 × 24. previous and next: buttons to the month or year before and after. */
 export interface DateFieldIcons extends PickerIcons { previous: SVGTemplateResult; next: SVGTemplateResult }
 
-export abstract class DateFieldElement extends PickerElement<DateFieldState> {
+export abstract class DateFieldElement extends DateTimeElement<DateFieldState> {
   protected behavior = new DateFieldBehavior((reaction) => this.react(reaction));
   protected abstract readonly icons: DateFieldIcons;
   protected get action() { return this.texts.messages.chooseDate; }

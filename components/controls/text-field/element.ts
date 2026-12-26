@@ -59,8 +59,6 @@ export abstract class TextFieldElement extends TextElement {
   }
 
   private onKey(e: KeyboardEvent) {
-    if (e.key !== 'Enter' || e.isComposing) return;
-    this.behavior.commit();
-    this.internals.form?.requestSubmit();
+    if (e.key === 'Enter' && !e.isComposing) this.enter();
   }
 }

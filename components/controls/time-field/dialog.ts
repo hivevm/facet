@@ -2,12 +2,12 @@
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { TimeFieldBehavior, type TimeFieldState } from './behavior';
 import { ClockBehavior, type Unit } from './clock';
-import { PickerElement } from '../../shared/picker-element';
+import { DateTimeElement } from '../../shared/date-time-element';
 
 /** Movement in px from which a press counts as dragging. */
 const DRAG = 4;
 
-export abstract class TimeDialogElement extends PickerElement<TimeFieldState> {
+export abstract class TimeDialogElement extends DateTimeElement<TimeFieldState> {
   static properties: PropertyDeclarations = { mode: {}, step: { type: Number } };
   /** How the dialog starts: with the dial or with inputs. People can switch. */
   declare mode: 'dial' | 'input';

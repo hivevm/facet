@@ -1,11 +1,11 @@
 /** Binding of the time field: adds the list of suggestions to the common part with the date field. A renderer adds the look. */
 import { html, type PropertyDeclarations } from 'lit';
 import { TimeFieldBehavior, type TimeFieldState } from './behavior';
-import { PickerElement } from '../../shared/picker-element';
+import { DateTimeElement } from '../../shared/date-time-element';
 import { reveal } from '../../shared/reveal';
 
 /** The focus stays in the input, the active suggestion is announced through it. */
-export abstract class TimeFieldElement extends PickerElement<TimeFieldState> {
+export abstract class TimeFieldElement extends DateTimeElement<TimeFieldState> {
   static properties: PropertyDeclarations = { mode: {}, step: { type: Number } };
   /** Only for designs with a dialog. The list has no modes. */
   declare mode: 'dial' | 'input';

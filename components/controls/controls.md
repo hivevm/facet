@@ -15,5 +15,7 @@ progress and badge.
 - **Show only.** Progress and badge take no input, are not part of the form and report nothing.
 
 ## Builds on
-`ControlElement` in `components/shared/control-element.ts`, the fields on `FieldElement`. Progress and badge on `FacetElement`.
+`ControlElement` in `components/shared/control-element.ts`, the fields on `FieldElement`. Text field, text area, number, date, time and
+color field on `TypedFieldElement` in `components/shared/field-element.ts`, the binding of `FieldBehavior` (ADR 011); those with a picker
+on `PickerFieldElement`. Progress and badge on `FacetElement`.
 Segmented button and radio group share the choice of one option with the tabs, `ChoiceFieldElement`. See ADR 010.

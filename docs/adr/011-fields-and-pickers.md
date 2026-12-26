@@ -27,9 +27,12 @@ This ADR has two parts: the fields, and the pickers as components of their own.
 - **Types.** What differs between fields is a type: an object without Lit and without DOM that reads a text as a value (`parse`),
   writes a value as text (`format`) and checks a value (`check`, for example limits, step or length). It also gives an example of the format for
   the message (`hint`). Types: text, number, date, time, color. A type knows nothing of pickers.
-- **One field binding.** `FieldElement` (ADR 010) gets what all fields do in their binding as well: `value`, the exchange with the behavior,
-  form value and validity, reset, commit when the focus leaves the field, and opening and closing a picker. It replaces `TextElement`
-  and `shared/picker-element.ts`.
+- **One field binding.** `TypedFieldElement` in `shared/field-element.ts`, on `FieldElement` (ADR 010), does what all fields on `FieldBehavior`
+  do in their binding as well: `value`, the exchange with the behavior, form value and validity, reset, completing with Enter, label and
+  supporting text. `PickerFieldElement` adds opening and closing a picker, and completing when the focus leaves the field. `FieldElement`
+  stays the base of the fields that are not on `FieldBehavior` yet (select, combobox, date range field, file field, checkbox group).
+  What is left of `TextElement` (`maxlength` and its counter) and of `shared/picker-element.ts` (now `shared/date-time-element.ts`:
+  `min`, `max`, `locale`, the input with its button) belongs to the type, as `step` to the number field.
 - **A field is base + type + picker.** The pickers are described under "Pickers". Each tag is small:
 
   | Tag | Type | Picker | Value |
@@ -62,8 +65,8 @@ with its own chapter in the catalog and its own entry point in the package (`@hi
 a calendar for example, and every field that needs it uses the same one.
 
 ### Common to all
-- **Base class `PickerElement`** in `components/shared`, on `FacetElement`. Today this name is the binding of date and time field, which becomes
-  part of the field binding. Properties: `value`, `min`, `max`, `locale`, `disabled`.
+- **Base class `PickerElement`** in `components/shared`, on `FacetElement`. Until step 4 this name was the binding of date and time field,
+  now `DateTimeElement`. Properties: `value`, `min`, `max`, `locale`, `disabled`.
 - **Events:** `input` when something is chosen, `change` when it is final, `cancel` when the choice is given up (Escape, Cancel).
   Without confirming, `input` and `change` come together.
 - **Confirming:** with `confirm`, a choice is a draft until OK, as Material does for date and time. Compact takes a choice over at once.
@@ -124,7 +127,8 @@ Each step on its own, checked by the tests of the behaviors and by comparing the
 2. `FieldBehavior` out of `shared/picker.ts`; number field on it.
 3. Text field, text area and color field on it. The color field takes decisions 1, 3 and 5 with it: as a `FieldElement` it is a field like
    the others.
-4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field.
+4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field. Enter now sends the form
+   after the update in every field, as number, date and time did; Escape in the color field no longer closes a dialog around it.
 5. The category `pickers` with `PickerElement`, then one picker after the other, each with behavior, specification, renderers, catalog page,
    description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
 6. File field on the base.
