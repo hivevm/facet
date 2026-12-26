@@ -1,15 +1,16 @@
 /** Frame of the catalog pages: navigation in narrow windows, selection of design, theme and light/dark. */
-import type { SegmentedButtonElement } from '../components/controls/segmented-button/element';
+import type { SegmentedButtonElement } from '../components/values/segmented-button/element';
 import type { SnackbarElement } from '../components/others/snackbar/element';
-import type { SelectElement } from '../components/controls/select/element';
+import type { SelectElement } from '../components/values/select/element';
 import { BASELINE, type NamedTheme, type ThemeSystem } from './themes/common';
+import { carbonThemes } from './themes/carbon';
 import { compactThemes } from './themes/compact';
 import { materialThemes } from './themes/material';
 
 /** Design of this page. Every page exists once per design, the frame included. */
-export const design = document.documentElement.dataset.design as 'material' | 'compact';
+export const design = document.documentElement.dataset.design as 'material' | 'compact' | 'carbon';
 /** Themes belong to a design: they have their own roles, settings and presets. */
-export const themes: ThemeSystem<NamedTheme> = { material: materialThemes, compact: compactThemes }[design] as ThemeSystem<any>;
+export const themes: ThemeSystem<NamedTheme> = { material: materialThemes, compact: compactThemes, carbon: carbonThemes }[design] as ThemeSystem<any>;
 
 const menu = document.querySelector<HTMLElement>('#menu')!;
 
@@ -123,10 +124,10 @@ function currentSection(): string {
   const section = [...document.querySelectorAll('#content section')].filter((s) => s.getBoundingClientRect().top <= top).at(-1);
   return section ? `#${section.id}` : '';
 }
-/** Opens the same page, at the same section, in the other design. */
+/** Opens the same page, at the same section, in the other design. Pages that a design does not have lead to the page of their category. */
 designs.addEventListener('change', () => {
   store({ design: designs.value });
-  location.href = designs.dataset.other + currentSection();
+  location.href = designs.dataset[designs.value] + currentSection();
 });
 
 function refresh() {

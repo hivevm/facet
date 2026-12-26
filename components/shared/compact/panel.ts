@@ -1,4 +1,6 @@
-import { css } from 'lit';
+import { css, html, nothing, type TemplateResult } from 'lit';
+import type { Messages } from '../messages';
+import '../../actions/button/renderers/compact';
 import { dropdown, px } from '../css';
 import { color } from './css';
 
@@ -13,3 +15,9 @@ export const compactPanelStyles = (radius: number, c: { container: string; outli
   @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
   @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
 `;
+
+/** Cancel and OK of a picker that confirms. extra: stands in front of them. */
+export const compactPickerActions = (m: Pick<Messages, 'cancel' | 'ok'>, cancel: () => void, confirm: () => void, canConfirm: boolean, extra: TemplateResult | typeof nothing = nothing) => html`
+  <div part="actions">${extra}
+    <h5-button variant="outlined" @click=${cancel}>${m.cancel}</h5-button>
+    <h5-button variant="filled" ?disabled=${!canConfirm} @click=${confirm}>${m.ok}</h5-button></div>`;

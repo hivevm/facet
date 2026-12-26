@@ -1,0 +1,28 @@
+{
+  "sizes": {
+    "default": { "height": 40, "padding": 12, "icon": 16, "radius": 0 }
+  },
+  "variants": {
+    "standard": { "icon": "text-primary" }
+  },
+  "minTouchTarget": 40,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "icon.left", "side": "top", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Right padding", "size": "padding", "from": "icon.right", "to": "container.right", "side": "top", "zone": true },
+    { "name": "Width", "size": "height", "from": "container.left", "to": "container.right", "side": "bottom" },
+    { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance, no visible container",
+    "hovered": "Container in the icon color at 10 %",
+    "focused": "Inner line of 2 px in the focus color, for keyboard focus only",
+    "pressed": "Container in the icon color at 18 %",
+    "disabled": "Icon in the disabled text color"
+  }
+}

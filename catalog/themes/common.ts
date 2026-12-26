@@ -10,6 +10,10 @@ export interface ThemeSystem<T extends NamedTheme> {
   toCss(theme: T): string;
   /** Tonal palettes by name: the color of a tone. Undefined: those of the baseline. */
   palettes(theme?: T): Record<string, (tone: number) => string>;
+  /** Tones of the palettes as the theme page shows them, by default TONES. */
+  steps?: readonly number[];
+  /** What a tone is, for the theme page. */
+  scale?: string;
 }
 
 /** The fixed values of the theme file, not computed. */
@@ -43,7 +47,7 @@ ${Object.entries(colors).map(([role, pair]) => {
 
 /** Colors and references of a theme file, by role. */
 export function readCss(css: string): Record<string, { colors: Pair; references: Pair }> {
-  const line = /--(?:md-sys-color|h5-compact)-([a-z-]+): (?:light-dark\()?(#\w+)(?:, (#\w+)\))?; \/\* ([a-z-]+ \d+)(?:, ([a-z-]+ \d+))? \*\//g;
+  const line = /--(?:md-sys-color|h5-compact|h5-carbon)-([a-z-]+): (?:light-dark\()?(#\w+)(?:, (#\w+)\))?; \/\* ([a-z-]+ \d+)(?:, ([a-z-]+ \d+))? \*\//g;
   return Object.fromEntries([...css.matchAll(line)].map(([, role, light, dark = light, from, fromDark = from]) =>
     [role!, { colors: [light!, dark!], references: [from!, fromDark!] }]));
 }

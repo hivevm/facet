@@ -1,0 +1,38 @@
+{
+  "sizes": {
+    "default": { "height": 56, "padding": 16, "fontSize": 16, "labelSize": 12, "supportSize": 12, "radius": 12, "outline": 1, "outlineFocus": 3, "paddingBlock": 8, "lineHeight": 24, "labelLineHeight": 16, "supportLineHeight": 16, "supportGap": 2, "icon": 24, "iconTarget": 48, "iconGap": 16, "chipHeight": 24, "chipRadius": 8, "chipGap": 4, "chipIcon": 18 }
+  },
+  "variants": {
+    "filled": { "container": "surface-container" },
+    "outlined": { "outline": "outline" }
+  },
+  "colors": { "input": "on-surface", "label": "on-surface-variant", "supporting": "on-surface-variant", "hover": "on-surface", "focus": "primary", "error": "error", "icon": "on-surface-variant", "chip": "outline-variant", "chipText": "on-surface-variant" },
+  "anatomy": [
+    { "name": "Container", "part": "field", "side": "left", "ring": true },
+    { "name": "Label text", "part": "label", "side": "top" },
+    { "name": "File chip", "part": "chip", "side": "bottom" },
+    { "name": "Clear button, with a file and not required", "part": "clear", "side": "top" },
+    { "name": "Button that chooses the file", "part": "button", "side": "right" },
+    { "name": "Supporting text", "part": "support", "side": "right" }
+  ],
+  "measurements": [
+    { "name": "Left padding", "size": "padding", "from": "field.left", "to": "chip.left", "side": "top", "zone": true },
+    { "name": "Top padding", "size": "paddingBlock", "from": "field.top", "to": "label.top", "side": "left", "zone": true },
+    { "name": "Height", "size": "height", "from": "field.top", "to": "field.bottom", "side": "left" },
+    { "name": "Label line height", "size": "labelLineHeight", "from": "label.top", "to": "label.bottom", "side": "right" },
+    { "name": "Supporting text line height", "size": "supportLineHeight", "from": "support.content.top", "to": "support.content.bottom", "side": "right" },
+    { "name": "Gap to supporting text", "size": "supportGap", "from": "field.bottom", "to": "support.content.top", "side": "right", "zone": true, "across": "support" },
+    { "name": "Supporting text, left padding", "size": "padding", "from": "support.left", "to": "support.content.left", "side": "bottom", "zone": true, "across": "support" },
+    { "name": "Label font size", "size": "labelSize", "part": "label", "style": "font-size" },
+    { "name": "Supporting text font size", "size": "supportSize", "part": "support", "style": "font-size" },
+    { "name": "Chip height", "size": "chipHeight", "from": "chip.top", "to": "chip.bottom", "side": "right" },
+    { "name": "Chip, corner radius", "size": "chipRadius", "part": "chip", "style": "border-top-left-radius" }
+  ],
+  "states": {
+    "enabled": "Default appearance. Without a file, the label takes the place of the value. The file is a chip with its icon and name, its size as its title",
+    "hovered": "filled: state layer at 8 %. outlined: outline in the hover color. Buttons: state layer at 8 %. While a file is dragged over the field: outline and state layer as when focused",
+    "focused": "On the button. Label moves up, label in the focus color. filled: state layer at 10 %. outlined: outline 3 px in the focus color",
+    "error": "Label, outline and message in the error color",
+    "disabled": "The whole component at 38 % opacity"
+  }
+}

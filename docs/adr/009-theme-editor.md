@@ -26,3 +26,6 @@ ADR 005 computes themes in the catalog only, with `@material/material-color-util
 - Source color, style and contrast of Material, the tint of the compact grays: the settings of the theme page are not yet in the editor.
   They would need the full color science of Material in the package, or the rules of its styles in `tones.ts`.
 - Whether the editor should store and name themes itself, as the theme page does.
+
+Addendum (2026-12-26, ADR 018): a scheme may have `steps`, the tone of every step that its roles name. Carbon numbers the steps of the
+IBM palette from 0 (white) to 100 (dark), the opposite of tones; the editor computes each role from the tone of its step and shows the steps.

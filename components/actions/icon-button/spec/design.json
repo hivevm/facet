@@ -1,0 +1,35 @@
+{
+  "sizes": {
+    "xs": { "height": 32,  "padding": 6,  "icon": 20, "outline": 1 },
+    "s":  { "height": 40,  "padding": 8,  "icon": 24, "outline": 1 },
+    "m":  { "height": 56,  "padding": 16, "icon": 24, "outline": 1 },
+    "l":  { "height": 96,  "padding": 32, "icon": 32, "outline": 2 },
+    "xl": { "height": 136, "padding": 48, "icon": 40, "outline": 3 }
+  },
+  "variants": {
+    "standard": { "icon": "on-surface-variant" },
+    "filled":   { "container": "primary", "icon": "on-primary" },
+    "tonal":    { "container": "secondary-container", "icon": "on-secondary-container" },
+    "outlined": { "icon": "on-surface-variant", "outline": "outline" }
+  },
+  "minTouchTarget": 48,
+  "anatomy": [
+    { "name": "Container", "part": "container", "side": "left", "ring": true },
+    { "name": "Icon", "part": "icon", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "container.top", "to": "container.bottom", "side": "left" },
+    { "name": "Left padding", "size": "padding", "from": "container.left", "to": "icon.left", "side": "top", "zone": true },
+    { "name": "Icon", "size": "icon", "from": "icon.left", "to": "icon.right", "side": "top" },
+    { "name": "Right padding", "size": "padding", "from": "icon.right", "to": "container.right", "side": "top", "zone": true },
+    { "name": "Width", "size": "height", "from": "container.left", "to": "container.right", "side": "bottom" },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.left", "to": "target.right", "side": "bottom" }
+  ],
+  "states": {
+    "enabled": "Default appearance",
+    "hovered": "State layer at 8 % in the icon color",
+    "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
+    "pressed": "State layer at 10 % in the icon color",
+    "disabled": "Container in on-surface at 10 %, icon in on-surface at 38 %. standard and outlined: no container, the outline stays"
+  }
+}

@@ -30,8 +30,10 @@ export interface Messages {
   ok: string;
   /** Button that removes a chip, with its label. */
   remove: (label: string) => string;
-  /** The chosen values of a combobox with multiple, as a list, for screen readers. */
+  /** The chosen values of an option field with multiple, as a list, for screen readers. */
   chosen: (labels: string) => string;
+  /** Name of the group of chips of a chip area, the chosen values. */
+  chosenValues: string;
 
   chooseDate: string;
   selectDate: string;
@@ -65,15 +67,25 @@ export interface Messages {
   chooseColor: string;
   /** Name of the color panel, if the field has no label. */
   color: string;
+  /** Name of the switch between the color models HSV, RGB, HSL and CMYK, and the values of the models. */
+  colorModel: string;
   hue: string;
   saturation: string;
   brightness: string;
+  red: string;
+  green: string;
+  blue: string;
+  lightness: string;
+  cyan: string;
+  magenta: string;
+  yellow: string;
+  black: string;
 
   /** Handles of a range slider, with its label if it has one. */
   rangeStart: (label: string) => string;
   rangeEnd: (label: string) => string;
 
-  /** Button of a file field that opens the choice of files, with one file or several. */
+  /** Button of a file area that opens the choice of files, with one file or several. */
   chooseFile: string;
   chooseFiles: string;
   /** Beside that button, in the area that takes dropped files. */
@@ -129,6 +141,7 @@ export const en: Messages = {
   ok: 'OK',
   remove: (label) => `Remove ${label}`,
   chosen: (labels) => `Chosen: ${labels}`,
+  chosenValues: 'Chosen values',
 
   chooseDate: 'Choose date',
   selectDate: 'Select date',
@@ -155,9 +168,18 @@ export const en: Messages = {
 
   chooseColor: 'Choose color',
   color: 'Color',
+  colorModel: 'Color model',
   hue: 'Hue',
   saturation: 'Saturation',
   brightness: 'Brightness',
+  red: 'Red',
+  green: 'Green',
+  blue: 'Blue',
+  lightness: 'Lightness',
+  cyan: 'Cyan',
+  magenta: 'Magenta',
+  yellow: 'Yellow',
+  black: 'Black',
 
   rangeStart: (label) => (label ? `${label}, minimum` : 'Minimum'),
   rangeEnd: (label) => (label ? `${label}, maximum` : 'Maximum'),

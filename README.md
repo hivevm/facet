@@ -1,7 +1,7 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, combobox, date field, date range field, time field, color field,
-checkbox, checkbox group, file field, switch, radio group, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design.
+Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -28,35 +28,39 @@ bun run pack
 # in your project (or npm install)
 bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
 # or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
+# or: bun add ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
 ```
 
 Import the theme once, and every component that you use. The import registers its tag:
 
 ```js
 import '@hivevm/facet/theme.css';
-import '@hivevm/facet/text-field';   // <h5-text-field>
+import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
 ```
 
-Both packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
+All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
 it replaces the first one, and your code stays as it is. A project has one design at a time.
 
-Both designs accept the same values. Compact has fewer looks and shows the closest one:
+All designs accept the same values. Compact has fewer looks and shows the closest one:
 
 | Component | Value | In compact |
 |---|---|---|
 | button | `variant="tonal"`, `"elevated"` | like `outlined` |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
-| text field, text area, number field, select, combobox, date field, date range field, time field, color field | `variant="filled"` | like `outlined` |
+| text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
-Without a `variant`, each design uses its own default: a button is `filled` in Material and `outlined` in compact.
+Carbon shows the values in its own way, see [ADR 018](docs/adr/018-carbon-design.md): the button variants are primary, secondary, tertiary and ghost,
+the fields have one look.
+
+Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon and `outlined` in compact.
 
 A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
 
-Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in both designs and every theme: keyboard, screen readers,
+Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
 contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
 
 ### Bind data
@@ -65,14 +69,16 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | text field, text area, date field, time field, color field | `value` | `input` while typing or choosing, `change` when completed |
 | date range field | `start`, `end` | `input` while typing or choosing, `change` when completed or when the end is chosen |
 | number field | `value` (number as text, `1234.5`) | `input` when the number changes, `change` when completed |
-| combobox | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
+| option field | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection or when left |
 | select | `value`; with `multiple` also `values` (array) | `input`, then `change` on selection |
-| radio group, segmented button, tabs | `value` | `input`, then `change` on selection |
+| radio area, segmented button, tabs | `value` | `input`, then `change` on selection |
 | slider | `value` (number) | `input` while dragging, `change` on release |
 | range slider | `start`, `end` (numbers) | `input` while dragging, `change` on release |
 | checkbox, switch | `checked` | `input`, then `change` |
-| checkbox group | `value` (array) | `input`, then `change` |
-| file field | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
+| checkbox area | `value` (array) | `input`, then `change` |
+| chip area | `values` (array), `value` (the first one) | `input`, then `change` when a value is added or removed |
+| file field | `file` (a `File` or `null`) | `input`, then `change`, when the file is chosen, replaced or removed |
+| file area | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
 | list | `value`, `values` (array) | `input`, then `change` on selection |
 | tree | `value`, `values` (array), `items`, `expanded` (array) | `input`, then `change` on selection; `toggle` when a node is expanded or collapsed |
 | data table | `values` (array of row keys), `value`; `sortKey`, `sortDirection`, `page`; data in `columns`, `rows` | `input`, then `change` on selection; `sort` and `page` when they change |
@@ -84,7 +90,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | theme editor | `value` (own colors by palette, `{ primary: "#006a6a" }`), `css` to read | `input` while choosing, `change` when completed or reset |
 
 ```js
-const field = document.querySelector('h5-text-field');
+const field = document.querySelector('h5-field-text');
 field.value = user.name;                                             // data to field
 field.addEventListener('change', () => { user.name = field.value; }); // field to data
 ```
@@ -103,8 +109,8 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 
 ```html
 <form>
-  <h5-text-field name="name" label="Name" required></h5-text-field>
-  <h5-date-field name="arrival" label="Arrival" min="2025-05-01"></h5-date-field>
+  <h5-field-text name="name" label="Name" required></h5-field-text>
+  <h5-field-date name="arrival" label="Arrival" min="2025-05-01"></h5-field-date>
   <h5-button type="submit">Save</h5-button>
 </form>
 ```
@@ -140,7 +146,7 @@ With TypeScript, `Messages` names every text. Dates, times and numbers are writt
 From version 19 on. `onInput` and `onChange` work as usual:
 
 ```jsx
-<h5-text-field label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
+<h5-field-text label="Name" value={name} onInput={(e) => setName(e.currentTarget.value)} />
 <h5-checkbox aria-label="Active" checked={active} onChange={(e) => setActive(e.currentTarget.checked)} />
 <h5-select label="Country" value={code} onChange={(e) => setCode(e.currentTarget.value)}>
   {countries.map((c) => <option key={c.code} value={c.code}>{c.name}</option>)}
@@ -167,7 +173,7 @@ Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => 
 ([Vue documentation](https://vuejs.org/guide/extras/web-components.html)).
 
 ```html
-<h5-text-field label="Name" v-model="name"></h5-text-field>
+<h5-field-text label="Name" v-model="name"></h5-field-text>
 <h5-checkbox aria-label="Active" :checked="active" @change="active = $event.target.checked"></h5-checkbox>
 <h5-select label="Country" :value="code" @change="code = $event.target.value">
   <option v-for="c in countries" :key="c.code" :value="c.code">{{ c.name }}</option>
@@ -178,14 +184,14 @@ Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => 
 Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
 
 ```html
-<h5-text-field label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-text-field>
+<h5-field-text label="Name" [value]="name" (input)="name = $any($event.target).value"></h5-field-text>
 ```
 
 ### Svelte
 From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the property and listen to the event:
 
 ```svelte
-<h5-text-field label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-text-field>
+<h5-field-text label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-field-text>
 <h5-checkbox aria-label="Active" checked={active} onchange={(e) => (active = e.currentTarget.checked)}></h5-checkbox>
 <h5-select label="Country" value={code} onchange={(e) => (code = e.currentTarget.value)}>
   {#each countries as c (c.code)}<option value={c.code}>{c.name}</option>{/each}
@@ -209,9 +215,9 @@ All properties, events and keys of a component are on its page in the catalog (`
 For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
 
 ```ts
-import { H5TextField } from '@hivevm/facet/text-field';
+import { H5FieldText } from '@hivevm/facet/field-text';
 
-export class EmailField extends H5TextField {
+export class EmailField extends H5FieldText {
   constructor() {
     super();
     this.label = 'Email';
@@ -292,37 +298,38 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
 
-- components/<category>: the components by category, controls, views, containers and others, see [ADR 010](docs/adr/010-categories.md)
+- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md); fields are named `field-<type>`, areas `area-<type>` ([ADR 017](docs/adr/017-field-and-area-names.md))
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
 - components/<category>/<name>/renderers/material.ts: rendering with Lit
-- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design
+- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design; renderers/carbon.ts, spec/design.carbon.json: third design
 - components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
-  shared/material and shared/compact: looks of one design
+  shared/material, shared/compact and shared/carbon: looks of one design
 - build.ts: builds one package per design, including its package.json
-- theme/material.css, theme/compact.css: the only places with color values (Material 3 baseline, compact design)
+- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values (Material 3 baseline, compact design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
 ## Themes
-The switch in the app bar shows the whole catalog in the Material or the compact design: components, measurements, colors and themes.
+The switch in the app bar shows the whole catalog in the Material, the compact or the Carbon design: components, measurements, colors and themes.
 Every page also lets you select a theme and switch between light, dark and system.
 
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
 - Compact: accent color and tint of the grays
+- Carbon: accent family and the pair of Carbon themes, White and Gray 100 or Gray 10 and Gray 90
 
-Every color is a tone of a tonal palette. The theme page shows which one, and the CSS names it behind each color:
+Every color is a tone of a tonal palette, in Carbon a step of the IBM color palette. The theme page shows which one, and the CSS names it behind each color:
 
 ```css
 --md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
 ```
 
-Saved themes stay in the browser. To ship one, replace `theme/material.css` or `theme/compact.css` with the exported CSS.
+Saved themes stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
-six in Material and three in compact. It keeps the tones of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
+six in Material, three in compact and four in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
 
 ## References
 - [Material Design 3](https://m3.material.io): design system

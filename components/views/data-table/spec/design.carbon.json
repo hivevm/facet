@@ -1,0 +1,37 @@
+{
+  "sizes": {
+    "default": { "headerHeight": 48, "height": 40, "padding": 16, "gap": 4, "radius": 0, "fontSize": 14, "lineHeight": 18, "headingSize": 14, "sortIcon": 16, "box": 16, "boxRadius": 2, "icon": 16, "selectedBar": 3, "footerHeight": 40, "footerSize": 12, "footerGap": 8, "labelSize": 14, "labelLineHeight": 16, "labelGap": 8 }
+  },
+  "variants": {
+    "single": { "container": "layer", "text": "text-primary", "heading": "text-primary", "divider": "border-subtle", "header": "layer-accent", "selected": "layer-accent", "selectedBar": "interactive" },
+    "multiple": { "container": "layer", "text": "text-primary", "box": "text-primary", "checked": "text-primary", "check": "background" }
+  },
+  "colors": { "label": "text-primary", "focus": "focus", "sort": "text-primary", "footer": "text-secondary", "outline": "border-subtle" },
+  "minTouchTarget": 28,
+  "anatomy": [
+    { "name": "Label (optional)", "part": "label", "side": "top" },
+    { "name": "Container", "part": "scroll", "side": "left", "ring": true },
+    { "name": "Header cell", "part": "heading", "side": "top", "at": 0.7 },
+    { "name": "Sort icon", "part": "sort", "side": "top" },
+    { "name": "Checkbox", "part": "mark", "side": "left", "variants": ["multiple"] },
+    { "name": "Data cell", "part": "cell", "side": "right" },
+    { "name": "Footer with pages (optional)", "part": "footer", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Header row height", "size": "headerHeight", "from": "heading.top", "to": "heading.bottom", "side": "left" },
+    { "name": "Row height", "size": "height", "from": "cell.top", "to": "cell.bottom", "side": "left" },
+    { "name": "Cell, left padding", "size": "padding", "from": "cell.left", "to": "cell.content.left", "side": "bottom", "zone": true, "across": "cell" },
+    { "name": "Sort icon", "size": "sortIcon", "from": "sort.left", "to": "sort.right", "side": "top" },
+    { "name": "Checkbox", "size": "box", "from": "mark.left", "to": "mark.right", "side": "top", "variants": ["multiple"] },
+    { "name": "Footer height", "size": "footerHeight", "from": "footer.top", "to": "footer.bottom", "side": "right" },
+    { "name": "Corner radius", "size": "radius", "part": "scroll", "style": "border-top-left-radius" },
+    { "name": "Cell font size", "size": "fontSize", "part": "cell", "style": "font-size" },
+    { "name": "Header font size", "size": "headingSize", "part": "heading", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Rows of 40 px on the layer color between dividers, the header row of 48 px in the accent layer, as the data table of Carbon. single: the selected row in the accent layer with a bar in the accent color at its start. multiple: a checkbox at the start of every row and in the header",
+    "hovered": "Row: 6 % of the text color. Sortable header: its sort icon appears",
+    "focused": "The active cell: inner outline of 2 px in the focus color",
+    "disabled": "The whole component at 45 % opacity"
+  }
+}

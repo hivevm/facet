@@ -1,4 +1,4 @@
-/** Binding of the tabs: adds the panels to the common part with segmented button and radio group. A renderer adds the look. */
+/** Binding of the tabs: adds the panels to the common part with segmented button and radio area. A renderer adds the look. */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../../shared/choice-element';

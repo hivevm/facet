@@ -4,8 +4,8 @@ import { SnackbarElement } from '../element';
 import { snackbarFrame } from '../frame';
 import { color } from '../../../shared/material/css';
 import { icons } from '../../../shared/material/icons';
-import '../../../controls/button/renderers/material';
-import '../../../controls/icon-button/renderers/material';
+import '../../../actions/button/renderers/material';
+import '../../../actions/icon-button/renderers/material';
 
 const { container, text, action, icon } = design.variants.action;
 

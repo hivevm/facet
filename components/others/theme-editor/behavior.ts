@@ -13,13 +13,18 @@ export interface PaletteSpec {
 
 /**
  * The color scheme of a design: its palettes, and palette and tone of every color role in light and dark, as in its theme file.
- * Material has six palettes, compact three. Comes from the design specification.
+ * Material has six palettes, compact three, Carbon four. Comes from the design specification.
  */
 export interface ThemeScheme {
   /** Prefix of the custom properties of the roles, for example --md-sys-color-. */
   prefix: string;
   palettes: Record<string, PaletteSpec>;
   roles: Record<string, [palette: string, light: number, dark: number]>;
+  /**
+   * Tone of every step that the roles name, for designs that count the steps of their palettes in another way. Carbon numbers them
+   * from 0 (white) to 100 (dark), as the IBM color palette does. Without it, a step is a tone.
+   */
+  steps?: Record<string, number>;
 }
 
 export interface ThemeEditorState {
@@ -124,6 +129,15 @@ export class ThemeEditorBehavior {
     this.notify('change');
   }
 
+  /** Steps of the palettes, from light to dark: tones from 100 to 0, or those of the scheme. */
+  get steps(): number[] {
+    const { steps } = this.state.scheme;
+    return steps ? Object.keys(steps).map(Number).sort((a, b) => steps[a]! > steps[b]! ? -1 : 1) : [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
+  }
+
+  /** Tone of a step of the scheme. */
+  tone(step: number): number { return this.state.scheme.steps?.[step] ?? step; }
+
   /** Tonal palette of an own color, undefined without one. */
   palette(palette: string): ((tone: number) => string) | undefined {
     const color = this.state.colors[palette];
@@ -135,7 +149,7 @@ export class ThemeEditorBehavior {
     const palettes = new Map(this.palettes.map((name) => [name, this.palette(name)]));
     return Object.fromEntries(Object.entries(this.state.scheme.roles).flatMap(([role, [name, light, dark]]) => {
       const palette = palettes.get(name);
-      return palette ? [[role, [palette(light), palette(dark)] as [string, string]]] : [];
+      return palette ? [[role, [palette(this.tone(light)), palette(this.tone(dark))] as [string, string]]] : [];
     }));
   }
 

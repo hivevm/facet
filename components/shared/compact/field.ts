@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { px } from '../css';
-import { color, font } from './css';
+import { color, focusRing, font, tint } from './css';
 
 interface FieldSize {
   height: number; padding: number; radius: number; outline: number; outlineFocus: number; fontSize: number; lineHeight: number;
@@ -48,3 +48,32 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
     [part="field"]:focus-within { outline: ${px(d.outlineFocus)} solid Highlight; outline-offset: ${px(-d.outlineFocus)}; }
   }
 `;
+
+interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
+
+/**
+ * Compact look of the parts beside the input of every field (ADR 016, markup: shared/field-parts.ts): the icon before it, the clear button and the
+ * button of a picker after it. The buttons are larger than the icon and extend beyond its place. --leading and --end: the room before and after the input.
+ */
+export const compactSideStyles = (d: SideSize, c: { icon: string }) => {
+  const inset = (d.iconTarget - d.icon) / 2;
+  return css`
+  [part="field"] { --leading: 0px; --end: ${px(d.padding)}; }
+  [part="field"].with-leading { --leading: ${px(d.icon + d.iconGap)}; }
+  [part="field"].with-trailing { --end: calc(var(--buttons) * ${px(d.iconTarget)} + ${px(d.padding + d.iconGap - 2 * inset)}); }
+  .with-leading > .control { padding-left: ${px(d.iconGap)}; }
+  .with-trailing > .control { padding-right: ${px(d.iconGap - inset)}; }
+  [part="leading"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; margin-left: ${px(d.padding)}; color: ${color(c.icon)}; }
+  [part="leading"][hidden] { display: none; }
+  ::slotted([slot="leading-icon"]) { width: 100%; height: 100%; fill: currentColor; }
+  .trailing { flex: none; display: flex; align-items: center; margin-right: ${px(d.padding - inset)}; }
+  .trailing > * {
+    flex: none; box-sizing: border-box; width: ${px(d.iconTarget)}; height: ${px(d.iconTarget)}; margin: 0; padding: ${px(inset)};
+    border: 0; border-radius: 4px; background: transparent; color: ${color(c.icon)}; cursor: pointer;
+  }
+  .trailing > :hover { background: ${tint('transparent', 10)}; }
+  .trailing > :active { background: ${tint('transparent', 18)}; }
+  .trailing > :focus-visible { ${focusRing} outline-offset: 0; }
+  :is([part="clear-icon"], [part="icon"]) { display: block; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+`;
+};

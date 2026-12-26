@@ -6,8 +6,10 @@ import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
 import material from '../components/others/theme-editor/spec/design.json';
 import compact from '../components/others/theme-editor/spec/design.compact.json';
+import carbon from '../components/others/theme-editor/spec/design.carbon.json';
 
-const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme };
+const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme,
+  carbon: carbon.scheme as unknown as ThemeScheme };
 const COLORS = ['#6750a4', '#006a6a', '#ffff00', '#ff0000', '#00ff00', '#0000ff', '#000000', '#ffffff', '#808080', '#c15f3c'];
 
 function create(scheme: ThemeScheme = schemes.material) {
@@ -29,6 +31,16 @@ test('the scheme of every design names the palette and tone of every role, as it
   }
   expect(Object.keys(schemes.material.palettes)).toHaveLength(6);
   expect(Object.keys(schemes.compact.palettes)).toHaveLength(3);
+  expect(Object.keys(schemes.carbon.palettes)).toHaveLength(4);
+});
+
+test('carbon: a step of the IBM palette stands for its tone, from white to dark', () => {
+  const b = create(schemes.carbon).b;
+  expect(b.steps).toEqual([0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]);
+  b.choose('gray', '#8d8d8d');
+  expect(b.roles.background).toEqual(['#ffffff', b.palette('gray')!(7)]);
+  expect(Math.abs(tone(b.roles['border-strong']![0]) - 59)).toBeLessThan(1);
+  expect(create().b.steps).toEqual([100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0]);
 });
 
 test('a tonal palette keeps the tone and the hue, from white to black', () => {
@@ -60,6 +72,9 @@ test('text and controls keep their contrast with every own color, light and dark
       ['surface-container-highest', 'on-surface', 4.5], ['surface', 'outline', 3], ['surface', 'primary', 3], ['inverse-surface', 'inverse-on-surface', 4.5]],
     compact: [['surface', 'on-surface', 4.5], ['surface', 'on-surface-muted', 4.5], ['fill', 'on-surface', 4.5], ['accent-strong', 'on-accent', 4.5],
       ['accent', 'on-accent', 3], ['surface', 'accent', 3], ['surface', 'outline-strong', 3], ['surface', 'error', 4.5]],
+    carbon: [['background', 'text-primary', 4.5], ['background', 'text-secondary', 4.5], ['field', 'text-primary', 4.5], ['layer-accent', 'text-primary', 4.5],
+      ['button-primary', 'text-on-color', 4.5], ['background', 'interactive', 3], ['background', 'border-strong', 3], ['background', 'text-error', 4.5],
+      ['background-inverse', 'text-inverse', 4.5]],
   } as const;
   for (const [design, scheme] of Object.entries(schemes)) for (const color of COLORS) {
     const b = create(scheme).b;

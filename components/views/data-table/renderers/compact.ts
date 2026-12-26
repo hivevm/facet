@@ -4,7 +4,7 @@ import { DataTableElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color, font, tint } from '../../../shared/compact/css';
-import '../../../controls/icon-button/renderers/compact';
+import '../../../actions/icon-button/renderers/compact';
 
 const d = design.sizes.default;
 const { single, multiple } = design.variants;

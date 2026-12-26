@@ -1,5 +1,5 @@
 /**
- * Common binding of the controls that take input, components/controls: part of a form, can be disabled. Controls that only show a value,
+ * Common binding of the controls that take input, components/actions, components/values and the chip: part of a form, can be disabled. Controls that only show a value,
  * such as badge and progress, use FacetElement.
  */
 import { html, LitElement, type PropertyDeclarations } from 'lit';

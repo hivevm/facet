@@ -1,0 +1,37 @@
+{
+  "sizes": {
+    "default": { "width": 480, "gap": 12, "rowGap": 8, "fieldWidth": 160, "toneHeight": 32, "fieldHeight": 40, "fieldTop": 24, "button": 40, "toneRadius": 0, "labelSize": 14, "labelLineHeight": 20, "labelGap": 8, "actionsGap": 12, "icon": 16, "deriveGap": 16, "imageButton": 40, "suggestion": 32, "suggestionGap": 6, "statusSize": 12, "tonesMinWidth": 88 }
+  },
+  "variants": {
+    "editor": { "text": "text-primary", "tone-outline": "border-subtle", "divider": "border-subtle", "status": "text-helper" }
+  },
+  "colors": { "label": "text-primary" },
+  "minTouchTarget": 32,
+  "anatomy": [
+    { "name": "Headline (optional)", "part": "label", "side": "top" },
+    { "name": "Source color, derives the palettes", "part": "source", "side": "left" },
+    { "name": "Colors from an image", "part": "image", "side": "top" },
+    { "name": "Tones of a palette", "part": "tones", "side": "left" },
+    { "name": "Color field of the palette", "part": "field", "side": "bottom" },
+    { "name": "Reset button of the palette", "part": "reset", "side": "right" },
+    { "name": "Reset all colors", "part": "reset-all", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height of the tones", "size": "toneHeight", "from": "tones.top", "to": "tones.bottom", "side": "left" },
+    { "name": "Gap between tones and field", "size": "gap", "from": "tones.right", "to": "field.left", "side": "bottom", "zone": true },
+    { "name": "Width of a color field", "size": "fieldWidth", "from": "field.left", "to": "field.right", "side": "top" },
+    { "name": "Corner radius of the tones", "size": "toneRadius", "part": "tones", "style": "border-top-left-radius" },
+    { "name": "Headline font size", "size": "labelSize", "part": "label", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "The source color with its button for an image, then every palette with its steps from 0 (white) to 100, its color field and a button that resets it. Changes apply to the page at once",
+    "focused": "The focused field or button shows its own focus indicator",
+    "disabled": "Fields and buttons are disabled, the tones stay visible"
+  },
+  "scheme": {
+    "prefix": "--h5-carbon-",
+    "palettes": { "accent": { "key": "interactive", "derive": {  } }, "gray": { "key": "text-secondary", "maxChroma": 8, "derive": { "chroma": 4 } }, "red": { "key": "support-error" }, "green": { "key": "support-success" } },
+    "roles": { "background": ["gray", 0, 100], "layer": ["gray", 10, 90], "layer-accent": ["gray", 20, 80], "field": ["gray", 10, 90], "border-subtle": ["gray", 30, 80], "border-strong": ["gray", 50, 60], "text-primary": ["gray", 100, 10], "text-secondary": ["gray", 70, 30], "text-helper": ["gray", 60, 40], "text-placeholder": ["gray", 40, 60], "text-disabled": ["gray", 30, 70], "text-on-color": ["gray", 0, 0], "text-error": ["red", 60, 40], "text-inverse": ["gray", 0, 100], "background-inverse": ["gray", 80, 10], "interactive": ["accent", 60, 50], "focus": ["accent", 60, 0], "focus-inset": ["gray", 0, 100], "link": ["accent", 60, 40], "button-primary": ["accent", 60, 60], "button-secondary": ["gray", 80, 60], "button-tertiary": ["accent", 60, 0], "support-error": ["red", 60, 50], "support-success": ["green", 50, 40], "toggle-off": ["gray", 50, 60], "highlight": ["accent", 20, 80] },
+    "steps": { "0": 100, "10": 96, "20": 89, "30": 80, "40": 69, "50": 59, "60": 47, "70": 35, "80": 24, "90": 15, "100": 7 }
+  }
+}

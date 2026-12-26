@@ -42,10 +42,11 @@ test('every design has all components, with the same tags and class names', asyn
   const material = await registered('material');
   expect(Object.keys(material)).toHaveLength([...new Bun.Glob('components/*/*/element.ts').scanSync()].length);
   expect(await registered('compact')).toEqual(material);
+  expect(await registered('carbon')).toEqual(material);
 });
 
 test('the catalog loads every component of a design', async () => {
-  for (const design of ['material', 'compact']) {
+  for (const design of ['material', 'compact', 'carbon']) {
     const source = await Bun.file(`catalog/${design}.ts`).text();
     for (const path of new Bun.Glob(`components/*/*/renderers/${design}.ts`).scanSync()) expect(source).toContain(path.replace('.ts', ''));
   }

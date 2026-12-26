@@ -1,18 +1,19 @@
 /** Theme page: configure, preview, save and export a theme. The settings differ per design, see EDITORS. */
 import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show, themes } from './shell';
 import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from './themes/common';
+import { CARBON_BASELINE, type Accent, type CarbonTheme, type Pairing } from './themes/carbon';
 import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
 import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
-import type { CheckboxElement } from '../components/controls/checkbox/element';
-import type { ColorFieldElement } from '../components/controls/color-field/element';
+import type { CheckboxElement } from '../components/values/checkbox/element';
+import type { FieldColorElement } from '../components/values/field-color/element';
 import type { DialogElement } from '../components/containers/dialog/element';
 import type { MenuActionDetail } from '../components/others/menu/element';
-import type { SelectElement } from '../components/controls/select/element';
-import type { TextFieldElement } from '../components/controls/text-field/element';
+import type { SelectElement } from '../components/values/select/element';
+import type { FieldTextElement } from '../components/values/field-text/element';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');
-const name = $<TextFieldElement>('#name');
+const name = $<FieldTextElement>('#name');
 const status = $<HTMLElement>('#status');
 const remove = $<HTMLElement>('#delete');
 const output = $<HTMLElement>('#export');
@@ -30,8 +31,8 @@ interface Editor<T extends NamedTheme> {
 }
 
 function materialEditor(): Editor<ThemeConfig> {
-  const source = $<ColorFieldElement>('#source'), style = $<SelectElement>('#style'), contrast = $<SelectElement>('#contrast');
-  const own = (key: Override) => ({ on: $<CheckboxElement>(`#own-${key}`), color: $<ColorFieldElement>(`#own-${key}-color`) });
+  const source = $<FieldColorElement>('#source'), style = $<SelectElement>('#style'), contrast = $<SelectElement>('#contrast');
+  const own = (key: Override) => ({ on: $<CheckboxElement>(`#own-${key}`), color: $<FieldColorElement>(`#own-${key}-color`) });
   return {
     start: { name: BASELINE, source: '#6750a4', style: 'tonal-spot', contrast: 0, overrides: {} },
     read(name) {
@@ -55,7 +56,7 @@ function materialEditor(): Editor<ThemeConfig> {
 }
 
 function compactEditor(): Editor<CompactTheme> {
-  const accent = $<ColorFieldElement>('#accent'), neutral = $<SelectElement>('#neutral');
+  const accent = $<FieldColorElement>('#accent'), neutral = $<SelectElement>('#neutral');
   return {
     start: COMPACT_BASELINE,
     read: (name) => ({ name, accent: accent.value, neutral: neutral.value as Neutral }),
@@ -66,13 +67,31 @@ function compactEditor(): Editor<CompactTheme> {
   };
 }
 
-const EDITORS = { material: materialEditor, compact: compactEditor };
+function carbonEditor(): Editor<CarbonTheme> {
+  const accent = $<SelectElement>('#accent'), pairing = $<SelectElement>('#pairing');
+  return {
+    start: CARBON_BASELINE,
+    read: (name) => ({ name, accent: accent.value as Accent, pairing: pairing.value as Pairing }),
+    write(theme) {
+      accent.value = theme.accent;
+      pairing.value = theme.pairing;
+    },
+  };
+}
+
+const EDITORS = { material: materialEditor, compact: compactEditor, carbon: carbonEditor };
 const editor = EDITORS[design]() as Editor<any>;
 const read = (): NamedTheme => editor.read(name.value.trim());
 
 /** Unsaved changes, and the selected theme they started from. */
 let draft = false;
 let shown: string | undefined;
+
+/** Whether black text is more readable on a color than white. */
+const light = (hex: string) => {
+  const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4));
+  return 0.2126 * r! + 0.7152 * g! + 0.0722 * b! > 0.18;
+};
 
 const canvas = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
 /** Fills the palettes. Tones that the scheme uses have exactly its color. */
@@ -86,12 +105,12 @@ function drawPalettes(scheme: [role: string, { colors: string[]; references: str
       colors.set(Number(tone), values[i]!);
       if (i === mode) roles.set(Number(tone), [...roles.get(Number(tone)) ?? [], label(role)]);
     });
-    el.replaceChildren(...TONES.map((tone) => {
+    el.replaceChildren(...(themes.steps ?? TONES).map((tone) => {
       const cell = document.createElement('button'), users = roles.get(tone);
       cell.type = 'button';
       cell.className = users ? 'cell used' : 'cell';
       cell.dataset.name = `${label(name)} ${tone}`;
-      cell.style.cssText = `background:${colors.get(tone) ?? palettes[name]!(tone)};color:${tone >= 60 ? '#000' : '#fff'}`;
+      cell.style.cssText = `background:${colors.get(tone) ?? palettes[name]!(tone)};color:${light(colors.get(tone) ?? palettes[name]!(tone)) ? '#000' : '#fff'}`;
       cell.textContent = String(tone);
       cell.ariaLabel = users ? `${tone}, used by ${users.join(', ')}` : String(tone);
       return cell;
@@ -157,7 +176,7 @@ form.addEventListener('input', (e) => {
   check();
   if (e.target === name) return;
   // While a color is typed, it is not one yet: the preview stays.
-  if ((e.target as Element).localName === 'h5-color-field' && !(e.target as ColorFieldElement).value) return;
+  if ((e.target as Element).localName === 'h5-field-color' && !(e.target as FieldColorElement).value) return;
   editor.sync?.();
   draft = true;
   output.textContent = show(read());

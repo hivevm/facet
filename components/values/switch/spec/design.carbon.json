@@ -1,0 +1,29 @@
+{
+  "sizes": {
+    "default": { "width": 48, "height": 24, "padding": 3, "handle": 18 }
+  },
+  "variants": {
+    "off": { "track": "toggle-off", "handle": "text-on-color" },
+    "on": { "track": "support-success", "handle": "text-on-color" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Track", "part": "track", "side": "left", "ring": true },
+    { "name": "Handle", "part": "handle", "side": "top" }
+  ],
+  "measurements": [
+    { "name": "Track width", "size": "width", "from": "track.left", "to": "track.right", "side": "top" },
+    { "name": "Track height", "size": "height", "from": "track.top", "to": "track.bottom", "side": "left" },
+    { "name": "Handle", "size": "handle", "from": "handle.left", "to": "handle.right", "side": "bottom" },
+    { "name": "Padding", "size": "padding", "from": "track.left", "to": "handle.left", "side": "bottom", "variants": ["off"] },
+    { "name": "Padding", "size": "padding", "from": "handle.right", "to": "track.right", "side": "bottom", "variants": ["on"] },
+    { "name": "Touch target", "size": "minTouchTarget", "from": "target.top", "to": "target.bottom", "side": "right" }
+  ],
+  "states": {
+    "enabled": "Default appearance. On: green track",
+    "hovered": "No change, as in Carbon",
+    "focused": "Ring of 2 px in the focus color with a gap, for keyboard focus only",
+    "pressed": "No change",
+    "disabled": "Track in the disabled text color"
+  }
+}

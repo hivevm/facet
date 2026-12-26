@@ -4,8 +4,8 @@ import { SnackbarElement } from '../element';
 import { snackbarFrame } from '../frame';
 import { color, font } from '../../../shared/compact/css';
 import { icons } from '../../../shared/compact/icons';
-import '../../../controls/button/renderers/compact';
-import '../../../controls/icon-button/renderers/compact';
+import '../../../actions/button/renderers/compact';
+import '../../../actions/icon-button/renderers/compact';
 
 const { container, outline, text } = design.variants.message;
 
