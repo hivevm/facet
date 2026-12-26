@@ -1,0 +1,134 @@
+# ADR 011: Fields and pickers
+Status: draft (2026-12-26)
+
+Text field, text area, number field, date field, date range field, time field, color field, combobox, select and file field are all the same thing:
+an input for one or more values, often with a picker that opens beside it. Their looks are shared already (`shared/<design>/field.ts`,
+`picker-field.ts`). Their behaviors are not: the state, typing, completing, resetting and when an error is shown are written up to five times
+(`shared/text.ts`, `shared/picker.ts`, number field, color field, date range field). Where they differ, there is mostly no reason for it.
+The pickers are part of the fields today: calendar, dial and color area exist only inside a field.
+
+This ADR has two parts: the fields, and the pickers as components of their own.
+
+## Fields
+
+- **Separate tags on one base.** Every field keeps its own tag. `<h5-field type="…">`, one element for all, was considered and rejected:
+  - the types have different values: one string, a start and an end, a list with `multiple`, files;
+  - most properties would only apply to some types, which TypeScript and the props of frameworks could no longer check;
+  - each type needs its own ARIA pattern: text box, combobox with listbox, select-only combobox, dialog, two inputs, a button with a list of files;
+  - every application would load every picker;
+  - native `<input type>` shows the cost: `file`, `color` and `range` share attributes and events with text in name only.
+
+  A facade `<h5-field type>` for the types with one string value can still be added later on the same parts.
+- **One field behavior.** `FieldBehavior` holds what every field does: `value` and `text` (what is in the input), `required`, `disabled`,
+  `touched`, `customError` and `error`. It provides `input(text)` (event `input` when the value changes), `commit()` (when the field is left:
+  the text is written anew, event `change`, `touched`), `reset(value)` and `problem`. The order of checks is the same for every field:
+  own error, format, required, then the checks of the type. An error is shown once the field was left, an own error at once.
+  It replaces `shared/text.ts` and `shared/picker.ts` (`PickerBehavior`).
+- **Types.** What differs between fields is a type: an object without Lit and without DOM that reads a text as a value (`parse`),
+  writes a value as text (`format`) and checks a value (`check`, for example limits, step or length). It also gives an example of the format for
+  the message (`hint`). Types: text, number, date, time, color. A type knows nothing of pickers.
+- **One field binding.** `FieldElement` (ADR 010) gets what all fields do in their binding as well: `value`, the exchange with the behavior,
+  form value and validity, reset, commit when the focus leaves the field, and opening and closing a picker. It replaces `TextElement`
+  and `shared/picker-element.ts`.
+- **A field is base + type + picker.** The pickers are described under "Pickers". Each tag is small:
+
+  | Tag | Type | Picker | Value |
+  |---|---|---|---|
+  | `h5-text-field` | text | – | `value` |
+  | `h5-text-area` | text, several lines | – | `value` |
+  | `h5-number-field` | number | – | `value`, `1234.5` |
+  | `h5-date-field` | date | `h5-calendar` | `value`, `2025-05-14` |
+  | `h5-date-range-field` | date, twice | `h5-calendar` with `range` | `start`, `end` |
+  | `h5-time-field` | time | `h5-time-picker` | `value`, `14:30` |
+  | `h5-color-field` | color | `h5-color-picker` | `value`, `#rrggbb` |
+  | `h5-combobox` | text | `h5-option-list` | `value`, `values` |
+  | `h5-select` | text, not typed | `h5-option-list` | `value`, `values` |
+  | `h5-file-field` | files, not typed | the dialog of the system, a list of files | `files` |
+
+  The combobox is a text field with an option list. Because the base knows a picker in general, `<option>` children can later also give
+  suggestions to other fields, a number field for example.
+- **Select, date range field and file field** use the base and the pickers, but keep the values and the ARIA that fit them:
+  - select: nothing is typed;
+  - date range field: two inputs, each with its own label;
+  - file field: a button and a list of files instead of an input.
+- **The field opens, the picker chooses.** The field decides where the picker appears: in a popover beside it, or in narrow windows
+  in a modal dialog (today `modalBelow` in the specification). What is chosen, and whether it needs to be confirmed, is up to the picker.
+- **Categories.** The fields are controls (ADR 010): date field, date range field and time field move from `others` to `controls`.
+
+## Pickers
+
+A picker shows the values of one kind and lets choose one of them. It is a component of its own, in a new category `components/pickers`
+with its own chapter in the catalog and its own entry point in the package (`@hivevm/facet/calendar`). It can stand on its own in a page,
+a calendar for example, and every field that needs it uses the same one.
+
+### Common to all
+- **Base class `PickerElement`** in `components/shared`, on `FacetElement`. Today this name is the binding of date and time field, which becomes
+  part of the field binding. Properties: `value`, `min`, `max`, `locale`, `disabled`.
+- **Events:** `input` when something is chosen, `change` when it is final, `cancel` when the choice is given up (Escape, Cancel).
+  Without confirming, `input` and `change` come together.
+- **Confirming:** with `confirm`, a choice is a draft until OK, as Material does for date and time. Compact takes a choice over at once.
+  The buttons belong to the picker, so it confirms the same way on its own and in a field. This replaces `date-field/dialog.ts`,
+  `time-field/dialog.ts` and `shared/material/picker-dialog.ts`.
+- **Focus:** either the picker has it (calendar, time picker, color picker), or it stays in the input of the field and the picker follows the keys
+  that the field passes on, with `aria-activedescendant` (option list, ARIA combobox pattern). The base supports both.
+- **Behavior without the DOM**, taken out of the fields, as every behavior (ADR 001).
+- **Tags in tags.** The binding of a field writes the tag of its picker in its markup, the renderer of the field imports the picker of its own design.
+  So a field brings its picker, and nothing else. Only renderers register tags, as before.
+
+### `h5-calendar`
+- **Value:** a day, `yyyy-mm-dd`. With `range`: `start` and `end`, the second day chosen ends the range, the day under the pointer shows it.
+- **Shows:** the days of a month as a grid, and a view of the months and the years to jump.
+- **Keyboard and ARIA:** grid of days; arrows by day and week, Page Up and Page Down by month, Home and End to the start and end of the week.
+- **Designs:** Material with menus for month and year, confirmed with OK; compact plain, taken over at once.
+- **Comes from:** `date-field/behavior.ts` (days, weeks, views), `date-range-field/behavior.ts` (anchor, preview), the markup of both bindings.
+- **Used by:** date field, date range field.
+
+### `h5-time-picker`
+- **Value:** a time, `hh:mm`. `min`, `max`, a step in minutes, 12 or 24 hours by the locale.
+- **Shows:** Material a dial for hours and minutes, which can switch to typing; compact a list of times.
+- **Keyboard and ARIA:** the dial as sliders for hours and minutes, the list as listbox.
+- **Comes from:** `time-field/clock.ts` (`ClockBehavior`, dial), `time-field/behavior.ts` (list of times), `time-field/dialog.ts`.
+- **Used by:** time field.
+
+### `h5-color-picker`
+- **Value:** a color, `#rrggbb`.
+- **Shows:** an area of saturation and brightness, and a slider for the hue.
+- **Keyboard and ARIA:** the area as two sliders, the hue as a slider.
+- **Comes from:** `color-field/behavior.ts` (`Hsv`, `toHex`, `toHsv`) and the panel in its binding.
+- **Used by:** color field. The theme editor may use it later.
+
+### `h5-option-list`
+- **Value:** `value` and `values` with `multiple`, from `<option>` and `<optgroup>` children.
+- **Shows:** the options, filtered by a text if the field gives one.
+- **Keyboard and ARIA:** listbox; moving, typing to search, the active option (`shared/list.ts`).
+- **Comes from:** `shared/list.ts`, the menus of select and combobox (`shared/<design>/menu.ts`).
+- **Used by:** combobox, select, and later other fields with suggestions.
+
+## To decide
+Today the fields differ in these points. With one base they behave alike, so each needs a decision:
+1. **Text that is not a value.** Number, date and time empty `value`, color keeps the last valid color. Proposal: empty, as the others.
+2. **Reset of the form.** Number, date, time and color return to the attribute `value`. Text field and text area return to empty
+   (`TextBehavior.initial` is never set), a native `<input>` returns to its attribute. Proposal: the attribute, for all.
+3. **Required.** Text checks `value.trim()`, the others `value`. Color has no `required`, because it always had a value. With point 1 it can be
+   empty. Proposal: `required` for all, checked on the trimmed text.
+4. **Completing.** Number, date and time write the text anew in the format of the locale, color normalizes the hex value, text keeps the text.
+   With types this is `format(parse(text))` for all, and text stays as it is.
+5. **Color field** is a `ControlElement` with its own label, supporting text and error, and becomes a `FieldElement`.
+
+## Steps
+Each step on its own, checked by the tests of the behaviors and by comparing the elements before and after (as for ADR 010):
+1. Move date field, date range field and time field to `controls`.
+2. `FieldBehavior` out of `shared/picker.ts`; number field on it.
+3. Text field, text area and color field on it.
+4. One field binding instead of `TextElement`, `shared/picker-element.ts` and those of number and color field.
+5. The category `pickers` with `PickerElement`, then one picker after the other, each with behavior, specification, renderers, catalog page,
+   description and tests, and its field on it: calendar (date field, date range field), time picker, color picker, option list (combobox, select).
+6. File field on the base.
+7. The points under "To decide", as decided. Only this step changes behavior, and the README describes it.
+
+## Open
+- Whether projects can add their own types (amount, IBAN, duration), and whether the types become entry points of the package.
+- How `h5-option-list` relates to `h5-list` (views): both are listboxes. The list is always visible and has the focus, the option list opens
+  and usually follows the input. Perhaps one is the other.
+- Whether the time list of compact is an `h5-option-list` of times rather than a mode of `h5-time-picker`.
+- Whether text area belongs to the base at all: it has no picker and grows with its text.
