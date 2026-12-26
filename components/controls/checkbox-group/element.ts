@@ -75,7 +75,6 @@ export abstract class CheckboxGroupElement extends FieldElement {
 
   render() {
     const { state } = this.behavior;
-    const text = this.texts.problem(state.error) || this.supporting;
     return html`
       <div part="group" class=${state.error ? 'error' : ''} role="group" aria-labelledby="label" aria-describedby="support">
         <span part="label" id="label" @mousedown=${this.onLabel}>${this.label}${this.required ? ' *' : ''}</span>
@@ -85,7 +84,7 @@ export abstract class CheckboxGroupElement extends FieldElement {
             ${this.box()}<span part="text">${option.label}</span>
           </button>`)}
       </div>
-      <div part="support" id="support" class="${state.error ? 'error' : ''} ${text ? '' : 'empty'}" aria-live="polite">${text}</div>`;
+      ${this.supportText(state.error, false)}`;
   }
 
   private toggle(index: number) {

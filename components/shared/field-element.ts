@@ -78,8 +78,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
 
   /** Supporting text or the problem, below the field. kept: keeps its room also without text. */
   protected support(kept = false) {
-    const { error } = this.behavior.state, text = this.texts.problem(error, this.hint) || this.supporting;
-    return html`<div part="support" id="support" class="${error ? 'error' : ''} ${text || this.required || kept ? '' : 'empty'}" aria-live="polite">${text}</div>`;
+    return this.supportText(this.behavior.state.error, this.required || kept, this.hint);
   }
 }
 

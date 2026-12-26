@@ -111,7 +111,6 @@ export abstract class SelectElement extends FieldElement {
 
   render() {
     const { error, open, active, options, values } = this.behavior.state, query = '';
-    const message = this.texts.problem(error) || this.supporting;
     const { text } = this;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}" @click=${() => this.act(() => this.behavior.toggle())}>
@@ -126,7 +125,7 @@ export abstract class SelectElement extends FieldElement {
         <h5-option-list part="list" id="listbox" controlled prefix="option-" aria-labelledby="label" .options=${options} .values=${values}
           ?multiple=${this.multiple} .query=${query} .active=${active} ?disabled=${this.disabled}></h5-option-list>
       </div>
-      <div part="support" id="support" class="${error ? 'error' : ''} ${message || this.required ? '' : 'empty'}" aria-live="polite">${message}</div>`;
+      ${this.supportText(error, this.required)}`;
   }
 
 

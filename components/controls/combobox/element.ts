@@ -109,7 +109,6 @@ export abstract class ComboboxElement extends FieldElement {
 
   render() {
     const { error, open, active, options, text, values, query } = this.behavior.state;
-    const message = this.texts.problem(error) || this.supporting;
     const chosen = this.multiple && values.length > 0;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''}">
@@ -128,7 +127,7 @@ export abstract class ComboboxElement extends FieldElement {
         <h5-option-list part="list" id="listbox" controlled prefix="option-" aria-labelledby="label" .options=${options} .values=${values}
           ?multiple=${this.multiple} .query=${query} .active=${active} ?disabled=${this.disabled}></h5-option-list>
       </div>
-      <div part="support" id="support" class="${error ? 'error' : ''} ${message || this.required ? '' : 'empty'}" aria-live="polite">${message}</div>`;
+      ${this.supportText(error, this.required)}`;
   }
 
   /**

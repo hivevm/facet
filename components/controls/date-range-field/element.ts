@@ -109,7 +109,6 @@ export abstract class DateRangeFieldElement extends FieldElement {
 
   render() {
     const { error, startText, endText, open } = this.behavior.state, m = this.texts.messages;
-    const message = this.texts.problem(error, this.hint) || this.supporting;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${startText || endText ? 'populated' : ''}">
         <div part="input" class="control">
@@ -121,7 +120,7 @@ export abstract class DateRangeFieldElement extends FieldElement {
           <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>
       </div>
       ${this.popup()}
-      <div part="support" id="support" class="${error ? 'error' : ''} ${message || this.required ? '' : 'empty'}" aria-live="polite">${message}</div>`;
+      ${this.supportText(error, this.required, this.hint)}`;
   }
 
   private input(which: 'start' | 'end', text: string, name: string) {

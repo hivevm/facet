@@ -2,7 +2,8 @@
  * Common binding of the controls that take input, components/controls: part of a form, can be disabled. Controls that only show a value,
  * such as badge and progress, use FacetElement.
  */
-import { LitElement, type PropertyDeclarations } from 'lit';
+import { html, LitElement, type PropertyDeclarations } from 'lit';
+import type { Problem } from './problem';
 import { FacetElement } from './facet-element';
 import { Texts } from './texts';
 
@@ -46,5 +47,14 @@ export abstract class FieldElement extends ControlElement {
     this.supporting = '';
     this.error = '';
     this.required = false;
+  }
+
+  /**
+   * Supporting text, or in place of it the text of the problem that is shown, below the field. hint: example of the format in the message.
+   * kept: keeps its room also without text, so that the field does not move when a message appears.
+   */
+  protected supportText(error: Problem | null, kept: boolean, hint?: string) {
+    const text = this.texts.problem(error, hint) || this.supporting;
+    return html`<div part="support" id="support" class="${error ? 'error' : ''} ${text || kept ? '' : 'empty'}" aria-live="polite">${text}</div>`;
   }
 }

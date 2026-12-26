@@ -1,33 +1,68 @@
 /**
- * A value that is typed as text: common part of every field, see ADR 011. Without Lit, without DOM.
- * A field reads a text as a value and writes a value as text, in the format of its type. The value is empty while the text is none.
+ * Common part of every field, see ADR 011. Without Lit, without DOM.
+ * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The file field builds on it.
+ * FieldBehavior: a value that is typed as text. A field reads a text as a value and writes a value as text, in the format of its type.
+ * The value is empty while the text is none.
  */
 import { custom, type Problem } from './problem';
 
-export interface FieldState {
-  /** In the format of the type, regardless of the locale. Empty: none, or the text is not a value. */
-  value: string;
-  /** What is in the input, in the format of the locale. */
-  text: string;
-  locale: string;
+/** What every field checks. */
+export interface CheckedState {
   required: boolean;
   disabled: boolean;
+  /** Whether the field was left, or changed by a choice. From then on its problem is shown. */
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
   customError: string;
   /** The problem that is currently shown. */
   error: Problem | null;
 }
+
+export interface FieldState extends CheckedState {
+  /** In the format of the type, regardless of the locale. Empty: none, or the text is not a value. */
+  value: string;
+  /** What is in the input, in the format of the locale. */
+  text: string;
+  locale: string;
+}
 export type Reaction = 'input' | 'change';
 export type FieldConfig = Pick<FieldState, 'value' | 'locale' | 'required' | 'disabled' | 'customError'>;
 
 const known = (locale: string) => { try { return !!Intl.getCanonicalLocales(locale)[0]; } catch { return false; } };
 
-export abstract class FieldBehavior<S extends FieldState = FieldState> {
+/**
+ * The checks of every field, in the same order: own error, then what is not a value (the format), required, then the checks of the type.
+ * A problem is shown once the field was touched; an own error and one that is urgent at once.
+ */
+export abstract class CheckedBehavior<S extends CheckedState> {
+  constructor(public state: S, protected notify: (reaction?: Reaction) => void = () => {}) {}
+
+  /** Whether the field has no value. */
+  protected abstract get empty(): boolean;
+  /** What was given is not a value, for example a text in another format. */
+  protected invalid(): Problem | null { return null; }
+  /** Problem of the value beyond its format, for example a limit. Only with a value. */
+  protected checked(): Problem | null { return null; }
+  /** Whether the problem is shown before the field was touched. Always with an own error. */
+  protected get urgent(): boolean { return !!this.state.customError; }
+
+  /** Error, regardless of whether it is shown yet. */
+  get problem(): Problem | null {
+    const { required, customError } = this.state;
+    return custom(customError) ?? this.invalid() ?? (this.empty ? (required ? { code: 'required' } : null) : this.checked());
+  }
+
+  protected update(patch: Partial<S>) {
+    Object.assign(this.state, patch);
+    const { touched, disabled } = this.state;
+    this.state.error = !disabled && (touched || this.urgent) ? this.problem : null;
+    this.notify();
+  }
+}
+
+export abstract class FieldBehavior<S extends FieldState = FieldState> extends CheckedBehavior<S> {
   /** The value when the field was completed the last time. A different one is reported with change. */
   private committed = '';
-
-  constructor(public state: S, protected notify: (reaction?: Reaction) => void = () => {}) {}
 
   /** Value of a text, or undefined. short: also accepts what may still be typed further, such as a year with two digits. */
   protected abstract parse(text: string, short: boolean): string | undefined;
@@ -76,13 +111,10 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> {
     this.update({ touched: false } as Partial<S>);
   }
 
-  /** Error, regardless of whether it is shown yet. */
-  get problem(): Problem | null {
-    const { value, text, required, customError } = this.state;
-    if (customError) return custom(customError);
-    if (!value) return text.trim() ? { code: 'format' } : required ? { code: 'required' } : null;
-    return this.check(value);
-  }
+  protected get empty() { return !this.state.value; }
+  /** A text that is no value. */
+  protected invalid(): Problem | null { return !this.state.value && this.state.text.trim() ? { code: 'format' } : null; }
+  protected checked() { return this.check(this.state.value); }
 
   /** A new value and its text, by typing or choosing. */
   protected change(value: string, text: string) {
@@ -96,12 +128,5 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> {
     const next = this.normalize(value);
     this.committed = next;
     Object.assign(this.state, { value: next, text: next && this.format(next) });
-  }
-
-  protected update(patch: Partial<S>) {
-    Object.assign(this.state, patch);
-    const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : null;
-    this.notify();
   }
 }

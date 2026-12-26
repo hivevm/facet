@@ -1,10 +1,14 @@
-/** State, actions and reactions. Without Lit, without DOM: files are described by name, size and type, the binding keeps the File objects. */
-import { custom, type Problem } from '../../shared/problem';
+/**
+ * State, actions and reactions. Without Lit, without DOM: files are described by name, size and type, the binding keeps the File objects.
+ * The checks and when a problem is shown: CheckedBehavior in shared/field.ts, as in every field.
+ */
+import { CheckedBehavior, type CheckedState } from '../../shared/field';
+import type { Problem } from '../../shared/problem';
 
 /** What the behavior needs to know of a file. A File has all of it. */
 export interface FileInfo { name: string; size: number; type: string }
 
-export interface FileFieldState<F extends FileInfo = FileInfo> {
+export interface FileFieldState<F extends FileInfo = FileInfo> extends CheckedState {
   /** Chosen files, in the order they were added. */
   files: F[];
   /** Like the attribute of a native file input: extensions and types, separated by commas, for example ".pdf, image/*". Empty: every file. */
@@ -14,15 +18,8 @@ export interface FileFieldState<F extends FileInfo = FileInfo> {
   maxSize: number;
   /** Writes the sizes. */
   locale: string;
-  required: boolean;
-  disabled: boolean;
-  touched: boolean;
-  /** Set by the application, for checks the field does not know. */
-  customError: string;
   /** Why files were not added the last time. Cleared by the next change. */
   rejected: Problem | null;
-  /** The problem that is currently shown. */
-  error: Problem | null;
 }
 export type Reaction = 'input' | 'change';
 export type FileFieldConfig<F extends FileInfo = FileInfo> = Pick<FileFieldState<F>, 'files' | 'accept' | 'multiple' | 'maxSize' | 'locale' | 'required' | 'disabled' | 'customError'>;
@@ -45,12 +42,10 @@ export function accepts(accept: string, { name, type }: FileInfo): boolean {
 
 const same = (a: FileInfo, b: FileInfo) => a.name === b.name && a.size === b.size && a.type === b.type;
 
-export class FileFieldBehavior<F extends FileInfo = FileInfo> {
-  state: FileFieldState<F> = {
-    files: [], accept: '', multiple: false, maxSize: 0, locale: 'en', required: false, disabled: false, touched: false, customError: '', rejected: null, error: null,
-  };
-
-  constructor(private notify: (reaction?: Reaction) => void = () => {}) {}
+export class FileFieldBehavior<F extends FileInfo = FileInfo> extends CheckedBehavior<FileFieldState<F>> {
+  constructor(notify?: (reaction?: Reaction) => void) {
+    super({ files: [], accept: '', multiple: false, maxSize: 0, locale: 'en', required: false, disabled: false, touched: false, customError: '', rejected: null, error: null }, notify);
+  }
 
   configure(patch: Partial<FileFieldConfig<F>>) {
     if (patch.files) patch.files = [...patch.files];
@@ -87,23 +82,16 @@ export class FileFieldBehavior<F extends FileInfo = FileInfo> {
 
   reset() { this.update({ files: [], rejected: null, touched: false }); }
 
-  /** Error, regardless of whether it is shown yet. */
-  get problem(): Problem | null {
-    const { customError, rejected, required, files } = this.state;
-    return custom(customError) ?? rejected ?? (required && !files.length ? { code: 'required' } : null);
-  }
+  protected get empty() { return !this.state.files.length; }
+  /** Files that were not added, for example of another type. */
+  protected invalid() { return this.state.rejected; }
+  /** Shown at once: nothing else tells that a file was not added. */
+  protected get urgent() { return super.urgent || !!this.state.rejected; }
 
   private reject(problem: Problem) { this.update({ rejected: problem, touched: true }); }
 
   private changed() {
     this.notify('input');
     this.notify('change');
-  }
-
-  private update(patch: Partial<FileFieldState<F>>) {
-    Object.assign(this.state, patch);
-    const { touched, customError, rejected, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError || rejected) ? this.problem : null;
-    this.notify();
   }
 }

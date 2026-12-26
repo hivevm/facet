@@ -75,7 +75,6 @@ export abstract class FileFieldElement extends FieldElement {
 
   render() {
     const { error, files, locale } = this.behavior.state, m = this.texts.messages;
-    const text = this.texts.problem(error) || this.supporting;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${this.dragging ? 'dragging' : ''}" role="group" aria-labelledby="label"
         @dragenter=${this.onDrag} @dragover=${this.onDrag} @dragleave=${this.onLeave} @drop=${this.onDrop}>
@@ -97,7 +96,7 @@ export abstract class FileFieldElement extends FieldElement {
             <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.remove}</svg></button>
         </li>`)}
       </ul>
-      <div part="support" id="support" class="${error ? 'error' : ''} ${text ? '' : 'empty'}" aria-live="polite">${text}</div>`;
+      ${this.supportText(error, false)}`;
   }
 
   /** Opens the choice of files of the system. */

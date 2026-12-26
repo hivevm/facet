@@ -71,3 +71,13 @@ test('a disabled field takes and removes no files', () => {
   b.remove(0);
   expect([b.state.files.map((f) => f.name), events()]).toEqual([['a.txt'], ['input', 'change']]);
 });
+
+test('the checks of every field: own error first, then files that were not added, then required; a refused file at once', () => {
+  const b = new FileFieldBehavior();
+  b.configure({ required: true, accept: '.pdf' });
+  expect([b.problem, b.state.error]).toEqual([{ code: 'required' }, null]);
+  b.add([{ name: 'a.txt', size: 1, type: 'text/plain' }]);
+  expect(b.state.error).toEqual({ code: 'fileType', name: 'a.txt' });
+  b.configure({ customError: 'Server' });
+  expect(b.state.error).toEqual({ code: 'custom', message: 'Server' });
+});
