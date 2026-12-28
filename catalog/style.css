@@ -13,7 +13,7 @@
 }
 [data-design="compact"] {
   --gap: 1rem;
-  --page: color-mix(in srgb, var(--h5-compact-fill) 40%, var(--h5-compact-surface)); --pane: var(--h5-compact-surface);
+  --page: var(--h5-compact-sunken); --pane: var(--h5-compact-surface);
   --text: var(--h5-compact-on-surface); --muted: var(--h5-compact-on-surface-muted);
   --line: var(--h5-compact-outline); --line-strong: var(--h5-compact-outline-strong);
   --accent: light-dark(var(--h5-compact-accent-strong), var(--h5-compact-accent)); --focus: var(--h5-compact-accent); --mark: var(--h5-compact-error);

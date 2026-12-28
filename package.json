@@ -17,6 +17,9 @@
     "lit": "^3"
   },
   "devDependencies": {
+    "@fontsource-variable/inter": "6.0.1",
+    "@fontsource-variable/roboto": "6.0.1",
+    "@ibm/plex-sans-variable": "1.0.0",
     "@material/material-color-utilities": "^0.4.0",
     "@types/bun": "^1.5.0",
     "ajv": "^8.20.0",

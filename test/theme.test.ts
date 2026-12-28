@@ -46,10 +46,15 @@ test('compact: text and controls have enough contrast in every theme, light and 
   }));
   const accents = [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000'];
   const computed = accents.flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })));
+  // Text, lines and controls on each of the three surfaces (ADR 021).
+  const onSurfaces = (['sunken', 'surface', 'container'] as const).flatMap((s) => [
+    ['on-surface', s, 4.5], ['on-surface-muted', s, 4.5], ['error', s, 4.5], ['outline-strong', s, 3], ['track', s, 3], ['accent', s, 3],
+  ] as const);
   for (const theme of [fixed, ...computed]) for (const [a, b, least] of [
-    ['on-surface', 'surface', 4.5], ['on-surface-muted', 'surface', 4.5], ['on-surface', 'fill', 4.5], ['on-surface', 'raised', 4.5],
-    ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3], ['track', 'surface', 3], ['accent', 'surface', 3],
-    ['outline-strong', 'surface', 3], ['error', 'surface', 4.5],
+    ...onSurfaces, ['on-surface', 'fill', 4.5], ['on-surface-muted', 'fill', 4.5], ['on-surface', 'raised', 4.5],
+    ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3],
+    // The neutral filled button (ADR 021): the page in the color of the text.
+    ['surface', 'on-surface', 4.5],
   ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!))).toBeGreaterThan(least);
 });
 
@@ -58,8 +63,18 @@ test('compact: the theme file is the computed baseline', () => {
   expect(declarations(compact)).toBe(declarations(compactThemes.toCss(COMPACT_BASELINE)));
 });
 
-test('compact: every color is a tone that the palettes show', () => {
-  for (const { references } of Object.values(readCss(compact))) for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
+test('compact: every color is a tone that the palettes show, but the surfaces and what stands out from them (ADR 021)', () => {
+  const between = ['sunken', 'surface', 'container', 'outline-strong', 'fill', 'track'];
+  for (const [role, { references }] of Object.entries(readCss(compact))) if (!between.includes(role)) {
+    for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
+  }
+});
+
+test('compact: the surfaces fall in light and rise in dark, in the order sunken, surface, container', () => {
+  const tones = (role: string) => readCss(compact)[role]!.references.map((r) => Number(r.split(' ')[1]));
+  const [sunken, surface, container] = ['sunken', 'surface', 'container'].map(tones) as [number[], number[], number[]];
+  expect(sunken[0]! < surface[0]! && surface[0]! < container[0]!).toBe(true);
+  expect(sunken[1]! < surface[1]! && surface[1]! < container[1]!).toBe(true);
 });
 
 test('theme files name palette and tone of every color, and they are right', () => {
@@ -188,6 +203,28 @@ test('icon button: the icon stands out from its container, off and on, in every 
     for (const [a, b] of pairs) for (const mode of [0, 1]) {
       const ratio = Contrast.ratioOfTones(tone(theme[a!]![mode]!), tone(theme[b!]![mode]!));
       if (ratio < 3) low.push(`${a} on ${b}, ${theme[b!]![mode]}: ${ratio.toFixed(2)}`);
+    }
+  }
+  expect([...new Set(low)]).toEqual([]);
+});
+
+/** Text 4.5:1 and dot 3:1 on the container of the tag, in every design and theme, light and dark (ADR 023). */
+test('tag: text and dot of every tone have enough contrast in every theme, light and dark', async () => {
+  const designs: [string, Record<string, [string, string]>[]][] = [
+    ['design.json', PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast }))))],
+    ['design.compact.json', [...COMPACT_PRESETS.map((p) => p.accent), COMPACT_BASELINE.accent, '#ffff00', '#000000', '#ffffff']
+      .flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })))],
+    ['design.carbon.json', (Object.keys(ACCENTS) as Accent[]).flatMap((accent) => (Object.keys(PAIRINGS) as Pairing[]).map((pairing) => carbonColors({ name: '', accent, pairing })))],
+  ];
+  const low: string[] = [];
+  for (const [file, themes] of designs) {
+    const { variants } = await Bun.file(`components/others/tag/spec/${file}`).json() as { variants: Record<string, Record<string, string>> };
+    for (const theme of themes) for (const [name, { container, text, dot }] of Object.entries(variants)) for (const mode of [0, 1]) {
+      const on = tone(theme[container!]![mode]!);
+      for (const [role, least] of [[text, 4.5], [dot, 3]] as const) if (role) {
+        const ratio = Contrast.ratioOfTones(tone(theme[role]![mode]!), on);
+        if (ratio <= least) low.push(`${file} ${name}: ${role} on ${container} ${theme[container!]![mode]}: ${ratio.toFixed(2)}`);
+      }
     }
   }
   expect([...new Set(low)]).toEqual([]);

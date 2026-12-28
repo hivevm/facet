@@ -1,7 +1,7 @@
 {
   "sizes": { "default": { "padding": 16, "radius": 12, "minWidth": 240, "maxWidth": 480, "margin": 16, "headlineSize": 16, "headlineLineHeight": 24, "headlineGap": 8, "fontSize": 14, "lineHeight": 20, "actionsGap": 16, "gap": 8 } },
   "variants": {
-    "dialog": { "container": "surface", "outline": "outline", "headline": "on-surface", "text": "on-surface" }
+    "dialog": { "container": "container", "outline": "outline", "headline": "on-surface", "text": "on-surface" }
   },
   "anatomy": [
     { "name": "Container", "part": "container", "side": "left", "ring": true },

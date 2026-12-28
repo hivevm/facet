@@ -1,0 +1,96 @@
+/**
+ * Self-contained browser bundle of a design (ADR 022): ES modules with relative imports only, Lit included, for pages without a
+ * package manager or a bundler. facet.js registers every component, <name>.js one; what they share, Lit among it, is in shared
+ * files under chunks/, so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
+ */
+import { $, Glob } from 'bun';
+import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { writeTypeface, themeWithTypeface } from './typeface';
+
+/** Licences of the packages that the bundle contains, besides facet's own. */
+const BUNDLED = ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'];
+
+const scan = (root: string, pattern: string) => [...new Glob(pattern).scanSync({ cwd: root })].sort();
+
+/** Every file below dir, with paths relative to it, sorted. */
+export async function files(dir: string, prefix = ''): Promise<string[]> {
+  const out: string[] = [];
+  for (const entry of (await readdir(`${dir}/${prefix}`)).sort()) {
+    const path = prefix ? `${prefix}/${entry}` : entry;
+    if ((await stat(`${dir}/${path}`)).isDirectory()) out.push(...await files(dir, path));
+    else out.push(path);
+  }
+  return out;
+}
+
+const sha256 = async (path: string) => new Bun.CryptoHasher('sha256').update(await Bun.file(path).arrayBuffer()).digest('hex');
+
+/** In the format of sha256sum: "<hash>  <file>", one line per file. */
+export async function checksums(dir: string, names: string[]): Promise<string> {
+  const lines = await Promise.all(names.map(async (name) => `${await sha256(`${dir}/${name}`)}  ${name}`));
+  return `${lines.join('\n')}\n`;
+}
+
+/** Builds the bundle of a design into out, which is emptied first. root: the repository. */
+export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
+  const renderers = scan(root, `components/*/*/renderers/${design}.ts`);
+  // A small module per component as entry point, so that the files are named after the components, not after the design.
+  const entries = `${out}.entries`;
+  await rm(out, { recursive: true, force: true });
+  await rm(entries, { recursive: true, force: true });
+  await mkdir(entries, { recursive: true });
+  const names = renderers.map((file) => file.split('/')[2]!);
+  for (const [i, file] of renderers.entries()) await Bun.write(`${entries}/${names[i]}.ts`, `export * from '${root}/${file}';\n`);
+  await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n`);
+  const result = await Bun.build({
+    entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),
+    root: entries, outdir: out, target: 'browser', format: 'esm', splitting: true,
+    // Readable, so that a project that keeps a copy can read what it runs.
+    minify: false,
+    // Lit's production build: Bun takes its development build otherwise, which is slower and warns in the console.
+    define: { 'process.env.NODE_ENV': '"production"' },
+    naming: { entry: '[name].[ext]', chunk: 'chunks/[hash].[ext]' },
+  });
+  await rm(entries, { recursive: true, force: true });
+  if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
+
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/theme/${design}.css`).text()));
+  await writeTypeface(design, out, root);
+  await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;
+  for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${root}/node_modules/${name}/LICENSE`));
+  await Bun.write(`${out}/README.md`, `# facet ${version}, ${design} design, for the browser
+
+ES modules that a browser loads as they are, with Lit included. See "Without a bundler" in the README of facet.
+
+\`\`\`html
+<link rel="stylesheet" href="theme.css">
+<script type="module" src="facet.js"></script>
+\`\`\`
+
+\`facet.js\` registers every component, \`<name>.js\` one of them, for example \`select.js\`. Do not load this bundle and the npm package
+on the same page: both register the same tags. \`SHA256SUMS\` has the checksum of every file: \`sha256sum -c SHA256SUMS\`.
+
+Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typeface in \`fonts/\`.
+`);
+  const all = await files(out);
+  await Bun.write(`${out}/SHA256SUMS`, await checksums(out, all));
+}
+
+/**
+ * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle in a folder of the same name,
+ * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user that builds them.
+ */
+export async function buildRelease(designs: string[], root: string, version: string): Promise<string[]> {
+  const release = `${root}/dist/release`, staging = `${root}/dist/browser`;
+  await rm(release, { recursive: true, force: true });
+  await mkdir(release, { recursive: true });
+  const archives: string[] = [];
+  for (const design of designs) {
+    const name = `facet-${design}-${version}`;
+    await buildBrowser(design, `${staging}/${name}`, root, version);
+    await $`tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - -C ${staging} ${name} | gzip -n -9 > ${release}/${name}.tar.gz`;
+    archives.push(`${name}.tar.gz`);
+  }
+  await Bun.write(`${release}/SHA256SUMS`, await checksums(release, archives));
+  return archives;
+}

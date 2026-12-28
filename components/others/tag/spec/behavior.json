@@ -1,0 +1,7 @@
+{
+  "state": { "tone": "neutral | accent | success | warning | error | null", "active": "boolean" },
+  "actions": {},
+  "reactions": {},
+  "keyboard": {},
+  "rules": ["Without a tone there is no dot, an unknown tone is none", "Only a dot can be active: it pulses, and keeps a ring that stays under prefers-reduced-motion", "It shows a state and is not a control: no focus, no role, not part of the form", "A screen reader reads the text, or the label instead of it. The dot is not announced, so the text has to say the state"]
+}

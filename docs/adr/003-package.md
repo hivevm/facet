@@ -2,6 +2,7 @@
 Status: accepted (2026-12-24, changed 2026-12-25: one package per design)
 
 - One package per design, with one entry point per component and the theme. Lit is a dependency, not bundled.
+  Besides them, each release has a self-contained browser bundle per design, with Lit included, and every design brings its typeface (ADR 022).
 - Both packages have the same name, `@hivevm/facet`. The design is chosen on installation and appears nowhere else in a project, not even in imports.
   This also prevents that a project contains two designs, which would register the same tags.
 - The package files differ in their names: `hivevm-facet-<design>-<version>.tgz`. A registry such as npm needs a different name for each

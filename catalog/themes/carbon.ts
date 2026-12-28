@@ -14,10 +14,11 @@ const STEPS = {
   magenta: ['#fff0f7', '#ffd6e8', '#ffafd2', '#ff7eb6', '#ee5396', '#d02670', '#9f1853', '#740937', '#510224', '#2a0a18'],
   red: ['#fff1f1', '#ffd7d9', '#ffb3b8', '#ff8389', '#fa4d56', '#da1e28', '#a2191f', '#750e13', '#520408', '#2d0709'],
   green: ['#defbe6', '#a7f0ba', '#6fdc8c', '#42be65', '#24a148', '#198038', '#0e6027', '#044317', '#022d0d', '#071908'],
+  yellow: ['#fcf4d6', '#fddc69', '#f1c21b', '#d2a106', '#b28600', '#8e6a00', '#684e00', '#483700', '#302400', '#1c1500'],
 } as const;
 type Family = keyof typeof STEPS;
 
-/** Families for the accent: interactive elements, focus and selection. Red and green are taken by errors and success. */
+/** Families for the accent: interactive elements, focus and selection. Red, green and yellow are taken by errors, success and warnings. */
 export const ACCENTS = { blue: 'Blue', purple: 'Purple', cyan: 'Cyan', teal: 'Teal', magenta: 'Magenta' } as const;
 export type Accent = keyof typeof ACCENTS;
 
@@ -27,7 +28,7 @@ export type Pairing = keyof typeof PAIRINGS;
 
 export interface CarbonTheme { name: string; accent: Accent; pairing: Pairing }
 
-export const CARBON_PALETTES = ['gray', 'accent', 'red', 'green'] as const;
+export const CARBON_PALETTES = ['gray', 'accent', 'red', 'green', 'yellow'] as const;
 type Palette = (typeof CARBON_PALETTES)[number];
 type Source = [palette: Palette, step: number];
 
@@ -60,6 +61,8 @@ const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: So
   'button-tertiary': [['accent', 60], ['accent', 60], ['accent', 0], ['accent', 0]],
   'support-error': [['red', 60], ['red', 60], ['red', 40], ['red', 50]],
   'support-success': [['green', 50], ['green', 50], ['green', 40], ['green', 40]],
+  // Carbon takes yellow 30 in all themes, on white it has a contrast of 1.68 only: light themes take yellow 50 (ADR 023).
+  'support-warning': [['yellow', 50], ['yellow', 50], ['yellow', 30], ['yellow', 30]],
   'toggle-off': [['gray', 50], ['gray', 50], ['gray', 60], ['gray', 60]],
   highlight: [['accent', 20], ['accent', 20], ['accent', 80], ['accent', 80]],
 };
@@ -78,7 +81,8 @@ const step = (family: Family, n: number) => (n === 0 ? '#ffffff' : STEPS[family]
 
 /** Without a theme: the baseline. */
 export function carbonPalettes({ accent }: CarbonTheme = CARBON_BASELINE): Record<Palette, (step: number) => string> {
-  return { gray: (n) => step('gray', n), accent: (n) => step(accent, n), red: (n) => step('red', n), green: (n) => step('green', n) };
+  return { gray: (n) => step('gray', n), accent: (n) => step(accent, n), red: (n) => step('red', n), green: (n) => step('green', n),
+    yellow: (n) => step('yellow', n) };
 }
 
 /** The sources of light and dark mode in a pairing. */
