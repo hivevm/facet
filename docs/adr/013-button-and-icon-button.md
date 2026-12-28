@@ -33,4 +33,4 @@ The proposal was one element, `h5-button`, that is an icon button when its label
 
 ## Consequences
 - Nothing changes for the pages that use the two.
-- A toggle state (`aria-pressed`), missing in both, is decided for both at once.
+- A toggle state (`aria-pressed`), missing in both, is decided for both at once: see [ADR 019](019-icon-button-toggle.md), the icon button has it, the button not yet.

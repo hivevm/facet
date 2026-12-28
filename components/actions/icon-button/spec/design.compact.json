@@ -1,6 +1,7 @@
 {
   "sizes": { "default": { "height": 28, "padding": 6, "icon": 16, "radius": 6 } },
   "variants": { "standard": { "icon": "on-surface-muted" } },
+  "pressed": { "standard": { "container": "accent", "icon": "on-accent" } },
   "minTouchTarget": 24,
   "anatomy": [
     { "name": "Container", "part": "container", "side": "left", "ring": true },
@@ -19,6 +20,7 @@
     "hovered": "Container in the icon color at 10 %",
     "focused": "Focus ring of 2 px in accent, for keyboard focus only",
     "pressed": "Container in the icon color at 18 %",
-    "disabled": "The whole component at 45 % opacity"
+    "disabled": "The whole component at 45 % opacity",
+    "toggled": "With toggle and on: container in accent, icon in on-accent. Off: as enabled"
   }
 }

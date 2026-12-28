@@ -5,6 +5,7 @@
   "variants": {
     "standard": { "icon": "text-primary" }
   },
+  "pressed": { "standard": { "container": "text-primary", "icon": "text-inverse" } },
   "minTouchTarget": 40,
   "anatomy": [
     { "name": "Container", "part": "container", "side": "left", "ring": true },
@@ -23,6 +24,7 @@
     "hovered": "Container in the icon color at 10 %",
     "focused": "Inner line of 2 px in the focus color, for keyboard focus only",
     "pressed": "Container in the icon color at 18 %",
-    "disabled": "Icon in the disabled text color"
+    "disabled": "Icon in the disabled text color",
+    "toggled": "With toggle and on: container in text-primary, icon in text-inverse, as the selected segment of the segmented button. Off: as enabled"
   }
 }

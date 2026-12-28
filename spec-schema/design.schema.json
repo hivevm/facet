@@ -6,6 +6,10 @@
       "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } } },
     "variants": { "type": "object", "minProperties": 1, "additionalProperties": {
       "type": "object", "additionalProperties": { "type": ["string", "boolean"], "pattern": "^[a-z-]+$" } } },
+    "pressed": { "description": "Colors of a toggle that is on, by variant (ADR 019)", "type": "object", "additionalProperties": {
+      "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } } },
+    "unpressed": { "description": "Colors of a toggle that is off, by variant, where they differ from the variant (ADR 019)", "type": "object", "additionalProperties": {
+      "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } } },
     "colors": { "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } },
     "anatomy": { "type": "array", "minItems": 1, "items": {
       "type": "object", "required": ["name", "part", "side"], "additionalProperties": false,
@@ -24,7 +28,7 @@
     "states": { "type": "object", "required": ["enabled"], "additionalProperties": false,
       "properties": {
         "enabled": { "type": "string" }, "hovered": { "type": "string" }, "focused": { "type": "string" },
-        "pressed": { "type": "string" }, "error": { "type": "string" }, "disabled": { "type": "string" } } },
+        "pressed": { "type": "string" }, "error": { "type": "string" }, "disabled": { "type": "string" }, "toggled": { "type": "string" } } },
     "minTouchTarget": { "type": "number" },
     "picker": { "description": "The picker that a field opens, in components/shared/pickers/ (ADR 012). Its parts are specified there", "enum": ["calendar", "date-range", "time-picker", "color-picker", "option-list"] }
   }

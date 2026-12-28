@@ -26,7 +26,8 @@ test('components use defined roles only', async () => {
   for (const path of new Bun.Glob('components/*/*/spec/design*.json').scanSync()) {
     const roles = path.endsWith('compact.json') ? compactRoles : path.endsWith('carbon.json') ? carbonRoles : ROLES;
     const design = await Bun.file(path).json();
-    for (const variant of Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} })) {
+    for (const variant of [...Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} }),
+      ...Object.values<Record<string, unknown>>(design.pressed ?? {}), ...Object.values<Record<string, unknown>>(design.unpressed ?? {})]) {
       for (const role of Object.values(variant)) if (typeof role === 'string') expect(roles).toContain(role);
     }
   }
@@ -164,4 +165,30 @@ test('carbon: stored themes are checked', () => {
   expect(carbonThemes.parse(theme)).toEqual(theme);
   for (const bad of [null, 'x', {}, { ...theme, name: 'baseline' }, { ...theme, name: 'Purple' }, { ...theme, accent: 'red' },
     { ...theme, pairing: 'toString' }, teal]) expect(carbonThemes.parse(bad)).toBeUndefined();
+});
+
+test('icon button: the icon stands out from its container, off and on, in every design and theme, light and dark', async () => {
+  type Look = { container?: string; icon: string; on?: boolean };
+  const looks = (design: { variants: Record<string, Look>; pressed?: Record<string, Look>; unpressed?: Record<string, Look> }) => [
+    ...Object.values(design.variants), ...Object.values(design.unpressed ?? {}), ...Object.values(design.pressed ?? {}).map((l) => ({ ...l, on: true }))];
+  const spec = (name: string) => Bun.file(`components/actions/icon-button/spec/${name}.json`).json();
+  const designs = [
+    { looks: looks(await spec('design')), surface: 'surface',
+      themes: PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast })))) },
+    { looks: looks(await spec('design.compact')), surface: 'surface',
+      themes: [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000']
+        .flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral }))) },
+    { looks: looks(await spec('design.carbon')), surface: 'background',
+      themes: (Object.keys(ACCENTS) as Accent[]).flatMap((accent) => (Object.keys(PAIRINGS) as Pairing[]).map((pairing) => carbonColors({ name: '', accent, pairing }))) },
+  ];
+  const low: string[] = [];
+  for (const { looks, surface, themes } of designs) for (const theme of themes) for (const { container, icon, on } of looks) {
+    // The icon against its container or the surface. A toggle that is on shows it with its container, so that stands out from the surface too.
+    const pairs = [[icon, container ?? surface], ...(on && container ? [[container, surface]] : [])];
+    for (const [a, b] of pairs) for (const mode of [0, 1]) {
+      const ratio = Contrast.ratioOfTones(tone(theme[a!]![mode]!), tone(theme[b!]![mode]!));
+      if (ratio < 3) low.push(`${a} on ${b}, ${theme[b!]![mode]}: ${ratio.toFixed(2)}`);
+    }
+  }
+  expect([...new Set(low)]).toEqual([]);
 });

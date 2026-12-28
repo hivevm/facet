@@ -8,4 +8,8 @@ An icon button triggers one action and shows only an icon, for example in an app
 - Use it only for icons that people know. Otherwise use a button with a label.
 - It always needs a name for screen readers: `<h5-icon-button aria-label="Menu"><svg>…</svg></h5-icon-button>`.
 - States such as `aria-expanded` are set on the element itself.
-- There is no toggle state yet.
+- **Toggle**: `toggle` makes it a button that is on or off, `pressed` says which. A press, Enter and Space flip it and fire `change`;
+  `preventDefault()` in the listener keeps it as it was, for a page that holds the state itself. Screen readers hear a toggle button and its state (`aria-pressed`).
+  An icon in the slot `pressed` replaces the icon while it is on: `<h5-icon-button toggle aria-label="Pin"><svg>…</svg><svg slot="pressed">…</svg></h5-icon-button>`.
+  The state is not sent with a form. Keep the `aria-label` the same in both states: the state is announced on its own. See ADR 019.
+

@@ -5,11 +5,12 @@ import { px } from '../../../shared/css';
 import { color, focusRing, tint } from '../../../shared/carbon/css';
 
 const d = design.sizes.default;
+const on = design.pressed.standard;
 
 export class H5IconButton extends IconButtonElement {
   constructor() { super('standard'); }
 
-  render() { return html`<span part="container"><span part="icon"><slot></slot></span></span>`; }
+  render() { return html`<span part="container"><span part="icon">${this.icon()}</span></span>`; }
 
   static styles = [css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
@@ -23,6 +24,15 @@ export class H5IconButton extends IconButtonElement {
     :host([disabled]) { cursor: default; }
     :host([disabled]) [part="container"] { color: ${color('text-disabled')}; }
     :host([disabled]) [part="container"] { background: none; }
+    /* On: as the selected segment of the segmented button. The focus line gets an inner line in focus-inset, so that it shows on the dark container. */
+    :host([toggle][pressed]:not([disabled])) [part="container"] { background: ${color(on.container)}; color: ${color(on.icon)}; }
+    :host([toggle][pressed]:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 10)}; }
+    :host([toggle][pressed]:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 18)}; }
+    :host([toggle][pressed]:not([disabled]):focus-visible) [part="container"] { box-shadow: inset 0 0 0 3px ${color('focus-inset')}; }
+    :host([toggle][pressed][disabled]) [part="container"] { box-shadow: inset 0 0 0 1px ${color('text-disabled')}; }
+    @media (forced-colors: active) {
+      :host([toggle][pressed]:not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    }
   `];
 }
 
