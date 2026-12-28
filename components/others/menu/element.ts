@@ -1,6 +1,6 @@
 /** Binding of the menu: trigger, items, events, focus, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
-import { MenuBehavior, type Check, type MenuItem } from './behavior';
+import { MenuBehavior, towards, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 
 export interface MenuActionDetail { value: string }
@@ -52,6 +52,10 @@ export function readMenu(host: Element): Read {
   return { items: walk(host, { label: '', check: '', keepOpen: false, disabled: false }), sources };
 }
 
+/** How long the pointer rests on an item before its submenu opens, and how long a way toward an open submenu is kept (ADR 024). */
+export const HOVER_DELAY = 150;
+export const GRACE = 300;
+
 /** Reads its items from <option> and <optgroup> children, see readMenu. The button that opens it is in the slot "trigger". */
 export abstract class MenuElement extends FacetElement {
   static properties: PropertyDeclarations = {
@@ -72,6 +76,12 @@ export abstract class MenuElement extends FacetElement {
   private sources = new Map<MenuItem, Element>();
   /** Copies of the icons, by the element they were read from, so that a render does not replace them. */
   private copies = new WeakMap<Element, Node[]>();
+  /** The submenu that opens when the pointer rests on its item. */
+  private hoverTimer?: ReturnType<typeof setTimeout>;
+  /** The id of the item under the pointer. */
+  private pointed?: string;
+  /** The way from an item toward its open submenu: its level, the triangle, until when it counts, and the item that waits on it. */
+  private grace?: { depth: number; from: { x: number; y: number }; a: DOMPoint; b: DOMPoint; until: number; timer?: ReturnType<typeof setTimeout> };
 
   constructor() {
     super();
@@ -99,6 +109,7 @@ export abstract class MenuElement extends FacetElement {
 
   disconnectedCallback() {
     super.disconnectedCallback();
+    this.stopHover();
     this.observer?.disconnect();
     this.behavior.close();
   }
@@ -124,14 +135,22 @@ export abstract class MenuElement extends FacetElement {
     return open ? [active, ...submenus.map((s) => s.active)] : [];
   }
 
+  /** Path of the item with the keyboard: without a submenu that the pointer opened, which has no active item. */
+  private get keyboardPath(): number[] {
+    const path = this.path;
+    return path.at(-1) === -1 ? path.slice(0, -1) : path;
+  }
+
   /** Behavior to popovers, focus and trigger. */
   private sync() {
     const list = this.renderRoot?.querySelector<HTMLElement>('[part="menu"]');
     if (!list) return;
     const { open } = this.behavior.state, { trigger } = this, path = this.path;
+    if (!open) this.stopHover();
     trigger?.setAttribute('aria-haspopup', 'menu');
     trigger?.setAttribute('aria-expanded', String(open));
     const expanded = new Set(path.slice(0, -1).map((_, i) => path.slice(0, i + 1).join('-')));
+    const focused = this.keyboardPath;
     // Submenus before the menu: inner ones close first, and outer ones open first, so that they are below.
     const submenus = [...list.querySelectorAll<HTMLElement>('[part~="submenu"]')];
     for (const menu of submenus) if (!expanded.has(menu.dataset.path!) && menu.matches(':popover-open')) menu.hidePopover();
@@ -141,7 +160,7 @@ export abstract class MenuElement extends FacetElement {
       if (this.isConnected) list.togglePopover(open);
     }
     if (open && this.isConnected) for (const menu of submenus) if (expanded.has(menu.dataset.path!) && !menu.matches(':popover-open')) menu.showPopover();
-    const item = open && list.querySelector<HTMLElement>(`#item-${path.join('-')}`);
+    const item = open && list.querySelector<HTMLElement>(`#item-${focused.join('-')}`);
     if (item && !item.matches(':focus')) item.focus();
   }
 
@@ -186,7 +205,8 @@ export abstract class MenuElement extends FacetElement {
       aria-labelledby="label-${id}" aria-describedby=${item.supporting ? `supporting-${id}` : nothing}
       class="${item.check ? 'checkable' : ''} ${icon ? 'has-icon' : ''} ${submenu ? 'has-submenu' : ''} ${item.supporting ? 'two-line' : ''}"
       style=${submenu ? `anchor-name: --item-${id}` : nothing}
-      @click=${() => this.behavior.choose(index, depth)}>
+      @click=${() => this.behavior.choose(index, depth)}
+      @pointermove=${(e: PointerEvent) => this.onPointer(e, depth, index, id)} @pointerleave=${(e: PointerEvent) => this.onLeave(e, depth, id)}>
       ${item.check ? html`<span part="check" aria-hidden="true">${item.checked ? html`<svg viewBox="0 0 24 24">${this.icons.check}</svg>` : nothing}</span>` : nothing}
       ${icon ? html`<span part="icon" aria-hidden="true">${icon}</span>` : nothing}
       <span part="text"><span part="label" id="label-${id}">${item.label}</span>${item.supporting
@@ -209,6 +229,49 @@ export abstract class MenuElement extends FacetElement {
       this.copies.set(source, copies);
     }
     return copies.length ? copies : null;
+  }
+
+  private stopHover() {
+    clearTimeout(this.hoverTimer);
+    clearTimeout(this.grace?.timer);
+    this.grace = undefined;
+  }
+
+  /**
+   * The pointer is on an item (ADR 024): it becomes active, and its submenu opens when the pointer rests on it. Not on touch, where
+   * a tap opens it as a click. On the way to an open submenu, other items of its level wait until the way is left or the time is up.
+   */
+  private onPointer(e: PointerEvent, depth: number, index: number, id: string) {
+    if (e.pointerType === 'touch') return;
+    const { grace } = this;
+    if (grace && grace.depth === depth) {
+      const left = grace.until - Date.now();
+      if (left > 0 && towards({ x: e.clientX, y: e.clientY }, grace.from, grace.a, grace.b)) {
+        clearTimeout(grace.timer);
+        grace.timer = setTimeout(() => this.enter(depth, index, id), left);
+        return;
+      }
+    }
+    if (this.pointed !== id) this.enter(depth, index, id);
+  }
+
+  /** The pointer came onto an item: it becomes active, its submenu opens unless the pointer leaves it first. */
+  private enter(depth: number, index: number, id: string) {
+    this.stopHover();
+    this.pointed = id;
+    this.behavior.point(depth, index);
+    this.hoverTimer = setTimeout(() => this.behavior.peek(depth), HOVER_DELAY);
+  }
+
+  /** Leaving an item with an open submenu: the triangle toward the near edge of the submenu. */
+  private onLeave(e: PointerEvent, depth: number, id: string) {
+    if (e.pointerType === 'touch') return;
+    clearTimeout(this.hoverTimer);
+    this.pointed = undefined;
+    const menu = this.renderRoot.querySelector<HTMLElement>(`[data-path="${id}"]`);
+    if (!menu?.matches(':popover-open')) return;
+    const r = menu.getBoundingClientRect(), x = r.left >= e.clientX ? r.left : r.right;
+    this.grace = { depth, from: { x: e.clientX, y: e.clientY }, a: new DOMPoint(x, r.top), b: new DOMPoint(x, r.bottom), until: Date.now() + GRACE };
   }
 
   /** Runs an action with the current properties, even if they were set just before. */

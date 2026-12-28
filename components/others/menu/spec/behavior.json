@@ -2,7 +2,7 @@
   "state": {
     "options": "{ value, label, group, disabled, supporting, check, checked, keepOpen, items }[]",
     "open": "boolean", "active": "number", "disabled": "boolean",
-    "submenus": "{ options, active }[], the open submenus from the outermost on"
+    "submenus": "{ options, active }[], the open submenus from the outermost on. The last one has active -1 when the pointer opened it"
   },
   "actions": {
     "open": "open the menu: show(), or a click on the trigger",
@@ -12,6 +12,8 @@
     "expand": "open the submenu of the active item, at its first selectable item",
     "collapse": "close the innermost submenu, its item becomes active again",
     "focus": "make an item of a level active and close the submenus below that level",
+    "point": "the pointer on an item: make it active, as the arrow keys; back on the item of an open submenu, it stays shown",
+    "peek": "the pointer rested on an item: show its submenu, the keyboard stays on the item",
     "choose": "choose an item: one with a submenu opens it, others close the menu, unless their group keeps it open, and report their value"
   },
   "reactions": { "action": "event when an item was chosen, with its value in detail.value" },
@@ -32,6 +34,8 @@
     "Only one submenu is open on each level",
     "An open submenu stays open when the items change, as long as its item still has one",
     "It closes when the focus leaves it",
-    "A disabled menu, or one without a selectable item, does not open. The same holds for a submenu"
+    "A disabled menu, or one without a selectable item, does not open. The same holds for a submenu",
+    "With a mouse or a pen, a submenu opens when the pointer rests on its item for 150 ms, the focus stays on the item. On touch, a tap opens it",
+    "On the way from an item to its open submenu, crossing other items of the level does not close it for 300 ms"
   ]
 }

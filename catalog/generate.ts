@@ -650,7 +650,8 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     sample: () => '<h5-menu class="open"><option>Cut</option><option>Copy</option><option disabled>Paste</option></h5-menu>',
     controls: '',
     accessibility: `<p>The focus moves into the menu and returns to the trigger. The trigger announces that it opens a menu and whether it is open.
-An item with a submenu announces that it opens one, and whether it is open. Checkable items are announced with their state, as radio or checkbox items of a menu.</p>`,
+An item with a submenu announces that it opens one, and whether it is open. Checkable items are announced with their state, as radio or checkbox items of a menu.
+Resting the pointer on an item opens its submenu, the focus stays on the item; keyboard and pointer share one current item.</p>`,
   },
   {
     file: 'dialog.html', component: 'dialog', title: 'Dialog', tag: 'h5-dialog',

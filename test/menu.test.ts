@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { MenuBehavior, type MenuItem } from '../components/others/menu/behavior';
+import { MenuBehavior, towards, type MenuItem } from '../components/others/menu/behavior';
 
 const item = (label: string, disabled = false, more: Partial<MenuItem> = {}): MenuItem => (
   { value: label.toLowerCase(), label, group: '', disabled, supporting: '', check: '', checked: false, keepOpen: false, items: null, ...more });
@@ -129,4 +129,75 @@ test('a disabled submenu, or one without a selectable item, does not open', () =
   expect(b.state.submenus).toEqual([]);
   b.choose(1);
   expect(b.state.submenus).toEqual([]);
+});
+
+test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (ADR 024)', () => {
+  const { b, actions } = nested();
+  b.open();
+  b.point(0, 1);
+  expect(b.focused?.label).toBe('Effort');
+  b.peek(0);
+  expect(b.state.submenus).toEqual([{ options: expect.any(Array), active: -1 }]);
+  expect(b.focused?.label).toBe('Effort');
+  b.peek(0);
+  expect(b.state.submenus).toHaveLength(1);
+  // A click, Enter or the arrow moves the keyboard into it.
+  b.expand();
+  expect(b.focused?.label).toBe('Medium');
+  expect(actions()).toEqual([]);
+});
+
+test('Enter on an item with a shown submenu moves the keyboard into it, the arrows close it and move on', () => {
+  const { b } = nested();
+  b.open(); b.point(0, 1); b.peek(0);
+  b.choose();
+  expect(b.focused?.label).toBe('Medium');
+  b.point(0, 1);
+  expect(b.state.submenus[0]!.active).toBe(-1);
+  expect(b.focused?.label).toBe('Effort');
+  b.move(1);
+  expect(b.state.submenus).toEqual([]);
+  expect(b.focused?.label).toBe('Wrap');
+});
+
+test('the pointer in a shown submenu takes the keyboard there, on another item of the level it closes', () => {
+  const { b } = nested();
+  b.open(); b.point(0, 1); b.peek(0);
+  b.point(1, 2);
+  expect(b.focused?.label).toBe('High');
+  b.point(1, 0);
+  expect(b.focused?.label).toBe('High');
+  b.point(0, 2);
+  expect(b.state.submenus).toEqual([]);
+  expect(b.focused?.label).toBe('Wrap');
+  b.peek(0);
+  expect(b.state.submenus).toEqual([]);
+});
+
+test('Escape closes a shown submenu, the keyboard stays on its item; new items keep it shown', () => {
+  const { b, effort } = nested();
+  b.open(); b.point(0, 1); b.peek(0);
+  b.configure({ options: [item('Rename'), item('Effort', false, { items: [...effort] }), item('Wrap')] });
+  expect(b.state.submenus[0]!.active).toBe(-1);
+  expect(b.collapse()).toBe(true);
+  expect(b.state.submenus).toEqual([]);
+  expect(b.focused?.label).toBe('Effort');
+});
+
+test('a closed menu, or a level that is not open, ignores the pointer', () => {
+  const { b } = nested();
+  b.point(0, 1); b.peek(0);
+  expect(b.state.open).toBe(false);
+  b.open(); b.point(2, 0); b.peek(1);
+  expect(b.state.submenus).toEqual([]);
+  expect(b.focused?.label).toBe('Rename');
+});
+
+test('the way toward a submenu is the triangle to its near edge', () => {
+  const from = { x: 100, y: 50 }, a = { x: 200, y: 0 }, b = { x: 200, y: 200 };
+  expect(towards({ x: 150, y: 60 }, from, a, b)).toBe(true);
+  expect(towards({ x: 150, y: 150 }, from, a, b)).toBe(false);
+  expect(towards({ x: 90, y: 50 }, from, a, b)).toBe(false);
+  // Right to left: the submenu is on the other side.
+  expect(towards({ x: 50, y: 60 }, from, { x: 0, y: 0 }, { x: 0, y: 200 })).toBe(true);
 });

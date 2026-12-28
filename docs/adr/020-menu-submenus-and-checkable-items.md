@@ -33,7 +33,7 @@ switch something on and off.
     close it and return the focus to its item; Escape again closes the menu. In right-to-left, left and right change places
     (the `direction` of the menu).
   - Checkable items are `menuitemradio` or `menuitemcheckbox` with `aria-checked`, and show a check mark of the design.
-  - A pointer over an item does not open its submenu: a click does, as the issue asks. Whether hovering should open it, with a delay, is open.
+  - A pointer over an item does not open its submenu: a click does, as the issue asks. Whether hovering should open it, with a delay, is open. Decided in ADR 024: it does.
 - **Placement.** Each submenu is a popover beside its item, by anchor positioning (ADR 004): `position-area` at the end of the line of
   the item, with its first item at the height of it, and the fallbacks `flip-inline` and `flip-block`. The position uses the writing mode
   of the menu (`self-inline-end`), so that it opens to the left in right-to-left.
@@ -45,4 +45,4 @@ switch something on and off.
 - Menus without the new markup look and behave as before. The ids of the items in the shadow root change from `option-<n>` to `item-<path>`.
 - Items are read from the children of the menu and of its groups, no longer from every `<option>` below it.
 - The anatomy of the catalog shows icon, second line, check mark and arrow, the demo a submenu with checkable groups.
-- Open: opening a submenu on hover, and a delay for it.
+- Open: opening a submenu on hover, and a delay for it. Decided in ADR 024.
