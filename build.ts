@@ -3,6 +3,8 @@
  * a project chooses the design by the package it installs, and nothing else depends on it.
  * With the argument "pack", also their package files. With "demo", standalone catalog pages (catalog/dist/) instead.
  * With "browser", the self-contained browser bundles and their release archives in dist/release (ADR 022).
+ * With "release", all assets of a release in dist/release: the archives of the bundles and the package files, each also under
+ * a name without the version, for the address of the latest release, and SHA256SUMS over all of them (ADR 025).
  */
 import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';
@@ -25,6 +27,16 @@ if (process.argv[2] === 'demo') {
   for (const page of scan('catalog/.out/*.html')) await $`bun build ./${page} --compile --target=browser --outdir=catalog/dist`;
 } else if (process.argv[2] === 'browser') {
   for (const archive of await buildRelease(DESIGNS, import.meta.dir, version)) console.log(`dist/release/${archive}`);
+} else if (process.argv[2] === 'release') {
+  await $`rm -rf dist`;
+  await Promise.all(DESIGNS.map(buildPackage));
+  await $`mkdir -p dist/packages`;
+  const packages: Record<string, string> = {};
+  for (const design of DESIGNS) {
+    packages[design] = `${import.meta.dir}/dist/packages/hivevm-facet-${design}-${version}.tgz`;
+    await $`bun pm pack --quiet --filename ${packages[design]}`.cwd(`${import.meta.dir}/dist/${design}`);
+  }
+  for (const asset of await buildRelease(DESIGNS, import.meta.dir, version, packages)) console.log(`dist/release/${asset}`);
 } else {
   await $`rm -rf dist`;
   await Promise.all(DESIGNS.map(buildPackage));

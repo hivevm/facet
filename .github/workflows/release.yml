@@ -1,5 +1,5 @@
 # A tag v<version> (SemVer, for example v0.2.0) builds the browser bundles and publishes them as the assets of a release (ADR 022):
-# one archive per design and SHA256SUMS over them. The tag has to match the version in package.json.
+# per design the archive of the browser bundle and the package file, each also without the version, and SHA256SUMS over them (ADR 025). The tag has to match the version in package.json.
 name: Release
 
 on:
@@ -24,7 +24,7 @@ jobs:
           test "$version" = "$GITHUB_REF_NAME" || { echo "tag $GITHUB_REF_NAME, package.json $version"; exit 1; }
       - run: bun run typecheck
       - run: bun test
-      - run: bun build.ts browser
+      - run: bun build.ts release
       - name: Check the archives
         working-directory: dist/release
         run: sha256sum -c SHA256SUMS

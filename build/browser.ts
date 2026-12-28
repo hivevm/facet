@@ -79,8 +79,11 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
 /**
  * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle in a folder of the same name,
  * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user that builds them.
+ * With packages, the package file of each design: hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there
+ * without the version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of the latest release
+ * needs a name that stays (ADR 025). SHA256SUMS covers them all.
  */
-export async function buildRelease(designs: string[], root: string, version: string): Promise<string[]> {
+export async function buildRelease(designs: string[], root: string, version: string, packages?: Record<string, string>): Promise<string[]> {
   const release = `${root}/dist/release`, staging = `${root}/dist/browser`;
   await rm(release, { recursive: true, force: true });
   await mkdir(release, { recursive: true });
@@ -90,6 +93,14 @@ export async function buildRelease(designs: string[], root: string, version: str
     await buildBrowser(design, `${staging}/${name}`, root, version);
     await $`tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - -C ${staging} ${name} | gzip -n -9 > ${release}/${name}.tar.gz`;
     archives.push(`${name}.tar.gz`);
+    if (!packages) continue;
+    const pkg = `hivevm-facet-${design}-${version}.tgz`;
+    await Bun.write(`${release}/${pkg}`, Bun.file(packages[design]!));
+    archives.push(pkg);
+    for (const [versioned, latest] of [[`${name}.tar.gz`, `facet-${design}.tar.gz`], [pkg, `hivevm-facet-${design}.tgz`]] as const) {
+      await Bun.write(`${release}/${latest}`, Bun.file(`${release}/${versioned}`));
+      archives.push(latest);
+    }
   }
   await Bun.write(`${release}/SHA256SUMS`, await checksums(release, archives));
   return archives;
