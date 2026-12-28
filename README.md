@@ -58,7 +58,40 @@ the fields have one look.
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon and `outlined` in compact.
 
-A bundler such as Vite or Bun is required. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+With the npm package, a bundler such as Vite or Bun resolves the imports; without one, use the browser bundle below. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+
+### Typeface
+Each design brings its typeface: Roboto in Material, Inter in compact, IBM Plex Sans in Carbon, as variable fonts in woff2 with their licence,
+the SIL Open Font License 1.1 (`fonts/*-OFL.txt`). IBM Plex Sans comes unchanged from IBM, with the Reserved Font Name "Plex". `theme.css` imports `typeface.css`, which declares them, so nothing else is needed, and
+nothing is loaded from another host. A browser loads only the files of the scripts on a page, for example Latin.
+If you replace the `theme.css` of the package, keep its first line, `@import url("typeface.css");`.
+
+`--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface of your own, for example that of your brand.
+The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-bundle-and-typeface.md).
+
+### Without a bundler
+Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as they are, with Lit included.
+Download `facet-<design>-<version>.tar.gz` from the release, check it against the `SHA256SUMS` of the release, unpack it and serve it with your page:
+
+```sh
+sha256sum -c --ignore-missing SHA256SUMS && tar -xzf facet-compact-0.2.0.tar.gz
+cd facet-compact-0.2.0 && sha256sum -c SHA256SUMS   # every file of the bundle
+```
+
+```html
+<link rel="stylesheet" href="facet-compact-0.2.0/theme.css">
+<script type="module" src="facet-compact-0.2.0/facet.js"></script>
+<!-- or only some: -->
+<script type="module" src="facet-compact-0.2.0/select.js"></script>
+<script type="module" src="facet-compact-0.2.0/dialog.js"></script>
+```
+
+`facet.js` registers every component, `<name>.js` one of them. What they share, Lit among it, lies in `chunks/`, so that a tag is registered and
+Lit loaded once, whichever entries a page loads. The files are not minified, so that a copy can be read. Licences of facet, Lit and the typeface are in the bundle.
+`bun build.ts browser` builds the bundles in `dist/browser` and the archives in `dist/release`.
+
+Do not load the bundle and the npm package on the same page: both register the same tags, and there would be two copies of Lit.
+The bundle is also no way to extend a component with `css` from `lit`: that needs the npm package, which shares Lit with your project.
 
 Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
 contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
@@ -294,6 +327,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run build:demo   # Standalone HTML files in catalog/dist
     bun run build        # Packages of both designs in dist/
     bun run pack         # The same, and their package files (.tgz) in this folder
+    bun build.ts browser # Browser bundles in dist/browser, release archives and SHA256SUMS in dist/release
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
@@ -306,7 +340,7 @@ How the parts work together, and how to add a design or a component: [docs/archi
 - components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design; renderers/carbon.ts, spec/design.carbon.json: third design
 - components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
   shared/material, shared/compact and shared/carbon: looks of one design
-- build.ts: builds one package per design, including its package.json
+- build.ts: builds one package per design, including its package.json; build/: the browser bundles and the typeface of each design
 - theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values (Material 3 baseline, compact design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions

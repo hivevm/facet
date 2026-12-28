@@ -2,8 +2,11 @@
  * Builds one package per design in dist/<design>. All have the same name, entry points, tags and properties:
  * a project chooses the design by the package it installs, and nothing else depends on it.
  * With the argument "pack", also their package files. With "demo", standalone catalog pages (catalog/dist/) instead.
+ * With "browser", the self-contained browser bundles and their release archives in dist/release (ADR 022).
  */
 import { $, Glob } from 'bun';
+import { buildRelease } from './build/browser';
+import { themeWithTypeface, writeTypeface } from './build/typeface';
 import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact', 'carbon'];
@@ -20,6 +23,8 @@ $.cwd(import.meta.dir);
 if (process.argv[2] === 'demo') {
   await $`bun catalog/generate.ts`;
   for (const page of scan('catalog/.out/*.html')) await $`bun build ./${page} --compile --target=browser --outdir=catalog/dist`;
+} else if (process.argv[2] === 'browser') {
+  for (const archive of await buildRelease(DESIGNS, import.meta.dir, version)) console.log(`dist/release/${archive}`);
 } else {
   await $`rm -rf dist`;
   await Promise.all(DESIGNS.map(buildPackage));
@@ -50,10 +55,15 @@ async function buildPackage(design: string) {
       ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
       ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
       './theme.css': './theme.css',
+      './typeface.css': './typeface.css',
+      './fonts/*': './fonts/*',
     },
     dependencies,
   }, null, 2)}\n`);
-  await $`cp theme/${design}.css ${out}/theme.css && cp README.md LICENSE NOTICE ${out}`;
+  // The theme imports the typeface of the design, whose files lie beside it (ADR 022).
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`theme/${design}.css`).text()));
+  await writeTypeface(design, out, import.meta.dir);
+  await $`cp README.md LICENSE NOTICE ${out}`;
 }
 
 /** Makes a declaration file usable in other projects, whatever their settings are. */
