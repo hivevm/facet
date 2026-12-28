@@ -24,8 +24,8 @@ Facet is not on npm yet. Each [release](https://github.com/hivevm/facet/releases
 `hivevm-facet-<design>-<version>.tgz`, which npm and Bun install from its address:
 
 ```sh
-bun add https://github.com/hivevm/facet/releases/download/v0.1.0-rc.1/hivevm-facet-compact-0.1.0-rc.1.tgz
-# or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0-rc.1/hivevm-facet-compact-0.1.0-rc.1.tgz
+bun add https://github.com/hivevm/facet/releases/download/v0.1.0-rc.2/hivevm-facet-compact-0.1.0-rc.2.tgz
+# or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0-rc.2/hivevm-facet-compact-0.1.0-rc.2.tgz
 ```
 
 Use the address of a version: the lock file of your project keeps the checksum of the file, and an address that later serves
@@ -35,9 +35,9 @@ another file fails the next install. To update, install the address of the next 
 # in this repository: creates one file per design
 bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-material-0.1.0-rc.1.tgz   # Material 3
-# or: bun add ../facet/hivevm-facet-compact-0.1.0-rc.1.tgz
-# or: bun add ../facet/hivevm-facet-carbon-0.1.0-rc.1.tgz   # Carbon
+bun add ../facet/hivevm-facet-material-0.1.0-rc.2.tgz   # Material 3
+# or: bun add ../facet/hivevm-facet-compact-0.1.0-rc.2.tgz
+# or: bun add ../facet/hivevm-facet-carbon-0.1.0-rc.2.tgz   # Carbon
 ```
 
 Import the theme once, and every component that you use. The import registers its tag:
@@ -351,6 +351,9 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run dev          # Catalog with demo (restart after changes to .md files)
     bun test             # Behavior and specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
     bunx playwright-core install chromium-headless-shell firefox webkit   # the browsers for those, once; each one missing is skipped
+
+On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
+(`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)).
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
     bun run build        # Packages of both designs in dist/
