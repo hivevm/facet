@@ -1,6 +1,8 @@
 import { css } from 'lit';
 import design from '../spec/design.carbon.json';
 import { MenuElement } from '../element';
+import { menuFrame } from '../frame';
+import { icons } from '../../../shared/carbon/icons';
 import { px } from '../../../shared/css';
 import { color, font } from '../../../shared/carbon/css';
 import { carbonMenuStyles } from '../../../shared/carbon/menu';
@@ -11,13 +13,16 @@ const { menu } = design.variants;
 export type { MenuActionDetail } from '../element';
 
 export class H5Menu extends MenuElement {
-  static styles = [carbonMenuStyles(d, menu), css`
+  protected readonly icons = { check: icons.check, submenu: icons.next };
+
+  static styles = [carbonMenuStyles(d, menu), menuFrame(d), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }
     [part="trigger"] { display: inline-flex; anchor-name: --field; }
     /* The height limit leaves enough room either below or above the trigger. */
-    [part="menu"] { min-width: ${px(d.minWidth)}; max-height: min(${px(d.menuMaxHeight)}, 50dvh - 24px); }
+    [part~="menu"] { min-width: ${px(d.minWidth)}; max-height: min(${px(d.menuMaxHeight)}, 50dvh - 24px); }
     [part="option"] { outline: none; }
-    [part="option"]:focus-visible { background: ${color(menu.active)}; }
+    [part="option"]:focus-visible, [part="option"][aria-expanded="true"] { background: ${color(menu.active)}; }
+    [part="supporting"] { color: ${color(menu.supporting)}; }
     @media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }
   `];
 }

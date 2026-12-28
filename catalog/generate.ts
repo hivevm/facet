@@ -626,10 +626,12 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     file: 'menu.html', component: 'menu', title: 'Menu', tag: 'h5-menu',
     design: menuDesign, behavior: menuBehavior, wide: true,
     // The class "open" shows a menu without a trigger in place, see style.css.
-    anatomy: [{ variant: 'menu', html: '<h5-menu class="open"><optgroup label="Group label"><option>Menu item</option><option>Menu item</option></optgroup></h5-menu>' }],
+    anatomy: [{ variant: 'menu', html: `<h5-menu class="open"><optgroup label="Group label"><option>Menu item</option><option data-supporting="Supporting text">${PEN}Menu item</option></optgroup>
+      <optgroup data-check="single"><option selected>Checked item</option></optgroup><h5-menu label="Submenu"><option>Menu item</option></h5-menu></h5-menu>` }],
     sample: () => '<h5-menu class="open"><option>Cut</option><option>Copy</option><option disabled>Paste</option></h5-menu>',
     controls: '',
-    accessibility: '<p>The focus moves into the menu and returns to the trigger. The trigger announces that it opens a menu and whether it is open.</p>',
+    accessibility: `<p>The focus moves into the menu and returns to the trigger. The trigger announces that it opens a menu and whether it is open.
+An item with a submenu announces that it opens one, and whether it is open. Checkable items are announced with their state, as radio or checkbox items of a menu.</p>`,
   },
   {
     file: 'dialog.html', component: 'dialog', title: 'Dialog', tag: 'h5-dialog',

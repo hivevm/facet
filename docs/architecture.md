@@ -143,8 +143,8 @@ Components that behave alike share a base class:
 | `options-field-element.ts` | select, option field, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of ADR 014). Each one writes its field |
 | `choice.ts`, `choice-element.ts` | segmented button, radio area, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio area | adds the form to a choice |
-| `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes |
-| `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children |
+| `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes, the menu has one for itself and each open submenu (ADR 020) |
+| `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, ADR 020) |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
 
 Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the

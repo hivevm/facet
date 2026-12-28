@@ -1,17 +1,66 @@
 /** Binding of the menu: trigger, items, events, focus, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { html, type PropertyDeclarations } from 'lit';
-import { MenuBehavior } from './behavior';
-import { observeOptions, readOptions, type Option } from '../../shared/options';
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { MenuBehavior, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 
 export interface MenuActionDetail { value: string }
+export type { MenuItem };
 
-/** Reads its items from <option> and <optgroup> children. The button that opens it is in the slot "trigger". */
+/** Icons of the design, in a box of 24 × 24. check: a checked item, submenu: an item that opens a submenu, pointing to the end of the line. */
+export interface MenuIcons { check: SVGTemplateResult; submenu: SVGTemplateResult }
+
+/** Attributes that the items are read from, see readMenu. */
+const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slot', 'data-supporting', 'data-check', 'data-keep-open'];
+
+/** An item and where it was read from, for its icon. */
+interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
+
+/**
+ * Reads the items of a menu from its children (ADR 020): <option> is an item, <optgroup> a group of them, and an <h5-menu> in it
+ * an item with a submenu, named by its label. data-check="single" or "multiple" on a group makes its items checkable,
+ * <option selected> is checked, data-keep-open on a group leaves the menu open on a choice.
+ * data-supporting of an option, supporting of a submenu, is a second line.
+ */
+export function readMenu(host: Element): Read {
+  const sources = new Map<MenuItem, Element>();
+  const walk = (container: Element, group: { label: string; check: Check; keepOpen: boolean; disabled: boolean }): MenuItem[] =>
+    [...container.children].flatMap((child): MenuItem[] => {
+      if (child instanceof HTMLOptionElement) {
+        const item: MenuItem = {
+          value: child.value, label: child.label, group: group.label, disabled: child.disabled || group.disabled,
+          supporting: child.dataset.supporting ?? '', check: group.check, checked: !!group.check && child.hasAttribute('selected'),
+          keepOpen: group.keepOpen, items: null,
+        };
+        sources.set(item, child);
+        return [item];
+      }
+      // By its tag: it may not be upgraded yet when the menu reads it.
+      if (child.localName === host.localName) {
+        const disabled = child.hasAttribute('disabled') || group.disabled;
+        const item: MenuItem = {
+          value: '', label: child.getAttribute('label') ?? '', group: group.label, disabled, supporting: child.getAttribute('supporting') ?? '',
+          check: '', checked: false, keepOpen: false, items: walk(child, { label: '', check: '', keepOpen: false, disabled }),
+        };
+        sources.set(item, child);
+        return [item];
+      }
+      if (!(child instanceof HTMLOptGroupElement)) return [];
+      const disabled = child.disabled || group.disabled;
+      const check = child.dataset.check, keepOpen = child.hasAttribute('data-keep-open');
+      return walk(child, { label: child.label, check: check === 'single' || check === 'multiple' ? check : '', keepOpen, disabled });
+    });
+  return { items: walk(host, { label: '', check: '', keepOpen: false, disabled: false }), sources };
+}
+
+/** Reads its items from <option> and <optgroup> children, see readMenu. The button that opens it is in the slot "trigger". */
 export abstract class MenuElement extends FacetElement {
   static properties: PropertyDeclarations = {
     disabled: { type: Boolean, reflect: true },
   };
   declare disabled: boolean;
+
+  /** Icons of the design, see MenuIcons. */
+  protected abstract readonly icons: MenuIcons;
 
   protected behavior = new MenuBehavior((reaction, value) => {
     this.requestUpdate();
@@ -20,6 +69,9 @@ export abstract class MenuElement extends FacetElement {
     if (reaction) this.dispatchEvent(new CustomEvent<MenuActionDetail>(reaction, { detail: { value: value! }, bubbles: true, composed: true }));
   });
   private observer?: MutationObserver;
+  private sources = new Map<MenuItem, Element>();
+  /** Copies of the icons, by the element they were read from, so that a render does not replace them. */
+  private copies = new WeakMap<Element, Node[]>();
 
   constructor() {
     super();
@@ -33,8 +85,15 @@ export abstract class MenuElement extends FacetElement {
 
   connectedCallback() {
     super.connectedCallback();
-    const read = () => this.behavior.configure({ options: readOptions(this) });
-    this.observer = observeOptions(this, read);
+    if (this.isSubmenu) return;
+    const read = () => {
+      const { items, sources } = readMenu(this);
+      this.sources = sources;
+      this.copies = new WeakMap();
+      this.behavior.configure({ options: items });
+    };
+    this.observer = new MutationObserver(read);
+    this.observer.observe(this, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ATTRIBUTES });
     read();
   }
 
@@ -54,44 +113,102 @@ export abstract class MenuElement extends FacetElement {
   show() { this.act(() => this.behavior.open()); }
   close() { this.behavior.close(); }
 
+  /** A menu inside a menu is a submenu of it: it renders nothing, the menu around it reads its items. */
+  protected get isSubmenu() { return !!this.parentElement?.closest(this.localName); }
+
   private get trigger() { return this.querySelector<HTMLElement>(':scope > [slot="trigger"]'); }
 
-  /** Behavior to popover, focus and trigger. */
+  /** Paths of the items whose submenu is open, as in their ids: "2", "2-0", … The last one is the item with the keyboard. */
+  private get path(): number[] {
+    const { open, active, submenus } = this.behavior.state;
+    return open ? [active, ...submenus.map((s) => s.active)] : [];
+  }
+
+  /** Behavior to popovers, focus and trigger. */
   private sync() {
     const list = this.renderRoot?.querySelector<HTMLElement>('[part="menu"]');
     if (!list) return;
-    const { open, active } = this.behavior.state, { trigger } = this;
+    const { open } = this.behavior.state, { trigger } = this, path = this.path;
     trigger?.setAttribute('aria-haspopup', 'menu');
     trigger?.setAttribute('aria-expanded', String(open));
+    const expanded = new Set(path.slice(0, -1).map((_, i) => path.slice(0, i + 1).join('-')));
+    // Submenus before the menu: inner ones close first, and outer ones open first, so that they are below.
+    const submenus = [...list.querySelectorAll<HTMLElement>('[part~="submenu"]')];
+    for (const menu of submenus) if (!expanded.has(menu.dataset.path!) && menu.matches(':popover-open')) menu.hidePopover();
     if (open !== list.matches(':popover-open')) {
       if (!open && list.matches(':focus-within')) trigger?.focus();
       if (open) list.ariaLabel = trigger?.ariaLabel || trigger?.textContent?.trim() || null;
       if (this.isConnected) list.togglePopover(open);
     }
-    const item = open && list.querySelector<HTMLElement>(`#option-${active}`);
+    if (open && this.isConnected) for (const menu of submenus) if (expanded.has(menu.dataset.path!) && !menu.matches(':popover-open')) menu.showPopover();
+    const item = open && list.querySelector<HTMLElement>(`#item-${path.join('-')}`);
     if (item && !item.matches(':focus')) item.focus();
   }
 
   render() {
-    const { options } = this.behavior.state;
-    const groups = options.map((o) => o.group).filter((g, i, all) => i === 0 || g !== all[i - 1]);
-    let index = 0;
+    if (this.isSubmenu) return nothing;
     return html`
       <span part="trigger" @mousedown=${(e: Event) => { if (this.open) e.preventDefault(); }}
         @click=${() => this.act(() => this.behavior.toggle())} @keydown=${this.onTriggerKey}>
         <slot name="trigger" @slotchange=${() => this.sync()}></slot></span>
       <div part="menu" role="menu" popover="manual" @mousedown=${(e: Event) => e.preventDefault()} @keydown=${this.onKey}>
-        ${groups.map((group) => {
-          const items = [];
-          while (index < options.length && options[index]!.group === group) items.push(this.item(options[index]!, index++));
-          return group ? html`<div role="group" aria-label=${group}><div part="group" aria-hidden="true">${group}</div>${items}</div>` : items;
-        })}
+        ${this.level(this.behavior.state.options, [])}
       </div>`;
   }
 
-  private item(option: Option, index: number) {
-    return html`<div part="option" id="option-${index}" role="menuitem" tabindex="-1" aria-disabled=${option.disabled}
-      @click=${() => this.behavior.choose(index)}>${option.label}</div>`;
+  /** The items of the menu or of a submenu, in their groups. path: of the item that opens it, empty for the menu. */
+  private level(items: MenuItem[], path: number[]): unknown[] {
+    const out: unknown[] = [];
+    for (let i = 0; i < items.length;) {
+      const group = items[i]!.group, first = this.sourceGroup(items[i]!);
+      const entries: TemplateResult[] = [];
+      while (i < items.length && this.sourceGroup(items[i]!) === first) { entries.push(this.item(items[i]!, [...path, i])); i++; }
+      out.push(first ? html`<div role="group" aria-label=${group || nothing}>${group ? html`<div part="group" aria-hidden="true">${group}</div>` : nothing}${entries}</div>`
+        : entries);
+    }
+    return out;
+  }
+
+  /** The <optgroup> that an item is in, below its menu or submenu. null: none. */
+  private sourceGroup(item: MenuItem): Element | null {
+    const parent = this.sources.get(item)?.parentElement;
+    return parent instanceof HTMLOptGroupElement ? parent : null;
+  }
+
+  private item(item: MenuItem, path: number[]) {
+    const id = path.join('-'), depth = path.length - 1, index = path.at(-1)!;
+    const role = item.check === 'single' ? 'menuitemradio' : item.check === 'multiple' ? 'menuitemcheckbox' : 'menuitem';
+    const icon = this.icon(item), submenu = !!item.items;
+    // Open while its item is on the way to the item with the keyboard.
+    const expanded = submenu ? String(this.path.length > path.length && this.path.slice(0, path.length).join('-') === id) : nothing;
+    const entry = html`<div part="option" id="item-${id}" role=${role} tabindex="-1" aria-disabled=${item.disabled}
+      aria-checked=${item.check ? String(item.checked) : nothing} aria-haspopup=${submenu ? 'menu' : nothing} aria-expanded=${expanded}
+      aria-labelledby="label-${id}" aria-describedby=${item.supporting ? `supporting-${id}` : nothing}
+      class="${item.check ? 'checkable' : ''} ${icon ? 'has-icon' : ''} ${submenu ? 'has-submenu' : ''} ${item.supporting ? 'two-line' : ''}"
+      style=${submenu ? `anchor-name: --item-${id}` : nothing}
+      @click=${() => this.behavior.choose(index, depth)}>
+      ${item.check ? html`<span part="check" aria-hidden="true">${item.checked ? html`<svg viewBox="0 0 24 24">${this.icons.check}</svg>` : nothing}</span>` : nothing}
+      ${icon ? html`<span part="icon" aria-hidden="true">${icon}</span>` : nothing}
+      <span part="text"><span part="label" id="label-${id}">${item.label}</span>${item.supporting
+        ? html`<span part="supporting" id="supporting-${id}">${item.supporting}</span>` : nothing}</span>
+      ${submenu ? html`<span part="arrow" aria-hidden="true"><svg viewBox="0 0 24 24">${this.icons.submenu}</svg></span>` : nothing}
+    </div>`;
+    if (!item.items) return entry;
+    return html`<div role="none">${entry}<div part="menu submenu" role="menu" popover="manual" data-path=${id}
+      aria-label=${item.label} style="position-anchor: --item-${id}">${this.level(item.items, path)}</div></div>`;
+  }
+
+  /** Copies of the elements in an <option>, or of those in the slot "icon" of a submenu: its icon. */
+  private icon(item: MenuItem): Node[] | null {
+    const source = this.sources.get(item);
+    if (!source) return null;
+    let copies = this.copies.get(source);
+    if (!copies) {
+      const own = source instanceof HTMLOptionElement ? [...source.children] : [...source.children].filter((c) => c.slot === 'icon');
+      copies = own.map((c) => c.cloneNode(true));
+      this.copies.set(source, copies);
+    }
+    return copies.length ? copies : null;
   }
 
   /** Runs an action with the current properties, even if they were set just before. */
@@ -109,9 +226,14 @@ export abstract class MenuElement extends FacetElement {
 
   private onKey(e: KeyboardEvent) {
     const b = this.behavior;
+    // The arrow to the end of the line opens a submenu, the one to its start closes it: right and left, or the other way in right-to-left.
+    const rtl = getComputedStyle(this).direction === 'rtl';
+    const [inward, outward] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
     const keys: Record<string, () => void> = {
       ArrowDown: () => b.move(1), ArrowUp: () => b.move(-1), Home: () => b.move(-Infinity), End: () => b.move(Infinity),
-      Enter: () => b.choose(), ' ': () => b.choose(), Tab: () => b.close(), Escape: () => b.close(),
+      Enter: () => b.choose(), ' ': () => b.choose(), Tab: () => b.close(), Escape: () => { if (!b.collapse()) b.close(); },
+      [inward]: () => { if (b.focused?.items) b.expand(); },
+      [outward]: () => { b.collapse(); },
     };
     const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || b.searching());
     const action = typed ? () => b.search(e.key) : Object.hasOwn(keys, e.key) ? keys[e.key] : undefined;

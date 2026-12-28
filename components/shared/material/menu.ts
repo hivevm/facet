@@ -7,7 +7,7 @@ interface MenuColors { container: string; text: string }
 
 /** Material look of an open list: the menu, and the list of a select. Expects the parts menu, option and group. */
 export const menuStyles = (d: MenuSize, c: MenuColors) => css`
-  [part="menu"] {
+  [part~="menu"] {
     ${dropdown} padding: ${px(d.menuPadding)} 0;
     border-radius: ${px(d.radius)}; background: ${color(c.container)}; color: ${color(c.text)};
     box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15);
@@ -19,5 +19,5 @@ export const menuStyles = (d: MenuSize, c: MenuColors) => css`
   [part="option"][aria-disabled="true"] { cursor: default; opacity: .38; }
   [part="option"]::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; }
   [part="option"]:not([aria-disabled="true"]):hover::after { opacity: .08; }
-  @media (forced-colors: active) { [part="menu"] { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { [part~="menu"] { border: 1px solid CanvasText; } }
 `;

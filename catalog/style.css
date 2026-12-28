@@ -196,6 +196,7 @@ fieldset { margin: 1.5rem 0; padding: 1rem; border: 1px solid var(--line); borde
 .content h5-dialog { display: block; max-width: 100%; }
 .content h5-dialog::part(container) { display: flex; position: static; margin: 0; min-width: 0; max-width: 100%; }
 .content h5-menu.open::part(menu) { display: block; position: static; margin: 0; max-height: none; }
+.content h5-menu.open::part(submenu) { display: none; }
 .content h5-tooltip.open::part(tooltip) { display: block; position: static; margin: 0; }
 .content :is(h5-slider, h5-range-slider).open::part(value) { display: block; }
 /* Room for the value above it. */
