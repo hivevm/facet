@@ -14,15 +14,17 @@ a Mac for every release, and they are not checked again when something changes.
   The expectations are patterns, as NVDA and VoiceOver say the same with other words ("selected", "checked"; "dimmed", "unavailable").
 - **VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows**, in every design.
 - **On GitHub, not with `bun test`.** `.github/workflows/screen-readers.yml` runs on the runners of GitHub, which Guidepup sets up
-  (`@guidepup/setup`). A screen reader needs a desktop and is slow, so it does not run for every pull request (ADR 030): it runs by
-  hand, before a release, and for a pull request that changes the check itself.
+  (`@guidepup/setup`). A screen reader needs a desktop, runners of macOS and Windows and half an hour, and the runners of macOS often
+  wait long for a machine. So it is a pipeline of its own, not part of a build or a pull request (ADR 030): every two weeks, on the
+  1st and the 15th of the month, and by hand, for example before a release.
 - **The bundles are built on Linux** and given to the runners of macOS and Windows, which only serve them: the build expects the paths of Linux.
 - **What was said is the result**, more than the check marks. The summary of a run lists, item by item, every phrase and which
   expectation it meets. The wording is for a person to judge; the patterns check only what matters.
 - **A second try** when an item fails: a screen reader on a runner misses a key now and then. An item that fails twice is a problem.
 
 ## Consequences
-- The seven items of issue #30 are checked again before every release, without a person with Windows and a Mac.
+- The seven items of issue #30 are checked again every two weeks, without a person with Windows and a Mac. A change that breaks
+  one is found within two weeks, not in its pull request; GitHub tells of a failed run by mail.
 - A new item is a new entry in `items.ts`.
 - What a person hears is still more than a pattern checks. A new component is still tried by hand once (ADR 007).
 - Orca on Linux, which Guidepup supports as well, is left out for now. It can be added as a job with the container image of Guidepup.
