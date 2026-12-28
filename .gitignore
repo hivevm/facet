@@ -3,3 +3,4 @@ dist/
 catalog/.out/
 catalog/dist/
 *.tgz
+test-results/

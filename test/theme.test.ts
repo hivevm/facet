@@ -268,3 +268,25 @@ test('segmented button: label and icon stand out from their segment in every des
   }
   expect([...new Set(low)]).toEqual([]);
 });
+
+test('pickers: the text on a filled state (current unit, period, the hand of the clock, the selected day) has 4.5:1 in every design and theme, light and dark', async () => {
+  const { THEME_SYSTEMS } = await import('../build/themes');
+  const PAIRS = [['current', 'currentText'], ['periodCurrent', 'periodCurrentText'], ['hand', 'handText'], ['selected', 'selectedText']];
+  const low: string[] = [];
+  for (const design of ['material', 'compact', 'carbon']) {
+    const system = THEME_SYSTEMS[design]!;
+    const themes: [string, string][] = [['baseline', await Bun.file(`theme/${design}.css`).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
+    for (const picker of ['time-picker', 'calendar', 'date-range']) {
+      const spec = await Bun.file(`components/shared/pickers/${picker}/spec/design${design === 'material' ? '' : `.${design}`}.json`).text();
+      const role = (key: string) => new RegExp(`"${key}": "([a-z-]+)"`).exec(spec)?.[1];
+      for (const [bg, fg] of PAIRS.map(([a, b]) => [role(a!), role(b!)]).filter(([a, b]) => a && b)) for (const [name, css] of themes) {
+        const colors = readCss(css);
+        for (const mode of [0, 1]) {
+          const ratio = Contrast.ratioOfTones(tone(colors[bg!]!.colors[mode]!), tone(colors[fg!]!.colors[mode]!));
+          if (ratio < 4.5) low.push(`${design} ${picker} ${name} ${mode ? 'dark' : 'light'}: ${fg} on ${bg} ${ratio.toFixed(2)}`);
+        }
+      }
+    }
+  }
+  expect(low).toEqual([]);
+});
