@@ -12,7 +12,8 @@ a Mac for every release, and they are not checked again when something changes.
   and reads what it says.
 - **The items of issue #30** are in `test/screen-reader/items.ts`, each on a page of its own, with its steps and what has to be said.
   The expectations are patterns, as NVDA and VoiceOver say the same with other words ("selected", "checked"; "dimmed", "unavailable").
-- **VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows**, in every design.
+- **VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows**, in every design. VoiceOver runs on `macos-15-intel`:
+  the runners of macOS arm64 often were not to be had, and the job was cancelled after waiting for hours.
 - **On GitHub, not with `bun test`.** `.github/workflows/screen-readers.yml` runs on the runners of GitHub, which Guidepup sets up
   (`@guidepup/setup`). A screen reader needs a desktop, runners of macOS and Windows and half an hour, and the runners of macOS often
   wait long for a machine. So it is a pipeline of its own, not part of a build or a pull request (ADR 030): every two months, on the
