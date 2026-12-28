@@ -10,6 +10,9 @@ A date range field accepts a period: a start and an end date, typed or chosen in
 - Material 3 shows a date range picker as a modal dialog. This field opens the calendar beside the field instead, like the compact design, and takes over the days at once.
 - In a form, the field has two entries under its name: the start, then the end.
 
+## Attributes
+`start`, `end`, `min`, `max`, `locale` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. See [Fields](fields.html) and ADR 028.
+
 ```html
 <h5-field-date-range label="Stay" name="stay" start="2025-05-14" end="2025-05-18" min="2025-05-01" required></h5-field-date-range>
 ```

@@ -7,8 +7,15 @@ export type { Reaction };
 export interface TextState extends FieldState {
   /** Largest number of characters. 0: no limit. */
   maxLength: number;
+  /** Text field only: a regular expression the whole text matches, as the native pattern, with the flag v. Empty, or not valid: none. */
+  pattern?: string;
 }
-export type TextConfig = FieldConfig & Pick<TextState, 'maxLength'>;
+export type TextConfig = FieldConfig & Pick<TextState, 'maxLength' | 'pattern'>;
+
+/** The pattern as the browser reads it, or null if it is none. */
+function compile(pattern: string): RegExp | null {
+  try { return new RegExp(`^(?:${pattern})$`, 'v'); } catch { return null; }
+}
 
 export class TextBehavior extends FieldBehavior<TextState> {
   constructor(notify?: (reaction?: Reaction) => void) {
@@ -19,7 +26,7 @@ export class TextBehavior extends FieldBehavior<TextState> {
 
   /** Typing. Reports input on every call, also with the same text. */
   input(value: string) {
-    if (this.state.disabled) return;
+    if (this.locked) return;
     this.update({ value, text: value });
     this.notify('input');
   }
@@ -38,6 +45,7 @@ export class TextBehavior extends FieldBehavior<TextState> {
     const { required, maxLength } = this.state;
     if (required && !value.trim()) return { code: 'required' };
     if (maxLength > 0 && value.length > maxLength) return { code: 'tooLong', max: maxLength };
+    if (value && this.state.pattern && compile(this.state.pattern)?.test(value) === false) return { code: 'pattern' };
     return null;
   }
 

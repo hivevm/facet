@@ -10,6 +10,8 @@ import { custom, type Problem } from './problem';
 export interface CheckedState {
   required: boolean;
   disabled: boolean;
+  /** Shown, focusable and sent with the form, but not changed by the user, and not checked, as a native readonly input (ADR 028). */
+  readOnly?: boolean;
   /** Whether the field was left, or changed by a choice. From then on its problem is shown. */
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
@@ -26,7 +28,7 @@ export interface FieldState extends CheckedState {
   locale: string;
 }
 export type Reaction = 'input' | 'change';
-export type FieldConfig = Pick<FieldState, 'value' | 'locale' | 'required' | 'disabled' | 'customError'>;
+export type FieldConfig = Pick<FieldState, 'value' | 'locale' | 'required' | 'disabled' | 'readOnly' | 'customError'>;
 
 const known = (locale: string) => { try { return !!Intl.getCanonicalLocales(locale)[0]; } catch { return false; } };
 
@@ -45,6 +47,8 @@ export abstract class CheckedBehavior<S extends CheckedState> {
   protected checked(): Problem | null { return null; }
   /** Whether the problem is shown before the field was touched. Always with an own error. */
   protected get urgent(): boolean { return !!this.state.customError; }
+  /** Disabled or read-only: the user changes nothing, and no problem is shown. */
+  protected get locked(): boolean { return this.state.disabled || !!this.state.readOnly; }
 
   /** Error, regardless of whether it is shown yet. */
   get problem(): Problem | null {
@@ -54,8 +58,7 @@ export abstract class CheckedBehavior<S extends CheckedState> {
 
   protected update(patch: Partial<S>) {
     Object.assign(this.state, patch);
-    const { touched, disabled } = this.state;
-    this.state.error = !disabled && (touched || this.urgent) ? this.problem : null;
+    this.state.error = !this.locked && (this.state.touched || this.urgent) ? this.problem : null;
     this.notify();
   }
 }
@@ -91,7 +94,7 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
 
   /** Typing. The value follows as soon as the text is complete. */
   input(text: string) {
-    if (this.state.disabled) return;
+    if (this.locked) return;
     this.change(this.parse(text, false) ?? '', text);
   }
 
@@ -112,7 +115,7 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
   }
 
   /** Whether there is something to clear. The field offers it only when it is not required (ADR 016). */
-  get canClear(): boolean { return !this.state.disabled && this.state.text !== ''; }
+  get canClear(): boolean { return !this.locked && this.state.text !== ''; }
 
   /** Empties the field for the user: the clear button. Completed with commit(), like any other input. */
   clear() { if (this.canClear) this.change('', ''); }

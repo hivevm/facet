@@ -9,3 +9,6 @@ A color field accepts one color, typed as a hex value or chosen with the color p
 - With `required`, a color has to be chosen. There is no transparency.
 - The color picker offers HSV, RGB, HSL and CMYK. Its color is a draft until OK, see [Color picker](color-picker.html). The field itself takes only `#rrggbb`.
 - Material 3 does not define a color picker. This component combines the text field and the slider: the field follows the Material 3 tokens, the panel holds the color picker.
+
+## Attributes
+`value` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](fields.html) and ADR 028.

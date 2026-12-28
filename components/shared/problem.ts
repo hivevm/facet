@@ -5,6 +5,8 @@ export type Problem =
   | { code: 'required' }
   /** More characters than allowed. */
   | { code: 'tooLong'; max: number }
+  /** The text does not match the pattern of the field. The binding adds what the title of the field says of it. */
+  | { code: 'pattern' }
   /** The text cannot be read as a value. The binding adds an example of the format. */
   | { code: 'format' }
   /** limit: the earliest or latest allowed value, written for the reader. */

@@ -7,6 +7,8 @@ export interface Messages {
   /** Errors, see Problem. */
   required: string;
   tooLong: (max: number) => string;
+  /** hint: the title of the field, which explains the format. Empty without one. */
+  pattern: (hint: string) => string;
   /** example: a value in the expected format, for example 9:30 AM or DD/MM/YYYY. */
   format: (example: string) => string;
   before: (limit: string) => string;
@@ -122,6 +124,7 @@ export interface Messages {
 export const en: Messages = {
   required: 'Required field',
   tooLong: (max) => `At most ${max} characters`,
+  pattern: (hint) => (hint ? `Match the requested format: ${hint}` : 'Match the requested format'),
   format: (example) => `Format: ${example}`,
   before: (limit) => `Not before ${limit}`,
   after: (limit) => `Not after ${limit}`,
@@ -249,6 +252,7 @@ export function describe(problem: Problem | null, messages: Messages, example = 
     case 'custom': return problem.message;
     case 'required': return messages.required;
     case 'tooLong': return messages.tooLong(problem.max);
+    case 'pattern': return messages.pattern(example);
     case 'format': return messages.format(example);
     case 'before': return messages.before(problem.limit);
     case 'after': return messages.after(problem.limit);

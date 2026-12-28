@@ -13,6 +13,9 @@ An option field is a combobox: an input with a list of options. Typing filters t
 ## Options
 Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They can be changed at any time, for example with the results of a search on the server while typing.
 
+## Attributes
+`value`, `multiple` and `free`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native select. See [Fields](fields.html) and ADR 028.
+
 ```html
 <h5-field-option label="Country" name="country" value="at">
   <option value="at">Austria</option>

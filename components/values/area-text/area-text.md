@@ -10,3 +10,6 @@ A text area accepts several lines of input.
 - `maxlength` also shows a character counter.
 - A button that clears the text appears beside the first line while there is a text, unless the text area is `required`.
 - Set `error` for checks the field does not know. The message replaces the supporting text.
+
+## Attributes
+`value`, `maxlength`, `rows`, `max-rows` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](fields.html) and ADR 028.

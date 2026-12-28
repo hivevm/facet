@@ -24,7 +24,7 @@ export class FieldColorBehavior extends PickerBehavior<FieldColorState> {
 
   /** A color, without completing. */
   choose(value: string) {
-    if (!this.state.disabled) this.change(value, value);
+    if (!this.locked) this.change(value, value);
   }
 
   /** OK in the picker: its color, completed, and the picker closes. */

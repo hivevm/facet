@@ -81,3 +81,30 @@ test('reset returns to the given value, as to the attribute value of a form, and
   b.reset('Initial');
   expect(b.state).toMatchObject({ value: 'Initial', text: 'Initial', touched: false, error: null });
 });
+
+test('read-only: no typing, no clearing, no problem shown, but the value stays (ADR 028)', () => {
+  const b = new FieldTextBehavior();
+  b.configure({ value: 'key-1', readOnly: true, required: true, maxLength: 2 });
+  b.input('x');
+  expect(b.state.value).toBe('key-1');
+  expect(b.canClear).toBe(false);
+  b.commit();
+  expect(b.state.error).toBeNull();
+  b.configure({ readOnly: false });
+  expect(b.state.error).toEqual({ code: 'tooLong', max: 2 });
+});
+
+test('pattern: the whole text matches, as the native attribute; empty or not valid is none', () => {
+  const b = new FieldTextBehavior();
+  b.configure({ pattern: '[a-z0-9]+' });
+  b.input('abc1'); b.commit();
+  expect(b.state.error).toBeNull();
+  b.input('abc 1'); b.commit();
+  expect(b.state.error).toEqual({ code: 'pattern' });
+  b.input('Abc');
+  expect(b.problem).toEqual({ code: 'pattern' });
+  b.input('');
+  expect(b.problem).toBeNull();
+  b.configure({ pattern: '[a-z' }); b.input('?');
+  expect(b.problem).toBeNull();
+});

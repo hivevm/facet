@@ -67,7 +67,7 @@ export class FieldNumberBehavior extends FieldBehavior<FieldNumberState> {
    * Without a number, it starts at the minimum, or at 0.
    */
   stepBy(steps: number) {
-    if (this.state.disabled) return;
+    if (this.locked) return;
     const { min, max } = this.limits;
     const current = this.parse(this.state.text) ?? '';
     let next: number;

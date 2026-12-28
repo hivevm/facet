@@ -73,3 +73,12 @@ test('the clear button empties both inputs, completed with commit (ADR 016)', ()
   expect(events()).toEqual(['input', 'change']);
   expect(b.canClear).toBe(false);
 });
+
+test('read-only: keeps both dates, does not open, nothing to clear, no problem shown (ADR 028)', () => {
+  const { b, events } = create();
+  b.configure({ start: '2025-05-03', end: '2025-05-01', readOnly: true });
+  b.open(); b.input('start', '05/20/2025'); b.clear(); b.commit();
+  expect(b.state).toMatchObject({ open: false, start: '2025-05-03', end: '2025-05-01', readOnly: true, error: null });
+  expect(b.canClear).toBe(false);
+  expect(events()).toEqual([]);
+});

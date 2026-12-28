@@ -11,6 +11,12 @@ import { FieldElement } from './control-element';
 import { clearButton, leading, sides, trailing } from './field-parts';
 import type { AriaTarget } from './aria';
 
+/**
+ * Hints of a native input that the page gives on the element and that reach its input (ADR 028). They are attributes, not properties:
+ * spellcheck, autocapitalize and inputMode are properties of every element already, which write these attributes.
+ */
+export const INPUT_HINTS = ['spellcheck', 'autocapitalize', 'autocomplete', 'inputmode'] as const;
+
 /** Attributes of the input that differ between the fields. One that is not given is not set. */
 export interface InputAttributes {
   role?: string;
@@ -32,11 +38,14 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     value: {},
+    readOnly: { type: Boolean, attribute: 'readonly', reflect: true },
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
   /** In the format of the type, regardless of what the field shows. Empty: none, or the text is not a value. */
   declare value: string;
+  /** Shown, focusable and sent with the form, but not changed and not checked, as a native readonly input (ADR 028). No clear button, no picker. */
+  declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
   /** Icon of the clear button, from the design. Without it, the field has none. */
@@ -46,6 +55,23 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
     super();
     this.variant = variant;
     this.value = '';
+    this.readOnly = false;
+  }
+
+  static get observedAttributes() { return [...super.observedAttributes, ...INPUT_HINTS]; }
+
+  attributeChangedCallback(name: string, old: string | null, value: string | null) {
+    super.attributeChangedCallback(name, old, value);
+    if ((INPUT_HINTS as readonly string[]).includes(name)) this.requestUpdate();
+  }
+
+  /** The hints of the input: those of the element, otherwise those of the field, see INPUT_HINTS. */
+  protected hints(a: InputAttributes = {}) {
+    const own = (name: (typeof INPUT_HINTS)[number]) => this.getAttribute(name);
+    return {
+      spellcheck: own('spellcheck') ?? (a.spellcheck === undefined ? undefined : String(a.spellcheck)),
+      autocapitalize: own('autocapitalize') ?? a.autocapitalize, autocomplete: own('autocomplete') ?? a.autocomplete, inputmode: own('inputmode') ?? a.inputmode,
+    };
   }
 
   /** Behavior to properties and events. */
@@ -57,8 +83,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
 
   /** Properties that the behavior needs. A type adds its own. */
   protected config(): Partial<S> {
-    const { value, required, disabled } = this;
-    return { value, required, disabled, customError: this.error } as Partial<S>;
+    const { value, required, disabled, readOnly } = this;
+    return { value, required, disabled, readOnly, customError: this.error } as Partial<S>;
   }
 
   /** Properties to behavior, only if one of them differs. */
@@ -71,7 +97,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
 
   protected formState() {
     this.submit(this.value);
-    this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.input);
+    this.validate(this.disabled || this.readOnly ? '' : this.texts.problem(this.behavior.problem, this.hint), this.input);
   }
 
   formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
@@ -105,14 +131,14 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   }
 
   render() {
-    const { error, text } = this.behavior.state, a = this.inputAttributes(), buttons = this.buttons(), side = sides(this, buttons.length);
+    const { error, text } = this.behavior.state, a = this.inputAttributes(), h = this.hints(a), buttons = this.buttons(), side = sides(this, buttons.length);
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''} ${side.classes} ${this.fieldClasses()}" style=${side.style}>
         ${leading(this, () => this.requestUpdate())}
         ${this.beforeInput()}
-        <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} ?required=${this.required}
-          role=${a.role ?? nothing} inputmode=${a.inputmode ?? nothing} autocomplete=${a.autocomplete ?? nothing}
-          spellcheck=${a.spellcheck === undefined ? nothing : String(a.spellcheck)} autocapitalize=${a.autocapitalize ?? nothing}
+        <input part="input" id="input" class="control" .value=${text} ?disabled=${this.disabled} ?readonly=${this.readOnly} ?required=${this.required}
+          role=${a.role ?? nothing} inputmode=${h.inputmode ?? nothing} autocomplete=${h.autocomplete ?? nothing}
+          spellcheck=${h.spellcheck ?? nothing} autocapitalize=${h.autocapitalize ?? nothing}
           placeholder=${a.placeholder || nothing} maxlength=${a.maxlength ?? nothing}
           aria-valuenow=${a.valuenow ?? nothing} aria-valuemin=${a.valuemin ?? nothing} aria-valuemax=${a.valuemax ?? nothing}
           aria-valuetext=${a.valuetext || nothing} aria-invalid=${error ? 'true' : 'false'} aria-describedby=${a.describedby ?? 'support'}
@@ -240,6 +266,7 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
 
   /** After the clear button, the button that opens what is beside the field, with the id popup. */
   protected buttons() {
+    if (this.readOnly) return super.buttons();
     return [...super.buttons(), html`<button part="button" type="button" aria-label=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`];
   }

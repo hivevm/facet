@@ -86,3 +86,13 @@ test('own error first; disabled closes and does not react; a wrong value counts 
   expect(b.state).toMatchObject({ open: false, value: '' });
   expect(events()).toEqual([]);
 });
+
+test('read-only: the calendar does not open, a choice is not taken, open closes (ADR 028)', () => {
+  const { b } = create();
+  b.configure({ value: '2025-05-14' });
+  b.open();
+  b.configure({ readOnly: true });
+  expect(b.state.open).toBe(false);
+  b.open(); b.input('05/20/2025');
+  expect(b.state).toMatchObject({ open: false, value: '2025-05-14' });
+});

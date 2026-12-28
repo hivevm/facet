@@ -49,6 +49,10 @@ export const fieldStyles = (d: FieldSize, { filled, outlined }: FieldVariants, c
   [part="support"].error { color: ${color(c.error)}; }
   :host([disabled]) { opacity: .38; }
   :host([disabled]) [part="field"] { pointer-events: none; }
+  /* Read-only (ADR 028): the text as it is, in a frame of a fine line without container and state layer; the focus stays visible. */
+  :host([readonly]) [part="field"] { --layer: 0%; background: transparent !important; }
+  :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline-variant')}; --width: ${px(d.outline)}; }
+  :host([readonly]) [part="field"] { box-shadow: inset 0 0 0 var(--width) var(--line); }
   /* Backgrounds and shadows are not shown there. */
   @media (forced-colors: active) {
     [part="field"] { outline: ${px(d.outline)} solid CanvasText; outline-offset: ${px(-d.outline)}; }

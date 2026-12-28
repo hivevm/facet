@@ -173,6 +173,11 @@ The form learns a value as soon as it is set, as with a native control: a script
 `files`, `file`) and call `form.requestSubmit()` or `checkValidity()` right after, without waiting for the component to update
 ([ADR 026](docs/adr/026-form-value-at-once.md)).
 
+The fields that type text take `readonly`, as a native input: the value is shown, can be selected and is sent, but not changed, and the field
+stays in the tab order. The text field takes `pattern`, explained by `title` in its message, and every typed field passes `spellcheck`,
+`autocapitalize`, `autocomplete` and `inputmode` on to its input. There is no `placeholder`: an example belongs in the supporting text.
+See [ADR 028](docs/adr/028-read-only-pattern-and-input-hints.md) and the attributes on the page of each field.
+
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
 ### Languages

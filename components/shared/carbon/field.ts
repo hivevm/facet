@@ -41,6 +41,8 @@ export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
   [part="support"] { min-height: ${px(d.supportLineHeight)}; }
   [part="support"].empty { min-height: 0; padding: 0; }
   :is([part="support"], [part="counter"]).error { color: ${color('text-error')}; }
+  /* Read-only, as in Carbon (ADR 028): no fill, a subtle line, no hover; the text as it is, the focus stays visible. */
+  :host([readonly]) [part="field"], :host([readonly]) [part="field"]:hover { --line: ${color('border-subtle')}; background: transparent; }
   /* Carbon shows disabled fields in the disabled text color, without the line. */
   :host([disabled]) [part="field"] { --line: transparent; pointer-events: none; }
   :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: ${color('text-disabled')}; }
