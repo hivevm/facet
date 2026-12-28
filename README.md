@@ -20,15 +20,24 @@ The components are custom elements. They work in every framework and without one
 
 ### Install
 There is one package per design. Choose the design by the package file you install, everything else in your project is the same.
-Facet is not on npm yet, so build the files first:
+Facet is not on npm yet. Each [release](https://github.com/hivevm/facet/releases) has the package file of every design,
+`hivevm-facet-<design>-<version>.tgz`, which npm and Bun install from its address:
+
+```sh
+bun add https://github.com/hivevm/facet/releases/download/v0.1.0-rc.1/hivevm-facet-compact-0.1.0-rc.1.tgz
+# or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0-rc.1/hivevm-facet-compact-0.1.0-rc.1.tgz
+```
+
+Use the address of a version: the lock file of your project keeps the checksum of the file, and an address that later serves
+another file fails the next install. To update, install the address of the next version. Or build the files yourself:
 
 ```sh
 # in this repository: creates one file per design
 bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
-# or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
-# or: bun add ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
+bun add ../facet/hivevm-facet-material-0.1.0-rc.1.tgz   # Material 3
+# or: bun add ../facet/hivevm-facet-compact-0.1.0-rc.1.tgz
+# or: bun add ../facet/hivevm-facet-carbon-0.1.0-rc.1.tgz   # Carbon
 ```
 
 Import the theme once, and every component that you use. The import registers its tag:
@@ -71,7 +80,8 @@ The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-
 
 ### Without a bundler
 Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as they are, with Lit included.
-Download `facet-<design>-<version>.tar.gz` from the release, check it against the `SHA256SUMS` of the release, unpack it and serve it with your page:
+Download `facet-<design>-<version>.tar.gz` from the release, check it against the `SHA256SUMS` of the release, unpack it and serve it with your page.
+The files are served from your own server: GitHub serves release assets as downloads, which a browser does not run as scripts.
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS && tar -xzf facet-compact-0.2.0.tar.gz
@@ -86,9 +96,14 @@ cd facet-compact-0.2.0 && sha256sum -c SHA256SUMS   # every file of the bundle
 <script type="module" src="facet-compact-0.2.0/dialog.js"></script>
 ```
 
+Each release also has its files without the version, `facet-<design>.tar.gz` and `hivevm-facet-<design>.tgz`, so that a script can fetch
+the newest one from an address that stays, `https://github.com/hivevm/facet/releases/latest/download/facet-compact.tar.gz`. It points to the newest
+release that is not a pre-release (such as `v0.1.0-rc.1`): pre-releases only have the addresses of their version. Check what it fetched against the
+`SHA256SUMS` of the same address, and keep the files with your project.
+
 `facet.js` registers every component, `<name>.js` one of them. What they share, Lit among it, lies in `chunks/`, so that a tag is registered and
 Lit loaded once, whichever entries a page loads. The files are not minified, so that a copy can be read. Licences of facet, Lit and the typeface are in the bundle.
-`bun build.ts browser` builds the bundles in `dist/browser` and the archives in `dist/release`.
+`bun build.ts browser` builds the bundles in `dist/browser` and the archives in `dist/release`; `bun build.ts release` all assets of a release, with the package files.
 
 Do not load the bundle and the npm package on the same page: both register the same tags, and there would be two copies of Lit.
 The bundle is also no way to extend a component with `css` from `lit`: that needs the npm package, which shares Lit with your project.
@@ -329,6 +344,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run build        # Packages of both designs in dist/
     bun run pack         # The same, and their package files (.tgz) in this folder
     bun build.ts browser # Browser bundles in dist/browser, release archives and SHA256SUMS in dist/release
+    bun build.ts release # All assets of a release in dist/release: bundles and package files, also without the version, and SHA256SUMS
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
