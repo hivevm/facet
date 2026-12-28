@@ -40,6 +40,9 @@ const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> =
   'accent-strong': ['accent', 40, 40],
   'on-accent': ['accent', 100, 100],
   error: ['error', 40, 70],
+  /** An action that destroys: the container of a filled button, as accent-strong (ADR 035). */
+  'error-strong': ['error', 40, 40],
+  'on-error': ['error', 100, 100],
   success: ['success', 40, 70],
   warning: ['warning', 40, 70],
   track: ['neutral', 55, 55],

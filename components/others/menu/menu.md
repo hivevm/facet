@@ -26,6 +26,8 @@ menu.addEventListener('action', (e) => run(e.detail.value));
 - **Icon**: an element inside the `<option>`, before its text: `<option value="cut"><svg>…</svg>Cut</option>`. It is shown before the label
   and is not read by screen readers.
 - **Second line**: `data-supporting` on the `<option>`, in a muted color. Screen readers read it as the description of the item.
+- **Tone**: `data-tone="error"` on the `<option>` of an action that destroys, such as Remove: its label and icon in the error color.
+  In Carbon, the item turns red while the keyboard is on it, as the danger item of Carbon. Any other tone is none. See ADR 035.
 
 ## Submenus
 An `<h5-menu>` inside the menu is an item that opens a submenu with its items. Its `label` names the item, `supporting` is its second line,

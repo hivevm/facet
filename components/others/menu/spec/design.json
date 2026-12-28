@@ -1,7 +1,7 @@
 {
   "sizes": { "default": { "height": 48, "padding": 16, "radius": 12, "menuPadding": 8, "menuMaxHeight": 320, "minWidth": 112, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14, "labelSize": 12, "iconSize": 24, "gap": 12, "supportingSize": 12 } },
   "variants": {
-    "menu": { "container": "surface-container", "text": "on-surface", "group": "on-surface-variant", "supporting": "on-surface-variant" }
+    "menu": { "container": "surface-container", "text": "on-surface", "group": "on-surface-variant", "supporting": "on-surface-variant", "error": "error" }
   },
   "anatomy": [
     { "name": "Container", "part": "menu", "side": "left", "ring": true, "at": 0.75 },

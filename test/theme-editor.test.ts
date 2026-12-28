@@ -71,9 +71,9 @@ test('text and controls keep their contrast with every own color, light and dark
       ['tertiary', 'on-tertiary', 4.5], ['error', 'on-error', 4.5], ['surface', 'on-surface', 4.5], ['surface', 'on-surface-variant', 4.5],
       ['surface-container-highest', 'on-surface', 4.5], ['surface', 'outline', 3], ['surface', 'primary', 3], ['inverse-surface', 'inverse-on-surface', 4.5]],
     compact: [['surface', 'on-surface', 4.5], ['surface', 'on-surface-muted', 4.5], ['fill', 'on-surface', 4.5], ['accent-strong', 'on-accent', 4.5],
-      ['accent', 'on-accent', 3], ['surface', 'accent', 3], ['surface', 'outline-strong', 3], ['surface', 'error', 4.5]],
+      ['accent', 'on-accent', 3], ['surface', 'accent', 3], ['surface', 'outline-strong', 3], ['surface', 'error', 4.5], ['error-strong', 'on-error', 4.5]],
     carbon: [['background', 'text-primary', 4.5], ['background', 'text-secondary', 4.5], ['field', 'text-primary', 4.5], ['layer-accent', 'text-primary', 4.5],
-      ['button-primary', 'text-on-color', 4.5], ['background', 'interactive', 3], ['background', 'border-strong', 3], ['background', 'text-error', 4.5],
+      ['button-primary', 'text-on-color', 4.5], ['button-danger-primary', 'text-on-color', 4.5], ['background', 'interactive', 3], ['background', 'border-strong', 3], ['background', 'text-error', 4.5],
       ['background-inverse', 'text-inverse', 4.5]],
   } as const;
   for (const [design, scheme] of Object.entries(schemes)) for (const color of COLORS) {

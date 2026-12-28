@@ -12,6 +12,14 @@
     "tonal":    { "container": "secondary-container", "icon": "on-secondary-container" },
     "outlined": { "icon": "on-surface-variant", "outline": "outline" }
   },
+  "tones": {
+    "error": {
+      "standard": { "icon": "error" },
+      "filled":   { "container": "error", "icon": "on-error" },
+      "tonal":    { "container": "error-container", "icon": "on-error-container" },
+      "outlined": { "icon": "error", "outline": "error" }
+    }
+  },
   "unpressed": {
     "filled":   { "container": "surface-container", "icon": "on-surface-variant" },
     "outlined": { "icon": "on-surface-variant", "outline": "outline-variant" }
@@ -41,6 +49,7 @@
     "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
     "pressed": "State layer at 10 % in the icon color",
     "disabled": "Container in on-surface at 10 %, icon in on-surface at 38 %. standard and outlined: no container, the outline stays",
+    "toned": "tone=\"error\": an action that destroys. standard and outlined with the icon in error, outlined with its outline in error, filled in error, tonal in error-container. A toggle takes no tone",
     "toggled": "With toggle, off: as enabled, filled with a container in surface-container, outlined with an outline in outline-variant. On: standard with the icon in primary, filled in primary, tonal in secondary, outlined in inverse-surface"
   }
 }

@@ -24,6 +24,7 @@
   --h5-carbon-button-primary: #0f62fe; /* accent 60 */
   --h5-carbon-button-secondary: light-dark(#393939, #6f6f6f); /* gray 80, gray 60 */
   --h5-carbon-button-tertiary: light-dark(#0f62fe, #ffffff); /* accent 60, accent 0 */
+  --h5-carbon-button-danger-primary: #da1e28; /* red 60 */
   --h5-carbon-support-error: light-dark(#da1e28, #fa4d56); /* red 60, red 50 */
   --h5-carbon-support-success: light-dark(#24a148, #42be65); /* green 50, green 40 */
   --h5-carbon-support-warning: light-dark(#b28600, #f1c21b); /* yellow 50, yellow 30 */

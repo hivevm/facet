@@ -14,14 +14,20 @@ const sizeCss = Object.entries(design.sizes).map(([name, s]) => `
     --h5-button-font-weight: ${s.fontWeight};
   }`).join('');
 
-const variants: Record<ButtonVariant, Variant> = design.variants;
-const variantCss = Object.entries(variants).map(([name, v]) => `
-  :host([variant="${name}"]) button {
+/** Colors of a look. One of a tone or a toggle replaces those of its variant completely: container, outline and shadow only where it has them. */
+const look = (host: string, v: Variant) => `
+  :host(${host}) button {
     background: ${v.container ? color(v.container) : 'transparent'};
     color: ${color(v.label)};
-    ${v.outline ? `box-shadow: inset 0 0 0 1px ${color(v.outline)};` : ''}
-    ${v.shadow ? 'box-shadow: 0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent);' : ''}
-  }`).join('');
+    box-shadow: ${v.outline ? `inset 0 0 0 1px ${color(v.outline)}` : v.shadow ? '0 1px 3px color-mix(in srgb, var(--md-sys-color-shadow) 30%, transparent)' : 'none'};
+  }`;
+const variants: Record<ButtonVariant, Variant> = design.variants;
+const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
+  // An action that destroys (ADR 035). Disabled, it looks as the other disabled buttons; a toggle takes no tone.
+  + Object.entries<Variant>(design.tones.error).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v)).join('')
+  // A toggle, off and on (ADR 019, ADR 035).
+  + Object.entries<Variant>(design.unpressed).map(([name, v]) => look(`[variant="${name}"][toggle]:not([pressed]):not([disabled])`, v)).join('')
+  + Object.entries<Variant>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v)).join('');
 
 export class H5Button extends ButtonElement {
   constructor() { super('filled'); }
@@ -66,6 +72,8 @@ export class H5Button extends ButtonElement {
     @media (forced-colors: active) {
       :host(:not([variant="text"])) button { border: 1px solid ButtonText; }
       :host([disabled]:not([variant="text"])) button { border-color: GrayText; }
+      /* A toggle that is on: as the icon button that is on. */
+      :host([toggle][pressed]:not([disabled]):not(:focus-within)) button { outline: 2px solid Highlight; outline-offset: -2px; }
     }
   `];
 }

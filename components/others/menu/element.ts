@@ -11,7 +11,7 @@ export type { MenuItem };
 export interface MenuIcons { check: SVGTemplateResult; submenu: SVGTemplateResult }
 
 /** Attributes that the items are read from, see readMenu. */
-const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slot', 'data-supporting', 'data-check', 'data-keep-open'];
+const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slot', 'data-supporting', 'data-tone', 'data-check', 'data-keep-open'];
 
 /** An item and where it was read from, for its icon. */
 interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
@@ -20,7 +20,8 @@ interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
  * Reads the items of a menu from its children (ADR 020): <option> is an item, <optgroup> a group of them, and an <h5-menu> in it
  * an item with a submenu, named by its label. data-check="single" or "multiple" on a group makes its items checkable,
  * <option selected> is checked, data-keep-open on a group leaves the menu open on a choice.
- * data-supporting of an option, supporting of a submenu, is a second line.
+ * data-supporting of an option, supporting of a submenu, is a second line. data-tone="error" on an option marks an action that destroys
+ * (ADR 035); any other tone is none.
  */
 export function readMenu(host: Element): Read {
   const sources = new Map<MenuItem, Element>();
@@ -30,7 +31,7 @@ export function readMenu(host: Element): Read {
         const item: MenuItem = {
           value: child.value, label: child.label, group: group.label, disabled: child.disabled || group.disabled,
           supporting: child.dataset.supporting ?? '', check: group.check, checked: !!group.check && child.hasAttribute('selected'),
-          keepOpen: group.keepOpen, items: null,
+          keepOpen: group.keepOpen, items: null, ...(child.dataset.tone === 'error' ? { tone: 'error' as const } : {}),
         };
         sources.set(item, child);
         return [item];
@@ -211,7 +212,7 @@ export abstract class MenuElement extends FacetElement {
     const expanded = submenu ? String(this.path.length > path.length && this.path.slice(0, path.length).join('-') === id) : nothing;
     const entry = html`<div part="option" id="item-${id}" role=${role} tabindex="-1" aria-disabled=${item.disabled}
       aria-checked=${item.check ? String(item.checked) : nothing} aria-haspopup=${submenu ? 'menu' : nothing} aria-expanded=${expanded}
-      aria-labelledby="label-${id}" aria-describedby=${item.supporting ? `supporting-${id}` : nothing}
+      aria-labelledby="label-${id}" aria-describedby=${item.supporting ? `supporting-${id}` : nothing} data-tone=${item.tone ?? nothing}
       class="${item.check ? 'checkable' : ''} ${icon ? 'has-icon' : ''} ${submenu ? 'has-submenu' : ''} ${item.supporting ? 'two-line' : ''}"
       style=${submenu ? `anchor-name: --item-${id}` : nothing}
       @click=${() => this.behavior.choose(index, depth)}

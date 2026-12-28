@@ -23,6 +23,8 @@ export class H5Menu extends MenuElement {
     [part="option"]:focus-visible::after { opacity: .1; }
     [part="option"]:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
     [part="supporting"] { color: ${color(design.variants.menu.supporting)}; }
+    /* An action that destroys (ADR 035): its label and icon. */
+    [part="option"][data-tone="error"] { color: ${color(design.variants.menu.error)}; }
     /* An item whose submenu is open keeps the state layer of the focus. */
     [part="option"][aria-expanded="true"]::after { opacity: .1; }
   `];

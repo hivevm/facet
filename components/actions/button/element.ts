@@ -1,6 +1,6 @@
 /** Binding of the button: properties, events, form and semantics. A renderer adds the look. */
 import { html, nothing, type PropertyDeclarations } from 'lit';
-import { ButtonBehavior, type ButtonType } from './behavior';
+import { ButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
 
@@ -11,6 +11,9 @@ export abstract class ButtonElement extends ControlElement {
     variant: { reflect: true },
     size: { reflect: true },
     type: {},
+    tone: { reflect: true },
+    toggle: { type: Boolean, reflect: true },
+    pressed: { type: Boolean, reflect: true },
     hasIcon: { state: true },
     accessibleLabel: { attribute: 'aria-label' },
     popup: { attribute: 'aria-haspopup' },
@@ -22,6 +25,12 @@ export abstract class ButtonElement extends ControlElement {
   /** Only for designs with several sizes. */
   declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
+  /** Colors what the variant colors in the tone. A toggle takes none. */
+  declare tone: ButtonTone | null;
+  /** The button is on or off: aria-pressed, and a click flips pressed and fires change (ADR 019, ADR 035). */
+  declare toggle: boolean;
+  /** On, when toggle is set. Without toggle it means nothing. */
+  declare pressed: boolean;
   declare hasIcon: boolean;
   /** Names the button instead of its text. Passed on, because the focus is on the button inside. */
   declare accessibleLabel: string | null;
@@ -32,7 +41,8 @@ export abstract class ButtonElement extends ControlElement {
   declare description: string | null;
 
   protected behavior = new ButtonBehavior((reaction) => {
-    if (reaction === 'submit') this.internals.form?.requestSubmit();
+    if (reaction === 'change') this.changed();
+    else if (reaction === 'submit') this.internals.form?.requestSubmit();
     else if (reaction === 'reset') this.internals.form?.reset();
   });
 
@@ -41,11 +51,24 @@ export abstract class ButtonElement extends ControlElement {
     this.variant = variant;
     this.size = 's';
     this.type = 'button';
+    this.tone = null;
+    this.toggle = false;
+    this.pressed = false;
     this.hasIcon = false;
     this.addEventListener('click', (e) => {
-      this.behavior.configure({ disabled: this.disabled, type: this.type });
+      this.behavior.configure({ disabled: this.disabled, type: this.type, toggle: this.toggle, pressed: this.pressed });
       if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+  }
+
+  /** A page that keeps the state itself prevents change, and pressed stays as it was. */
+  private changed() {
+    this.pressed = this.behavior.state.pressed;
+    const change = new Event('change', { bubbles: true, composed: true, cancelable: true });
+    if (!this.dispatchEvent(change)) {
+      this.behavior.revert();
+      this.pressed = this.behavior.state.pressed;
+    }
   }
 
   protected ariaTargets(): AriaTarget[] {
@@ -55,7 +78,7 @@ export abstract class ButtonElement extends ControlElement {
   render() {
     return html`
       <button part="button" type="button" ?disabled=${this.disabled} aria-label=${this.accessibleLabel ?? nothing}
-        aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing}
+        aria-haspopup=${this.popup ?? nothing} aria-expanded=${this.expanded ?? nothing} aria-pressed=${this.toggle ? String(this.pressed) : nothing}
         aria-description=${this.description ?? nothing}>
         <span part="icon" ?hidden=${!this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
         <span part="label"><slot></slot></span>

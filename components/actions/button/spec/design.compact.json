@@ -6,6 +6,20 @@
     "tonal":    { "container": "on-surface", "label": "surface" },
     "text":     { "label": "on-surface" }
   },
+  "tones": {
+    "error": {
+      "outlined": { "container": "surface", "label": "error", "outline": "error" },
+      "filled":   { "container": "error-strong", "label": "on-error" },
+      "tonal":    { "container": "error-strong", "label": "on-error" },
+      "text":     { "label": "error" }
+    }
+  },
+  "pressed": {
+    "outlined": { "container": "accent-strong", "label": "on-accent", "outline": "accent" },
+    "filled":   { "container": "accent-strong", "label": "on-accent", "outline": "accent" },
+    "tonal":    { "container": "accent-strong", "label": "on-accent", "outline": "accent" },
+    "text":     { "container": "accent-strong", "label": "on-accent", "outline": "accent" }
+  },
   "minTouchTarget": 24,
   "anatomy": [
     { "name": "Container", "part": "button", "side": "left", "ring": true },
@@ -26,6 +40,8 @@
     "hovered": "6 % of the label color mixed into the container",
     "focused": "Focus ring of 2 px in accent, for keyboard focus only",
     "pressed": "12 % of the label color mixed into the container",
-    "disabled": "The whole component at 45 % opacity"
+    "disabled": "The whole component at 45 % opacity",
+    "toggled": "With toggle, off: filled and tonal look outlined, as they look on otherwise. On: container in accent-strong with an outline in accent, which stands out from the page also in dark, label in on-accent",
+    "toned": "tone=\"error\": an action that destroys. filled and tonal in error-strong, outlined and text with the label in error, outlined with its outline in error. A toggle takes no tone"
   }
 }

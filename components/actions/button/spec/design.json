@@ -13,6 +13,25 @@
     "outlined": { "label": "on-surface-variant", "outline": "outline-variant" },
     "text":     { "label": "primary" }
   },
+  "tones": {
+    "error": {
+      "filled":   { "container": "error", "label": "on-error" },
+      "tonal":    { "container": "error-container", "label": "on-error-container" },
+      "elevated": { "container": "surface-container-low", "label": "error", "shadow": true },
+      "outlined": { "label": "error", "outline": "error" },
+      "text":     { "label": "error" }
+    }
+  },
+  "unpressed": {
+    "filled":   { "container": "surface-container", "label": "on-surface-variant" }
+  },
+  "pressed": {
+    "filled":   { "container": "primary", "label": "on-primary" },
+    "tonal":    { "container": "secondary", "label": "on-secondary" },
+    "elevated": { "container": "primary", "label": "on-primary" },
+    "outlined": { "container": "inverse-surface", "label": "inverse-on-surface" },
+    "text":     { "container": "secondary", "label": "on-secondary" }
+  },
   "minTouchTarget": 48,
   "anatomy": [
     { "name": "Container", "part": "button", "side": "left", "ring": true },
@@ -32,6 +51,8 @@
     "hovered": "State layer at 8 % in the label color",
     "focused": "State layer at 10 % and a focus ring in secondary, for keyboard focus only",
     "pressed": "State layer at 10 % in the label color",
-    "disabled": "Container in on-surface at 10 %, label and icon in on-surface at 38 %. text and outlined: no container, the outline stays"
+    "disabled": "Container in on-surface at 10 %, label and icon in on-surface at 38 %. text and outlined: no container, the outline stays",
+    "toggled": "With toggle, off: as enabled, filled with a container in surface-container. On: filled and elevated in primary, tonal and text in secondary, outlined in inverse-surface",
+    "toned": "tone=\"error\": an action that destroys. filled in error, tonal in error-container, elevated, outlined and text with the label in error, outlined with its outline in error. A toggle takes no tone"
   }
 }

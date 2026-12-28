@@ -2,6 +2,10 @@
 An icon button triggers one action and shows only an icon, for example to close a dialog.
 
 ## Usage
+- **standard**: default, without a visible container
+- **filled**: in the accent, for the one action of a view that is an icon alone, such as Send. `tonal` and `outlined` are accepted and look `standard`.
+  A toggle looks `standard` while it is off, so that on stays distinct.
+- **Tone**: `tone="error"` for an action that destroys, such as Stop: the icon in red, or the container of `filled`. See ADR 035.
 - Use it only for icons that people know. Otherwise use a button with a label.
 - It always needs a name for screen readers: `<h5-icon-button aria-label="Close"><svg>…</svg></h5-icon-button>`.
 - States such as `aria-expanded` are set on the element itself.
