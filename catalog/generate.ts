@@ -167,6 +167,9 @@ interface Behavior {
 interface Design {
   variants: Record<string, Record<string, unknown>>;
   colors?: Record<string, string>;
+  /** Colors of a toggle, on and off, by variant (ADR 019). */
+  pressed?: Record<string, Record<string, unknown>>;
+  unpressed?: Record<string, Record<string, unknown>>;
   anatomy: { name: string }[];
   states: Record<string, string>;
   /** The picker of a field, see ADR 012. */
@@ -289,7 +292,8 @@ const material: Page[] = ([
     measured: Object.keys(iconDesign.sizes).map((size) => ({ variant: size.toUpperCase(), html: `<h5-icon-button size="${size}" variant="tonal" aria-label="Menu">${MENU_ICON}</h5-icon-button>` })),
     sample: (v) => `<h5-icon-button variant="${v}" aria-label="${v}">${MENU_ICON}</h5-icon-button>`,
     controls: `${select('size', 'Size', Object.keys(iconDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="s"')}
-  ${variants(Object.keys(iconDesign.variants))}`,
+  ${variants(Object.keys(iconDesign.variants))}
+  ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
     accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
   },
   {
@@ -675,7 +679,7 @@ const compacts: Page[] = [
   }),
   compact('icon-button', iconCompact, {
     sample: () => `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>`,
-    anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3, controls: '',
+    anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3, controls: toggle('h5-checkbox', 'toggle', 'Toggle'),
     accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
@@ -872,7 +876,7 @@ const colorRows = (look: Look, variant: string, roles: Record<string, unknown>) 
 
 /** States that are properties of the component. The others are added by spec.ts. */
 const inState = (sample: string, state: string) => {
-  const attribute = ({ disabled: 'disabled', error: 'error="Error message"' } as Record<string, string>)[state];
+  const attribute = ({ disabled: 'disabled', error: 'error="Error message"', toggled: 'toggle pressed' } as Record<string, string>)[state];
   return attribute ? sample.replace(/<h5-[a-z-]+/, `$& ${attribute}`) : sample;
 };
 
@@ -915,6 +919,8 @@ async function component(page: Page): Promise<string> {
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+          ...Object.entries(design.unpressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle off`, roles)),
+          ...Object.entries(design.pressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle on`, roles)),
           ...colorRows(look, 'All variants', design.colors ?? {}),
         ]),
     },

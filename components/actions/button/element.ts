@@ -32,7 +32,7 @@ export abstract class ButtonElement extends ControlElement {
 
   protected behavior = new ButtonBehavior((reaction) => {
     if (reaction === 'submit') this.internals.form?.requestSubmit();
-    else this.internals.form?.reset();
+    else if (reaction === 'reset') this.internals.form?.reset();
   });
 
   constructor(variant: ButtonElement['variant']) {

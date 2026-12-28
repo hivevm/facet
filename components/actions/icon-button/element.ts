@@ -1,5 +1,5 @@
 /** Binding of the icon button: properties, events, form and semantics. A renderer adds the look. */
-import { LitElement, type PropertyDeclarations } from 'lit';
+import { html, LitElement, type PropertyDeclarations } from 'lit';
 import { IconButtonBehavior, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 
@@ -10,15 +10,24 @@ export abstract class IconButtonElement extends ControlElement {
     variant: { reflect: true },
     size: { reflect: true },
     type: {},
+    toggle: { type: Boolean, reflect: true },
+    pressed: { type: Boolean, reflect: true },
+    hasPressedIcon: { state: true },
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'standard' | 'filled' | 'tonal' | 'outlined';
   /** Only for designs with several sizes. */
   declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
+  /** The button is on or off: aria-pressed, and a click flips pressed and fires change (ADR 019). */
+  declare toggle: boolean;
+  /** On, when toggle is set. Without toggle it means nothing. */
+  declare pressed: boolean;
+  declare hasPressedIcon: boolean;
 
   protected behavior = new IconButtonBehavior((reaction) => {
-    if (reaction === 'submit') this.internals.form?.requestSubmit();
+    if (reaction === 'change') this.changed();
+    else if (reaction === 'submit') this.internals.form?.requestSubmit();
     else this.internals.form?.reset();
   });
 
@@ -27,9 +36,12 @@ export abstract class IconButtonElement extends ControlElement {
     this.variant = variant;
     this.size = 's';
     this.type = 'button';
+    this.toggle = false;
+    this.pressed = false;
+    this.hasPressedIcon = false;
     this.internals.role = 'button';
     this.addEventListener('click', (e) => {
-      this.behavior.configure({ disabled: this.disabled, type: this.type });
+      this.behavior.configure({ disabled: this.disabled, type: this.type, toggle: this.toggle, pressed: this.pressed });
       if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
     this.addEventListener('keydown', (e) => {
@@ -39,8 +51,29 @@ export abstract class IconButtonElement extends ControlElement {
     });
   }
 
+  /** A page that keeps the state itself prevents change, and pressed stays as it was. */
+  private changed() {
+    this.pressed = this.behavior.state.pressed;
+    const change = new Event('change', { bubbles: true, composed: true, cancelable: true });
+    if (!this.dispatchEvent(change)) {
+      this.behavior.revert();
+      this.pressed = this.behavior.state.pressed;
+    }
+  }
+
+  /** The icon, and in its place the one of the slot pressed while the toggle is on, if there is one. Renderers put it in their part icon. */
+  protected icon() {
+    const swap = this.toggle && this.pressed && this.hasPressedIcon;
+    return html`<slot ?hidden=${swap}></slot><slot name="pressed" ?hidden=${!swap} @slotchange=${this.onPressedIcon}></slot>`;
+  }
+
+  private onPressedIcon(e: Event) {
+    this.hasPressedIcon = (e.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+
   updated() {
     this.tabIndex = this.disabled ? -1 : 0;
     this.internals.ariaDisabled = String(this.disabled);
+    this.internals.ariaPressed = this.toggle ? String(this.pressed) : null;
   }
 }

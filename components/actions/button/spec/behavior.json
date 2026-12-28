@@ -1,7 +1,19 @@
 {
-  "state": { "disabled": "boolean", "type": "button | submit | reset" },
-  "actions": { "activate": "triggers the button (click, Enter, Space)" },
-  "reactions": { "click": "event after activate", "submit": "when type=submit", "reset": "when type=reset" },
+  "state": { "disabled": "boolean", "type": "button | submit | reset", "toggle": "boolean", "pressed": "boolean" },
+  "actions": {
+    "activate": "triggers the button (click, Enter, Space); a toggle flips pressed first",
+    "revert": "takes back the flip, when the page prevents change"
+  },
+  "reactions": {
+    "click": "event after activate",
+    "change": "when a toggle flipped pressed, before submit or reset",
+    "submit": "when type=submit",
+    "reset": "when type=reset"
+  },
   "keyboard": { "Enter": "activate", "Space": "activate", "Tab": "focus" },
-  "rules": ["A disabled button does not react"]
+  "rules": [
+    "A disabled button does not react",
+    "Without toggle, pressed means nothing and there is no change",
+    "pressed is a state of the action, not a value: it is not sent with the form and not reset with it"
+  ]
 }
