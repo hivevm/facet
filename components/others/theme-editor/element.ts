@@ -36,7 +36,7 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
 
 /**
  * Lets people put together their own theme: one color per tonal palette of the design, the color roles follow with their tones.
- * Material has six palettes, compact three. A palette without an own color keeps the colors of the theme file.
+ * Material has eight palettes, Compact and Carbon five. A palette without an own color keeps the colors of the theme, also of a preset (ADR 032).
  * The colors apply at once to target, the root of the page by default. value holds them for storage, css as a file.
  */
 export abstract class ThemeEditorElement extends FacetElement {
@@ -80,6 +80,8 @@ export abstract class ThemeEditorElement extends FacetElement {
   private canvas?: CanvasRenderingContext2D | null;
   /** Announces the result of reading an image. */
   private status = '';
+  /** Reads the colors again when the page chooses another preset or theme on its root (ADR 032). */
+  private themeWatch = new MutationObserver(() => this.readTheme());
 
   constructor() {
     super();
@@ -91,12 +93,22 @@ export abstract class ThemeEditorElement extends FacetElement {
   connectedCallback() {
     super.connectedCallback();
     if (this.target === undefined) this.target = document.documentElement;
+    // A preset is an attribute on the root, the theme of a page often a class there. Own colors are inline styles: not watched.
+    this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-h5-theme', 'class'] });
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.themeWatch.disconnect();
   }
 
   /** CSS to load after the theme file, with the roles of the own colors only. Empty without own colors. */
   get css(): string { this.push(); return this.behavior.css; }
 
-  /** Reads the colors of the theme again, after the application changed its theme file. */
+  /**
+   * Reads the colors of the theme again. A preset chosen by data-h5-theme or a class on the root is read by itself;
+   * call it after the application loaded or replaced a theme file.
+   */
   refresh() { this.readTheme(); }
 
   /** Behavior to properties and events. */

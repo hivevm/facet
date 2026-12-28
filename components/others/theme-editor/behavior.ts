@@ -13,7 +13,7 @@ export interface PaletteSpec {
 
 /**
  * The color scheme of a design: its palettes, and palette and tone of every color role in light and dark, as in its theme file.
- * Material has six palettes, compact three, Carbon four. Comes from the design specification.
+ * Material has eight palettes, Compact and Carbon five. Comes from the design specification.
  */
 export interface ThemeScheme {
   /** Prefix of the custom properties of the roles, for example --md-sys-color-. */
