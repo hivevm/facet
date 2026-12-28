@@ -30,8 +30,10 @@ not describe a control by a text beside it, for example why it is disabled (issu
   middle, as in a field of Material 3 without label. Compact and Carbon already left out the room of an empty label.
 - **Popups too.** The list of options of select and option field and the menu take the name, also while they are closed.
 
-## Not decided
-The segmented button has no `supporting` (issue #26, optional): `aria-describedby` describes it, and a text beside it is up to the page.
+## Decided later
+The segmented button has no `supporting` (issue #26, optional; decided in issue #29): neither Material 3 nor Carbon shows a supporting text below
+a segmented button or a content switcher, and Compact follows them. `aria-describedby` with the id of a text of the page describes it,
+where the page places that text. Its documentation shows how.
 
 ## Tests
 `test/aria.browser.test.ts` reads the accessibility tree of Chromium (`Accessibility.getFullAXTree`) for 24 components, in every design:

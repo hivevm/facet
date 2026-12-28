@@ -5,8 +5,21 @@ A segmented button lets people choose one of a few options that are all visible,
 - Use it for two to five options with short labels. For more options, use a select.
 - The choice takes effect immediately.
 - Set `label`. It is not visible, but screen readers announce it.
-- `aria-describedby` with the id of a text beside it describes it, for example why it is disabled (ADR 027).
+- It has no supporting text of its own, as in Material 3 and Carbon. To describe it, see Description below.
 - Selecting several segments at once is not supported.
+
+## Description
+A segmented button shows no supporting text below it, unlike a field: neither Material 3 nor Carbon has one for it. Where it needs a description,
+for example what a choice changes or why it is disabled, write a text on the page and refer to it with `aria-describedby`. A screen reader reads it
+after the name, and the page decides where it stands (ADR 027).
+
+```html
+<h5-segmented-button label="Units" value="metric" aria-describedby="units-hint">
+  <option value="metric">Metric</option>
+  <option value="imperial">Imperial</option>
+</h5-segmented-button>
+<p id="units-hint">Applies to all distances in the report.</p>
+```
 
 ## Options
 Options are ordinary `<option>` elements, as in the select.
