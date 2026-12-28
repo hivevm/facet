@@ -1,5 +1,5 @@
 # ADR 021: Compact's defaults for workspace UIs
-Status: accepted (2026-12-28). Issue #10.
+Status: accepted (2026-12-28). Issue #10; the tones of the surfaces changed with issue #37.
 
 Compact is meant for dense interfaces that are mostly used with a mouse, and its warm neutrals suit a calm, text-heavy workspace.
 Four points of such a workspace were missing. They change Compact itself, for every project that uses it.
@@ -14,9 +14,14 @@ Typeface, sizes and radii stay as they are.
 
   | Role | Light | Dark |
   |---|---|---|
-  | `sunken` | neutral 96 | neutral 11 |
-  | `surface` | neutral 98 (was 100) | neutral 15 (was 10) |
-  | `container` | neutral 100 | neutral 20 |
+  | `sunken` | neutral 95 (first 96) | neutral 11 |
+  | `surface` | neutral 97 (first 98, was 100) | neutral 15 (was 10) |
+  | `container` | neutral 99 (first 100) | neutral 20 |
+
+  Changed with issue #37: in light, `container` was neutral 100, which is white in every palette, so a dialog, a menu and a card looked
+  the same in every preset while the page took its tint (ADR 032). At 99 it keeps the tint; the three surfaces moved down one tone each, so
+  that they stay two tones apart. Text and muted text have at least the contrast on `container` that they have on `surface`, and muted text
+  keeps about 6:1 on the page. `raised`, the light control on a fill, stays neutral 100. Dark is unchanged.
 
   In dark, the tones are those of the issue's references (`#1f1e1d`, `#262624`, `#30302e`: tones 11, 15 and 20). They are no steps of ten:
   with the page at 20 and containers at 30, muted text would have 4.07:1. So the surfaces, and what has to stand out from all three of them,

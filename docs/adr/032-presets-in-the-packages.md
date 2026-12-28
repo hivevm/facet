@@ -33,3 +33,4 @@ with the releases by hand.
 - The README has a section "Presets"; the README of each bundle says how to choose one.
 - A new preset in the catalog reaches the packages with the next build, and needs its id in the test.
 - The theme editor follows a preset chosen on the root, and its own colors stay over it (ADR 009).
+- In Compact, the container of dialogs, menus and cards takes the tint of the preset in light too (issue #37, ADR 021).

@@ -2,9 +2,9 @@
 /* Behind each color: its tonal palette and tone, in light and dark */
 :root {
   color-scheme: light dark;
-  --h5-compact-sunken: light-dark(#f6f3ec, #1e1e1a); /* neutral 96, neutral 11 */
-  --h5-compact-surface: light-dark(#fcf9f2, #262622); /* neutral 98, neutral 15 */
-  --h5-compact-container: light-dark(#ffffff, #31312c); /* neutral 100, neutral 20 */
+  --h5-compact-sunken: light-dark(#f3f1e9, #1e1e1a); /* neutral 95, neutral 11 */
+  --h5-compact-surface: light-dark(#f9f6ef, #262622); /* neutral 97, neutral 15 */
+  --h5-compact-container: light-dark(#fefcf9, #31312c); /* neutral 99, neutral 20 */
   --h5-compact-on-surface: light-dark(#1c1c18, #e5e2db); /* neutral 10, neutral 90 */
   --h5-compact-on-surface-muted: light-dark(#5f5e59, #adaba5); /* neutral 40, neutral 70 */
   --h5-compact-outline: light-dark(#e5e2db, #474742); /* neutral 90, neutral 30 */

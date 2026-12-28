@@ -77,6 +77,25 @@ test('compact: the surfaces fall in light and rise in dark, in the order sunken,
   expect(sunken[1]! < surface[1]! && surface[1]! < container[1]!).toBe(true);
 });
 
+test('compact: the container follows the tint of every preset in light, two steps above the page, and its text keeps its contrast (issue #37)', () => {
+  const tones = (role: string) => readCss(compact)[role]!.references.map((r) => Number(r.split(' ')[1]));
+  // Below white, which has no tint: the steps of ADR 021 stay 2 apart.
+  expect(['sunken', 'surface', 'container'].map((role) => tones(role)[0])).toEqual([95, 97, 99]);
+  const ratio = (theme: Record<string, [string, string]>, a: string, b: string, mode: 0 | 1) => Contrast.ratioOfTones(tone(theme[a]![mode]), tone(theme[b]![mode]));
+  for (const preset of [COMPACT_BASELINE, ...COMPACT_PRESETS]) {
+    const colors = compactColors(preset);
+    expect({ preset: preset.name, white: colors.container[0] === '#ffffff' }).toEqual({ preset: preset.name, white: false });
+    // In light, at least the contrast that the text has on the page. In dark the container lies above the page, as before; at least 4.5:1, see above.
+    for (const text of ['on-surface', 'on-surface-muted']) {
+      expect({ preset: preset.name, text, kept: ratio(colors, text, 'container', 0) >= ratio(colors, text, 'surface', 0) })
+        .toEqual({ preset: preset.name, text, kept: true });
+    }
+  }
+  // Presets whose grays differ differ in their container too.
+  const container = (name: string) => compactColors(COMPACT_PRESETS.find((p) => p.name === name)!).container[0];
+  expect(new Set(['Violet', 'Cobalt', 'Slate'].map(container)).size).toBe(3);
+});
+
 test('theme files name palette and tone of every color, and they are right', () => {
   const themes = [
     { css: baseline, roles: ROLES, palettes: palettes(), names: PALETTES, exact: false },

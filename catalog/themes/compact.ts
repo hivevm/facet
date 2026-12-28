@@ -25,11 +25,11 @@ type Palette = (typeof COMPACT_PALETTES)[number];
  */
 const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> = {
   /** Below the page: a side bar, a code block, a well. */
-  sunken: ['neutral', 96, 11],
+  sunken: ['neutral', 95, 11],
   /** The page. */
-  surface: ['neutral', 98, 15],
+  surface: ['neutral', 97, 15],
   /** On the page: a panel, a card, a dialog, a menu. In dark, the surfaces rise in this order. */
-  container: ['neutral', 100, 20],
+  container: ['neutral', 99, 20],
   'on-surface': ['neutral', 10, 90],
   'on-surface-muted': ['neutral', 40, 70],
   outline: ['neutral', 90, 30],
