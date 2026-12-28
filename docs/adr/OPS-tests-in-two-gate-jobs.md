@@ -1,0 +1,81 @@
+# OPS-tests-in-two-gate-jobs: The gate runs the tests twice, without and with the browsers
+
+- **Status:** 🟡 proposed
+- **Date:** 2026-12-28
+- **Deciders:** @mbrigl (maintainer)
+- **Applies to:** `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts`
+- **Supersedes:** [030-test-depth](030-test-depth.md)
+
+## Context
+
+The tests in a browser need Chromium, Firefox, and WebKit, whose setup costs minutes on every run.
+ADR 030 ran the typecheck and `bun test` without a browser on every push to any branch, and the
+same with the browsers for a pull request that is ready for review and changes more than
+documentation, from a workflow of its own.
+
+NUC runs every check by `nuc gate`: each job of a workflow that is a gate runs the gate on a
+one-line step, with no condition on the job or on that step, and the gate decides the same on
+every pull request ([NUC-checks-run-by-nuc](NUC-checks-run-by-nuc.md)). A job that is skipped by
+the kind of event, or by the paths a pull request changes, is no longer allowed; a step before the
+gate may still have a condition. What only a browser shows, forms, names for screen readers,
+forced colors, and axe-core, serves Q-1 and Q-3.
+
+## Decision
+
+We will run the tests in two gate jobs of `checks.yml`, the second one with the browsers for a
+pull request that is ready for review.
+
+1. **checks.** Every pull request and every push to `main` runs `nuc gate`: the list of the
+   template release and the checks of `nuc.toml`, the typecheck and `bun test` among them, without
+   a browser. The tests in a browser skip themselves.
+2. **browsers.** The same events run `nuc gate --only Tests` in a second job. For a pull request
+   that is not a draft, a step before the gate installs the browsers of the `playwright-core` in
+   `bun.lock`, kept in the cache by the lock file, with their system libraries every time, and sets
+   `FACET_BROWSERS=all`, which turns a missing browser into an error. Otherwise the job runs the
+   tests without a browser.
+3. **Required.** Both jobs are required checks of `main`.
+4. **Newer runs.** A newer run of a pull request replaces the one still going.
+5. **Release.** The release workflow, which is no gate, checks that the packages build, that the
+   tests pass without a browser, and that the archives match their sums; the tag is set on `main`,
+   whose changes passed both jobs.
+6. **Screen readers.** NVDA and VoiceOver run in a workflow of their own, which is no gate, every
+   two months and by hand, not in a pull request.
+
+**Out of scope:** which tests run in a browser, which their files decide (`*.browser.test.ts`).
+
+## Latitude
+
+None.
+
+## Alternatives considered
+
+- **ADR 030 as it stood** — a quick run on every push to any branch, and no deep run for a pull
+  request that changes only documentation. Both need a condition on a job or on its trigger by
+  path, which a gate of NUC must not have. A branch now gets its checks when its pull request is
+  opened, and the hooks run the gate before every push.
+- **The browsers in every run of the gate** — one job only. It costs minutes of setup for every
+  draft and every push to `main`.
+- **The browsers on a schedule** — a nightly run. A failure would reach `main` before anyone sees
+  it.
+
+## Sources / Prior art
+
+- [Playwright, browsers on CI](https://playwright.dev/docs/ci).
+- ADR 030 and its history, the workflow `ci.yml` up to 0.1.0.
+
+## Consequences
+
+- Positive: the browser tests stay in the required checks of every pull request that is ready for
+  review, and the gate runs the same commands locally as on GitHub.
+- Negative / trade-offs: a pull request that changes only documentation runs the browsers too, a
+  few minutes; a push to a branch without a pull request gets no run on GitHub.
+- Follow-ups: the browsers in the Dev Container's image, should the local setup stay by hand.
+
+## Enforcement
+
+The rule `github/check-lists` holds the two jobs, their gate step, and the required checks of
+`CONTRIBUTING.md` together. The step that installs the browsers sets `FACET_BROWSERS=all`, and
+`test/browser/page.ts` fails a run that misses a browser then.
+
+**Not mechanically decidable:** that the step's condition is the one this ADR names, a pull
+request that is not a draft; the review reads it when the workflow changes.

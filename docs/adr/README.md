@@ -53,7 +53,10 @@ The category of an identifier says what its decision is about
 
 The project's own follow here, each in the same form with one line on what it holds:
 
-None yet.
+- **ARCH** — how a component is built: behavior, binding, renderer, specification, and views.
+- **DSGN** — the designs, their themes, colors, and typefaces.
+- **CMP** — the catalog: the categories and the interface of each component.
+- **ACC** — accessibility and how it is checked.
 
 **Status legend:** 🟢 accepted · 🟡 proposed · 🔴 rejected · ⚪ superseded
 
@@ -62,7 +65,12 @@ None yet.
 The decisions in force: accepted, and proposed ones that bind the work implementing them. This
 is the table a session reads.
 
-None yet.
+| ADR | Title | Applies to | Status |
+|-----|-------|------------|--------|
+| [OPS-bun-typescript-and-lit](OPS-bun-typescript-and-lit.md) | Bun builds and tests Facet, written in TypeScript with Lit | `package.json`, `bun.lock`, `tsconfig.json`, `build.ts`, `build/`, `test/`, `nuc.toml`, `.github/workflows/` | 🟡 |
+| [OPS-dev-container-on-bun](OPS-dev-container-on-bun.md) | The Dev Container builds on the Bun image and reaches no container engine | `.devcontainer/` | 🟡 |
+| [OPS-one-agent-and-a-review](OPS-one-agent-and-a-review.md) | One agent implements, a fresh session reviews, and the maintainer merges | every change, every session of an agent, `docs/adr/`, `docs/SPECIFICATION.md` | 🟡 |
+| [OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) | The gate runs the tests twice, without and with the browsers | `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts` | 🟡 |
 
 ### Superseded and rejected
 
