@@ -1,5 +1,18 @@
 # HiveVM Facet
 
+[![Checks](https://github.com/hivevm/facet/actions/workflows/checks.yml/badge.svg)](https://github.com/hivevm/facet/actions/workflows/checks.yml)
+[![CI](https://github.com/hivevm/facet/actions/workflows/ci.yml/badge.svg)](https://github.com/hivevm/facet/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/hivevm/facet)](https://github.com/hivevm/facet/releases/latest)
+[![License](https://img.shields.io/github/license/hivevm/facet)](LICENSE)
+
+> [!NOTE]
+> **This project still carries its template setup.** It takes up the NUC template by an adoption,
+> as [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md) says; the close of the setup removes that file and
+> this note.
+
+> For agent instructions, see [`AGENTS.md`](AGENTS.md), the single source of truth for all coding
+> agents.
+
 Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
 file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
 
@@ -369,7 +382,16 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 3. Press F5 to start the demo ("Demo" in "Run and Debug"); the browser opens by itself. Shift+F5 stops it.
    Without VS Code: `bun run dev`, then open http://localhost:3001
 
-## Commands
+## Build, Test & Run
+
+- **Build:** `bun run build` (the packages in `dist/`), `bun build.ts release` (every asset of a
+  release)
+- **Test:** `bun test`
+- **Lint:** `bun run typecheck`
+- **Run:** `bun run dev`, then open http://localhost:3001
+
+In detail:
+
     bun run dev          # Catalog with demo (restart after changes to .md files)
     bun test             # Behavior and specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
     bunx playwright-core install chromium-headless-shell firefox webkit   # the browsers for those, once; each one missing is skipped
@@ -385,7 +407,7 @@ On GitHub every push runs the typecheck and the tests without a browser; a pull 
 every two months, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
 
 ## Structure
-How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
+How the parts work together, and how to add a design or a component: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md); fields are named `field-<type>`, areas `area-<type>` ([ADR 017](docs/adr/017-field-and-area-names.md))
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
@@ -428,5 +450,20 @@ eight in Material, five in compact and five in Carbon. It keeps the tones (in Ca
 - [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/): model for the theme page
 - [Material Color Utilities](https://github.com/material-foundation/material-color-utilities): computes the color roles
 
+## Template
+
+- **Template release:** v0.18.0 — the release of [NUC](https://github.com/hivevm/nuc) this
+  repository carries; a project moves the line when it takes up a later one
+  ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow (specification- and ADR-driven, small
+reviewable changes), the project layout, the Dev Container, the coding agents, the git hooks, the
+integration branches, and the repository settings, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+for the community standards we expect of everyone taking part. Security issues: please follow
+[`SECURITY.md`](SECURITY.md) instead of opening a public issue.
+
 ## License
-Apache License 2.0, see LICENSE and NOTICE. Contributions: see CONTRIBUTING.md.
+
+Released under the Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

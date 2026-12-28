@@ -1,8 +1,8 @@
 ## Purpose
-A chip area takes several values out of many options. They are chosen in an [option field](field-option.html) with several values, which filters its
+A chip area takes several values out of many options. They are chosen in an [option field](../field-option/field-option.md) with several values, which filters its
 options while typing, and each chosen value is a chip in its field, before the input, with a button that removes it.
 The field grows with the chips. Use it when there are more options than a
-[checkbox area](area-checkbox.html) can show, or when people also add values of their own.
+[checkbox area](../area-checkbox/area-checkbox.md) can show, or when people also add values of their own.
 
 ## Usage
 - Every chip area needs a label.

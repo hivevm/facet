@@ -188,6 +188,11 @@ interface Design {
   /** The picker of a field, see ADR 012. */
   picker?: string;
 }
+/** Markdown to HTML. A link to the source of another page, `…/<page>.md` or
+ * `<page>.compact.md`, leads to that page of the catalog, `<page>.html`. */
+const markdown = (text: string) =>
+  Bun.markdown.html(text).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
 /** Pages of Material have no prefix, those of the other designs their name. */
@@ -878,15 +883,16 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
 
 /** A description in Markdown: the first section becomes the introduction, the others remain sections. */
 function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
-  // A link to another page goes to that page in the same design.
-  if (look !== 'material') text = text.replace(/\]\(([a-z-]+)\.html\)/g, `](${look}-$1.html)`);
+  // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
+  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^)]*)?\)/g,
+    (_m, page: string, hash = '') => `](${look === 'material' ? '' : `${look}-`}${page}.html${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
     const id = title.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
-    return { id, title: title.trim(), html: Bun.markdown.html(body.join('\n')) };
+    return { id, title: title.trim(), html: markdown(body.join('\n')) };
   });
-  return { intro: Bun.markdown.html(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
+  return { intro: markdown(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
 }
 
 /** Every class of the components to the class it extends. */
@@ -907,7 +913,7 @@ async function bases(component: string): Promise<string[]> {
 async function purpose(component: string): Promise<string> {
   const text = await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text();
   const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
-  return Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, '');
+  return markdown(first).replace(/^<p>|<\/p>\s*$/g, '');
 }
 
 /** Table of components, with what they build on. */
@@ -1097,7 +1103,7 @@ async function pickerOverview(look: Look): Promise<string> {
   const rows = await Promise.all(pickerPages[look].map(async (p) => {
     const text = await Bun.file(`${ROOT}${pickerFolder(p.picker)}/${p.picker}.md`).text();
     const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
-    return [`<a href="${p.file}">${esc(p.title)}</a>`, Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
+    return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
     look, file: pickersFile(look), other: pickersFile, title: 'Pickers',

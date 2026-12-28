@@ -6,7 +6,7 @@ The calendar chooses a day from the days of a month.
 - It shows the days of one month. The month opens at the value of the field, otherwise at today.
 - A chosen day is a draft until OK, with menus for month and year.
 - Days beyond `min` and `max` of the field cannot be chosen.
-- A start and an end: see [Date range](date-range.html).
+- A start and an end: see [Date range](../date-range/date-range.md).
 - Material 3 defines the date picker. The calendar follows its tokens: docked beside the field, modal in narrow windows.
 
 ## In the code

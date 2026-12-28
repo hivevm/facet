@@ -1,6 +1,6 @@
 ## Purpose
 A file field takes one file for a form. It is a field like the others: the chosen file is a chip in the place of the value, the button after it
-chooses the file, and the clear button removes it, see [Fields](fields.html). For several files, or a large area to drop them onto, use the [file area](area-file.html).
+chooses the file, and the clear button removes it, see [Fields](../fields.md). For several files, or a large area to drop them onto, use the [file area](../area-file/area-file.md).
 
 ## Usage
 - Every file field needs a label.
@@ -15,7 +15,7 @@ chooses the file, and the clear button removes it, see [Fields](fields.html). Fo
 `accept` works as with a native file input: extensions and types, separated by commas. `max-size` is in bytes.
 
 ## Attributes
-`accept` and `max-size`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native file input. See [Fields](fields.html) and ADR 028.
+`accept` and `max-size`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native file input. See [Fields](../fields.md) and ADR 028.
 
 ```html
 <h5-field-file label="Contract" name="contract" accept=".pdf" max-size="5000000"></h5-field-file>

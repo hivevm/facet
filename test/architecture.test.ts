@@ -1,4 +1,4 @@
-/** Checks the layers and categories of docs/architecture.md: which file may import which, and what every binding builds on. */
+/** Checks the layers and categories of docs/ARCHITECTURE.md: which file may import which, and what every binding builds on. */
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';

@@ -12,4 +12,4 @@ A text area accepts several lines of input.
 - Set `error` for checks the field does not know. The message replaces the supporting text.
 
 ## Attributes
-`value`, `maxlength`, `rows`, `max-rows` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](fields.html) and ADR 028.
+`value`, `maxlength`, `rows`, `max-rows` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](../fields.md) and ADR 028.

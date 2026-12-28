@@ -10,4 +10,4 @@ The date range picker chooses a start and an end from the days of a month.
 - Days beyond `min` and `max` of the field cannot be chosen.
 
 ## In the code
-The calendar with `range`: `CalendarView` in `shared/pickers/calendar/view.ts`, see [Calendar](calendar.html). Only the look is its own: `shared/compact/date-range.ts`.
+The calendar with `range`: `CalendarView` in `shared/pickers/calendar/view.ts`, see [Calendar](../calendar/calendar.md). Only the look is its own: `shared/compact/date-range.ts`.

@@ -8,13 +8,13 @@ An option field is a combobox: an input with a list of options. Typing filters t
 - Use it for long lists, for example countries or products. For a short list that people should read in full, use a select.
 - Without `free`, only an option can be the value. A text that is none of them is an error.
 - With `free`, a text of its own is the value, for example a new tag. The options are suggestions.
-- Material 3 has no combobox. Field and menu follow the select, so both look alike in a form. The menu is the option list, see [Option list](option-list.html).
+- Material 3 has no combobox. Field and menu follow the select, so both look alike in a form. The menu is the option list, see [Option list](../../shared/pickers/option-list/option-list.md).
 
 ## Options
 Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They can be changed at any time, for example with the results of a search on the server while typing.
 
 ## Attributes
-`value`, `multiple` and `free`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native select. See [Fields](fields.html) and ADR 028.
+`value`, `multiple` and `free`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native select. See [Fields](../fields.md) and ADR 028.
 
 ```html
 <h5-field-option label="Country" name="country" value="at">

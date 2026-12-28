@@ -1,4 +1,13 @@
-# Architecture
+# Architecture — Facet
+
+> The system **as it stands today**: the parts it is built from, what each is responsible for, and
+> how they fit together. It holds no rule and no decision. It names the ADR behind each structural
+> choice; where it disagrees with an accepted ADR, the ADR is right and this document is stale. It
+> is updated in the same change as the structure it describes
+> ([NUC-documents-are-fixed](adr/NUC-documents-are-fixed.md)).
+>
+> **Last design revision:** 2026-12-28, due after 150 changes. The number is this project's to set
+> ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 Facet separates what a component does from how it looks. Every component has one implementation of its behavior.
 Each design (Material 3, compact, Carbon) only adds a renderer on top.

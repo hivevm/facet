@@ -18,7 +18,7 @@ Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They ca
 </h5-select>
 ```
 
-Colors, item height and field dimensions follow the Material 3 tokens. The menu is the option list, see [Option list](option-list.html).
+Colors, item height and field dimensions follow the Material 3 tokens. The menu is the option list, see [Option list](../../shared/pickers/option-list/option-list.md).
 
 ## Several options
 With `multiple`, people select several options. The menu stays open, Enter or Space selects or deselects the active option, and the field
