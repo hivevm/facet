@@ -1,12 +1,15 @@
 /** Binding of the entry list: entries, groups, events, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
-import { EntryListBehavior, STEPS } from './behavior';
+import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues, type SVGTemplateResult } from 'lit';
+import { EntryListBehavior, STEPS, depth, readCurrent, type CurrentToken } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 
 export interface EntryActionDetail { value: string }
+export type { CurrentToken };
 
 /** The tags of the parts, the same in every design. */
-const ENTRY = 'h5-entry';
+const ENTRY = 'h5-entry', GROUP = 'h5-entry-group';
+
+const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean | CurrentToken) => v === true ? '' : v || null };
 
 /**
  * A list of entries to open, such as workspaces or the headings of a document (ADR 036): a list, not a listbox, as an entry is a
@@ -52,21 +55,31 @@ export abstract class EntryListElement extends FacetElement {
   /** The entries, in the order of the page, also those in groups. */
   get entries(): EntryElement[] { return [...this.querySelectorAll<EntryElement>(ENTRY)]; }
 
+  /** The places the arrow keys go to, in the order of the page: the heading of a group that folds, and every entry not folded away. */
+  private get stops(): (EntryElement | EntryGroupElement)[] {
+    return [...this.querySelectorAll<EntryElement | EntryGroupElement>(`${ENTRY}, ${GROUP}`)].filter((e) => {
+      if (e instanceof EntryGroupElement) return e.foldable;
+      const group = e.closest<EntryGroupElement>(GROUP);
+      return e instanceof EntryElement && !group?.folded;
+    });
+  }
+
   private onFocus(e: FocusEvent) {
     const entry = e.composedPath().find((n): n is EntryElement => n instanceof EntryElement);
     if (entry) this.behavior.place = { value: entry.value, index: this.entries.indexOf(entry) };
   }
 
-  /** Only on the entry itself: on its actions the arrow keys stay theirs. */
+  /** Only on an entry itself or the heading of a group: on the actions of an entry the arrow keys stay theirs. */
   private onKey(e: KeyboardEvent) {
     if (!Object.hasOwn(STEPS, e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const from = e.composedPath()[0];
-    const entry = e.composedPath().find((n): n is EntryElement => n instanceof EntryElement);
-    if (!entry || !(from instanceof HTMLElement) || from.getAttribute('part') !== 'main') return;
-    const entries = this.entries, next = this.behavior.move(e.key, entries.indexOf(entry), entries.length);
+    if (!(from instanceof HTMLElement)) return;
+    const part = from.getAttribute('part')?.split(' ')[0], host = (from.getRootNode() as ShadowRoot).host;
+    if (!((part === 'main' && host instanceof EntryElement) || (part === 'heading' && host instanceof EntryGroupElement))) return;
+    const stops = this.stops, next = this.behavior.move(e.key, stops.indexOf(host), stops.length);
     if (next < 0) return;
     e.preventDefault();
-    entries[next]!.focus();
+    stops[next]!.focus();
   }
 
   /**
@@ -97,14 +110,20 @@ export abstract class EntryElement extends FacetElement {
     value: { reflect: true },
     href: { reflect: true },
     target: { reflect: true },
-    current: { type: Boolean, reflect: true },
+    current: { reflect: true, converter: currentConverter },
+    level: { type: Number, reflect: true },
   };
   /** Reported with action. Also the entry that gets the focus when the page draws the list again. */
   declare value: string;
   declare href: string | null;
   declare target: string | null;
-  /** The entry that is shown, marked as current. One at a time, set by the page. */
-  declare current: boolean;
+  /**
+   * The entry that is shown, marked as current. One at a time, set by the page. A token of aria-current says what kind of current it
+   * is, such as location for the heading in view of a document.
+   */
+  declare current: boolean | CurrentToken;
+  /** The level of the entry, 1 to 6, as of a heading in a document: set in by the step of the design and read as its level (#53). */
+  declare level: number | null;
   /** The slots that have content: an empty line takes no room and is not read. */
   private filled = new Set<string>();
 
@@ -114,7 +133,15 @@ export abstract class EntryElement extends FacetElement {
     this.href = null;
     this.target = null;
     this.current = false;
+    this.level = null;
     this.internals.role = 'listitem';
+  }
+
+  willUpdate(changed: PropertyValues) {
+    if (changed.has('level')) {
+      const level = depth(this.level);
+      this.internals.ariaLevel = level === null ? null : String(level);
+    }
   }
 
   private onSlot(e: Event) {
@@ -136,8 +163,8 @@ export abstract class EntryElement extends FacetElement {
     // Only the title and the tag are inside the link or button, its name: the name holds what it shows (WCAG 2.5.3).
     const content = html`<span part="title"><slot @slotchange=${this.onSlot}></slot></span>${line('tag', 'tag')}`;
     const description = ['supporting', 'figures'].filter((s) => this.filled.has(s)).join(' ') || nothing;
-    const current = this.current ? (this.href !== null ? 'page' : 'true') : nothing;
-    return html`<div part=${this.current ? 'entry current' : 'entry'}><div part="body">
+    const current = this.current === true ? (this.href !== null ? 'page' : 'true') : this.current || nothing;
+    return html`<div part=${this.current ? 'entry current' : 'entry'} style=${depth(this.level) ? `--h5-entry-level: ${depth(this.level)! - 1}` : nothing}><div part="body">
       ${this.href !== null
         ? html`<a part="main" href=${this.href} target=${this.target || nothing} aria-current=${current} aria-describedby=${description} @click=${this.onClick}>${content}</a>`
         : html`<button part="main" type="button" aria-current=${current} aria-describedby=${description} @click=${this.onClick}>${content}</button>`}
@@ -146,19 +173,87 @@ export abstract class EntryElement extends FacetElement {
   }
 }
 
-/** A group of entries under a heading, a list of its own named by it. */
+/**
+ * A group of entries under a heading, a list of its own named by it. Slot count: a short text beside the heading, as "2/3 running".
+ * With foldable, the heading is a button that folds and unfolds the group (#52); open says whether it is unfolded, as of <details>,
+ * and the event toggle reports a change by the user. Folded, a group that holds the current entry is marked as current itself.
+ */
 export abstract class EntryGroupElement extends FacetElement {
-  static properties: PropertyDeclarations = { label: {} };
+  static properties: PropertyDeclarations = {
+    label: {},
+    foldable: { type: Boolean, reflect: true },
+    open: { type: Boolean, reflect: true },
+    holding: { state: true },
+  };
   /** The heading of the group, which also names it. */
   declare label: string;
+  /** Whether the heading folds and unfolds the group. */
+  declare foldable: boolean;
+  /** Whether a group that folds is unfolded. Set by the page, as it remembers it, and by the heading. */
+  declare open: boolean;
+  /** Whether an entry of the group is the current one. */
+  declare protected holding: boolean;
+
+  /** The icon before the heading of a group that folds, in a box of 24 × 24: pointing down, turned when folded. */
+  protected abstract readonly chevron: SVGTemplateResult;
+
+  private observer = new MutationObserver(() => this.watch());
 
   constructor() {
     super();
     this.label = '';
+    this.foldable = false;
+    this.open = false;
+    this.holding = false;
     this.internals.role = 'listitem';
   }
 
+  connectedCallback() {
+    super.connectedCallback();
+    this.observer.observe(this, { childList: true, subtree: true, attributes: true, attributeFilter: ['current'] });
+    this.watch();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.observer.disconnect();
+  }
+
+  /** Whether the entries are folded away. */
+  get folded(): boolean { return this.foldable && !this.open; }
+
+  /** The focus goes to the heading of a group that folds. */
+  focus(options?: FocusOptions) {
+    const heading = this.renderRoot.querySelector<HTMLElement>('button[part~="heading"]');
+    if (heading) heading.focus(options);
+    else super.focus(options);
+  }
+
+  private watch() {
+    this.holding = [...this.querySelectorAll(ENTRY)].some((e) => (e as EntryElement).current);
+  }
+
+  private onToggle() {
+    this.open = !this.open;
+    this.emit('toggle');
+  }
+
+  updated(changed: PropertyValues) {
+    super.updated(changed);
+    // Folded while the focus was on one of its entries: the focus goes to the heading, not to the page.
+    if ((changed.has('open') || changed.has('foldable')) && this.folded && this.contains(document.activeElement)) this.focus();
+  }
+
   render() {
-    return html`<div part="heading" id="heading">${this.label}</div><div part="entries" role="list" aria-labelledby="heading"><slot></slot></div>`;
+    const count = html`<span part="count"><slot name="count"></slot></span>`;
+    if (!this.foldable) {
+      return html`<div part="heading" id="heading"><span part="label" id="label">${this.label}</span>${count}</div>
+        <div part="entries" role="list" aria-labelledby="label"><slot></slot></div>`;
+    }
+    const marked = this.folded && this.holding;
+    return html`<button part=${marked ? 'heading current' : 'heading'} id="heading" type="button" aria-expanded=${String(this.open)}
+        aria-controls="entries" aria-current=${marked ? 'true' : nothing} @click=${this.onToggle}>
+        <svg part="chevron" viewBox="0 0 24 24" aria-hidden="true">${this.chevron}</svg><span part="label" id="label">${this.label}</span>${count}</button>
+      <div part="entries" id="entries" role="list" aria-labelledby="label" ?hidden=${this.folded}><slot></slot></div>`;
   }
 }

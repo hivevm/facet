@@ -3,6 +3,7 @@ import design from '../spec/design.json';
 import { EntryElement, EntryGroupElement, EntryListElement } from '../element';
 import { entryFrame, entryGroupFrame, entryListFrame } from '../frame';
 import { color } from '../../../shared/material/css';
+import { icons } from '../../../shared/material/icons';
 
 const d = design.sizes.default, { entry } = design.variants;
 
@@ -19,7 +20,8 @@ export class H5Entry extends EntryElement {
 }
 
 export class H5EntryGroup extends EntryGroupElement {
-  static styles = [entryGroupFrame(d, entry.heading, color), css`
+  protected readonly chevron = icons.chevronDown;
+  static styles = [entryGroupFrame(d, entry, color), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="heading"] { font-weight: 500; }
   `];

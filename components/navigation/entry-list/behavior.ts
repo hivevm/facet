@@ -26,3 +26,21 @@ export class EntryListBehavior {
     return same >= 0 ? same : Math.min(this.place.index, values.length - 1);
   }
 }
+
+/**
+ * The tokens of aria-current that current may give (#53): location for the place read now, as the heading in view of a document.
+ * current alone gives page for a link and true otherwise.
+ */
+export type CurrentToken = 'page' | 'step' | 'location' | 'date' | 'time' | 'true';
+
+/** The attribute current: absent or "false" is false, empty or "true" is true, another token stays as it is. */
+export function readCurrent(attribute: string | null): boolean | CurrentToken {
+  if (attribute === null || attribute === 'false') return false;
+  return attribute === '' || attribute === 'true' ? true : attribute as CurrentToken;
+}
+
+/** The level of an entry, a whole number from 1 to 6, or none without one. */
+export function depth(level: number | null | undefined): number | null {
+  const n = Math.round(Number(level));
+  return level === null || level === undefined || !Number.isFinite(n) ? null : Math.min(6, Math.max(1, n));
+}

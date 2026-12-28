@@ -60,7 +60,10 @@ export const EVERY_COMPONENT = `<style>html { background: Canvas; color: CanvasT
   <h5-entry-list label="Workspaces"><h5-entry-group label="Running">
     <h5-entry value="brood" current>brood<h5-tag slot="tag" tone="success" active>Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 %</span>
       <h5-icon-button slot="actions" aria-label="Stop brood">${ICON}</h5-icon-button></h5-entry>
-    <h5-entry value="facet" href="#facet">facet<span slot="supporting">~/dev/facet</span></h5-entry></h5-entry-group></h5-entry-list>
+    <h5-entry value="facet" href="#facet">facet<span slot="supporting">~/dev/facet</span></h5-entry></h5-entry-group>
+    <h5-entry-group label="brood" foldable open><span slot="count">1/2 running</span><h5-entry value="db">db</h5-entry></h5-entry-group>
+    <h5-entry-group label="notes" foldable><span slot="count">2</span><h5-entry value="web" current>web</h5-entry></h5-entry-group></h5-entry-list>
+  <h5-entry-list label="Headings"><h5-entry value="a" href="#a" level="1">Usage</h5-entry><h5-entry value="b" href="#b" level="2" current="location">Install</h5-entry></h5-entry-list>
   <h5-tabs label="Account" value="profile"><option value="profile">Profile</option><option value="security">Security</option>
     <div slot="profile">Profile settings</div><div slot="security">Security settings</div></h5-tabs>
   <h5-dialog headline="Rename" id="dialog"><h5-field-text label="New name" value="Report"></h5-field-text><h5-button slot="actions">OK</h5-button></h5-dialog>

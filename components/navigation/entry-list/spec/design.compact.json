@@ -1,5 +1,5 @@
 {
-  "sizes": { "default": { "paddingInline": 8, "paddingBlock": 6, "lineGap": 2, "tagGap": 6, "radius": 6, "indicator": 2, "actionsGap": 2, "titleSize": 13, "titleLine": 18, "supportingSize": 12, "supportingLine": 16, "figuresSize": 11, "figuresLine": 16, "gap": 2, "headingSize": 12, "headingLine": 16, "headingPadding": 8 } },
+  "sizes": { "default": { "paddingInline": 8, "paddingBlock": 6, "lineGap": 2, "tagGap": 6, "radius": 6, "indicator": 2, "actionsGap": 2, "indent": 12, "chevron": 16, "titleSize": 13, "titleLine": 18, "supportingSize": 12, "supportingLine": 16, "figuresSize": 11, "figuresLine": 16, "gap": 2, "headingSize": 12, "headingLine": 16, "headingPadding": 8 } },
   "variants": {
     "entry": { "title": "on-surface", "supporting": "on-surface-muted", "figures": "on-surface-muted", "current": "fill", "onCurrent": "on-surface", "indicator": "accent", "focus": "accent", "heading": "on-surface-muted" }
   },

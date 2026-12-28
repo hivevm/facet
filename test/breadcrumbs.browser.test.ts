@@ -124,3 +124,22 @@ test.skipIf(!browser)('a folded part is chosen in the menu with the keyboard and
     await page.close();
   }
 }, 60_000);
+
+test.skipIf(!browser)('a folded path fits its row with its current part whole, the button with the folded parts measured as drawn (#51), in every design and browser', async () => {
+  const path = ['/', 'src', 'alpha', 'crates', 'brood-api'];
+  for (const engine of engines) {
+    for (const design of DESIGNS) {
+      const page = await open(design, `<div style="width: 200px"><h5-breadcrumbs label="Folder">${options(path)}</h5-breadcrumbs></div>`, engine);
+      await settle(page);
+      const at = { design, engine };
+      const { parts, folded } = await shown(page);
+      expect({ ...at, together: [parts[0], ...folded, ...parts.slice(1)] }).toEqual({ ...at, together: path });
+      expect({ ...at, ...await page.evaluate(() => {
+        const root = document.querySelector('h5-breadcrumbs')!.shadowRoot!;
+        const list = root.querySelector<HTMLElement>('[part="list"]')!, current = root.querySelector<HTMLElement>('[part~="current"]')!;
+        return { list: list.scrollWidth <= list.clientWidth, current: current.scrollWidth <= current.clientWidth };
+      }) }).toEqual({ ...at, list: true, current: true });
+      await page.close();
+    }
+  }
+}, 120_000);

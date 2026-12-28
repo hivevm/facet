@@ -3,6 +3,7 @@ import design from '../spec/design.compact.json';
 import { EntryElement, EntryGroupElement, EntryListElement } from '../element';
 import { entryFrame, entryGroupFrame, entryListFrame } from '../frame';
 import { color, font } from '../../../shared/compact/css';
+import { icons } from '../../../shared/compact/icons';
 
 const d = design.sizes.default, { entry } = design.variants;
 
@@ -19,7 +20,8 @@ export class H5Entry extends EntryElement {
 }
 
 export class H5EntryGroup extends EntryGroupElement {
-  static styles = [entryGroupFrame(d, entry.heading, color), css`
+  protected readonly chevron = icons.chevronDown;
+  static styles = [entryGroupFrame(d, entry, color), css`
     :host { font-family: ${font}; }
     [part="heading"] { font-weight: 600; }
   `];
