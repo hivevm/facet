@@ -19,7 +19,7 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
   [part="headline"] { margin-bottom: ${px(d.headlineGap)}; font-size: ${px(d.headlineSize)}; line-height: ${px(d.headlineLineHeight)}; font-weight: 600; color: ${color(dial.headline)}; }
 
   /* Always from left to right, like the time itself. */
-  [part="clock"] { display: flex; gap: ${px(d.periodGap)}; direction: ltr; justify-content: center; }
+  [part="clock"] { display: flex; align-items: center; gap: ${px(d.periodGap)}; direction: ltr; justify-content: center; }
   .units { display: flex; align-items: center; }
   [part="picker"] [part~="unit"] {
     box-sizing: border-box; display: block; width: ${px(d.unitWidth)}; height: ${px(d.unitHeight)}; border-radius: ${px(d.unitRadius)}; background: ${color(dial.unit)}; color: ${color(dial.unitText)};
@@ -28,7 +28,8 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
   [part="picker"] button[part~="unit"]:not(:disabled):hover { background: ${tint(color(dial.unit).toString(), 6)}; }
   [part="picker"] [part~="current"][part~="unit"] { background: ${color(dial.current)}; color: ${color(dial.currentText)}; }
   [part="separator"] { width: ${px(d.separator)}; font-size: ${px(d.unitSize)}; text-align: center; }
-  [part="periods"] { box-sizing: border-box; display: flex; flex-direction: column; width: ${px(d.periodWidth)}; height: ${px(d.unitHeight)}; border: 1px solid ${color(dial.outline)}; border-radius: ${px(d.unitRadius)}; overflow: hidden; }
+  /* Two targets of at least 24 px above each other (WCAG 2.5.8), so the periods are higher than the units. */
+  [part="periods"] { box-sizing: border-box; display: flex; flex-direction: column; width: ${px(d.periodWidth)}; height: ${px(d.periodHeight)}; border: 1px solid ${color(dial.outline)}; border-radius: ${px(d.unitRadius)}; overflow: hidden; }
   [part="picker"] [part~="period"] { flex: 1; min-height: 0; color: ${color(dial.period)}; font-size: ${px(d.periodSize)}; }
   [part="picker"] [part~="period"] + [part~="period"] { border-top: 1px solid ${color(dial.outline)}; }
   [part="picker"] [part~="period"]:not(:disabled):hover { background: ${tint('transparent', 6)}; }

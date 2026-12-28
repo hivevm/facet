@@ -3,7 +3,7 @@
     "default": { "padding": 4, "header": 40, "title": 14, "cell": 40, "day": 40, "dayRadius": 0, "daySize": 14, "weekdaySize": 12, "icon": 16, "panelRadius": 0 }
   },
   "variants": {
-    "calendar": { "container": "layer", "text": "text-primary", "weekday": "text-secondary", "selected": "interactive", "selectedText": "text-on-color", "today": "link", "outline": "border-subtle" }
+    "calendar": { "container": "layer", "text": "text-primary", "weekday": "text-secondary", "selected": "interactive", "selectedText": "text-inverse", "today": "link", "outline": "border-subtle" }
   },
   "anatomy": [
     { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true, "at": 0.9 },

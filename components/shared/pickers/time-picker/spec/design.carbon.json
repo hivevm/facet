@@ -1,9 +1,9 @@
 {
   "sizes": {
-    "default": { "padding": 16, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 8, "unitWidth": 56, "unitHeight": 40, "unitRadius": 0, "unitSize": 24, "separator": 16, "periodWidth": 40, "periodGap": 8, "periodSize": 12, "dialGap": 12, "dial": 200, "numberSize": 13, "handle": 28, "center": 6, "track": 2, "actionsGap": 12, "captionGap": 4, "captionSize": 12, "panelRadius": 0 }
+    "default": { "padding": 16, "headlineSize": 12, "headlineLineHeight": 16, "headlineGap": 8, "unitWidth": 56, "unitHeight": 40, "unitRadius": 0, "unitSize": 24, "separator": 16, "periodWidth": 40, "periodHeight": 52, "periodGap": 8, "periodSize": 12, "dialGap": 12, "dial": 200, "numberSize": 13, "handle": 28, "center": 6, "track": 2, "actionsGap": 12, "captionGap": 4, "captionSize": 12, "panelRadius": 0 }
   },
   "variants": {
-    "dial": { "container": "layer", "panelOutline": "border-subtle", "headline": "text-secondary", "unit": "field", "unitText": "text-primary", "current": "interactive", "currentText": "text-on-color", "outline": "border-subtle", "period": "text-primary", "periodCurrent": "interactive", "periodCurrentText": "text-on-color", "dial": "layer-accent", "number": "text-primary", "hand": "interactive", "handText": "text-on-color" },
+    "dial": { "container": "layer", "panelOutline": "border-subtle", "headline": "text-secondary", "unit": "field", "unitText": "text-primary", "current": "interactive", "currentText": "text-inverse", "outline": "border-subtle", "period": "text-primary", "periodCurrent": "interactive", "periodCurrentText": "text-inverse", "dial": "layer-accent", "number": "text-primary", "hand": "interactive", "handText": "text-inverse" },
     "input": { "container": "field", "text": "text-primary", "outline": "border-strong", "focus": "focus", "caption": "text-secondary" }
   },
   "colors": { "error": "support-error" },
