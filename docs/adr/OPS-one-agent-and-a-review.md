@@ -44,8 +44,9 @@ None.
 ## Alternatives considered
 
 - **The maintainer as the only reviewer** — the way up to 0.1.0. It costs no tokens. It leaves the
-  check of every change to one person and does not meet the fresh review of [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) for a
-  change the maintainer does not read line by line.
+  check of every change to one person and does not meet the fresh review of
+  [`AGENTS.md` §5](../../AGENTS.md#5-quality-bar--definition-of-done) for a change the maintainer
+  does not read line by line.
 - **Parallel tickets under a cap** — tickets worked unattended in worktrees of their own. It saves
   time once the work splits into independent tickets; with one maintainer the review stays the
   bottleneck, and the work so far is mostly one component at a time.

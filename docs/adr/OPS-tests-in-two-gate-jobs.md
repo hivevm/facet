@@ -4,14 +4,13 @@
 - **Date:** 2026-12-28
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts`
-- **Supersedes:** [030-test-depth](030-test-depth.md)
 
 ## Context
 
 The tests in a browser need Chromium, Firefox, and WebKit, whose setup costs minutes on every run.
-ADR 030 ran the typecheck and `bun test` without a browser on every push to any branch, and the
-same with the browsers for a pull request that is ready for review and changes more than
-documentation, from a workflow of its own.
+Up to 0.1.0, `ci.yml` ran the typecheck and `bun test` without a browser on every push to any
+branch, and the same with the browsers for a pull request that is ready for review and changes more
+than documentation, from a workflow of its own.
 
 NUC runs every check by `nuc gate`: each job of a workflow that is a gate runs the gate on a
 one-line step, with no condition on the job or on that step, and the gate decides the same on
@@ -49,7 +48,7 @@ None.
 
 ## Alternatives considered
 
-- **ADR 030 as it stood** — a quick run on every push to any branch, and no deep run for a pull
+- **The two depths of 0.1.0** — a quick run on every push to any branch, and no deep run for a pull
   request that changes only documentation. Both need a condition on a job or on its trigger by
   path, which a gate of NUC must not have. A branch now gets its checks when its pull request is
   opened, and the hooks run the gate before every push.
@@ -61,7 +60,7 @@ None.
 ## Sources / Prior art
 
 - [Playwright, browsers on CI](https://playwright.dev/docs/ci).
-- ADR 030 and its history, the workflow `ci.yml` up to 0.1.0.
+- The workflow `ci.yml` up to 0.1.0, and its history.
 
 ## Consequences
 
