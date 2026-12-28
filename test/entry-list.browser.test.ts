@@ -1,5 +1,5 @@
 /**
- * The entry list in a real browser (ADR 036): its roles and names, the current entry, the keyboard between entries and their actions,
+ * The entry list in a real browser (CMP-navigation-category): its roles and names, the current entry, the keyboard between entries and their actions,
  * and the focus when the page draws the list again, in every design and browser.
  */
 import { expect, test } from 'bun:test';
@@ -29,6 +29,7 @@ const focused = (page: Page) => page.evaluate(() => {
   return `${active.getAttribute('value')}:${active.shadowRoot!.activeElement?.getAttribute('part')}`;
 });
 
+// Verifies: CMP-navigation-category
 test.skipIf(!browser)('a list of entries, links or buttons named by title and tag, described by the other lines, the current one marked, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">
@@ -51,6 +52,7 @@ test.skipIf(!browser)('a list of entries, links or buttons named by title and ta
   }
 }, 60_000);
 
+// Verifies: G-3
 test.skipIf(!browser)('the arrow keys, Home and End move between the entries, also across groups; Tab reaches the actions, in every design and browser', async () => {
   for (const engine of engines) {
     for (const design of DESIGNS) {

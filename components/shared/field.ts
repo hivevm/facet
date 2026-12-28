@@ -1,5 +1,5 @@
 /**
- * Common part of every field, see ADR 011. Without Lit, without DOM.
+ * Common part of every field, see CMP-fields-share-anatomy. Without Lit, without DOM.
  * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The file area builds on it.
  * FieldBehavior: a value that is typed as text. A field reads a text as a value and writes a value as text, in the format of its type.
  * The value is empty while the text is none.
@@ -10,7 +10,7 @@ import { custom, type Problem } from './problem';
 export interface CheckedState {
   required: boolean;
   disabled: boolean;
-  /** Shown, focusable and sent with the form, but not changed by the user, and not checked, as a native readonly input (ADR 028). */
+  /** Shown, focusable and sent with the form, but not changed by the user, and not checked, as a native readonly input (CMP-read-only-and-hints). */
   readOnly?: boolean;
   /** Whether the field was left, or changed by a choice. From then on its problem is shown. */
   touched: boolean;
@@ -114,7 +114,7 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
     this.update({ touched: false } as Partial<S>);
   }
 
-  /** Whether there is something to clear. The field offers it only when it is not required (ADR 016). */
+  /** Whether there is something to clear. The field offers it only when it is not required (CMP-fields-share-anatomy). */
   get canClear(): boolean { return !this.locked && this.state.text !== ''; }
 
   /** Empties the field for the user: the clear button. Completed with commit(), like any other input. */

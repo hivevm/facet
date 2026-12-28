@@ -1,5 +1,5 @@
 /**
- * Name and description from the page (ADR 027): aria-label, aria-labelledby, aria-describedby and aria-description on the element reach
+ * Name and description from the page (ACC-names-from-page): aria-label, aria-labelledby, aria-describedby and aria-description on the element reach
  * the control in its shadow root. An id of the page cannot be named from inside a shadow root, so the elements are resolved in the tree
  * of the element and set by ARIA element reflection, which may refer to elements of a shadow-including ancestor tree.
  * Binding layer: needs the DOM, no Lit.

@@ -1,7 +1,7 @@
 /**
- * Common binding of the fields on FieldBehavior (ADR 011): text field, text area, number, date, time and color field.
+ * Common binding of the fields on FieldBehavior (CMP-fields-share-anatomy): text field, text area, number, date, time and color field.
  * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets,
- * and writes the field with one input (group A of ADR 014); PickerFieldElement adds the button and what it opens beside the input (group B).
+ * and writes the field with one input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens beside the input (group B).
  */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
@@ -12,7 +12,7 @@ import { clearButton, leading, sides, trailing } from './field-parts';
 import type { AriaTarget } from './aria';
 
 /**
- * Hints of a native input that the page gives on the element and that reach its input (ADR 028). They are attributes, not properties:
+ * Hints of a native input that the page gives on the element and that reach its input (CMP-read-only-and-hints). They are attributes, not properties:
  * spellcheck, autocapitalize and inputMode are properties of every element already, which write these attributes.
  */
 export const INPUT_HINTS = ['spellcheck', 'autocapitalize', 'autocomplete', 'inputmode'] as const;
@@ -44,7 +44,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare variant: 'filled' | 'outlined';
   /** In the format of the type, regardless of what the field shows. Empty: none, or the text is not a value. */
   declare value: string;
-  /** Shown, focusable and sent with the form, but not changed and not checked, as a native readonly input (ADR 028). No clear button, no picker. */
+  /** Shown, focusable and sent with the form, but not changed and not checked, as a native readonly input (CMP-read-only-and-hints). No clear button, no picker. */
   declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
@@ -123,7 +123,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   }
 
   /**
-   * The field with one input (ADR 014): before it the icon of the slot leading-icon, after it the buttons (ADR 016). See InputAttributes and the parts
+   * The field with one input (CMP-fields-share-anatomy): before it the icon of the slot leading-icon, after it the buttons (CMP-fields-share-anatomy). See InputAttributes and the parts
    * beforeInput, afterInput, buttons, popup and below. The text area writes its own.
    */
   protected ariaTargets(): AriaTarget[] {

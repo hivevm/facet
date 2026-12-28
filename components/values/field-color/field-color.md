@@ -11,4 +11,4 @@ A color field accepts one color, typed as a hex value or chosen with the color p
 - Material 3 does not define a color picker. This component combines the text field and the slider: the field follows the Material 3 tokens, the panel holds the color picker.
 
 ## Attributes
-`value` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](../fields.md) and ADR 028.
+`value` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](../fields.md) and [CMP-read-only-and-hints](../../../docs/adr/CMP-read-only-and-hints.md).

@@ -59,11 +59,11 @@ const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: So
   'button-primary': [['accent', 60], ['accent', 60], ['accent', 60], ['accent', 60]],
   'button-secondary': [['gray', 80], ['gray', 80], ['gray', 60], ['gray', 60]],
   'button-tertiary': [['accent', 60], ['accent', 60], ['accent', 0], ['accent', 0]],
-  // An action that destroys, as button-danger-primary of Carbon: red 60 in every theme (ADR 035).
+  // An action that destroys, as button-danger-primary of Carbon: red 60 in every theme (DSGN-tones-by-meaning).
   'button-danger-primary': [['red', 60], ['red', 60], ['red', 60], ['red', 60]],
   'support-error': [['red', 60], ['red', 60], ['red', 40], ['red', 50]],
   'support-success': [['green', 50], ['green', 50], ['green', 40], ['green', 40]],
-  // Carbon takes yellow 30 in all themes, on white it has a contrast of 1.68 only: light themes take yellow 50 (ADR 023).
+  // Carbon takes yellow 30 in all themes, on white it has a contrast of 1.68 only: light themes take yellow 50 (DSGN-tones-by-meaning).
   'support-warning': [['yellow', 50], ['yellow', 50], ['yellow', 30], ['yellow', 30]],
   'toggle-off': [['gray', 50], ['gray', 50], ['gray', 60], ['gray', 60]],
   highlight: [['accent', 20], ['accent', 20], ['accent', 80], ['accent', 80]],

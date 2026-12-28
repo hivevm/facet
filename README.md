@@ -14,7 +14,7 @@
 > agents.
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
-file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -68,19 +68,19 @@ All designs accept the same values. Compact has fewer looks and shows the closes
 
 | Component | Value | In compact |
 |---|---|---|
-| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([ADR 021](docs/adr/021-compact-workspace-defaults.md)) |
+| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([DSGN-compact-for-workspaces](docs/adr/DSGN-compact-for-workspaces.md)) |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
 | text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
-Carbon shows the values in its own way, see [ADR 018](docs/adr/018-carbon-design.md): the button variants are primary, secondary, tertiary and ghost,
+Carbon shows the values in its own way, see [DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md): the button variants are primary, secondary, tertiary and ghost,
 the fields have one look.
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon and `outlined` in compact.
 
-With the npm package, a bundler such as Vite or Bun resolves the imports; without one, use the browser bundle below. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+With the npm package, a bundler such as Vite or Bun resolves the imports; without one, use the browser bundle below. Current browsers only, see [OPS-current-browsers](docs/adr/OPS-current-browsers.md).
 
 ### Typeface
 Each design brings its typeface: Roboto in Material, Inter in compact, IBM Plex Sans in Carbon, as variable fonts in woff2 with their licence,
@@ -89,7 +89,7 @@ nothing is loaded from another host. A browser loads only the files of the scrip
 If you replace the `theme.css` of the package, keep its first line, `@import url("typeface.css");`.
 
 `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface of your own, for example that of your brand.
-The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-bundle-and-typeface.md).
+The files of the design are then not loaded. See [OPS-package-per-design](docs/adr/OPS-package-per-design.md).
 
 ### Presets
 `theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle, adds the presets of the catalog, each
@@ -109,7 +109,7 @@ document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the base
 ```
 
 The names stay from release to release, so a page may store the choice of its user. The colors are those of the theme page of the catalog.
-See [ADR 032](docs/adr/032-presets-in-the-packages.md).
+See [DSGN-themes-and-presets](docs/adr/DSGN-themes-and-presets.md).
 
 ### Without a bundler
 Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as they are, with Lit included.
@@ -142,9 +142,9 @@ Do not load the bundle and the npm package on the same page: both register the s
 The bundle is also no way to extend a component with `css` from `lit`: that needs the npm package, which shares Lit with your project.
 
 Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
-contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
+contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md).
 `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on a component reach the control in its shadow root, also with ids of your page:
-a field without `label` is named by them, and a text beside a control describes it, after its own supporting text. See [ADR 027](docs/adr/027-name-and-description-from-the-page.md).
+a field without `label` is named by them, and a text beside a control describes it, after its own supporting text. See [ACC-names-from-page](docs/adr/ACC-names-from-page.md).
 
 ### Bind data
 | Component | Property | Events |
@@ -206,12 +206,12 @@ and empties a field without one. Text field and text area returned to empty befo
 
 The form learns a value as soon as it is set, as with a native control: a script may set `value` (or `checked`, `values`, `start`, `end`,
 `files`, `file`) and call `form.requestSubmit()` or `checkValidity()` right after, without waiting for the component to update
-([ADR 026](docs/adr/026-form-value-at-once.md)).
+([ARCH-form-value-at-once](docs/adr/ARCH-form-value-at-once.md)).
 
 The fields that type text take `readonly`, as a native input: the value is shown, can be selected and is sent, but not changed, and the field
 stays in the tab order. The text field takes `pattern`, explained by `title` in its message, and every typed field passes `spellcheck`,
 `autocapitalize`, `autocomplete` and `inputmode` on to its input. There is no `placeholder`: an example belongs in the supporting text.
-See [ADR 028](docs/adr/028-read-only-pattern-and-input-hints.md) and the attributes on the page of each field.
+See [CMP-read-only-and-hints](docs/adr/CMP-read-only-and-hints.md) and the attributes on the page of each field.
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
@@ -403,13 +403,13 @@ In detail:
     bun build.ts release # All assets of a release in dist/release: bundles and package files, also without the version, and SHA256SUMS
 
 On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
-(`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)). The screen reader check with NVDA and VoiceOver has a pipeline of its own:
-every two months, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
+(`.github/workflows/ci.yml`, [OPS-tests-in-two-gate-jobs](docs/adr/OPS-tests-in-two-gate-jobs.md)). The screen reader check with NVDA and VoiceOver has a pipeline of its own:
+every two months, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ACC-checked-by-machines](docs/adr/ACC-checked-by-machines.md)).
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md); fields are named `field-<type>`, areas `area-<type>` ([ADR 017](docs/adr/017-field-and-area-names.md))
+- components/<category>: the components by category, actions, values, views, containers and others, see [CMP-component-categories](docs/adr/CMP-component-categories.md) and [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`, areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
 - components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
@@ -441,7 +441,7 @@ The presets are also in the packages and bundles, as `themes.css`, see Presets a
 `theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
-eight in Material, five in compact and five in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
+eight in Material, five in compact and five in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [DSGN-theme-editor](docs/adr/DSGN-theme-editor.md).
 
 ## References
 - [Material Design 3](https://m3.material.io): design system

@@ -1,5 +1,5 @@
 /**
- * The parts beside the input that every field has (ADR 016): before it an optional icon, slot leading-icon; after it the clear button,
+ * The parts beside the input that every field has (CMP-fields-share-anatomy): before it an optional icon, slot leading-icon; after it the clear button,
  * when the field has a value and is not required, and the button of a picker. The looks: sideStyles in shared/<design>/field.ts.
  */
 import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
@@ -21,7 +21,7 @@ export const clearButton = (label: string, icon: SVGTemplateResult, clear: () =>
 /**
  * The buttons after the input, in their order: clear, then the picker. Each one is kept by its template, so that the button of the picker stays the
  * same element when the clear button appears or goes, and keeps the focus. A button with an icon alone carries its name in data-tooltip, and
- * tooltip shows it (ADR 031).
+ * tooltip shows it (ARCH-views-render-into-host).
  */
 export const trailing = (buttons: TemplateResult[], tooltip: TooltipView) =>
   (buttons.length ? html`<span class="trailing">${repeat(buttons, (button) => button.strings, (button) => button)}</span>${tooltip.render()}` : nothing);

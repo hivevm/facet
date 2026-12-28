@@ -43,7 +43,7 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :is([part="support"], [part="counter"]).error { color: ${color(c.error)}; }
   :host([disabled]) { opacity: .45; }
   :host([disabled]) [part="field"] { pointer-events: none; }
-  /* Read-only (ADR 028): the text as it is, without container, in the fine line; the focus stays visible. */
+  /* Read-only (CMP-read-only-and-hints): the text as it is, without container, in the fine line; the focus stays visible. */
   :host([readonly]) [part="field"] { background: transparent; }
   :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline')}; }
   /* Backgrounds and shadows are not shown there. */
@@ -56,7 +56,7 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 
 /**
- * Compact look of the parts beside the input of every field (ADR 016, markup: shared/field-parts.ts): the icon before it, the clear button and the
+ * Compact look of the parts beside the input of every field (CMP-fields-share-anatomy, markup: shared/field-parts.ts): the icon before it, the clear button and the
  * button of a picker after it. The buttons are larger than the icon and extend beyond its place. --leading and --end: the room before and after the input.
  */
 export const compactSideStyles = (d: SideSize, c: { icon: string }) => {

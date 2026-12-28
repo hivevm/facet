@@ -33,7 +33,7 @@ export interface ThemeConfig {
 const accent = (n: string) => [n, `on-${n}`, `${n}-container`, `on-${n}-container`];
 const fixed = (n: string) => [`${n}-fixed`, `${n}-fixed-dim`, `on-${n}-fixed`, `on-${n}-fixed-variant`];
 
-/** Colors of a state as custom colors of Material 3, hue and chroma from STATUS (ADR 023). */
+/** Colors of a state as custom colors of Material 3, hue and chroma from STATUS (DSGN-tones-by-meaning). */
 type Status = keyof typeof STATUS;
 /** Tones of the four roles of a state, light and dark, as those of error. */
 const STATUS_TONES: [prefix: string, suffix: string, light: number, dark: number][] = [['', '', 40, 80], ['on-', '', 100, 20], ['', '-container', 90, 30], ['on-', '-container', 10, 90]];

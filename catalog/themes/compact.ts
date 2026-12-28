@@ -20,7 +20,7 @@ type Palette = (typeof COMPACT_PALETTES)[number];
 
 /**
  * Palette and tone of every role in light and dark, in the order of theme/compact.css. Steps of ten, except the three surfaces and the
- * lines and controls that stand out from them (ADR 021). The same in all themes, so contrasts are kept: white text needs tone 40 or less,
+ * lines and controls that stand out from them (DSGN-compact-for-workspaces). The same in all themes, so contrasts are kept: white text needs tone 40 or less,
  * at 50 it has a contrast of 4.48 only.
  */
 const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> = {
@@ -40,7 +40,7 @@ const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> =
   'accent-strong': ['accent', 40, 40],
   'on-accent': ['accent', 100, 100],
   error: ['error', 40, 70],
-  /** An action that destroys: the container of a filled button, as accent-strong (ADR 035). */
+  /** An action that destroys: the container of a filled button, as accent-strong (DSGN-tones-by-meaning). */
   'error-strong': ['error', 40, 40],
   'on-error': ['error', 100, 100],
   success: ['success', 40, 70],

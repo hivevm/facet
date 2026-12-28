@@ -1,5 +1,5 @@
 /**
- * Binding of the calendar: a part of the field that opens it, not an element of its own (ADR 012). It renders into the shadow root of the field,
+ * Binding of the calendar: a part of the field that opens it, not an element of its own (ARCH-views-render-into-host). It renders into the shadow root of the field,
  * with keyboard and ARIA. Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; when modal the layout of a dialog.
  * The look comes from the field's design.
  */

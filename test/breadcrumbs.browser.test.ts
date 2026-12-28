@@ -1,5 +1,5 @@
 /**
- * Breadcrumbs in a real browser (ADR 036): the navigation and its list, the current part, links and actions with the keyboard,
+ * Breadcrumbs in a real browser (CMP-navigation-category): the navigation and its list, the current part, links and actions with the keyboard,
  * and the folding of a path that does not fit its row, in every design and browser.
  */
 import { expect, test } from 'bun:test';
@@ -27,6 +27,7 @@ const record = (page: Page) => page.evaluate(() => {
 });
 const actions = (page: Page) => page.evaluate(() => (window as unknown as { actions: string[] }).actions);
 
+// Verifies: CMP-navigation-category
 test.skipIf(!browser)('a navigation with a name and a list of its parts, the last one the current page, the separators hidden, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-breadcrumbs id="a" label="Folder">${options(['/', 'home', 'src'])}</h5-breadcrumbs>

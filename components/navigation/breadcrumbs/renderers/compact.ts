@@ -9,7 +9,7 @@ import '../../../others/menu/renderers/compact';
 
 const { breadcrumbs: b } = design.variants;
 
-/** The path above an editor: muted parts, a chevron between them (ADR 036). */
+/** The path above an editor: muted parts, a chevron between them (CMP-navigation-category). */
 export class H5Breadcrumbs extends BreadcrumbsElement {
   protected readonly separator = html`<svg viewBox="0 0 24 24">${icons.next}</svg>`;
   protected readonly more = icons.more;

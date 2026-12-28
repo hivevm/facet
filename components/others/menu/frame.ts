@@ -1,4 +1,4 @@
-/** Neutral look of the menu items and submenus (ADR 020): every design, only the sizes differ. Colors are up to the renderer. */
+/** Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the sizes differ. Colors are up to the renderer. */
 import { css } from 'lit';
 import { px } from '../../shared/css';
 

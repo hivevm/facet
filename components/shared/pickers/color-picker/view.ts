@@ -1,5 +1,5 @@
 /**
- * Binding of the color picker: a part of the field that opens it, not an element of its own (ADR 012). It renders into the shadow root of the field.
+ * Binding of the color picker: a part of the field that opens it, not an element of its own (ARCH-views-render-into-host). It renders into the shadow root of the field.
  * A switch between the models HSV, RGB, HSL and CMYK, a slider with a number for every value of the model, and Cancel and OK. The look comes from the field's design.
  */
 import { html, type ReactiveControllerHost, type TemplateResult } from 'lit';

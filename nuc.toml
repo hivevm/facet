@@ -105,7 +105,7 @@ run = [
 ]
 
 # facet's own checks: the typecheck, and bun test, which runs the tests in a browser where the
-# browsers are installed (ADR 030).
+# browsers are installed (OPS-tests-in-two-gate-jobs).
 
 [[check]]
 label = "Typecheck"

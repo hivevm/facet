@@ -1,6 +1,6 @@
 /**
  * Binding of the file field: one file, shown as a chip in the field, chosen with the button after it or dropped onto the field.
- * The anatomy of every field (ADR 016): an optional icon before the value, the clear button and the button that chooses after it.
+ * The anatomy of every field (CMP-fields-share-anatomy): an optional icon before the value, the clear button and the button that chooses after it.
  * The native file input opens the choice of the system and stays hidden. A renderer adds the look.
  */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
@@ -73,7 +73,7 @@ export abstract class FieldFileElement extends FieldElement {
 
   protected find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part~="${name}"]`)!; }
 
-  /** Whether the field offers to remove its file: with a file, and when it is not required (ADR 016). */
+  /** Whether the field offers to remove its file: with a file, and when it is not required (CMP-fields-share-anatomy). */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
   protected ariaTargets(): AriaTarget[] {

@@ -1,7 +1,7 @@
 /**
- * The presets of each design for the packages and the browser bundles (ADR 032): themes.css, beside theme.css, with every preset of the
+ * The presets of each design for the packages and the browser bundles (DSGN-themes-and-presets): themes.css, beside theme.css, with every preset of the
  * catalog under :root[data-h5-theme="<id>"]. The colors are computed here, at build time, as the theme page of the catalog shows them;
- * the color library stays a development dependency (ADR 005). A page switches all components at once by the attribute on <html>.
+ * the color library stays a development dependency (DSGN-themes-and-presets). A page switches all components at once by the attribute on <html>.
  */
 import type { NamedTheme, ThemeSystem } from '../catalog/themes/common';
 import { materialThemes } from '../catalog/themes/material';

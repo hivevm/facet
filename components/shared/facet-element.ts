@@ -14,13 +14,13 @@ export abstract class FacetElement extends LitElement {
   private syncing = false;
   /** Set once connectedCallback ran: an element that upgrades in the page is connected while its constructor still runs. */
   private ready = false;
-  /** Watches the ARIA attributes of the element, and the page while an id it names has no element yet (ADR 027). */
+  /** Watches the ARIA attributes of the element, and the page while an id it names has no element yet (ACC-names-from-page). */
   private ariaObserver = new MutationObserver(() => this.requestUpdate());
   private pageObserver?: MutationObserver;
 
   /**
    * A component in a form gives the form its value and validity as soon as a property is set, as a native control does: a script that sets
-   * value and sends the form in the same task sends the new value (ADR 026). Lit calls this from the setter of every property, at once.
+   * value and sends the form in the same task sends the new value (ARCH-form-value-at-once). Lit calls this from the setter of every property, at once.
    */
   requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration, ...rest: unknown[]) {
     // @ts-expect-error: further arguments of newer Lit versions are passed on as they are.
@@ -58,7 +58,7 @@ export abstract class FacetElement extends LitElement {
 
   /**
    * The controls in the shadow root that take the name and description given to the element in the page, through aria-label,
-   * aria-labelledby, aria-describedby and aria-description (ADR 027). None by default: then the element itself is the control.
+   * aria-labelledby, aria-describedby and aria-description (ACC-names-from-page). None by default: then the element itself is the control.
    */
   protected ariaTargets(): AriaTarget[] {
     return [];

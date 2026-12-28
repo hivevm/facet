@@ -1,5 +1,5 @@
 /**
- * Name and description from the page in a real browser (ADR 027): aria-label, aria-labelledby, aria-describedby and aria-description on an element
+ * Name and description from the page in a real browser (ACC-names-from-page): aria-label, aria-labelledby, aria-describedby and aria-description on an element
  * reach the control in its shadow root, as the browser reports it to screen readers.
  */
 import { expect, test } from 'bun:test';
@@ -27,6 +27,7 @@ async function controls(page: Page) {
 }
 const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
 
+// Verifies: ACC-names-from-page
 test.skipIf(!browser)('aria-labelledby and aria-describedby of the page name and describe the control, in every design', async () => {
   const body = COMPONENTS.map(([tag, content], i) => `<span id="n${i}">Name${i}</span><span id="d${i}">Hint${i}</span>
     <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}>`).join('\n');
@@ -114,7 +115,8 @@ const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/>
 const SEGMENTS = `<button id="before">before</button><h5-segmented-button label="View" value="grid">
   <option value="list">${SVG}List</option><option value="grid" label="Grid">${SVG}</option></h5-segmented-button>`;
 
-test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (ADR 029, 031)', async () => {
+// Verifies: CMP-segment-icons
+test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (CMP-segment-icons and ARCH-views-render-into-host)', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, SEGMENTS);
     await page.focus('#before');
@@ -135,7 +137,8 @@ const tooltip = (page: Page) => page.evaluate(() => {
 });
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
-  test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ADR 031)`, async () => {
+  // Verifies: ARCH-views-render-into-host
+  test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ARCH-views-render-into-host)`, async () => {
     for (const design of DESIGNS) {
       const page = await open(design, SEGMENTS, engine);
       await page.focus('#before');
@@ -156,7 +159,8 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 60_000);
 
-  test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ADR 031)`, async () => {
+  // Verifies: ARCH-views-render-into-host
+  test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ARCH-views-render-into-host)`, async () => {
     for (const design of DESIGNS) {
       const page = await open(design, `<button id="before">before</button><h5-field-text id="t" label="Name" value="Ada"></h5-field-text>
         <h5-field-date id="d" label="Date"></h5-field-date><h5-chip id="c" removable>Apple</h5-chip>`, engine);

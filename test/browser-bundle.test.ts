@@ -1,4 +1,4 @@
-/** The self-contained browser bundles and the typeface of each design (ADR 022). Builds every bundle into a temporary folder. */
+/** The self-contained browser bundles and the typeface of each design (OPS-package-per-design). Builds every bundle into a temporary folder. */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -26,6 +26,7 @@ const specifiers = (code: string) => [
   ...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
 ].map((m) => m[1]!);
 
+// Verifies: OPS-package-per-design, G-7
 test('no file of a bundle imports a bare specifier: only relative imports', async () => {
   for (const design of DESIGNS) for (const file of await js(design)) {
     const bare = specifiers(await text(design, file)).filter((s) => !s.startsWith('./') && !s.startsWith('../'));
@@ -114,6 +115,7 @@ test('the typeface is the one that the design asks for', async () => {
   }
 });
 
+// Verifies: OPS-release-assets, G-6
 test('licences of facet and Lit are in every bundle, and SHA256SUMS covers every other file', async () => {
   for (const design of DESIGNS) {
     const all = await files(out(design));
@@ -131,12 +133,14 @@ test('the checks find what they look for', () => {
   expect(remote(`const doc = "https://example.com/doc";`)).toEqual(['example.com/doc']);
 });
 
-test('no development dependency runs an install script: IBM Plex would send telemetry (ADR 022)', async () => {
+// Verifies: OPS-package-per-design
+test('no development dependency runs an install script: IBM Plex would send telemetry (OPS-package-per-design)', async () => {
   const pkg = await Bun.file(`${root}/package.json`).json();
   expect(pkg.trustedDependencies ?? []).toEqual([]);
 });
 
-test('each bundle has the presets of its design in themes.css, and its README says how to choose one (ADR 032)', async () => {
+// Verifies: DSGN-themes-and-presets
+test('each bundle has the presets of its design in themes.css, and its README says how to choose one (DSGN-themes-and-presets)', async () => {
   for (const design of DESIGNS) {
     expect(await text(design, 'themes.css')).toBe(presetsCss(design));
     const readme = await text(design, 'README.md');

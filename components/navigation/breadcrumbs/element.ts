@@ -8,7 +8,7 @@ import type { AriaTarget } from '../../shared/aria';
 export interface BreadcrumbsActionDetail { value: string; index: number }
 export type { Part };
 
-/** The parts of the path: the <a> and <option> children, in order (ADR 036). */
+/** The parts of the path: the <a> and <option> children, in order (CMP-navigation-category). */
 export function readParts(host: Element): Part[] {
   return [...host.children].flatMap((child): Part[] => {
     if (child instanceof HTMLOptionElement) return [{ label: child.label, value: child.value, href: null, target: '' }];
@@ -21,7 +21,7 @@ export function readParts(host: Element): Part[] {
 }
 
 /**
- * A path from the root to the current place, a navigation with a list of its parts (ADR 036). Each part but the last goes back to it:
+ * A path from the root to the current place, a navigation with a list of its parts (CMP-navigation-category). Each part but the last goes back to it:
  * an <a> child is a link, an <option> child an action reported with the event action. The last part is the current one.
  * A path that does not fit its row folds the parts after the first into a menu.
  */

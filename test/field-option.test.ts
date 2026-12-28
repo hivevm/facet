@@ -176,7 +176,8 @@ test('turning multiple on empties the input, the value stays', () => {
   expect(b.state).toMatchObject({ values: ['mango'], text: '' });
 });
 
-test('the clear button empties text and values at once, reported as a choice (ADR 016)', () => {
+// Verifies: CMP-fields-share-anatomy
+test('the clear button empties text and values at once, reported as a choice (CMP-fields-share-anatomy)', () => {
   const react = mock(), b = create(react);
   b.configure({ multiple: true, values: ['apple', 'mango'] });
   expect(b.canClear).toBe(true);

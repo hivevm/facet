@@ -18,6 +18,7 @@ test('English texts of the problems', () => {
     'Match the requested format', 'Match the requested format: lowercase letters and digits']);
 });
 
+// Verifies: ARCH-texts-and-languages, G-4
 test('a language falls back to its base language, then to English', () => {
   defineMessages('xx', { required: 'Pflichtfeld', clear: 'Leeren' });
   defineMessages('xx-AT', { clear: 'Löschen' });

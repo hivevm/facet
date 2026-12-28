@@ -11,7 +11,7 @@ A date range field accepts a period: a start and an end date, typed or chosen in
 - In a form, the field has two entries under its name: the start, then the end.
 
 ## Attributes
-`start`, `end`, `min`, `max`, `locale` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. See [Fields](../fields.md) and ADR 028.
+`start`, `end`, `min`, `max`, `locale` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. See [Fields](../fields.md) and [CMP-read-only-and-hints](../../../docs/adr/CMP-read-only-and-hints.md).
 
 ```html
 <h5-field-date-range label="Stay" name="stay" start="2025-05-14" end="2025-05-18" min="2025-05-01" required></h5-field-date-range>

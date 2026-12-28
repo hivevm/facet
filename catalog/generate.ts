@@ -180,18 +180,22 @@ interface Behavior {
 interface Design {
   variants: Record<string, Record<string, unknown>>;
   colors?: Record<string, string>;
-  /** Colors of a toggle, on and off, by variant (ADR 019). */
+  /** Colors of a toggle, on and off, by variant (CMP-buttons-and-toggles). */
   pressed?: Record<string, Record<string, unknown>>;
   unpressed?: Record<string, Record<string, unknown>>;
   anatomy: { name: string }[];
   states: Record<string, string>;
-  /** The picker of a field, see ADR 012. */
+  /** The picker of a field, see ARCH-views-render-into-host. */
   picker?: string;
 }
-/** Markdown to HTML. A link to the source of another page, `…/<page>.md` or
+/** The decisions on GitHub, where a link of a description to `docs/adr/` leads. */
+const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
+
+/** Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another page, `…/<page>.md` or
  * `<page>.compact.md`, leads to that page of the catalog, `<page>.html`. */
 const markdown = (text: string) =>
-  Bun.markdown.html(text).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+  Bun.markdown.html(text)
+    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
@@ -201,7 +205,7 @@ const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${
 const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
 /**
- * Groups within a category, only for the catalog: the folders stay components/<category>/<name> (ADR 015).
+ * Groups within a category, only for the catalog: the folders stay components/<category>/<name> (CMP-component-categories).
  * Each one is described in components/<category>/<id>.md. Components of a category in no group stand beside its groups.
  */
 interface Group { id: string; title: string; components: string[] }
@@ -809,7 +813,7 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 
-/** A picker is a part of the fields, not a component (ADR 012). Its page has no demo and no types: it is drawn in the fields that open it. */
+/** A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page has no demo and no types: it is drawn in the fields that open it. */
 interface PickerPage {
   file: string; picker: string; title: string; look: Look;
   design: Design; behavior: Behavior;

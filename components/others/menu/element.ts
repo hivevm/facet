@@ -17,11 +17,11 @@ const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slo
 interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
 
 /**
- * Reads the items of a menu from its children (ADR 020): <option> is an item, <optgroup> a group of them, and an <h5-menu> in it
+ * Reads the items of a menu from its children (CMP-menu-nests-and-hovers): <option> is an item, <optgroup> a group of them, and an <h5-menu> in it
  * an item with a submenu, named by its label. data-check="single" or "multiple" on a group makes its items checkable,
  * <option selected> is checked, data-keep-open on a group leaves the menu open on a choice.
  * data-supporting of an option, supporting of a submenu, is a second line. data-tone="error" on an option marks an action that destroys
- * (ADR 035); any other tone is none.
+ * (DSGN-tones-by-meaning); any other tone is none.
  */
 export function readMenu(host: Element): Read {
   const sources = new Map<MenuItem, Element>();
@@ -54,7 +54,7 @@ export function readMenu(host: Element): Read {
   return { items: walk(host, { label: '', check: '', keepOpen: false, disabled: false }), sources };
 }
 
-/** How long the pointer rests on an item before its submenu opens, and how long a way toward an open submenu is kept (ADR 024). */
+/** How long the pointer rests on an item before its submenu opens, and how long a way toward an open submenu is kept (CMP-menu-nests-and-hovers). */
 export const HOVER_DELAY = 150;
 export const GRACE = 300;
 
@@ -169,7 +169,7 @@ export abstract class MenuElement extends FacetElement {
     if (item && !item.matches(':focus')) item.focus();
   }
 
-  /** The menu has no name of its own: it takes the one of the element, see ADR 027. */
+  /** The menu has no name of its own: it takes the one of the element, see ACC-names-from-page. */
   protected ariaTargets(): AriaTarget[] {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="menu"]'), named: false }];
   }
@@ -248,7 +248,7 @@ export abstract class MenuElement extends FacetElement {
   }
 
   /**
-   * The pointer is on an item (ADR 024): it becomes active, and its submenu opens when the pointer rests on it. Not on touch, where
+   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, and its submenu opens when the pointer rests on it. Not on touch, where
    * a tap opens it as a click. On the way to an open submenu, other items of its level wait until the way is left or the time is up.
    */
   private onPointer(e: PointerEvent, depth: number, index: number, id: string) {

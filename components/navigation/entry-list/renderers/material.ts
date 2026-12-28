@@ -7,7 +7,7 @@ import { icons } from '../../../shared/material/icons';
 
 const d = design.sizes.default, { entry } = design.variants;
 
-/** The items of a list of Material 3, the current one as the active indicator of the navigation drawer (ADR 036). */
+/** The items of a list of Material 3, the current one as the active indicator of the navigation drawer (CMP-navigation-category). */
 export class H5EntryList extends EntryListElement {
   static styles = [entryListFrame(d.gap)];
 }

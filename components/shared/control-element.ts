@@ -41,7 +41,7 @@ export abstract class FieldElement extends ControlElement {
 
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
-  /** The tooltip of the buttons beside the input that show an icon alone (ADR 031): rendered with them, see trailing in field-parts.ts. */
+  /** The tooltip of the buttons beside the input that show an icon alone (ARCH-views-render-into-host): rendered with them, see trailing in field-parts.ts. */
   protected tooltip = new TooltipView(this);
 
   constructor() {
@@ -52,7 +52,7 @@ export abstract class FieldElement extends ControlElement {
     this.required = false;
   }
 
-  /** The text of the label: with a star when required, nothing without a label, so that its part stays :empty (ADR 027). */
+  /** The text of the label: with a star when required, nothing without a label, so that its part stays :empty (ACC-names-from-page). */
   protected get labelContent() { return this.label && this.required ? `${this.label} *` : this.label; }
 
   /**

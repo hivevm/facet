@@ -1,7 +1,7 @@
 /**
  * The items of the screen reader check of issue #30, each on a page of its own: what is on it, and what a screen reader has to say.
  * The expected phrases are patterns, as NVDA and VoiceOver say the same with other words ("selected", "checked"; "dimmed", "unavailable").
- * Shared by the server, which renders the pages, and the test, which goes through them (ADR 034).
+ * Shared by the server, which renders the pages, and the test, which goes through them (ACC-checked-by-machines).
  */
 
 /** What a user does on the page, after the screen reader is on its first element, a button "Start". */

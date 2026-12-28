@@ -12,7 +12,7 @@ const ENTRY = 'h5-entry', GROUP = 'h5-entry-group';
 const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean | CurrentToken) => v === true ? '' : v || null };
 
 /**
- * A list of entries to open, such as workspaces or the headings of a document (ADR 036): a list, not a listbox, as an entry is a
+ * A list of entries to open, such as workspaces or the headings of a document (CMP-navigation-category): a list, not a listbox, as an entry is a
  * place to go to, not a value to choose. The entries are <h5-entry> children, in <h5-entry-group>s or not. Arrow down and up,
  * Home and End move between the entries, Tab also reaches the actions of each. When the page puts a new entry in place of the one
  * that had the focus, the focus goes to it.

@@ -7,8 +7,8 @@ import { TooltipView } from '../../others/tooltip/view';
 
 /**
  * Reads its segments from <option> children. The label is the name for screen readers, it is not visible.
- * The elements inside an <option> are the icon of its segment, as in the menu (ADR 020). An <option> with an icon and no text of its own
- * shows the icon alone: its label attribute names it and is its tooltip, a tooltip of facet on pointing and on keyboard focus (ADR 029, ADR 031).
+ * The elements inside an <option> are the icon of its segment, as in the menu (CMP-menu-nests-and-hovers). An <option> with an icon and no text of its own
+ * shows the icon alone: its label attribute names it and is its tooltip, a tooltip of facet on pointing and on keyboard focus (CMP-segment-icons and ARCH-views-render-into-host).
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));

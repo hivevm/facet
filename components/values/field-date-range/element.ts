@@ -30,7 +30,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
   declare max: string;
   /** Decides how dates are written. Without it: the language of the page. */
   declare locale: string;
-  /** Shown, focusable and sent, but not changed and not checked, as a native readonly input (ADR 028). No clear button, no calendar. */
+  /** Shown, focusable and sent, but not changed and not checked, as a native readonly input (CMP-read-only-and-hints). No clear button, no calendar. */
   declare readOnly: boolean;
   /** Both dates are needed. */
   declare required: boolean;

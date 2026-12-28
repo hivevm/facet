@@ -1,5 +1,5 @@
 /**
- * Common binding of select and option field, a choice of options (group C of ADR 014): value and values, the options from <option> and
+ * Common binding of select and option field, a choice of options (group C of CMP-fields-share-anatomy): value and values, the options from <option> and
  * <optgroup> children, form value and validity, reset, and the menu with the option list. Each one writes its field itself.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';

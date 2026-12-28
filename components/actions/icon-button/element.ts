@@ -20,9 +20,9 @@ export abstract class IconButtonElement extends ControlElement {
   /** Only for designs with several sizes. */
   declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
-  /** Colors the icon, and the container where the variant has one, in the tone (ADR 035). A toggle takes none. */
+  /** Colors the icon, and the container where the variant has one, in the tone (DSGN-tones-by-meaning). A toggle takes none. */
   declare tone: ButtonTone | null;
-  /** The button is on or off: aria-pressed, and a click flips pressed and fires change (ADR 019). */
+  /** The button is on or off: aria-pressed, and a click flips pressed and fires change (CMP-buttons-and-toggles). */
   declare toggle: boolean;
   /** On, when toggle is set. Without toggle it means nothing. */
   declare pressed: boolean;

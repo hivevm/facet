@@ -32,7 +32,7 @@ export abstract class ChipElement extends ControlElement {
   protected abstract readonly icons: ChipIcons;
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
-  /** The tooltip of the button that removes the chip (ADR 031). */
+  /** The tooltip of the button that removes the chip (ARCH-views-render-into-host). */
   protected tooltip = new TooltipView(this);
   protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;

@@ -1,5 +1,5 @@
 /**
- * The typeface of each design, as font files with an @font-face each, for the npm packages and the browser bundles (ADR 022).
+ * The typeface of each design, as font files with an @font-face each, for the npm packages and the browser bundles (OPS-package-per-design).
  * The files come unchanged from packages of their makers or of Fontsource (development dependencies): variable fonts in woff2,
  * one per script, so that a browser loads only the scripts a page uses. Upright only: no design uses italics.
  */
@@ -24,7 +24,7 @@ const fontsource = (family: string, name: string): Typeface =>
 export const TYPEFACES: Record<string, Typeface> = {
   material: fontsource('Roboto', 'roboto'),
   compact: fontsource('Inter', 'inter'),
-  // IBM's own files, split by script: the Font Software unchanged under its name, as the Reserved Font Name "Plex" asks (ADR 022).
+  // IBM's own files, split by script: the Font Software unchanged under its name, as the Reserved Font Name "Plex" asks (OPS-package-per-design).
   carbon: {
     family: 'IBM Plex Sans', source: '@ibm/plex-sans-variable', css: 'fonts/split/woff2/IBM Plex Sans Var-Roman.css',
     licenseFile: 'fonts/split/woff2/license.txt', license: 'SIL Open Font License 1.1, Reserved Font Name "Plex"',

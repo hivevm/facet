@@ -1,5 +1,5 @@
 /**
- * The screen reader check of issue #30, with the screen reader of the machine: VoiceOver on macOS, NVDA on Windows (ADR 034).
+ * The screen reader check of issue #30, with the screen reader of the machine: VoiceOver on macOS, NVDA on Windows (ACC-checked-by-machines).
  * Each item of items.ts, in each design: the screen reader starts on the button "Start", the steps are done with its keys,
  * and what it said has to match the expectations of the item. What it said is written to test-results/screen-reader-phrases.md,
  * which the workflow shows as its summary: the wording is for a person to read, the patterns check only what matters.
@@ -36,6 +36,7 @@ function meets(phrases: string[], e: Item['expect'][number]) {
 }
 
 for (const design of designs) for (const item of ITEMS) {
+  // Verifies: ACC-checked-by-machines
   test(`${design}: ${item.id}. ${item.title}`, async ({ page, screenReader }, info) => {
     await page.goto(`/${design}/${item.id}.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => customElements.get('h5-field-text'));

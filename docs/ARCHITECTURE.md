@@ -13,8 +13,8 @@ Facet separates what a component does from how it looks. Every component has one
 Each design (Material 3, compact, Carbon) only adds a renderer on top.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above all
-[ADR 001](adr/001-behavior-and-renderers.md) and [ADR 006](adr/006-designs.md). Every component meets WCAG 2.2 AA in every design,
-see [ADR 007](adr/007-accessibility.md).
+[ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and [DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA in every design,
+see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
 
 ## Layers
 
@@ -63,15 +63,15 @@ Dependencies point in one direction only: a behavior never knows its element, an
 ## Categories
 
 Every component is in one of five categories, the folder `components/<category>/<name>`. Components of a category behave alike,
-and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
+and their bindings share a base class in `components/shared`. See [CMP-component-categories](adr/CMP-component-categories.md).
 
 | Category | Components | Builds on |
 |---|---|---|
-| `actions`: trigger one action, without a value (ADR 015) | button, icon button | `ControlElement`: part of a form, `disabled`. Both share `ButtonBehavior` (ADR 013) |
-| `values`: show one value or let people change it (ADR 015) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of ADR 014 the rest. Progress only shows a value and builds on `FacetElement` |
+| `actions`: trigger one action, without a value ([CMP-component-categories](adr/CMP-component-categories.md)) | button, icon button | `ControlElement`: part of a form, `disabled`. Both share `ButtonBehavior` ([CMP-icon-button-matches-button](adr/CMP-icon-button-matches-button.md)) |
+| `values`: show one value or let people change it ([CMP-component-categories](adr/CMP-component-categories.md)) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress only shows a value and builds on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `navigation`: lead to another place (ADR 036) | breadcrumbs, entry list | `FacetElement` |
+| `navigation`: lead to another place ([CMP-navigation-category](adr/CMP-navigation-category.md)) | breadcrumbs, entry list | `FacetElement` |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge, tag | `FacetElement`, the chip on `ControlElement` |
 
 ```mermaid
@@ -116,7 +116,7 @@ A new category needs this file and its name in `CATEGORIES` of `catalog/generate
 ## Packages
 
 The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,
-so a project chooses the design on installation and its code does not depend on it. See [ADR 003](adr/003-package.md).
+so a project chooses the design on installation and its code does not depend on it. See [OPS-package-per-design](adr/OPS-package-per-design.md).
 
 Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design: `<name>/behavior`, `<name>/element`
 and, for date field and time field, `<name>/dialog`. They register no tag. Other projects build their own designs or components on them,
@@ -128,7 +128,7 @@ Every binding keeps its behavior in `protected behavior`. Subclasses read its st
 
 Behaviors report problems as codes (`shared/problem.ts`), bindings write them and every other text with `protected texts`,
 in the language of the page. All texts are in `shared/messages.ts`, projects add languages with `defineMessages` from `@hivevm/facet/messages`.
-See [ADR 008](adr/008-texts.md). A new text goes into `Messages` and `en`, never into a behavior, a binding or a renderer.
+See [ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md). A new text goes into `Messages` and `en`, never into a behavior, a binding or a renderer.
 
 ## Shared parts
 
@@ -142,20 +142,20 @@ Components that behave alike share a base class:
 | `control-element.ts` | actions, values, chip | `ControlElement` and `FieldElement`: label, supporting text and its line below the field (`supportText`), own error, `required` |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |
-| `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, and the field with one input: a field gives the attributes of the input and what is before, after and below it (group A of ADR 014; the text area writes its own). `PickerFieldElement` (date, time and color field) adds the button, what it opens as a popover or a modal dialog, and its keys (group B, ADR 011) |
+| `field-element.ts` | text field, text area, number field, date field, time field, color field | `TypedFieldElement`: the binding of `FieldBehavior`, value, form value and validity, completing, reset, and the field with one input: a field gives the attributes of the input and what is before, after and below it (group A of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md); the text area writes its own). `PickerFieldElement` (date, time and color field) adds the button, what it opens as a popover or a modal dialog, and its keys (group B, [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)) |
 | `text.ts`, `text-element.ts` | text field, text area | `TextBehavior` on `FieldBehavior`: typed text, checks, `maxlength` and its counter |
-| `field.ts` | text field, text area, number field, date field, time field, color field; file field, file area | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. File field and file area are on `CheckedBehavior` (ADR 011) |
+| `field.ts` | text field, text area, number field, date field, time field, color field; file field, file area | `CheckedBehavior`: what every field checks, in the same order (own error, format, required, the type), and when a problem is shown. `FieldBehavior` on it: a value typed as text, read and written in the format of the type, completing and reset. File field and file area are on `CheckedBehavior` ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)) |
 | `file.ts` | file field, file area | `FileBehavior` on `CheckedBehavior`: files described by name, size and type, `accept` and the largest size, adding, removing and clearing. The file field takes one file |
-| `pickers/<picker>/` | date field, date range field, time field, color field, select, option field | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them (ADR 012). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
-| `picker.ts` | date field, time field, color field | `PickerBehavior`: a field whose value can also be chosen from what a button opens: opening, closing, a choice that completes. `DateTimeBehavior` on it, for date and time field: within `min` and `max`, the hint of the format (ADR 014) |
+| `pickers/<picker>/` | date field, date range field, time field, color field, select, option field | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them ([ARCH-views-render-into-host](adr/ARCH-views-render-into-host.md)). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
+| `picker.ts` | date field, time field, color field | `PickerBehavior`: a field whose value can also be chosen from what a button opens: opening, closing, a choice that completes. `DateTimeBehavior` on it, for date and time field: within `min` and `max`, the hint of the format ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)) |
 | `date-time-element.ts` | date field, time field | `min`, `max`, `locale`, the hint of the format and the icon of the button |
-| `field-parts.ts` | text field, number field, option field, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker (ADR 016). Looks: `sideStyles` and `compactSideStyles` in `shared/<design>/field.ts` |
-| `options-field-element.ts` | select, option field, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of ADR 014). Each one writes its field |
+| `field-parts.ts` | text field, number field, option field, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)). Looks: `sideStyles` and `compactSideStyles` in `shared/<design>/field.ts` |
+| `options-field-element.ts` | select, option field, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)). Each one writes its field |
 | `choice.ts`, `choice-element.ts` | segmented button, radio area, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio area | adds the form to a choice |
-| `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes, the menu has one for itself and each open submenu (ADR 020) |
-| `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, ADR 020) |
-| `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see ADR 009 |
+| `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes, the menu has one for itself and each open submenu ([CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
+| `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, [CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
+| `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |
 
 Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
 calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact and the Carbon design take a day over at
@@ -191,7 +191,7 @@ Where a design has no look of its own for one of them, its renderer shows the cl
 
 ### Add a design
 1. Create `theme/<design>.css` with its color roles, for light and dark.
-   Test their contrasts in `test/theme.test.ts` (ADR 007).
+   Test their contrasts in `test/theme.test.ts` ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
 2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`,
    the icons in `components/shared/<design>/icons.ts`.
    The renderer extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag and class name as the other designs.
@@ -199,7 +199,7 @@ Where a design has no look of its own for one of them, its renderer shows the cl
    and a list of its components, `catalog/<design>.ts`.
 4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages and a theme page, to `themes` in
    `catalog/shell.ts`, and its settings to `EDITORS` in `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
-   their category, and the test of its components names the missing ones (ADR 018).
+   their category, and the test of its components names the missing ones ([DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md)).
 
 A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
 
@@ -214,8 +214,8 @@ customElements.define('h5-menu', H5Menu);
 1. Choose its category and create `components/<category>/<name>`. Check whether a shared part already covers its behavior.
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
 3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
-   Roles, states and keys follow the ARIA Authoring Practices, see ADR 007 for the criteria of WCAG that the binding covers.
-   Errors of the behavior are codes, its texts go into `shared/messages.ts` (ADR 008).
+   Roles, states and keys follow the ARIA Authoring Practices, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding covers.
+   Errors of the behavior are codes, its texts go into `shared/messages.ts` ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
 4. Add specification and renderer for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`.
    The build finds the entry points by itself.

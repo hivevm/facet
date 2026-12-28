@@ -1,6 +1,6 @@
 # The checks of every pull request and of main, by nuc gate: the list nuc carries for the template
 # release, and the checks nuc.toml declares, the typecheck and bun test among them
-# (NUC-checks-run-by-nuc). Two depths (ADR 030):
+# (NUC-checks-run-by-nuc). Two depths (OPS-tests-in-two-gate-jobs):
 # - checks: everything, with the tests in a browser (*.browser.test.ts) skipped, as there is none.
 # - browsers: the tests again in Chromium, Firefox and WebKit, which have to be there
 #   (FACET_BROWSERS=all), for a pull request that is ready for review. A draft gets the tests

@@ -32,7 +32,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
 
   protected get control() { return this.find('input'); }
 
-  /** Whether the clear button is there: with a text or a value, when the option field is not required (ADR 016). */
+  /** Whether the clear button is there: with a text or a value, when the option field is not required (CMP-fields-share-anatomy). */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
   protected ariaTargets(): AriaTarget[] {

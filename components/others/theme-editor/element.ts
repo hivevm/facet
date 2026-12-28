@@ -36,7 +36,7 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
 
 /**
  * Lets people put together their own theme: one color per tonal palette of the design, the color roles follow with their tones.
- * Material has eight palettes, Compact and Carbon five. A palette without an own color keeps the colors of the theme, also of a preset (ADR 032).
+ * Material has eight palettes, Compact and Carbon five. A palette without an own color keeps the colors of the theme, also of a preset (DSGN-themes-and-presets).
  * The colors apply at once to target, the root of the page by default. value holds them for storage, css as a file.
  */
 export abstract class ThemeEditorElement extends FacetElement {
@@ -80,7 +80,7 @@ export abstract class ThemeEditorElement extends FacetElement {
   private canvas?: CanvasRenderingContext2D | null;
   /** Announces the result of reading an image. */
   private status = '';
-  /** Reads the colors again when the page chooses another preset or theme on its root (ADR 032). */
+  /** Reads the colors again when the page chooses another preset or theme on its root (DSGN-themes-and-presets). */
   private themeWatch = new MutationObserver(() => this.readTheme());
 
   constructor() {

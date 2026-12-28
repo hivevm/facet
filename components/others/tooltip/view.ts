@@ -1,6 +1,6 @@
 /**
- * Binding of the tooltip as a part of another component (ADR 031): the tooltip of facet for parts of its shadow root, such as the segments of a
- * segmented button that show an icon alone. Not an element of its own: it renders into the shadow root of the component, as the pickers do (ADR 012),
+ * Binding of the tooltip as a part of another component (ARCH-views-render-into-host): the tooltip of facet for parts of its shadow root, such as the segments of a
+ * segmented button that show an icon alone. Not an element of its own: it renders into the shadow root of the component, as the pickers do (ARCH-views-render-into-host),
  * with the behavior of h5-tooltip. A part that has one carries data-tooltip with its text; while the tooltip belongs to it, it also carries
  * data-tooltip-anchor, which tooltipBox makes the anchor of the box. The component renders render() once in its template and adds the look of its
  * design, tooltipLook in shared/<design>/tooltip.ts. The text is the name of its part, which the part has already, so it is not referred to

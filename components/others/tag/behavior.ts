@@ -1,6 +1,6 @@
 /** State. Without Lit, without DOM. A tag only shows something, so it has no actions or reactions. */
 
-/** Tones by meaning, not by color: each design takes the colors of its theme (ADR 023). */
+/** Tones by meaning, not by color: each design takes the colors of its theme (DSGN-tones-by-meaning). */
 export const TAG_TONES = ['neutral', 'accent', 'success', 'warning', 'error'] as const;
 export type TagTone = (typeof TAG_TONES)[number];
 

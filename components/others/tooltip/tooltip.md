@@ -18,4 +18,4 @@ A tooltip explains an element with a few words, as soon as the pointer or the ke
 Buttons inside a component that show an icon alone have this tooltip already, with the same behavior and look: the segments of a
 [segmented button](../../values/segmented-button/segmented-button.md) with an icon alone, the clear button and the picker button of the fields, the month buttons of the
 calendar and the button that removes a [chip](../chip/chip.md). It shows their name, on pointing and on keyboard focus, and is not announced a second
-time. Its part is `tooltip`. See ADR 031.
+time. Its part is `tooltip`. See [ARCH-views-render-into-host](../../../docs/adr/ARCH-views-render-into-host.md).

@@ -23,7 +23,7 @@ export class H5Menu extends MenuElement {
     [part="option"] { outline: none; }
     [part="option"]:focus-visible, [part="option"][aria-expanded="true"] { background: ${color(menu.active)}; }
     [part="supporting"] { color: ${color(menu.supporting)}; }
-    /* An action that destroys (ADR 035): its label and icon. */
+    /* An action that destroys (DSGN-tones-by-meaning): its label and icon. */
     [part="option"][data-tone="error"] { color: ${color(menu.error)}; }
     @media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }
   `];

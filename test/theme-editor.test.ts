@@ -19,6 +19,7 @@ function create(scheme: ThemeScheme = schemes.material) {
   return { b, events: () => react.mock.calls.flat().filter(Boolean) };
 }
 
+// Verifies: DSGN-theme-editor
 test('the scheme of every design names the palette and tone of every role, as its theme file', async () => {
   for (const [design, scheme] of Object.entries(schemes)) {
     const file = readCss(await Bun.file(`theme/${design}.css`).text());
@@ -130,6 +131,7 @@ test('disabled: does not react', () => {
   expect([b.state.colors, events()]).toEqual([{ primary: '#000000' }, []]);
 });
 
+// Verifies: DSGN-theme-editor
 test('a source color derives every palette with a rule, error keeps its color', () => {
   const { b, events } = create();
   b.choose('error', '#00ff00');

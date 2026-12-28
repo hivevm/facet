@@ -23,7 +23,7 @@ export class H5Menu extends MenuElement {
     [part="option"] { outline: none; }
     [part="option"]:focus-visible, [part="option"][aria-expanded="true"] { background: ${color(menu.active)}; }
     [part="supporting"] { color: ${color(menu.supporting)}; }
-    /* An action that destroys, as the danger item of Carbon (ADR 035): its label and icon, and with the keyboard on it, in the danger color. */
+    /* An action that destroys, as the danger item of Carbon (DSGN-tones-by-meaning): its label and icon, and with the keyboard on it, in the danger color. */
     [part="option"][data-tone="error"] { color: ${color(menu.error)}; }
     [part="option"][data-tone="error"]:is(:focus-visible, [aria-expanded="true"]) { background: ${color(menu.errorActive)}; color: ${color(menu.onErrorActive)}; }
     [part="option"][data-tone="error"]:is(:focus-visible, [aria-expanded="true"]) [part="supporting"] { color: inherit; }

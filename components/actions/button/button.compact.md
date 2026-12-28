@@ -9,6 +9,6 @@ A button triggers exactly one action.
 - `elevated` is accepted and looks like `outlined`. There is only one `size`.
 - Meant for dense interfaces that are mostly used with a mouse. For touch, use the Material design.
 - **Tone**: `tone="error"` for an action that destroys, such as Remove: `filled` and `tonal` in a red container, `outlined` and `text`
-  with a red label. See ADR 035.
+  with a red label. See [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
 - **Toggle**: `toggle` and `pressed`, as the icon button. On, it is in the accent with an outline that stands out from the page;
   off, `filled` and `tonal` look `outlined`, so that on and off are never taken for each other.

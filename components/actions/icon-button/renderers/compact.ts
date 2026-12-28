@@ -18,7 +18,7 @@ export class H5IconButton extends IconButtonElement {
   render() { return html`<span part="container"><span part="icon">${this.icon()}</span></span>`; }
 
   static styles = [unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
-    // An action that destroys (ADR 035). A toggle takes no tone.
+    // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
     + solid('[variant="filled"][tone="error"]:not([toggle])', error.filled)
     + `:host(:not([variant="filled"])[tone="error"]:not([toggle])) [part="container"] { color: ${color(error.standard.icon)}; }`), css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }

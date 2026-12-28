@@ -23,9 +23,9 @@ const look = (host: string, v: Variant) => `
   }`;
 const variants: Record<ButtonVariant, Variant> = design.variants;
 const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
-  // An action that destroys (ADR 035). Disabled, it looks as the other disabled buttons; a toggle takes no tone.
+  // An action that destroys (DSGN-tones-by-meaning). Disabled, it looks as the other disabled buttons; a toggle takes no tone.
   + Object.entries<Variant>(design.tones.error).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v)).join('')
-  // A toggle, off and on (ADR 019, ADR 035).
+  // A toggle, off and on (CMP-buttons-and-toggles).
   + Object.entries<Variant>(design.unpressed).map(([name, v]) => look(`[variant="${name}"][toggle]:not([pressed]):not([disabled])`, v)).join('')
   + Object.entries<Variant>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v)).join('');
 

@@ -1,5 +1,5 @@
 /**
- * A value that is typed or chosen from a picker beside the field (ADR 014). Without Lit, without DOM.
+ * A value that is typed or chosen from a picker beside the field (CMP-fields-share-anatomy). Without Lit, without DOM.
  * PickerBehavior: opening, closing and a choice that completes, for date, time and color field.
  * DateTimeBehavior: limits and the hint of the format, for date and time field.
  */

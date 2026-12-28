@@ -1,5 +1,5 @@
 /**
- * Buttons in a real browser (ADR 035): a button with text that toggles, a tone for an action that destroys, and the filled icon button,
+ * Buttons in a real browser (DSGN-tones-by-meaning): a button with text that toggles, a tone for an action that destroys, and the filled icon button,
  * in every design. The colors are compared with the roles of the theme, as the browser resolves them.
  */
 import { expect, test } from 'bun:test';
@@ -46,6 +46,7 @@ const look = (page: Page, selector: string) => page.evaluate((selector) => {
   return { background: style.backgroundColor, color: style.color };
 }, selector);
 
+// Verifies: CMP-buttons-and-toggles
 test.skipIf(!browser)('a button with toggle is read with its state, flips on a press and fires change, which can keep it, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-button id="b" toggle>Remote</h5-button><h5-button id="p">Plain</h5-button>`);
@@ -88,6 +89,7 @@ test.skipIf(!browser)('the toggle of a button reaches the accessibility tree as 
 }, 60_000);
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  // Verifies: DSGN-tones-by-meaning, CMP-buttons-and-toggles
   test.skipIf(!browsers[engine])(`${engine}: the tone, the toggle and the filled icon button take the roles of the theme, light and dark, in every design`, async () => {
     for (const design of DESIGNS) for (const mode of ['light', 'dark'] as const) {
       const page = await open(design, `
@@ -128,6 +130,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   }, 60_000);
 }
 
+// Verifies: DSGN-tones-by-meaning
 test.skipIf(!browser)('an item of a menu with data-tone="error" has its label and icon in the error role, another tone is none, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-menu><h5-button slot="trigger">Actions</h5-button>

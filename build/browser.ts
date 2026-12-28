@@ -1,5 +1,5 @@
 /**
- * Self-contained browser bundle of a design (ADR 022): ES modules with relative imports only, Lit included, for pages without a
+ * Self-contained browser bundle of a design (OPS-package-per-design): ES modules with relative imports only, Lit included, for pages without a
  * package manager or a bundler. facet.js registers every component, <name>.js one; what they share, Lit among it, is in shared
  * files under chunks/, so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
  */
@@ -86,7 +86,7 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
  * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user that builds them.
  * With packages, the package file of each design: hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there
  * without the version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of the latest release
- * needs a name that stays (ADR 025). SHA256SUMS covers them all.
+ * needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
  */
 export async function buildRelease(designs: string[], root: string, version: string, packages?: Record<string, string>): Promise<string[]> {
   const release = `${root}/dist/release`, staging = `${root}/dist/browser`;

@@ -1,6 +1,6 @@
 /**
  * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching: shared/list.ts, for the menu and each open submenu.
- * See spec/behavior.json and ADR 020.
+ * See spec/behavior.json and CMP-menu-nests-and-hovers.
  */
 import { ListBehavior, type ListState } from '../../shared/list';
 import type { Option } from '../../shared/option';
@@ -11,7 +11,7 @@ export type Check = '' | 'single' | 'multiple';
 export interface MenuItem extends Option {
   /** Second, muted line. */
   supporting: string;
-  /** A meaning, never a color (ADR 035): error for an action that destroys. Colors its label and icon. Not set: none. */
+  /** A meaning, never a color (DSGN-tones-by-meaning): error for an action that destroys. Colors its label and icon. Not set: none. */
   tone?: 'error';
   check: Check;
   /** Set by the page. The menu keeps no value: it reports the choice, the page checks the item. */
@@ -29,7 +29,7 @@ export interface MenuState extends ListState {
   options: MenuItem[];
   /**
    * The open submenus, from the outermost to the one that has the keyboard. Each belongs to the active item of the level before it.
-   * The innermost one has no active item (-1) when the pointer opened it: then the keyboard stays on its item (ADR 024).
+   * The innermost one has no active item (-1) when the pointer opened it: then the keyboard stays on its item (CMP-menu-nests-and-hovers).
    */
   submenus: Submenu[];
 }
@@ -38,7 +38,7 @@ type Point = { x: number; y: number };
 
 /**
  * Whether a point is in the triangle from where the pointer left an item to the near edge of its open submenu, a and b its ends:
- * a pointer on its way to the submenu, that may cross other items of the level (ADR 024).
+ * a pointer on its way to the submenu, that may cross other items of the level (CMP-menu-nests-and-hovers).
  */
 export function towards(point: Point, from: Point, a: Point, b: Point): boolean {
   const side = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -162,7 +162,7 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * The pointer is on an item (ADR 024): it becomes active, as with the arrow keys. Submenus below its level close, but that of the item
+   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, as with the arrow keys. Submenus below its level close, but that of the item
    * itself stays open, shown, when the pointer comes back to it from there.
    */
   point(depth: number, index: number) {
@@ -180,7 +180,7 @@ export class MenuBehavior extends ListBehavior<MenuState> {
 
   /**
    * Shows the submenu of the active item of a level, after the pointer rested on it: the keyboard stays on the item, a click,
-   * Enter, Space or the arrow moves it into the submenu (ADR 024). Nothing when it is open already.
+   * Enter, Space or the arrow moves it into the submenu (CMP-menu-nests-and-hovers). Nothing when it is open already.
    */
   peek(depth: number) {
     if (!this.state.open || depth !== this.depth || this.levels.length > depth) return;

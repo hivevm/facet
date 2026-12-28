@@ -4,7 +4,7 @@ import { px } from '../../shared/css';
 export interface TooltipSize { padding: number; paddingBlock: number; radius: number; maxWidth: number; fontSize: number; lineHeight: number; gap: number }
 
 /**
- * The box of the tooltip, above its anchor, also as a part of another component (view.ts, ADR 031). The same in every design, only sizes
+ * The box of the tooltip, above its anchor, also as a part of another component (view.ts, ARCH-views-render-into-host). The same in every design, only sizes
  * and colors differ: see tooltipLook in shared/<design>/tooltip.ts.
  */
 export const tooltipBox = (d: TooltipSize) => css`

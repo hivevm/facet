@@ -15,7 +15,7 @@ chooses the file, and the clear button removes it, see [Fields](../fields.md). F
 `accept` works as with a native file input: extensions and types, separated by commas. `max-size` is in bytes.
 
 ## Attributes
-`accept` and `max-size`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native file input. See [Fields](../fields.md) and ADR 028.
+`accept` and `max-size`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. It has no `readonly`, as a native file input. See [Fields](../fields.md) and [CMP-read-only-and-hints](../../../docs/adr/CMP-read-only-and-hints.md).
 
 ```html
 <h5-field-file label="Contract" name="contract" accept=".pdf" max-size="5000000"></h5-field-file>

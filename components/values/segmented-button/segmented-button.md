@@ -11,7 +11,7 @@ A segmented button lets people choose one of a few options that are all visible,
 ## Description
 A segmented button shows no supporting text below it, unlike a field: neither Material 3 nor Carbon has one for it. Where it needs a description,
 for example what a choice changes or why it is disabled, write a text on the page and refer to it with `aria-describedby`. A screen reader reads it
-after the name, and the page decides where it stands (ADR 027).
+after the name, and the page decides where it stands ([ACC-names-from-page](../../../docs/adr/ACC-names-from-page.md)).
 
 ```html
 <h5-segmented-button label="Units" value="metric" aria-describedby="units-hint">
@@ -34,9 +34,9 @@ Options are ordinary `<option>` elements, as in the select.
 ## Icons
 An icon inside an `<option>` stands before its text, as in the [menu](../../others/menu/menu.md). The selected mark of a design stands beside it.
 An `<option>` with an icon and no text of its own shows the icon alone: its `label` attribute names it for screen readers and is its tooltip,
-which shows on pointing and on keyboard focus (ADR 031).
+which shows on pointing and on keyboard focus ([ARCH-views-render-into-host](../../../docs/adr/ARCH-views-render-into-host.md)).
 Use icons alone only where they are well known, such as a list and a grid, and keep the icons of one segmented button alike: all with text, or all alone.
-Mark the icon `aria-hidden="true"` and give it no `<title>`, as the text of the option names the segment. See ADR 029.
+Mark the icon `aria-hidden="true"` and give it no `<title>`, as the text of the option names the segment. See [CMP-segment-icons](../../../docs/adr/CMP-segment-icons.md).
 
 ```html
 <h5-segmented-button label="Theme" value="system">

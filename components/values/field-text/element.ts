@@ -16,7 +16,7 @@ export abstract class FieldTextElement extends TextElement {
   /** Fixed text before and after the value, such as a currency or a unit. Not part of the value. */
   declare prefixText: string;
   declare suffixText: string;
-  /** A format the whole value matches, as the native pattern. A value that does not is invalid; title explains the format in the message (ADR 028). */
+  /** A format the whole value matches, as the native pattern. A value that does not is invalid; title explains the format in the message (CMP-read-only-and-hints). */
   declare pattern: string;
 
   protected behavior = new FieldTextBehavior((reaction) => this.react(reaction));

@@ -2,7 +2,7 @@
 The color picker chooses a color in one of four models: HSV, RGB, HSL or CMYK.
 
 ## Usage
-- A part of the color field, not an element of its own (ADR 012). The field opens it in a panel beside the input.
+- A part of the color field, not an element of its own ([ARCH-views-render-into-host](../../../../docs/adr/ARCH-views-render-into-host.md)). The field opens it in a panel beside the input.
 - A switch above the sliders chooses the model. Each value of the model has a slider, and a number for an exact value:
   - **HSV**: hue, saturation and brightness, the model of most color fields in graphics programs. The default.
   - **RGB**: red, green and blue from 0 to 255, as in `#rrggbb`.

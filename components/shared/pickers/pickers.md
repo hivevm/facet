@@ -1,6 +1,6 @@
 ## Purpose
 Pickers show the values of one kind and let choose one of them: a day or a range of days, a time, a color, options.
-They are parts of the fields that open them, not elements of their own (ADR 012): the date field has the calendar, the date range field
+They are parts of the fields that open them, not elements of their own ([ARCH-views-render-into-host](../../../docs/adr/ARCH-views-render-into-host.md)): the date field has the calendar, the date range field
 the date range, the time field the time picker, the color field the color picker, select and option field the option list.
 
 ## In common

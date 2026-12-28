@@ -27,7 +27,7 @@ menu.addEventListener('action', (e) => run(e.detail.value));
   and is not read by screen readers.
 - **Second line**: `data-supporting` on the `<option>`, in a muted color. Screen readers read it as the description of the item.
 - **Tone**: `data-tone="error"` on the `<option>` of an action that destroys, such as Remove: its label and icon in the error color.
-  In Carbon, the item turns red while the keyboard is on it, as the danger item of Carbon. Any other tone is none. See ADR 035.
+  In Carbon, the item turns red while the keyboard is on it, as the danger item of Carbon. Any other tone is none. See [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
 
 ## Submenus
 An `<h5-menu>` inside the menu is an item that opens a submenu with its items. Its `label` names the item, `supporting` is its second line,
@@ -49,7 +49,7 @@ where the window ends. The arrow to the start of the line and Escape close it, t
 menu around it, whatever level the item is on.
 
 With a mouse, resting the pointer on the item for a moment also opens the submenu, but leaves the focus on the item: a click, Enter or
-the arrow moves it in. On the way to the submenu, the pointer may cross other items without closing it (ADR 024). On touch, a tap opens it.
+the arrow moves it in. On the way to the submenu, the pointer may cross other items without closing it ([CMP-menu-nests-and-hovers](../../../docs/adr/CMP-menu-nests-and-hovers.md)). On touch, a tap opens it.
 
 ## Items that can be checked
 `data-check` on an `<optgroup>` makes its items checkable: `single` for a choice of one (radio items), `multiple` for any (checkbox items).

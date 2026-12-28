@@ -8,4 +8,4 @@ Navigation leads to another place: breadcrumbs lead back along the path to the c
   cancelled for a link too. Nothing is part of a form.
 
 ## Builds on
-`FacetElement`. See ADR 010 and ADR 036.
+`FacetElement`. See [CMP-component-categories](../../docs/adr/CMP-component-categories.md) and [CMP-navigation-category](../../docs/adr/CMP-navigation-category.md).

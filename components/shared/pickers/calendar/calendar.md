@@ -2,7 +2,7 @@
 The calendar chooses a day from the days of a month.
 
 ## Usage
-- A part of the date field, not an element of its own (ADR 012). It opens beside the input, in narrow windows as a modal dialog.
+- A part of the date field, not an element of its own ([ARCH-views-render-into-host](../../../../docs/adr/ARCH-views-render-into-host.md)). It opens beside the input, in narrow windows as a modal dialog.
 - It shows the days of one month. The month opens at the value of the field, otherwise at today.
 - A chosen day is a draft until OK, with menus for month and year.
 - Days beyond `min` and `max` of the field cannot be chosen.

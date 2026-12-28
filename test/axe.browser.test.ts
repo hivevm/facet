@@ -1,5 +1,5 @@
 /**
- * Automatic check of accessibility with axe-core (ADR 007): every component on one page, in every design and browser, against the rules of
+ * Automatic check of accessibility with axe-core (ACC-wcag-aa-everywhere): every component on one page, in every design and browser, against the rules of
  * WCAG 2.2 A and AA and the best practices of axe. Also with each popup open, whose content is otherwise not on the page.
  * axe finds a part of the problems only: what a screen reader says is checked by test/aria.browser.test.ts and by hand (issue #30).
  */
@@ -15,7 +15,7 @@ const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-prac
 const NOT_PROBLEMS: { rule: string; at: RegExp; why: string }[] = [
   {
     rule: 'label-title-only', at: /aria-label=\\"Search\\"/,
-    why: 'A field named by aria-label alone names its input by ARIA element reflection (ADR 027), which axe does not read. '
+    why: 'A field named by aria-label alone names its input by ARIA element reflection (ACC-names-from-page), which axe does not read. '
       + 'The browser reports the name, test/aria.browser.test.ts checks it in every design.',
   },
   {
@@ -65,6 +65,7 @@ const POPUPS: [name: string, act: (page: Page) => Promise<unknown>][] = [
 const modes = (engine: string) => (engine === 'chromium' ? ['light', 'dark'] as const : ['light'] as const);
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  // Verifies: ACC-checked-by-machines, Q-1
   test.skipIf(!browsers[engine])(`${engine}: axe finds no violation on a page with every component, in every design`, async () => {
     for (const design of DESIGNS) for (const mode of modes(engine)) {
       const page = await open(design, EVERY_COMPONENT, engine);

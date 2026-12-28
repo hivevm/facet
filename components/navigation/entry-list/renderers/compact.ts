@@ -7,7 +7,7 @@ import { icons } from '../../../shared/compact/icons';
 
 const d = design.sizes.default, { entry } = design.variants;
 
-/** The entries of a sidebar: dense, the current one on the fill with a bar in the accent (ADR 036). */
+/** The entries of a sidebar: dense, the current one on the fill with a bar in the accent (CMP-navigation-category). */
 export class H5EntryList extends EntryListElement {
   static styles = [entryListFrame(d.gap)];
 }

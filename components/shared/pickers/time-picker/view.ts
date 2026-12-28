@@ -1,5 +1,5 @@
 /**
- * Binding of the time picker: a part of the field that opens it, not an element of its own (ADR 012). It renders into the shadow root of the field,
+ * Binding of the time picker: a part of the field that opens it, not an element of its own (ARCH-views-render-into-host). It renders into the shadow root of the field,
  * with keyboard, pointer and ARIA. A clock to press or drag, or two inputs to type in, and Cancel and OK. The look comes from the field's design.
  */
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';

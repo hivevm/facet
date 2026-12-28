@@ -1,5 +1,5 @@
-# A tag v<version> (SemVer, for example v0.2.0) builds the browser bundles and publishes them as the assets of a release (ADR 022):
-# per design the archive of the browser bundle and the package file, each also without the version, and SHA256SUMS over them (ADR 025). The tag has to match the version in package.json.
+# A tag v<version> (SemVer, for example v0.2.0) builds the browser bundles and publishes them as the assets of a release (OPS-release-assets):
+# per design the archive of the browser bundle and the package file, each also without the version, and SHA256SUMS over them (OPS-release-assets). The tag has to match the version in package.json.
 name: Release
 
 on:

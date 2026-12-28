@@ -33,7 +33,7 @@ const icon = $('#anatomy [slot="leading-icon"]').cloneNode(true) as Element;
 Object.assign(field, { label: 'Address', value: 'facet', supporting: 'Address of your page', required: true });
 demo(field, () => {
   field.error = checked('error') ? 'This address is already taken' : '';
-  // Required: no clear button (ADR 016).
+  // Required: no clear button (CMP-fields-share-anatomy).
   field.required = checked('required');
   field.maxLength = checked('counter') ? 20 : 0;
   field.prefixText = checked('affixes') ? 'www.' : '';

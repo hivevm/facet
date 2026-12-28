@@ -56,6 +56,7 @@ function nested() {
   return { b, effort, actions: () => react.mock.calls.filter(([r]) => r) };
 }
 
+// Verifies: CMP-menu-nests-and-hovers
 test('a submenu opens at its first selectable item and closes back to its item', () => {
   const { b } = nested();
   b.open(); b.move(1);
@@ -131,7 +132,8 @@ test('a disabled submenu, or one without a selectable item, does not open', () =
   expect(b.state.submenus).toEqual([]);
 });
 
-test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (ADR 024)', () => {
+// Verifies: CMP-menu-nests-and-hovers
+test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (CMP-menu-nests-and-hovers)', () => {
   const { b, actions } = nested();
   b.open();
   b.point(0, 1);

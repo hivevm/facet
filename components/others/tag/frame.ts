@@ -6,7 +6,7 @@ type Colors = Record<string, { container: string; text: string; dot?: string; bo
 
 /**
  * Shape, dot and pulse. The same in every design, only sizes and colors differ. The ring of a pulsing dot grows and fades,
- * without motion it stays (ADR 023).
+ * without motion it stays (DSGN-tones-by-meaning).
  */
 export const tagFrame = (d: TagSize, variants: Colors, color: (role: string) => ReturnType<typeof unsafeCSS>) => [css`
   :host { display: inline-flex; vertical-align: middle; max-width: 100%; }

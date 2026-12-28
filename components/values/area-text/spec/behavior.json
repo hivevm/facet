@@ -9,7 +9,7 @@
     "The character counter appears as soon as there is a maximum length. Longer input is possible, but an error",
     "Built-in errors are shown only after the first commit",
     "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared",
-    "As the only area, the text area has the clear button of the fields (ADR 016), beside its first line. After a press, the focus is in the text",
-    "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (ADR 028)"
+    "As the only area, the text area has the clear button of the fields (CMP-fields-share-anatomy), beside its first line. After a press, the focus is in the text",
+    "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (CMP-read-only-and-hints)"
   ]
 }

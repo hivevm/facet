@@ -19,9 +19,9 @@ const look = (host: string, v: Look, replace = false) => `
     ${v.outline ? `box-shadow: inset 0 0 0 var(--h5-icon-button-outline) ${color(v.outline)};` : replace ? 'box-shadow: none;' : ''}
   }`;
 const variantCss = Object.entries<Look>(design.variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
-  // An action that destroys (ADR 035). A toggle takes no tone; disabled, it looks as the others.
+  // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone; disabled, it looks as the others.
   + Object.entries<Look>(design.tones.error).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v, true)).join('')
-  // A toggle, off and on (ADR 019). Disabled, it looks as the other disabled icon buttons.
+  // A toggle, off and on (CMP-buttons-and-toggles). Disabled, it looks as the other disabled icon buttons.
   + Object.entries<Look>(design.unpressed).map(([name, v]) => look(`[variant="${name}"][toggle]:not([pressed]):not([disabled])`, v, true)).join('')
   + Object.entries<Look>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v, true)).join('');
 
