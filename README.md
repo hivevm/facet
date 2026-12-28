@@ -46,7 +46,7 @@ All designs accept the same values. Compact has fewer looks and shows the closes
 
 | Component | Value | In compact |
 |---|---|---|
-| button | `variant="tonal"`, `"elevated"` | like `outlined` |
+| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([ADR 021](docs/adr/021-compact-workspace-defaults.md)) |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
 | text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |

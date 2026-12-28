@@ -6,8 +6,8 @@ import { color, focusRing, font, tint } from '../../../shared/compact/css';
 
 const d = design.sizes.default;
 const { outlined } = design.variants;
-/** Values that compact does not have get the look that comes closest. */
-const variants: Record<ButtonVariant, { container?: string; label: string; outline?: string }> = { ...design.variants, tonal: outlined, elevated: outlined };
+/** Values that compact does not have get the look that comes closest. tonal is the neutral filled button (ADR 021). */
+const variants: Record<ButtonVariant, { container?: string; label: string; outline?: string }> = { ...design.variants, elevated: outlined };
 const variantCss = Object.entries(variants).map(([name, v]) => `
   :host([variant="${name}"]) button {
     --container: ${v.container ? color(v.container) : 'transparent'};

@@ -17,31 +17,37 @@ export const COMPACT_PALETTES = ['accent', 'neutral', 'error'] as const;
 type Palette = (typeof COMPACT_PALETTES)[number];
 
 /**
- * Palette and tone of every role in light and dark, in the order of theme/compact.css. Always steps of ten.
- * The same in all themes, so contrasts are kept: white text needs tone 40 or less, at 50 it has a contrast of 4.48 only.
+ * Palette and tone of every role in light and dark, in the order of theme/compact.css. Steps of ten, except the three surfaces and the
+ * lines and controls that stand out from them (ADR 021). The same in all themes, so contrasts are kept: white text needs tone 40 or less,
+ * at 50 it has a contrast of 4.48 only.
  */
 const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> = {
-  surface: ['neutral', 100, 10],
+  /** Below the page: a side bar, a code block, a well. */
+  sunken: ['neutral', 96, 11],
+  /** The page. */
+  surface: ['neutral', 98, 15],
+  /** On the page: a panel, a card, a dialog, a menu. In dark, the surfaces rise in this order. */
+  container: ['neutral', 100, 20],
   'on-surface': ['neutral', 10, 90],
   'on-surface-muted': ['neutral', 40, 70],
   outline: ['neutral', 90, 30],
-  'outline-strong': ['neutral', 60, 50],
-  fill: ['neutral', 90, 20],
+  'outline-strong': ['neutral', 55, 55],
+  fill: ['neutral', 90, 25],
   raised: ['neutral', 100, 40],
   accent: ['accent', 50, 60],
   'accent-strong': ['accent', 40, 40],
   'on-accent': ['accent', 100, 100],
   error: ['error', 40, 70],
-  track: ['neutral', 60, 50],
+  track: ['neutral', 55, 55],
 };
 export const COMPACT_ROLES = Object.keys(SOURCES);
 
 /** The settings of theme/compact.css. */
-export const COMPACT_BASELINE: CompactTheme = { name: BASELINE, accent: '#2f7de1', neutral: 'warm' };
+export const COMPACT_BASELINE: CompactTheme = { name: BASELINE, accent: '#c15f3c', neutral: 'warm' };
 
 const preset = (name: string, accent: string, neutral: Neutral): CompactTheme => ({ name, accent, neutral });
 export const COMPACT_PRESETS: CompactTheme[] = [
-  preset('Slate', '#4a6fa5', 'cool'), preset('Forest', '#2e7d4f', 'warm'), preset('Violet', '#7a5af5', 'accent'), preset('Clay', '#c15f3c', 'warm'),
+  preset('Blue', '#2f7de1', 'warm'), preset('Slate', '#4a6fa5', 'cool'), preset('Forest', '#2e7d4f', 'warm'), preset('Violet', '#7a5af5', 'accent'),
 ];
 
 /** Without a theme: the baseline. */
