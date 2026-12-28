@@ -57,7 +57,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
           aria-describedby=${chosen ? 'chosen support' : 'support'} aria-required=${this.required} aria-invalid=${!!error}
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @click=${() => this.act(() => this.behavior.open())}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>
-        ${trailing(buttons)}
+        ${trailing(buttons, this.tooltip)}
         <label part="label" id="label" for="input">${this.labelContent}</label>
       </div>
       ${this.menu(this.behavior.visible)}

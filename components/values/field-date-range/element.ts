@@ -130,7 +130,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
     const { error, startText, endText, open } = this.behavior.state, m = this.texts.messages;
     const clear = !this.required && this.behavior.canClear
       ? [clearButton(m.clear, this.clearIcon, () => { this.find('start').focus(); this.act(() => this.behavior.clear()); })] : [];
-    const buttons = this.readOnly ? clear : [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
+    const buttons = this.readOnly ? clear : [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} data-tooltip=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>
       <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>`];
     const side = sides(this, buttons.length);
@@ -140,7 +140,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
         <div part="input" class="control">
           ${this.input('start', startText, m.startDate)}<span part="separator" aria-hidden="true">–</span>${this.input('end', endText, m.endDate)}
         </div>
-        ${trailing(buttons)}
+        ${trailing(buttons, this.tooltip)}
         <label part="label" id="label" for="start">${this.labelContent}</label>
       </div>
       ${this.popup()}

@@ -3,16 +3,19 @@ import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import type { AriaTarget } from '../../shared/aria';
+import { TooltipView } from '../../others/tooltip/view';
 
 /**
  * Reads its segments from <option> children. The label is the name for screen readers, it is not visible.
  * The elements inside an <option> are the icon of its segment, as in the menu (ADR 020). An <option> with an icon and no text of its own
- * shows the icon alone: its label attribute names it and is its tooltip (ADR 029).
+ * shows the icon alone: its label attribute names it and is its tooltip, a tooltip of facet on pointing and on keyboard focus (ADR 029, ADR 031).
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));
   /** Copies of the icons, by the <option> they were read from and its markup, so that a render does not replace them. */
   private copies = new WeakMap<Element, { markup: string; nodes: Node[] }>();
+  /** The tooltip of the segments with an icon alone. */
+  protected tooltip = new TooltipView(this);
 
   /** What a renderer adds in front of the label of the selected segment. */
   protected mark(): unknown { return nothing; }
@@ -37,7 +40,7 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
         const { nodes, alone } = this.icon(sources[i]);
         return html`
         <button part=${i === selected ? 'segment selected' : 'segment'} class=${alone ? 'icon-only' : ''} type="button" role="radio" aria-checked=${i === selected}
-          aria-label=${alone ? option.label : nothing} title=${alone ? option.label : nothing}
+          aria-label=${alone ? option.label : nothing} data-tooltip=${alone ? option.label : nothing}
           tabindex=${i === entry ? 0 : -1} ?disabled=${this.disabled || option.disabled}
           @click=${() => this.choose(i)} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>
           ${i === selected ? this.mark() : nothing}
@@ -45,6 +48,6 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
           ${alone ? nothing : html`<span part="label">${option.label}</span>`}
         </button>`;
       })}
-    </div>`;
+    </div>${this.tooltip.render()}`;
   }
 }

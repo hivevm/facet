@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import design from '../spec/design.compact.json';
 import { SegmentedButtonElement } from '../element';
+import { tooltipLook } from '../../../shared/compact/tooltip';
 import { px } from '../../../shared/css';
 import { color, focusRing, font, tint } from '../../../shared/compact/css';
 
@@ -8,7 +9,7 @@ const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
 export class H5SegmentedButton extends SegmentedButtonElement {
-  static styles = [css`
+  static styles = [tooltipLook, css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
       border-radius: ${px(d.radius)}; background: ${color(design.colors.container)}; }

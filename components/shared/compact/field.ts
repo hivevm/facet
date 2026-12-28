@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { px } from '../css';
+import { tooltipLook } from './tooltip';
 import { color, focusRing, font, tint } from './css';
 
 interface FieldSize {
@@ -60,7 +61,7 @@ interface SideSize { padding: number; icon: number; iconTarget: number; iconGap:
  */
 export const compactSideStyles = (d: SideSize, c: { icon: string }) => {
   const inset = (d.iconTarget - d.icon) / 2;
-  return css`
+  return [tooltipLook, css`
   [part="field"] { --leading: 0px; --end: ${px(d.padding)}; }
   [part="field"].with-leading { --leading: ${px(d.icon + d.iconGap)}; }
   [part="field"].with-trailing { --end: calc(var(--buttons) * ${px(d.iconTarget)} + ${px(d.padding + d.iconGap - 2 * inset)}); }
@@ -78,5 +79,5 @@ export const compactSideStyles = (d: SideSize, c: { icon: string }) => {
   .trailing > :active { background: ${tint('transparent', 18)}; }
   .trailing > :focus-visible { ${focusRing} outline-offset: 0; }
   :is([part="clear-icon"], [part="icon"]) { display: block; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
-`;
+`];
 };

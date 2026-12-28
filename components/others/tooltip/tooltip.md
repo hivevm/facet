@@ -13,3 +13,9 @@ A tooltip explains an element with a few words, as soon as the pointer or the ke
   <h5-icon-button aria-label="Edit"><svg>…</svg></h5-icon-button>
 </h5-tooltip>
 ```
+
+## Inside components
+Buttons inside a component that show an icon alone have this tooltip already, with the same behavior and look: the segments of a
+[segmented button](segmented-button.html) with an icon alone, the clear button and the picker button of the fields, the month buttons of the
+calendar and the button that removes a [chip](chip.html). It shows their name, on pointing and on keyboard focus, and is not announced a second
+time. Its part is `tooltip`. See ADR 031.

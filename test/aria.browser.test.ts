@@ -92,19 +92,72 @@ test.skipIf(!browser)('a popup that is closed takes the name too: the menu and t
   await page.close();
 }, 60_000);
 
-test.skipIf(!browser)('a segment with an icon alone is named by the label of its option and shows it as a tooltip, in every design (ADR 029)', async () => {
-  const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/></svg>';
+const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/></svg>';
+const SEGMENTS = `<button id="before">before</button><h5-segmented-button label="View" value="grid">
+  <option value="list">${SVG}List</option><option value="grid" label="Grid">${SVG}</option></h5-segmented-button>`;
+
+test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (ADR 029, 031)', async () => {
   for (const design of DESIGNS) {
-    const page = await open(design, `<h5-segmented-button label="View" value="grid">
-      <option value="list">${svg}List</option><option value="grid" label="Grid">${svg}</option></h5-segmented-button>`);
-    const radios = (await controls(page)).filter((n) => n.role === 'radio').map((n) => n.name);
+    const page = await open(design, SEGMENTS);
+    await page.focus('#before');
+    await page.keyboard.press('Tab');
+    const radios = (await controls(page)).filter((n) => n.role === 'radio' || n.role === 'tooltip').map((n) => [n.role, n.name, n.description]);
     const segments = await page.evaluate(() => [...document.querySelector('h5-segmented-button')!.shadowRoot!.querySelectorAll('button')]
-      .map((b) => ({ title: b.title, icon: !!b.querySelector('[part="icon"] svg'), label: b.querySelector('[part="label"]')?.textContent ?? null })));
-    expect({ design, radios, segments }).toEqual({ design, radios: ['List', 'Grid'], segments: [
-      { title: '', icon: true, label: 'List' }, { title: 'Grid', icon: true, label: null }] });
+      .map((b) => ({ title: b.title, tooltip: b.dataset.tooltip ?? null, icon: !!b.querySelector('[part="icon"] svg'), label: b.querySelector('[part="label"]')?.textContent ?? null })));
+    expect({ design, radios, segments }).toEqual({ design, radios: [['radio', 'List', ''], ['radio', 'Grid', '']], segments: [
+      { title: '', tooltip: null, icon: true, label: 'List' }, { title: '', tooltip: 'Grid', icon: true, label: null }] });
     await page.close();
   }
 }, 60_000);
+
+/** The text of the tooltip of the segments while it is open. */
+const tooltip = (page: Page) => page.evaluate(() => {
+  const tip = document.querySelector('h5-segmented-button')!.shadowRoot!.querySelector('#tooltip') as HTMLElement | null;
+  return tip?.matches(':popover-open') ? tip.textContent!.trim() : null;
+});
+
+for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ADR 031)`, async () => {
+    for (const design of DESIGNS) {
+      const page = await open(design, SEGMENTS, engine);
+      await page.focus('#before');
+      await page.keyboard.press('Tab');
+      expect({ design, focus: await tooltip(page) }).toEqual({ design, focus: 'Grid' });
+      await page.keyboard.press('Escape');
+      expect({ design, escape: await tooltip(page) }).toEqual({ design, escape: null });
+      await page.keyboard.press('ArrowLeft');
+      expect({ design, label: await tooltip(page) }).toEqual({ design, label: null });
+      await page.mouse.click(1, 1);
+      await page.locator('h5-segmented-button button').nth(1).hover();
+      await page.waitForTimeout(800);
+      expect({ design, pointing: await tooltip(page) }).toEqual({ design, pointing: 'Grid' });
+      await page.mouse.move(1, 1);
+      await page.waitForTimeout(300);
+      expect({ design, left: await tooltip(page) }).toEqual({ design, left: null });
+      await page.close();
+    }
+  }, 60_000);
+
+  test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ADR 031)`, async () => {
+    for (const design of DESIGNS) {
+      const page = await open(design, `<button id="before">before</button><h5-field-text id="t" label="Name" value="Ada"></h5-field-text>
+        <h5-field-date id="d" label="Date"></h5-field-date><h5-chip id="c" removable>Apple</h5-chip>`, engine);
+      const tip = (id: string) => page.evaluate((id) => {
+        const box = document.getElementById(id)!.shadowRoot!.querySelector('#tooltip') as HTMLElement | null;
+        return box?.matches(':popover-open') ? box.textContent : null;
+      }, id);
+      const seen: (string | null)[] = [];
+      await page.focus('#before');
+      // The input of the text field, its clear button, the input of the date field, its button, the button that removes the chip.
+      for (const id of ['t', 't', 'd', 'd', 'c']) { await page.keyboard.press('Tab'); seen.push(await tip(id)); }
+      await page.keyboard.press('Shift+Tab');
+      await page.keyboard.press('Enter');
+      seen.push(await tip('d'));
+      expect({ design, seen }).toEqual({ design, seen: [null, 'Clear', null, 'Choose date', 'Remove Apple', null] });
+      await page.close();
+    }
+  }, 60_000);
+}
 
 /** The components whose control is in their shadow root: checkbox, switch and icon button are the control themselves. */
 const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button'].includes(tag));

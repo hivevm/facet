@@ -39,7 +39,7 @@ export abstract class AreaTextElement extends TextElement {
           spellcheck=${h.spellcheck ?? nothing} autocapitalize=${h.autocapitalize ?? nothing} autocomplete=${h.autocomplete ?? nothing} inputmode=${h.inputmode ?? nothing}
           ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter"
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @blur=${() => this.behavior.commit()}></textarea>
-        ${trailing(buttons)}
+        ${trailing(buttons, this.tooltip)}
         ${this.labelText()}
       </div>
       ${this.below()}`;

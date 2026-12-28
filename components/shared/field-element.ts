@@ -144,7 +144,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
           aria-valuetext=${a.valuetext || nothing} aria-invalid=${error ? 'true' : 'false'} aria-describedby=${a.describedby ?? 'support'}
           @input=${this.onInput} @change=${this.onChange} @blur=${this.onBlur} @keydown=${this.onKey}>
         ${this.afterInput()}
-        ${trailing(buttons)}
+        ${trailing(buttons, this.tooltip)}
         ${this.labelText()}
       </div>
       ${this.popup()}
@@ -246,7 +246,7 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
 
   updated() {
     super.updated();
-    const { open } = this.behavior.state, popup = this.renderRoot.querySelector<HTMLElement>('[popover]')!;
+    const { open } = this.behavior.state, popup = this.renderRoot.querySelector<HTMLElement>('#popup')!;
     if (!this.isConnected) return;
     if (popup instanceof HTMLDialogElement && (popup.open || (open && this.modal))) {
       if (open && !popup.open) popup.showModal();
@@ -267,7 +267,7 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   /** After the clear button, the button that opens what is beside the field, with the id popup. */
   protected buttons() {
     if (this.readOnly) return super.buttons();
-    return [...super.buttons(), html`<button part="button" type="button" aria-label=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
+    return [...super.buttons(), html`<button part="button" type="button" aria-label=${this.action} data-tooltip=${this.action} aria-haspopup="dialog" aria-expanded=${this.behavior.state.open}
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`];
   }
 

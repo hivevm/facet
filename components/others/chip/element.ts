@@ -3,6 +3,7 @@ import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from
 import { ChipBehavior } from './behavior';
 import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
+import { TooltipView } from '../tooltip/view';
 
 /** Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected, remove: on the button that removes the chip. */
 export interface ChipIcons { selected: SVGTemplateResult; remove: SVGTemplateResult }
@@ -31,6 +32,8 @@ export abstract class ChipElement extends ControlElement {
   protected abstract readonly icons: ChipIcons;
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
+  /** The tooltip of the button that removes the chip (ADR 031). */
+  protected tooltip = new TooltipView(this);
   protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;
     this.emit(reaction);
@@ -70,7 +73,7 @@ export abstract class ChipElement extends ControlElement {
   }
 
   render() {
-    const { pressable } = this.behavior, selected = this.selectable && this.selected;
+    const { pressable } = this.behavior, selected = this.selectable && this.selected, remove = this.texts.messages.remove(this.textContent!.trim());
     const content = html`
       ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.selected}</svg>` : nothing}
       <span part="icon" ?hidden=${selected || !this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
@@ -78,9 +81,9 @@ export abstract class ChipElement extends ControlElement {
     return html`<div part="container" class="${selected ? 'selected' : ''} ${selected || this.hasIcon ? 'with-icon' : ''} ${this.removable ? 'removable' : ''}">
       ${pressable ? html`<button part="action" type="button" ?disabled=${this.disabled} aria-pressed=${this.selectable ? String(selected) : nothing}
         @click=${this.onPress}>${content}</button>` : html`<span part="action">${content}</span>`}
-      ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label=${this.texts.messages.remove(this.textContent!.trim())} @click=${this.onRemove}>
+      ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label=${remove} data-tooltip=${remove} @click=${this.onRemove}>
         <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.remove}</svg></button>` : nothing}
-    </div>`;
+    </div>${this.removable ? this.tooltip.render() : nothing}`;
   }
 
   private onPress(e: Event) {

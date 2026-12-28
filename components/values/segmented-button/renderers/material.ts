@@ -1,6 +1,7 @@
 import { css, html } from 'lit';
 import design from '../spec/design.json';
 import { SegmentedButtonElement } from '../element';
+import { tooltipLook } from '../../../shared/material/tooltip';
 import { px } from '../../../shared/css';
 import { color } from '../../../shared/material/css';
 import { icons } from '../../../shared/material/icons';
@@ -13,7 +14,7 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true">${icons.check}</svg>`;
   }
 
-  static styles = [css`
+  static styles = [tooltipLook, css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
     button {
