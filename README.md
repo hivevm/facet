@@ -5,11 +5,6 @@
 [![Release](https://img.shields.io/github/v/release/hivevm/facet)](https://github.com/hivevm/facet/releases/latest)
 [![License](https://img.shields.io/github/license/hivevm/facet)](LICENSE)
 
-> [!NOTE]
-> **This project still carries its template setup.** It takes up the NUC template by an adoption,
-> as [`TEMPLATE-SETUP.md`](TEMPLATE-SETUP.md) says; the close of the setup removes that file and
-> this note.
-
 > For agent instructions, see [`AGENTS.md`](AGENTS.md), the single source of truth for all coding
 > agents.
 

@@ -88,22 +88,6 @@ run = [
   ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
 ]
 
-[[check]]
-label = "Setup self-test"
-run = ["bash", ".agents/skills/setup-project/test-setup.sh"]
-
-[[check]]
-label = "Setup adapter self-test"
-run = ["bash", ".github/scripts/test-setup.sh"]
-
-[[check]]
-label = "Setup ShellCheck"
-run = [
-  "shellcheck", "-x",
-  ".agents/skills/setup-project/setup.sh", ".agents/skills/setup-project/test-setup.sh",
-  ".github/scripts/setup.sh", ".github/scripts/test-setup.sh",
-]
-
 # facet's own checks: the typecheck, and bun test, which runs the tests in a browser where the
 # browsers are installed (OPS-tests-in-two-gate-jobs).
 

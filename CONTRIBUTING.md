@@ -72,7 +72,6 @@ yet.
 ## Project Layout
 
 ```
-TEMPLATE-SETUP.md     # one-time template setup; delete it when the project is yours
 README.md             # overview & setup for those who use the project
 AGENTS.md             # single source of truth for coding agents
 CONTRIBUTING.md       # how to work on the project: this file, pointing at the rules
