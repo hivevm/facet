@@ -1,7 +1,37 @@
 {
-  "state": { "options": "{ value, label, group, disabled }[]", "open": "boolean", "active": "number", "disabled": "boolean" },
-  "actions": { "open": "open the menu: show(), or a click on the trigger", "close": "close it without choosing: close()", "move": "move the active item", "search": "go to the item that starts with the typed characters", "choose": "choose an item and close the menu" },
+  "state": {
+    "options": "{ value, label, group, disabled, supporting, check, checked, keepOpen, items }[]",
+    "open": "boolean", "active": "number", "disabled": "boolean",
+    "submenus": "{ options, active }[], the open submenus from the outermost on"
+  },
+  "actions": {
+    "open": "open the menu: show(), or a click on the trigger",
+    "close": "close it and every submenu without choosing: close()",
+    "move": "move the active item of the innermost open list",
+    "search": "go to the item of the innermost open list that starts with the typed characters",
+    "expand": "open the submenu of the active item, at its first selectable item",
+    "collapse": "close the innermost submenu, its item becomes active again",
+    "focus": "make an item of a level active and close the submenus below that level",
+    "choose": "choose an item: one with a submenu opens it, others close the menu, unless their group keeps it open, and report their value"
+  },
   "reactions": { "action": "event when an item was chosen, with its value in detail.value" },
-  "keyboard": { "Enter, Space": "on the trigger: open; in the menu: choose the active item", "Arrow down, Arrow up": "on the trigger: open at the first or last item; in the menu: next or previous item", "Home, End": "first or last item", "Characters": "go to the item that starts with them", "Escape": "close, the focus returns to the trigger", "Tab": "close and move on from the trigger" },
-  "rules": ["Disabled items are skipped", "The menu keeps no value, the same item can be chosen again", "When the action is reported, the menu is closed and the focus is on the trigger", "It closes when the focus leaves it", "A disabled menu, or one without a selectable item, does not open"]
+  "keyboard": {
+    "Enter, Space": "on the trigger: open; in the menu: choose the active item, or open its submenu",
+    "Arrow down, Arrow up": "on the trigger: open at the first or last item; in the menu: next or previous item",
+    "Arrow right (left in right-to-left)": "open the submenu of the active item",
+    "Arrow left (right in right-to-left)": "close the submenu, the focus returns to its item",
+    "Home, End": "first or last item",
+    "Characters": "go to the item that starts with them",
+    "Escape": "close the submenu, or the menu when none is open; then the focus returns to the trigger",
+    "Tab": "close and move on from the trigger"
+  },
+  "rules": [
+    "Disabled items are skipped",
+    "The menu keeps no value, the same item can be chosen again. The page checks the items, the menu reports the one chosen",
+    "When the action is reported, the menu is closed and the focus is on the trigger, unless the group of the item keeps it open",
+    "Only one submenu is open on each level",
+    "An open submenu stays open when the items change, as long as its item still has one",
+    "It closes when the focus leaves it",
+    "A disabled menu, or one without a selectable item, does not open. The same holds for a submenu"
+  ]
 }

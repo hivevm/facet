@@ -9,7 +9,7 @@ interface MenuColors { container: string; outline: string; text: string; group: 
 
 /** Compact look of an open list, see menu.ts. */
 export const compactMenuStyles = (d: MenuSize, c: MenuColors) => css`
-  [part="menu"] {
+  [part~="menu"] {
     ${dropdown} padding: ${px(d.menuPadding)};
     border-radius: ${px(d.radius)}; background: ${color(c.container)}; color: ${color(c.text)};
     box-shadow: inset 0 0 0 1px ${color(c.outline)}, 0 4px 16px rgb(0 0 0 / .16); font-size: ${px(d.itemFontSize)};
@@ -19,5 +19,5 @@ export const compactMenuStyles = (d: MenuSize, c: MenuColors) => css`
   [part="group"] { font-size: ${px(d.labelSize)}; font-weight: 500; color: ${color(c.group)}; }
   [part="option"]:hover { background: ${tint('transparent', 6)}; }
   [part="option"][aria-disabled="true"] { cursor: default; opacity: .45; background: none; }
-  @media (forced-colors: active) { [part="menu"] { border: 1px solid CanvasText; } }
+  @media (forced-colors: active) { [part~="menu"] { border: 1px solid CanvasText; } }
 `;
