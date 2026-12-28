@@ -48,6 +48,7 @@ for (const design of designs) for (const item of ITEMS) {
     }
     expect(await screenReader.lastSpokenPhrase(), 'the screen reader is on the button "Start"').toMatch(/\bStart\b/);
     await screenReader.clearSpokenPhraseLog();
+    await screenReader.clearItemTextLog();
 
     for (const step of item.steps) {
       if ('press' in step) await screenReader.press(step.press);
@@ -60,15 +61,18 @@ for (const design of designs) for (const item of ITEMS) {
     await pause(1500);
     await quiet(screenReader);
     const phrases = (await screenReader.spokenPhraseLog()).filter((p) => p.trim());
+    // What the screen reader took as the item under its cursor, when it tells: VoiceOver does, it shows what it could not name.
+    const items = (await screenReader.itemTextLog().catch(() => [])).filter((t) => t.trim());
 
-    const results = item.expect.map((e) => ({ e, ok: meets(phrases, e) }));
+    const results = item.expect.map((e) => ({ e, ok: meets(phrases, e), except: e.except?.[info.project.name] }));
     await mkdir(dirname(REPORT), { recursive: true });
     await appendFile(REPORT, `### ${info.project.name}, ${design}: ${item.id}. ${item.title}${info.retry ? ` (try ${info.retry + 1})` : ''}\n\n`
       + `Steps: ${item.steps.map((s) => ('press' in s ? s.press : 'type' in s ? `type "${s.type}"` : `next ×${s.next}`)).join(', ')}\n\n`
       + `${phrases.map((p) => `> ${p.replaceAll('\n', ' ')}`).join('\n>\n')}\n\n`
-      + `${results.map(({ e, ok }) => `- ${ok ? '✅' : '❌'} ${e.why}`).join('\n')}\n\n`);
+      + (items.length ? `Items: ${items.map((t) => `“${t.replaceAll('\n', ' ')}”`).join(', ')}\n\n` : '')
+      + `${results.map(({ e, ok, except }) => `- ${ok ? '✅' : except ? '⚠️' : '❌'} ${e.why}${!ok && except ? `: not said. ${except}` : ''}`).join('\n')}\n\n`);
     await info.attach('spoken phrases', { body: JSON.stringify(phrases, null, 2), contentType: 'application/json' });
 
-    for (const { e, ok } of results) expect.soft(ok, `${e.why}\nSaid:\n${phrases.join('\n')}`).toBe(true);
+    for (const { e, ok } of results.filter((r) => !r.except)) expect.soft(ok, `${e.why}\nSaid:\n${phrases.join('\n')}`).toBe(true);
   });
 }

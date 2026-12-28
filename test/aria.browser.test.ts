@@ -92,6 +92,24 @@ test.skipIf(!browser)('a popup that is closed takes the name too: the menu and t
   await page.close();
 }, 60_000);
 
+test.skipIf(!browser)('open, the menu and the list of a select have the name from the page in the accessibility tree, in every design', async () => {
+  for (const design of DESIGNS) {
+    const page = await open(design, `<span id="n">Order actions</span><h5-menu aria-labelledby="n"><h5-button slot="trigger">Actions</h5-button>
+      <option>Copy</option></h5-menu><span id="f">Fruit</span><h5-select aria-labelledby="f">${OPTION}</h5-select>`);
+    await page.locator('h5-menu h5-button').focus();
+    await page.keyboard.press('Enter');
+    await settle(page);
+    const menu = (await controls(page)).find((n) => n.role === 'menu');
+    await page.keyboard.press('Escape');
+    await page.locator('h5-select [part="control"]').focus();
+    await page.keyboard.press('Alt+ArrowDown');
+    await settle(page);
+    const list = (await controls(page)).find((n) => n.role === 'listbox');
+    expect({ design, menu: menu?.name, list: list?.name }).toEqual({ design, menu: 'Order actions', list: 'Fruit' });
+    await page.close();
+  }
+}, 60_000);
+
 const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/></svg>';
 const SEGMENTS = `<button id="before">before</button><h5-segmented-button label="View" value="grid">
   <option value="list">${SVG}List</option><option value="grid" label="Grid">${SVG}</option></h5-segmented-button>`;

@@ -11,8 +11,11 @@ export type Step =
   /** The reading key of the screen reader (NVDA: Down arrow in browse mode, VoiceOver: VO+Right), as often as given. */
   | { next: number };
 
-/** A phrase that has to be said, or one that must not. */
-export type Expectation = { said: RegExp; why: string } | { notSaid: RegExp; why: string };
+/**
+ * A phrase that has to be said, or one that must not. except: the projects of playwright.config.ts where a screen reader does not say it
+ * although facet gives it, with the reason; the report shows it, the test does not fail on it.
+ */
+export type Expectation = ({ said: RegExp } | { notSaid: RegExp }) & { why: string; except?: Record<string, string> };
 
 export interface Item {
   id: number;
@@ -47,11 +50,13 @@ export const ITEMS: Item[] = [
   },
   {
     id: 3, title: 'Read-only field',
-    body: '<h5-field-text label="Customer number" value="C-1042" readonly></h5-field-text>',
-    steps: [{ press: 'Tab' }],
+    // A native read-only input after it, to compare with: what a screen reader says of it is what it says of read-only in that browser.
+    body: `<h5-field-text label="Customer number" value="C-1042" readonly></h5-field-text>
+      <label>Native field <input value="N-7" readonly></label>`,
+    steps: [{ press: 'Tab' }, { press: 'Tab' }],
     expect: [
       { said: /\bCustomer number\b/, why: 'reached with Tab, by its name' },
-      { said: /read[\s-]?only/i, why: 'announced as read-only' },
+      { said: /Customer number[^\n]*read[\s-]?only|read[\s-]?only[^\n]*Customer number/i, why: 'announced as read-only' },
       { said: /C-?\s?1042/, why: 'its value is read' },
     ],
   },
@@ -111,7 +116,8 @@ export const ITEMS: Item[] = [
       { said: /\bFruit\b.*\b(combo|pop-?up)/i, why: 'the select: "Fruit", a combo box' },
       { said: /\bApple\b/, why: 'the list, opened, with "Apple"' },
       { said: /\bActions\b.*\b(menu|pop-?up)/i, why: 'the button of the menu: "Actions", a menu button' },
-      { said: /\bOrder actions\b/, why: 'the menu, opened, by the name from the page' },
+      { said: /\bOrder actions\b/, why: 'the menu, opened, by the name from the page',
+        except: { 'nvda-chromium': 'NVDA reads the name of a menu in Firefox, not in Chromium, whose accessibility tree has it (test/aria.browser.test.ts, "open, the menu")' } },
       { said: /\bCopy\b/, why: 'the first item of the menu, "Copy"' },
     ],
   },
