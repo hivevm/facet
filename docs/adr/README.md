@@ -67,10 +67,10 @@ is the table a session reads.
 
 | ADR | Title | Applies to | Status |
 |-----|-------|------------|--------|
-| [OPS-bun-typescript-and-lit](OPS-bun-typescript-and-lit.md) | Bun builds and tests Facet, written in TypeScript with Lit | `package.json`, `bun.lock`, `tsconfig.json`, `build.ts`, `build/`, `test/`, `nuc.toml`, `.github/workflows/` | 🟡 |
-| [OPS-dev-container-on-bun](OPS-dev-container-on-bun.md) | The Dev Container builds on the Bun image and reaches no container engine | `.devcontainer/` | 🟡 |
-| [OPS-one-agent-and-a-review](OPS-one-agent-and-a-review.md) | One agent implements, a fresh session reviews, and the maintainer merges | every change, every session of an agent, `docs/adr/`, `docs/SPECIFICATION.md` | 🟡 |
-| [OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) | The gate runs the tests twice, without and with the browsers | `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts` | 🟡 |
+| [OPS-bun-typescript-and-lit](OPS-bun-typescript-and-lit.md) | Bun builds and tests Facet, written in TypeScript with Lit | `package.json`, `bun.lock`, `tsconfig.json`, `build.ts`, `build/`, `test/`, `nuc.toml`, `.github/workflows/` | 🟢 |
+| [OPS-dev-container-on-bun](OPS-dev-container-on-bun.md) | The Dev Container builds on the Bun image and reaches no container engine | `.devcontainer/` | 🟢 |
+| [OPS-one-agent-and-a-review](OPS-one-agent-and-a-review.md) | One agent implements, a fresh session reviews, and the maintainer merges | every change, every session of an agent, `docs/adr/`, `docs/SPECIFICATION.md` | 🟢 |
+| [OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) | The gate runs the tests twice, without and with the browsers | `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts` | 🟢 |
 
 ### Superseded and rejected
 

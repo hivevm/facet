@@ -1,6 +1,6 @@
 # OPS-one-agent-and-a-review: One agent implements, a fresh session reviews, and the maintainer merges
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-28
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** every change, every session of an agent, `docs/adr/`, `docs/SPECIFICATION.md`

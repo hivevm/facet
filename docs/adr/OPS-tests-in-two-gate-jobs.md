@@ -1,6 +1,6 @@
 # OPS-tests-in-two-gate-jobs: The gate runs the tests twice, without and with the browsers
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-28
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts`

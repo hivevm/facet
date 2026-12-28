@@ -1,5 +1,5 @@
 # ADR 030: How deep the tests run, and when
-Status: accepted (2026-12-28)
+Status: ⚪ superseded by [OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) (2026-12-28; accepted 2026-12-28)
 
 The tests in a browser (ADR 026) ran only where someone had set up Chromium, Firefox and WebKit. GitHub had no workflow for pushes
 and pull requests, and the release workflow skipped them, as it installs no browser. Running them on every push would cost minutes

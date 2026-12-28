@@ -1,6 +1,6 @@
 # OPS-dev-container-on-bun: The Dev Container builds on the Bun image and reaches no container engine
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-28
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.devcontainer/`
