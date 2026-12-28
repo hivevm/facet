@@ -8,9 +8,9 @@
         "lit": "^3",
       },
       "devDependencies": {
-        "@fontsource-variable/ibm-plex-sans": "6.0.1",
         "@fontsource-variable/inter": "6.0.1",
         "@fontsource-variable/roboto": "6.0.1",
+        "@ibm/plex-sans-variable": "1.0.0",
         "@material/material-color-utilities": "^0.4.0",
         "@types/bun": "^1.5.0",
         "ajv": "^8.20.0",
@@ -19,11 +19,13 @@
     },
   },
   "packages": {
-    "@fontsource-variable/ibm-plex-sans": ["@fontsource-variable/ibm-plex-sans@6.0.1", "", {}, "sha512-1JKylNcfUTqACAuvHqRrbdDrBOzDWximB7Ja8hkjTccIbOTi71I98LIet5qVmV0UO7HZ7D3r+lc7Yyy+Wo0WCQ=="],
-
     "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.1", "", {}, "sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw=="],
 
     "@fontsource-variable/roboto": ["@fontsource-variable/roboto@6.0.1", "", {}, "sha512-WGlSZKgDzoDUWBGtNLfuSSK3o9/cnVaMZpemDB54dbIzfTWCsD2br4nfwMK5SsiQBgwb8JolusfxA/GWCN+iIw=="],
+
+    "@ibm/plex-sans-variable": ["@ibm/plex-sans-variable@1.0.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-+BiIcXBdHsJ7cO/sBw9xba70239q7nSdfIXjrs3yuRm67CZG4wIbbeVd4Gvtf41KivXXGBI8Fdw61cDRWwB67g=="],
+
+    "@ibm/telemetry-js": ["@ibm/telemetry-js@1.12.0", "", { "bin": { "ibmtelemetry": "dist/collect.js" } }, "sha512-tNgmk2k8loNDTnPInlu7yMP9YOCr9UMwSnXN7SCEsGIV8xHfTawhXlDnp1PV0Lbv+2GoLQKSgkShlJeGPi4jTg=="],
 
     "@lit-labs/ssr-dom-shim": ["@lit-labs/ssr-dom-shim@1.6.0", "", {}, "sha512-VHb0ALPMTlgKjM6yIxxoQNnpKyUKLD04VzeQdsiXkMqkvYlAHxq9glGLmgbb889/1GsohSOAjvQYoiBppXFqrQ=="],
 

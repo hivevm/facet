@@ -25,15 +25,20 @@ And no design shipped its typeface: a page showed whichever of the named fonts t
 - **Each design brings its typeface** (`build/typeface.ts`), in the npm package and in the bundle alike:
   Roboto in Material, Inter in compact, IBM Plex Sans in Carbon. They are the families that the designs already name first.
   - Variable fonts in woff2, upright, at weights 100 to 900 (Plex 100 to 700). The designs use 400, 500 and 600 and no italics.
-  - One file per script with its `unicode-range`, as Fontsource ships them: a browser loads only those of the characters on a page.
+  - One file per script with its `unicode-range`, as their sources ship them: a browser loads only those of the characters on a page.
   - `typeface.css` declares them under the family that the design asks for; `theme.css` imports it in its first line.
     Nothing else is needed on a page.
-  - The files come unchanged from `@fontsource-variable/*`, development dependencies pinned in `bun.lock`. Their version is named in `typeface.css`.
+  - The files come unchanged from development dependencies, pinned exactly: Roboto and Inter from `@fontsource-variable/*`, IBM Plex Sans
+    from IBM's own `@ibm/plex-sans-variable` (its split files and their `unicode-range`s). The version is named in `typeface.css`.
   - All three are under the SIL Open Font License 1.1, which allows redistributing and embedding them. The licence lies beside the files,
     `fonts/<Family>-OFL.txt`, and the README names it.
-  - IBM Plex has the Reserved Font Name "Plex": a modified version may not carry the name. facet does not modify the files.
-    Whether the subsets of Fontsource (Google Fonts) are modified versions in the sense of the licence is their question; Google Fonts
-    distributes them under the name.
+  - IBM Plex has the Reserved Font Name "Plex": a modified version may not carry the name. Subsets made by others, such as those of
+    Fontsource, might count as modified versions. So Carbon takes the files that IBM itself publishes, already split for the web: the Font
+    Software as it is, under its name, the plain case of the licence. `typeface.css` only names the family as the design asks for it,
+    "IBM Plex Sans" instead of IBM's "IBM Plex Sans Var", and refers to the files in `fonts/`; the files and their names stay IBM's.
+    The licences of Inter and Roboto declare no Reserved Font Name, so the subsets of Fontsource may keep their names.
+  - `@ibm/plex-sans-variable` has an install script that sends usage data to IBM (`@ibm/telemetry-js`). Bun runs install scripts of
+    trusted dependencies only, and facet trusts none (`trustedDependencies` is empty, a test checks it), so the script does not run.
 - **Nothing loads a file from another host.** No font, stylesheet, script or image from a CDN: every file a component needs is in the package
   and in the bundle.
 - **The typeface hook stays.** `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` are for a typeface of a project's

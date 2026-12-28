@@ -62,9 +62,9 @@ With the npm package, a bundler such as Vite or Bun resolves the imports; withou
 
 ### Typeface
 Each design brings its typeface: Roboto in Material, Inter in compact, IBM Plex Sans in Carbon, as variable fonts in woff2 with their licence,
-the SIL Open Font License 1.1 (`fonts/*-OFL.txt`). `theme.css` imports `typeface.css`, which declares them, so nothing else is needed, and
+the SIL Open Font License 1.1 (`fonts/*-OFL.txt`). IBM Plex Sans comes unchanged from IBM, with the Reserved Font Name "Plex". `theme.css` imports `typeface.css`, which declares them, so nothing else is needed, and
 nothing is loaded from another host. A browser loads only the files of the scripts on a page, for example Latin.
-If you replace the `theme.css` of the package, keep its first line, ` url("typeface.css");`.
+If you replace the `theme.css` of the package, keep its first line, `@import url("typeface.css");`.
 
 `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface of your own, for example that of your brand.
 The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-bundle-and-typeface.md).

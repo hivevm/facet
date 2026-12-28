@@ -95,7 +95,7 @@ test('each design brings its typeface: the theme imports it, the fonts and their
     const all = await files(out(design)), { family } = TYPEFACES[design]!;
     expect((await text(design, 'theme.css')).startsWith('@import url("typeface.css");\n')).toBe(true);
     const css = await text(design, 'typeface.css');
-    const used = [...css.matchAll(/url\(([^)]+)\)/g)].map((m) => m[1]!);
+    const used = [...css.matchAll(/url\("?([^")]+)"?\)/g)].map((m) => m[1]!);
     expect(used.length).toBeGreaterThan(0);
     expect(used.every((url) => url.startsWith('fonts/') && url.endsWith('.woff2') && all.includes(url))).toBe(true);
     expect(all.filter((f) => f.endsWith('.woff2')).sort()).toEqual([...used].sort());
@@ -128,4 +128,9 @@ test('the checks find what they look for', () => {
   expect(remote(`a{src:url(https://cdn.example/f.woff2)} @import url("//fonts.example/css"); fetch("https://api.example/x");`)).toHaveLength(6);
   expect(remote(`throw Error("see https://lit.dev/msg/x"); const ns = "http://www.w3.org/2000/svg";`)).toEqual([]);
   expect(remote(`const doc = "https://example.com/doc";`)).toEqual(['example.com/doc']);
+});
+
+test('no development dependency runs an install script: IBM Plex would send telemetry (ADR 022)', async () => {
+  const pkg = await Bun.file(`${root}/package.json`).json();
+  expect(pkg.trustedDependencies ?? []).toEqual([]);
 });
