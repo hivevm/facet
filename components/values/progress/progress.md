@@ -4,7 +4,8 @@ A progress indicator shows that something is happening, and how much of it is do
 ## Usage
 - **linear**: for a page or an area, usually at its upper edge
 - **circular**: for small places, for example instead of an icon
-- Set `value` as soon as the progress is known. Without it, only that something is happening is shown.
+- Set `value` as soon as the progress is known. Without it, only that something is happening is
+  shown.
 - For anything shorter than a second, leave it out.
 - Name what is happening with `aria-label`.
 

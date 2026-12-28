@@ -9,12 +9,13 @@
 > **Last design revision:** 2026-12-28, due after 150 changes. The number is this project's to set
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
-Facet separates what a component does from how it looks. Every component has one implementation of its behavior.
-Each design (Material 3, compact, Carbon) only adds a renderer on top.
+Facet separates what a component does from how it looks. Every component has one implementation of
+its behavior. Each design (Material 3, compact, Carbon) only adds a renderer on top.
 
-This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above all
-[ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and [DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA in every design,
-see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
+This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
+all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and
+[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA
+in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
 
 ## Layers
 
@@ -43,8 +44,8 @@ flowchart BT
 | Theme | `theme/<design>.css` (not per component) | color values | no |
 | Texts | `shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
 
-Dependencies point in one direction only: a behavior never knows its element, an element never knows its designs.
-`test/architecture.test.ts` checks every import:
+Dependencies point in one direction only: a behavior never knows its element, an element never knows
+its designs. `test/architecture.test.ts` checks every import:
 
 | A file of the layer | may import |
 |---|---|
@@ -62,8 +63,9 @@ Dependencies point in one direction only: a behavior never knows its element, an
 
 ## Categories
 
-Every component is in one of five categories, the folder `components/<category>/<name>`. Components of a category behave alike,
-and their bindings share a base class in `components/shared`. See [CMP-component-categories](adr/CMP-component-categories.md).
+Every component is in one of five categories, the folder `components/<category>/<name>`. Components
+of a category behave alike, and their bindings share a base class in `components/shared`. See
+[CMP-component-categories](adr/CMP-component-categories.md).
 
 | Category | Components | Builds on |
 |---|---|---|
@@ -104,35 +106,43 @@ classDiagram
   ViewElement : texts
 ```
 
-`FacetElement` is the root of every binding. It has `internals`, sends a reaction as an event that bubbles (`emit`), gives the form
-its value, several values as an entry each under the attribute `name` (`submit`), and its validity (`validate`). The category is the folder,
-not the import: the packages stay flat, `@hivevm/facet/select`. `test/architecture.test.ts` checks that every component is in a category,
-every binding builds on `FacetElement` and every view on `ViewElement`.
+`FacetElement` is the root of every binding. It has `internals`, sends a reaction as an event that
+bubbles (`emit`), gives the form its value, several values as an entry each under the attribute
+`name` (`submit`), and its validity (`validate`). The category is the folder, not the import: the
+packages stay flat, `@hivevm/facet/select`. `test/architecture.test.ts` checks that every component
+is in a category, every binding builds on `FacetElement` and every view on `ViewElement`.
 
-Every category is described in `components/<category>/<category>.md`: its purpose and what its components have in common.
-The catalog makes a page of it, with a table of its components, their purpose and the classes they build on, read from the sources.
-A new category needs this file and its name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
+Every category is described in `components/<category>/<category>.md`: its purpose and what its
+components have in common. The catalog makes a page of it, with a table of its components, their
+purpose and the classes they build on, read from the sources. A new category needs this file and its
+name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
 
 ## Packages
 
-The build creates one package per design, with only its renderers and its theme. Both are named `@hivevm/facet` and register the same tags,
-so a project chooses the design on installation and its code does not depend on it. See [OPS-package-per-design](adr/OPS-package-per-design.md).
+The build creates one package per design, with only its renderers and its theme. Both are named
+`@hivevm/facet` and register the same tags, so a project chooses the design on installation and its
+code does not depend on it. See [OPS-package-per-design](adr/OPS-package-per-design.md).
 
-Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design: `<name>/behavior`, `<name>/element`
-and, for date field and time field, `<name>/dialog`. They register no tag. Other projects build their own designs or components on them,
-in the same way as a renderer here. `test/architecture.test.ts` checks that only renderers register tags.
+Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design:
+`<name>/behavior`, `<name>/element` and, for date field and time field, `<name>/dialog`. They
+register no tag. Other projects build their own designs or components on them, in the same way as a
+renderer here. `test/architecture.test.ts` checks that only renderers register tags.
 
-Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its actions, see "Extend a component" in the README.
+Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its
+actions, see "Extend a component" in the README.
 
 ## Texts
 
-Behaviors report problems as codes (`shared/problem.ts`), bindings write them and every other text with `protected texts`,
-in the language of the page. All texts are in `shared/messages.ts`, projects add languages with `defineMessages` from `@hivevm/facet/messages`.
-See [ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md). A new text goes into `Messages` and `en`, never into a behavior, a binding or a renderer.
+Behaviors report problems as codes (`shared/problem.ts`), bindings write them and every other text
+with `protected texts`, in the language of the page. All texts are in `shared/messages.ts`, projects
+add languages with `defineMessages` from `@hivevm/facet/messages`. See
+[ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md). A new text goes into `Messages` and
+`en`, never into a behavior, a binding or a renderer.
 
 ## Shared parts
 
-`components/shared` contains what is the same in every design. What belongs to one design is in `shared/<design>/`.
+`components/shared` contains what is the same in every design. What belongs to one design is in
+`shared/<design>/`.
 
 Components that behave alike share a base class:
 
@@ -157,29 +167,40 @@ Components that behave alike share a base class:
 | `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, [CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |
 
-Where designs choose a value in different ways, the renderer tells the binding by the look of the picker. In Material, the date field confirms a day of the
-calendar with OK (`calendar.confirms`), and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact and the Carbon design take a day over at
-once, and open the time picker in a panel beside the field. The look also draws the panel or dialog around the picker, with the sizes and colors of its specification.
+Where designs choose a value in different ways, the renderer tells the binding by the look of the
+picker. In Material, the date field confirms a day of the calendar with OK (`calendar.confirms`),
+and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact and the
+Carbon design take a day over at once, and open the time picker in a panel beside the field. The
+look also draws the panel or dialog around the picker, with the sizes and colors of its
+specification.
 
-Looks are shared within a design, in `shared/material/`, `shared/compact/` and `shared/carbon/`: `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts`
-and `menu.ts`, the looks of the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact and Carbon `panel.ts`.
-A look of a picker takes its sizes and colors from the specification of the picker, and gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as `px()`.
-Where only the sizes differ between designs, a component has a `frame.ts`, for example dialog, slider and chip.
-The date range field reuses the date field: two of its behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
+Looks are shared within a design, in `shared/material/`, `shared/compact/` and `shared/carbon/`:
+`css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts` and `menu.ts`, the looks of
+the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and
+`option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact and Carbon
+`panel.ts`. A look of a picker takes its sizes and colors from the specification of the picker, and
+gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as
+`px()`. Where only the sizes differ between designs, a component has a `frame.ts`, for example
+dialog, slider and chip. The date range field reuses the date field: two of its behaviors for the
+inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
-Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for example `SelectIcons` with `expand` and
-`collapse`, and the renderer gives them from `icons.ts` of its design: `protected readonly icons = { expand: icons.arrowDown, … }`.
-Icons are drawn in a box of 24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the windows in which
-the calendar opens as a modal dialog, from `modalBelow` in its specification. `test/architecture.test.ts` checks that behaviors, bindings
-and neutral looks contain no icons and no sizes of windows.
+Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
+example `SelectIcons` with `expand` and `collapse`, and the renderer gives them from `icons.ts` of
+its design: `protected readonly icons = { expand: icons.arrowDown, … }`. Icons are drawn in a box of
+24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the
+windows in which the calendar opens as a modal dialog, from `modalBelow` in its specification.
+`test/architecture.test.ts` checks that behaviors, bindings and neutral looks contain no icons and
+no sizes of windows.
 
 ## Design or variant?
 
 - A **design** is a complete look with its own color roles, theme and package, for example compact.
-- A **variant** is an alternative within a design, for example `filled` and `outlined`. It is selected with the property `variant`.
+- A **variant** is an alternative within a design, for example `filled` and `outlined`. It is
+  selected with the property `variant`.
 
-Tags, properties, their values and events are the same in every design. The allowed values of `variant` are therefore in `element.ts`.
-Where a design has no look of its own for one of them, its renderer shows the closest one.
+Tags, properties, their values and events are the same in every design. The allowed values of
+`variant` are therefore in `element.ts`. Where a design has no look of its own for one of them, its
+renderer shows the closest one.
 
 ## Extending
 
@@ -187,19 +208,23 @@ Where a design has no look of its own for one of them, its renderer shows the cl
 1. Add the value to the type of `variant` in `element.ts`.
 2. Add it to `variants` in the design specification, with its color roles.
 3. Add styles to the renderer, if the generated ones are not enough.
-4. Check how the other designs show it, and add it to the table in the README if they show it like another one.
+4. Check how the other designs show it, and add it to the table in the README if they show it like
+   another one.
 
 ### Add a design
-1. Create `theme/<design>.css` with its color roles, for light and dark.
-   Test their contrasts in `test/theme.test.ts` ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
-2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in `components/shared/<design>/`,
-   the icons in `components/shared/<design>/icons.ts`.
-   The renderer extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag and class name as the other designs.
-3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in `test/architecture.test.ts`,
-   and a list of its components, `catalog/<design>.ts`.
-4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages and a theme page, to `themes` in
-   `catalog/shell.ts`, and its settings to `EDITORS` in `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
-   their category, and the test of its components names the missing ones ([DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md)).
+1. Create `theme/<design>.css` with its color roles, for light and dark. Test their contrasts in
+   `test/theme.test.ts` ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
+2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in
+   `components/shared/<design>/`, the icons in `components/shared/<design>/icons.ts`. The renderer
+   extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag
+   and class name as the other designs.
+3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in
+   `test/architecture.test.ts`, and a list of its components, `catalog/<design>.ts`.
+4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages
+   and a theme page, to `themes` in `catalog/shell.ts`, and its settings to `EDITORS` in
+   `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
+   their category, and the test of its components names the missing ones
+   ([DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md)).
 
 A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
 
@@ -211,27 +236,37 @@ customElements.define('h5-menu', H5Menu);
 ```
 
 ### Add a component
-1. Choose its category and create `components/<category>/<name>`. Check whether a shared part already covers its behavior.
+1. Choose its category and create `components/<category>/<name>`. Check whether a shared part
+   already covers its behavior.
 2. Write `behavior.ts` with tests in `test/`, and `spec/behavior.json`.
-3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements where they already bring the behavior, for example `<dialog>` and popovers.
-   Roles, states and keys follow the ARIA Authoring Practices, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding covers.
-   Errors of the behavior are codes, its texts go into `shared/messages.ts` ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
+3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements
+   where they already bring the behavior, for example `<dialog>` and popovers. Roles, states and
+   keys follow the ARIA Authoring Practices, see
+   [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding
+   covers. Errors of the behavior are codes, its texts go into `shared/messages.ts`
+   ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
 4. Add specification and renderer for every design.
-5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`.
-   The build finds the entry points by itself.
+5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in
+   `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`. The build finds the entry
+   points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
-7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to 200%, in every design.
+7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to
+   200%, in every design.
 
-`bun test` checks the specifications against their schema, that all color roles exist, that every design has all components with the same tags,
-the imports between the layers, categories and base classes, contrasts in every theme and target sizes of at least 24 px.
-The section "Measurements" of each catalog page compares the rendered component with its specification.
+`bun test` checks the specifications against their schema, that all color roles exist, that every
+design has all components with the same tags, the imports between the layers, categories and base
+classes, contrasts in every theme and target sizes of at least 24 px. The section "Measurements" of
+each catalog page compares the rendered component with its specification.
 
 ## Limits
 
-- **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot replace them. Where a design needs its own
-  markup, the binding offers a method for it, for example `clearButton()` of the text field, `mark()` of the segmented button or
-  `circle()` of the radio area. Icons are given by the renderer, see above.
+- **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot
+  replace them. Where a design needs its own markup, the binding offers a method for it, for example
+  `clearButton()` of the text field, `mark()` of the segmented button or `circle()` of the radio
+  area. Icons are given by the renderer, see above.
 - **A page shows one design only.** Two designs cannot register the same tag.
-- **Components inside of components have the design of their renderer.** The Material snackbar contains Material buttons.
-- **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and `catalog/theme-page.ts` list them, see "Add a design".
-  The switch in the app bar leads to the same page in every design. The components themselves are not affected.
+- **Components inside of components have the design of their renderer.** The Material snackbar
+  contains Material buttons.
+- **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and
+  `catalog/theme-page.ts` list them, see "Add a design". The switch in the app bar leads to the same
+  page in every design. The components themselves are not affected.

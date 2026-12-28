@@ -33,20 +33,18 @@ Authority runs **specification → accepted ADRs → task**
 2. **Follow [`AGENTS.md`](AGENTS.md)**: when a decision needs an ADR and how it is reviewed
    ([NUC-decisions-are-proposed-then-accepted](docs/adr/NUC-decisions-are-proposed-then-accepted.md)),
    when a change counts as done ([§5](AGENTS.md#5-quality-bar--definition-of-done)), and the rules
-   of integration ([NUC-main-only-via-pr](docs/adr/NUC-main-only-via-pr.md)). Run
-   `nuc gate` locally before pushing
-   ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI runs on every
-   pull request, and where `nuc` is installed, the repository's git hooks run its list for you
-   ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils, already
-   in the Dev Container. The checks `ShellCheck` and `Setup ShellCheck` of
-   [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), which the
-   Dev Container installs and CI's runner ships; elsewhere they fail until it is installed.
-   On macOS, whose bash is 3.2, install a current one, such as Homebrew's. On Windows the
-   template's scripts and `nuc` run under Git Bash in a clone made with
-   `git clone -c core.symlinks=true`, so that `.claude/skills/` holds links and not copies; links
-   need the Developer Mode of Windows.
-   `ln -s` makes a link there under `MSYS=winsymlinks:nativestrict`; without such a setting it
-   copies, and the documentation check refuses the copy.
+   of integration ([NUC-main-only-via-pr](docs/adr/NUC-main-only-via-pr.md)). Run `nuc gate` locally
+   before pushing ([§5](AGENTS.md#5-quality-bar--definition-of-done)). It runs the same checks CI
+   runs on every pull request, and where `nuc` is installed, the repository's git hooks run its list
+   for you ([Git hooks](#git-hooks)). Its declared self-tests need bash 4.4 or later and coreutils,
+   already in the Dev Container. The checks `ShellCheck` and `Setup ShellCheck` of
+   [`nuc.toml`](nuc.toml) additionally need [ShellCheck](https://www.shellcheck.net), which the Dev
+   Container installs and CI's runner ships; elsewhere they fail until it is installed. On macOS,
+   whose bash is 3.2, install a current one, such as Homebrew's. On Windows the template's scripts
+   and `nuc` run under Git Bash in a clone made with `git clone -c core.symlinks=true`, so that
+   `.claude/skills/` holds links and not copies; links need the Developer Mode of Windows. `ln -s`
+   makes a link there under `MSYS=winsymlinks:nativestrict`; without such a setting it copies, and
+   the documentation check refuses the copy.
 3. **Open a pull request** against `main` and fill in the PR template. Its body and its commits
    name an issue with a closing keyword of the host, such as `Closes #12`, only where the merge
    settles the issue whole, since the host closes it at the merge; one settled in part, or closed
@@ -63,8 +61,9 @@ Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a component, a
 variant. It contains the steps for each.
 
 Every contribution keeps WCAG 2.2, level AA, in every design
-([ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md)). `bun test` checks the layers, contrasts and target
-sizes, and in the browsers the names, roles and states, axe-core and forced colors.
+([ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md)). `bun test` checks the layers,
+contrasts and target sizes, and in the browsers the names, roles and states, axe-core and forced
+colors.
 
 The catalog uses our own components wherever they exist, for example `h5-button` and
 `h5-field-text`. Native HTML controls are only a stand-in for components that are not implemented
@@ -149,11 +148,11 @@ The environment is defined entirely in
 [`.devcontainer/devcontainer.json`](.devcontainer/devcontainer.json). It builds
 [`.devcontainer/Dockerfile`](.devcontainer/Dockerfile), the Bun image with git, and layers Dev
 Container Features and VS Code extensions on top. Customise the environment by adding Features,
-raising the Bun image, or adding extensions. Features are pinned by major tag and resolved in the committed
-`devcontainer-lock.json`, which Dependabot moves by a pull request when a Feature publishes a new
-release ([`.github/dependabot.yml`](.github/dependabot.yml)). Extensions are listed by identifier
-only, because a published extension version cannot be repointed and a version suffix is VS
-Code-specific.
+raising the Bun image, or adding extensions. Features are pinned by major tag and resolved in the
+committed `devcontainer-lock.json`, which Dependabot moves by a pull request when a Feature
+publishes a new release ([`.github/dependabot.yml`](.github/dependabot.yml)). Extensions are listed
+by identifier only, because a published extension version cannot be repointed and a version suffix
+is VS Code-specific.
 
 ### Host container management
 
