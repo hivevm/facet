@@ -22,9 +22,9 @@ We will have one agent implement each change, a fresh session review it before t
 the maintainer decide and merge.
 
 1. **Implementer.** Claude Code, with the strongest Claude model available, implements a change on
-   a branch of its own. A session works one change at a time; there are no parallel sessions.
-2. **Reviewer.** Before the hand-off, the `review` skill runs in a fresh context: a subagent of
-   Claude Code that gets the diff, the task, the doubts, and the standards, not the reasoning. A
+   a branch of its own. A session works one change at a time. There are no parallel sessions.
+2. **Reviewer.** Before the hand-off, the `review` skill runs in a fresh context, in a subagent of
+   Claude Code. It gets the diff, the task, the doubts, and the standards, not the reasoning. A
    smaller model may take a review of a routine change, a search, or a light check.
 3. **Maintainer.** @mbrigl alone decides ADRs and changes to the specification, reads every pull
    request, and merges it. The code owners of `docs/adr/` and `docs/SPECIFICATION.md` are exactly
@@ -35,7 +35,7 @@ the maintainer decide and merge.
    being worked.
 
 **Out of scope:** the users of Facet who report findings in issues, such as another agent that
-builds an application on it; they open issues and take no part in a change.
+builds an application on it. They open issues and take no part in a change.
 
 ## Latitude
 
@@ -66,8 +66,8 @@ None.
 
 ## Enforcement
 
-The git hooks keep commits and pushes off `main`, and the required checks and the Code Owners
-review of the repository settings keep a change from merging without them.
+The git hooks keep commits and pushes off `main`. The required checks and the Code Owners review
+of the repository settings keep a change from merging without them.
 
-**Not mechanically decidable:** who reviews, who decides the ADRs, and what runs unattended are
-decided outside the tree, by the people and sessions that work on it.
+**Not mechanically decidable:** who reviews, who decides the ADRs, and what runs unattended. The
+people and sessions that work on the tree decide it outside the tree.

@@ -91,8 +91,8 @@ tone color what the variant of an action colors.
     red 60 has 5.0:1. The theme pages and the theme editor show them.
 
 **Out of scope:** a button that toggles and the filled icon button
-([CMP-buttons-and-toggles](CMP-buttons-and-toggles.md)); other components that could take the
-roles of success and warning, such as a snackbar or a field that reports success.
+([CMP-buttons-and-toggles](CMP-buttons-and-toggles.md)); other components that take the
+roles of success and warning later, such as a snackbar or a field that reports success.
 
 ## Latitude
 

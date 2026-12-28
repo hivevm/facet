@@ -68,7 +68,7 @@ built by `build.ts` and both with the design's typeface.
     - All three are under the SIL Open Font License 1.1, which allows redistributing and embedding
       them. The licence lies beside the files, `fonts/<Family>-OFL.txt`, and the README names it.
 11. **Plex as IBM publishes it.** IBM Plex has the Reserved Font Name "Plex": a modified version
-    may not carry the name, and subsets made by others, such as those of Fontsource, might count
+    may not carry the name, and subsets made by others, such as those of Fontsource, can count
     as modified versions. So Carbon takes the files that IBM itself publishes, already split for
     the web, under their name. `typeface.css` only names the family as the design asks for it,
     "IBM Plex Sans" instead of IBM's "IBM Plex Sans Var", and refers to the files in `fonts/`; the

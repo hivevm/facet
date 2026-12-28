@@ -24,18 +24,18 @@ forced colors, and axe-core, serves Q-1 and Q-3.
 We will run the tests in two gate jobs of `checks.yml`, the second one with the browsers for a
 pull request that is ready for review.
 
-1. **checks.** Every pull request and every push to `main` runs `nuc gate`: the list of the
-   template release and the checks of `nuc.toml`, the typecheck and `bun test` among them, without
-   a browser. The tests in a browser skip themselves.
+1. **checks.** Every pull request and every push to `main` runs `nuc gate` without a browser.
+   The gate runs the list of the template release and the checks of `nuc.toml`, the typecheck and
+   `bun test` among them. The tests in a browser skip themselves.
 2. **browsers.** The same events run `nuc gate --only Tests` in a second job. For a pull request
    that is not a draft, a step before the gate installs the browsers of the `playwright-core` in
-   `bun.lock`, kept in the cache by the lock file, with their system libraries every time, and sets
-   `FACET_BROWSERS=all`, which turns a missing browser into an error. Otherwise the job runs the
-   tests without a browser.
+   `bun.lock`. The cache keeps them by the lock file; their system libraries come every time. The
+   step sets `FACET_BROWSERS=all`, which turns a missing browser into an error. Otherwise the job
+   runs the tests without a browser.
 3. **Required.** Both jobs are required checks of `main`.
 4. **Newer runs.** A newer run of a pull request replaces the one still going.
-5. **Release.** The release workflow, which is no gate, checks that the packages build, that the
-   tests pass without a browser, and that the archives match their sums; the tag is set on `main`,
+5. **Release.** The release workflow is no gate. It checks that the packages build, that the
+   tests pass without a browser, and that the archives match their sums. The tag is set on `main`,
    whose changes passed both jobs.
 6. **Screen readers.** NVDA and VoiceOver run in a workflow of their own, which is no gate, every
    two months and by hand, not in a pull request.
@@ -77,4 +77,4 @@ The rule `github/check-lists` holds the two jobs, their gate step, and the requi
 `test/browser/page.ts` fails a run that misses a browser then.
 
 **Not mechanically decidable:** that the step's condition is the one this ADR names, a pull
-request that is not a draft; the review reads it when the workflow changes.
+request that is not a draft. The review reads it when the workflow changes.

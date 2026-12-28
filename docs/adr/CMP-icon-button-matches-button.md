@@ -45,10 +45,12 @@ name, their disabled look, and their sizes.
 5. **`standard` and `text` stay different.** They have different colors: `standard` is like
    `text`, but in `on-surface-variant` instead of `primary`, as in Material 3.
 
-**Out of scope:** the toggle state of both and the filled icon button
-([CMP-buttons-and-toggles](CMP-buttons-and-toggles.md)); the tone of an action that destroys
-([DSGN-tones-by-meaning](DSGN-tones-by-meaning.md)); the disabled look in Carbon, which follows
-Carbon's buttons.
+**Out of scope:**
+
+- the toggle state of both and the filled icon button
+  ([CMP-buttons-and-toggles](CMP-buttons-and-toggles.md));
+- the tone of an action that destroys ([DSGN-tones-by-meaning](DSGN-tones-by-meaning.md));
+- the disabled look in Carbon, which follows Carbon's buttons.
 
 ## Latitude
 
@@ -88,6 +90,6 @@ verifies in a browser that `aria-label` names `h5-button` and `h5-icon-button`.
 stay distinct from an enabled one. `test/spec.test.ts`, "every measurement refers to a specified
 size", verifies that the measurements of the icon button refer to its sizes.
 
-**Not mechanically decidable:** that the two disabled looks and size scales match each other is a
-comparison of two design specifications, which no test makes; the review reads both when one
+**Not mechanically decidable:** that the two disabled looks and size scales match each other. It
+is a comparison of two design specifications, which no test makes. The review reads both when one
 changes.
