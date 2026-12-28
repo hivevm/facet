@@ -1,6 +1,6 @@
 /** Forms in a real browser (ADR 026): a value set by a script reaches the form at once, as with a native control. */
 import { expect, test } from 'bun:test';
-import { DESIGNS, browser, open } from './browser/page';
+import { DESIGNS, engines, open } from './browser/page';
 
 const FORM = `<form>
   <h5-field-text name="name" label="Name" required></h5-field-text>
@@ -13,9 +13,9 @@ const FORM = `<form>
   <h5-field-date name="day" label="Day" required></h5-field-date>
 </form>`;
 
-test.skipIf(!browser)('a value set by a script is valid and sent in the same task, in every design', async () => {
-  for (const design of DESIGNS) {
-    const page = await open(design, FORM);
+test.skipIf(!engines.length)('a value set by a script is valid and sent in the same task, in every design and browser', async () => {
+  for (const engine of engines) for (const design of DESIGNS) {
+    const page = await open(design, FORM, engine);
     const result = await page.evaluate(() => {
       const form = document.querySelector('form')!, sent: string[][][] = [];
       form.addEventListener('submit', (e) => { e.preventDefault(); sent.push([...new FormData(form)] as string[][]); });
@@ -36,24 +36,26 @@ test.skipIf(!browser)('a value set by a script is valid and sent in the same tas
   }
 }, 60_000);
 
-test.skipIf(!browser)('an element made by a script, with its value set before it is added, is valid at once', async () => {
-  const page = await open('compact', '<form></form>');
-  const valid = await page.evaluate(() => {
-    const form = document.querySelector('form')!, field = document.createElement('h5-field-text') as HTMLElement & { value: string; required: boolean };
-    field.required = true;
-    field.value = 'Ada';
-    form.append(field);
-    return form.checkValidity();
-  });
-  expect(valid).toBe(true);
-  await page.close();
+test.skipIf(!engines.length)('an element made by a script, with its value set before it is added, is valid at once, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', '<form></form>', engine);
+    const valid = await page.evaluate(() => {
+      const form = document.querySelector('form')!, field = document.createElement('h5-field-text') as HTMLElement & { value: string; required: boolean };
+      field.required = true;
+      field.value = 'Ada';
+      form.append(field);
+      return form.checkValidity();
+    });
+    expect(valid).toBe(true);
+    await page.close();
+  }
 }, 60_000);
 
-test.skipIf(!browser)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design (ADR 028)', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design and browser (ADR 028)', async () => {
+  for (const engine of engines) for (const design of DESIGNS) {
     const page = await open(design, `<form><h5-field-text name="key" label="Key" readonly value="k-1"></h5-field-text>
       <h5-field-text name="empty" label="Empty" readonly required></h5-field-text><h5-field-date name="day" label="Day" readonly value="2026-12-28"></h5-field-date>
-      <h5-area-text name="notes" label="Notes" readonly value="Text"></h5-area-text></form>`);
+      <h5-area-text name="notes" label="Notes" readonly value="Text"></h5-area-text></form>`, engine);
     await page.focus('h5-field-text');
     await page.keyboard.type('x');
     const result = await page.evaluate(() => {
@@ -63,6 +65,8 @@ test.skipIf(!browser)('read-only: focusable, read-only for screen readers, sent,
         buttons: date.querySelectorAll('[part="field"] button').length, textarea: document.querySelector('h5-area-text')!.shadowRoot!.querySelector('textarea')!.readOnly };
     });
     expect(result).toEqual({ focused: true, readOnly: true, valid: true, sent: [['key', 'k-1'], ['empty', ''], ['day', '2026-12-28'], ['notes', 'Text']], buttons: 0, textarea: true });
+    // The accessibility tree only in Chromium.
+    if (engine !== 'chromium') { await page.close(); continue; }
     const cdp = await page.context().newCDPSession(page);
     const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { name?: { value: string }; properties?: { name: string; value: { value: unknown } }[] }[] };
     expect(nodes.find((n) => n.name?.value === 'Key' && n.properties?.length)?.properties?.find((p) => p.name === 'readonly')?.value.value).toBe(true);
@@ -70,27 +74,29 @@ test.skipIf(!browser)('read-only: focusable, read-only for screen readers, sent,
   }
 }, 60_000);
 
-test.skipIf(!browser)('pattern: a value that does not match keeps the form from being sent, and the field says why (ADR 028)', async () => {
-  const page = await open('compact', `<form><h5-field-text name="id" label="Id" pattern="[a-z0-9]+" title="lowercase letters and digits"
-    spellcheck="false" autocapitalize="off" autocomplete="username" inputmode="email"></h5-field-text></form>`);
-  await page.evaluate(() => {
-    (window as unknown as { sent: number }).sent = 0;
-    document.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); (window as unknown as { sent: number }).sent++; });
-  });
-  await page.focus('h5-field-text');
-  await page.keyboard.type('Not valid');
-  await page.keyboard.press('Enter');
-  await page.keyboard.press('Tab');
-  const result = await page.evaluate(async () => {
-    const form = document.querySelector('form')!, field = document.querySelector('h5-field-text') as HTMLElement & { value: string; updateComplete: Promise<unknown> };
-    const input = field.shadowRoot!.querySelector('input')!, sentBefore = (window as unknown as { sent: number }).sent;
-    await field.updateComplete;
-    const support = field.shadowRoot!.querySelector('[part="support"]')!.textContent!.trim();
-    const hints = ['spellcheck', 'autocapitalize', 'autocomplete', 'inputmode'].map((name) => input.getAttribute(name));
-    field.value = 'valid1';
-    form.requestSubmit();
-    return { sentBefore, sent: (window as unknown as { sent: number }).sent, support, hints };
-  });
-  expect(result).toEqual({ sentBefore: 0, sent: 1, support: 'Match the requested format: lowercase letters and digits', hints: ['false', 'off', 'username', 'email'] });
-  await page.close();
+test.skipIf(!engines.length)('pattern: a value that does not match keeps the form from being sent, and the field says why, in every browser (ADR 028)', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', `<form><h5-field-text name="id" label="Id" pattern="[a-z0-9]+" title="lowercase letters and digits"
+      spellcheck="false" autocapitalize="off" autocomplete="username" inputmode="email"></h5-field-text></form>`, engine);
+    await page.evaluate(() => {
+      (window as unknown as { sent: number }).sent = 0;
+      document.querySelector('form')!.addEventListener('submit', (e) => { e.preventDefault(); (window as unknown as { sent: number }).sent++; });
+    });
+    await page.focus('h5-field-text');
+    await page.keyboard.type('Not valid');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    const result = await page.evaluate(async () => {
+      const form = document.querySelector('form')!, field = document.querySelector('h5-field-text') as HTMLElement & { value: string; updateComplete: Promise<unknown> };
+      const input = field.shadowRoot!.querySelector('input')!, sentBefore = (window as unknown as { sent: number }).sent;
+      await field.updateComplete;
+      const support = field.shadowRoot!.querySelector('[part="support"]')!.textContent!.trim();
+      const hints = ['spellcheck', 'autocapitalize', 'autocomplete', 'inputmode'].map((name) => input.getAttribute(name));
+      field.value = 'valid1';
+      form.requestSubmit();
+      return { sentBefore, sent: (window as unknown as { sent: number }).sent, support, hints };
+    });
+    expect(result).toEqual({ sentBefore: 0, sent: 1, support: 'Match the requested format: lowercase letters and digits', hints: ['false', 'off', 'username', 'email'] });
+    await page.close();
+  }
 }, 60_000);

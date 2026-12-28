@@ -4,7 +4,7 @@
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
-import { DESIGNS, browser, open } from './browser/page';
+import { DESIGNS, browser, browsers, open } from './browser/page';
 
 const OPTION = '<option value="a">A</option>';
 /** Each component, its content, and the control with its role, as the browser reports it. Its name may add to the name from the page. */
@@ -105,3 +105,24 @@ test.skipIf(!browser)('a segment with an icon alone is named by the label of its
     await page.close();
   }
 }, 60_000);
+
+/** The components whose control is in their shadow root: checkbox, switch and icon button are the control themselves. */
+const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button'].includes(tag));
+
+for (const engine of ['firefox', 'webkit'] as const) {
+  test.skipIf(!browsers[engine])(`${engine}: the elements of the page reach the control by element reflection, in every design`, async () => {
+    const body = INNER.map(([tag, content], i) => `<span id="n${i}">Name${i}</span><span id="d${i}">Hint${i}</span>
+      <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}><${tag} aria-label="Label${i}" aria-description="Text${i}">${content}</${tag}>`).join('\n');
+    for (const design of DESIGNS) {
+      const page = await open(design, body, engine);
+      // For each element: the texts of the elements that name and describe the first control that has them.
+      const found = await page.evaluate((tags) => tags.map((tag) => [...document.querySelectorAll(tag)].map((host) => {
+        const control = [...host.shadowRoot!.querySelectorAll<HTMLElement>('*')].find((e) => e.ariaLabelledByElements?.length);
+        const texts = (list?: readonly Element[] | null) => [...(list ?? [])].map((e) => e.textContent!.trim());
+        return control ? [texts(control.ariaLabelledByElements)[0], texts(control.ariaDescribedByElements).at(-1)] : null;
+      })), INNER.map(([tag]) => tag));
+      expect({ engine, design, found }).toEqual({ engine, design, found: INNER.map((_, i) => [[`Name${i}`, `Hint${i}`], [`Label${i}`, `Text${i}`]]) });
+      await page.close();
+    }
+  }, 60_000);
+}

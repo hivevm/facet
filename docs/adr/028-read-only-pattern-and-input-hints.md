@@ -27,8 +27,8 @@ but not changed, `pattern` for a format the browser checks, and the hints `spell
   An example belongs in the supporting text; date and time fields show their format themselves.
 
 ## Tests
-Behavior tests: read-only text, number, date and date range field, and `pattern`. In Chromium (`test/forms.browser.test.ts`): in every design, a
-read-only field is focusable, read-only in the accessibility tree, sent and valid, also when required and empty, and has no buttons; a value that does
+Behavior tests: read-only text, number, date and date range field, and `pattern`. In Chromium, Firefox and WebKit (`test/forms.browser.test.ts`): in every design, a
+read-only field is focusable, read-only in the accessibility tree (Chromium), sent and valid, also when required and empty, and has no buttons; a value that does
 not match `pattern` keeps the form from being sent, and the field shows why; the input hints reach the input.
 
 ## Consequences

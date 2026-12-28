@@ -1,20 +1,31 @@
 /**
  * Tests in a real browser: the behavior of components that only a browser has, such as forms with ElementInternals and accessible names.
- * They run in Chromium when Playwright finds one (bunx playwright-core install chromium-headless-shell) and are skipped otherwise.
+ * They run in Chromium, Firefox and WebKit, in each that Playwright finds (bunx playwright-core install chromium-headless-shell firefox webkit),
+ * and are skipped in the others. Tests that read the accessibility tree use Chromium only.
  * The bundles of the designs are built into a temporary folder and served on localhost; nothing else is loaded.
  */
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { chromium, type Browser, type Page } from 'playwright-core';
+import { chromium, firefox, webkit, type Browser, type Page } from 'playwright-core';
 import { buildBrowser } from '../../build/browser';
 import { version } from '../../package.json';
 
 export const DESIGNS = ['material', 'compact', 'carbon'] as const;
 export type Design = (typeof DESIGNS)[number];
 
-/** The browser, or undefined when there is none: then the tests are skipped. */
-export const browser: Browser | undefined = await chromium.launch().catch(() => undefined);
-if (!browser) console.warn('test/browser: no Chromium, browser tests skipped. Install one with: bunx playwright-core install chromium-headless-shell');
+export const ENGINES = ['chromium', 'firefox', 'webkit'] as const;
+export type Engine = (typeof ENGINES)[number];
+
+/** The browsers that were found. A test of a missing one is skipped. */
+export const browsers: Partial<Record<Engine, Browser>> = Object.fromEntries((await Promise.all(
+  ([['chromium', chromium], ['firefox', firefox], ['webkit', webkit]] as const).map(async ([name, type]) => [name, await type.launch().catch(() => undefined)] as const),
+)).filter(([, b]) => b));
+/** Chromium, or undefined when there is none. */
+export const browser = browsers.chromium;
+/** The engines that were found. */
+export const engines = ENGINES.filter((e) => browsers[e]);
+const missing = ENGINES.filter((e) => !browsers[e]);
+if (missing.length) console.warn(`test/browser: no ${missing.join(', ')}, their tests skipped. Install with: bunx playwright-core install chromium-headless-shell firefox webkit`);
 
 /**
  * The bundles, built once for all test files, which share this module, and served on localhost. Always the same folder, emptied
@@ -36,8 +47,8 @@ function serve() {
 }
 
 /** A page with every component of a design and the given body. Requests to another host fail, errors of the page fail the test. */
-export async function open(design: Design, body: string): Promise<Page> {
-  const server = await serve(), page = await browser!.newPage(), base = `http://localhost:${server.port}`;
+export async function open(design: Design, body: string, engine: Engine = 'chromium'): Promise<Page> {
+  const server = await serve(), page = await browsers[engine]!.newPage(), base = `http://localhost:${server.port}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route((url) => !url.href.startsWith(base), (r) => r.abort());

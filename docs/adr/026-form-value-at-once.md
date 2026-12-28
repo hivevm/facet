@@ -20,8 +20,9 @@ still empty for the form, and the form was not sent (issue #25). A native `<inpu
 
 ## Tests in a browser
 happy-dom does not send forms of form-associated elements. `test/browser/page.ts` builds the browser bundles, serves them on localhost and
-opens them in Chromium with Playwright (`playwright-core`, a development dependency). Tests named `*.browser.test.ts` use it; without a Chromium
-they are skipped. `test/forms.browser.test.ts` sets the values of eight components in every design and sends the form in the same task.
+opens them in Chromium, Firefox and WebKit with Playwright (`playwright-core`, a development dependency). Tests named `*.browser.test.ts` use it;
+a browser that Playwright does not find is skipped. `test/forms.browser.test.ts` sets the values of eight components in every design and browser
+and sends the form in the same task.
 
 ## Consequences
 - The documentation no longer needs to tell a page to await `updateComplete` before it checks or sends a form.

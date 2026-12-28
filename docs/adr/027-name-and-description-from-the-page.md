@@ -36,7 +36,8 @@ The segmented button has no `supporting` (issue #26, optional): `aria-describedb
 ## Tests
 `test/aria.browser.test.ts` reads the accessibility tree of Chromium (`Accessibility.getFullAXTree`) for 24 components, in every design:
 name and description from `aria-labelledby` and `aria-describedby`, from `aria-label` and `aria-description`, a visible label with the supporting text,
-and changes of the attributes, of `label` and of the page.
+and changes of the attributes, of `label` and of the page. Firefox and WebKit have no such access to their accessibility tree: there the test checks
+that the elements of the page reach the control by element reflection, in every design.
 
 ## Consequences
 - A field can stand in a row of a settings list without a label above it, named by the text of the row through `aria-labelledby`.

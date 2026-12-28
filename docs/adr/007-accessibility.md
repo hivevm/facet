@@ -24,8 +24,9 @@ Every criterion belongs to one layer, so it holds for every design, or is checke
 - `test/theme.test.ts`: contrasts of the color roles in every theme and preset, light and dark.
 - `test/spec.test.ts`: no target size in a design specification is below 24 px.
 - Behavior tests: timing, for example of snackbar and tooltip.
-- `test/aria.browser.test.ts`: accessible names and descriptions in Chromium, in every design (ADR 027).
-- `test/forced-colors.browser.test.ts`: in forced colors, emulated in Chromium, checked, on and disabled stay visible and distinct, in every design.
+- `test/aria.browser.test.ts`: accessible names and descriptions in Chromium, and the element reflection behind them in Firefox and WebKit, in every design (ADR 027).
+- `test/forced-colors.browser.test.ts`: in forced colors, emulated in Chromium and Firefox, checked, on and disabled stay visible and distinct, in every design.
+  WebKit is left out: Safari has no forced colors mode.
 - Planned: further tests of the bindings in the browser, in every design. They use the keyboard only and run an automatic check (axe-core).
 - Automatic checks find only part of the problems. A new component is also tried with the keyboard only and with a screen reader
   (NVDA or VoiceOver), and with forced colors and text enlarged to 200%.

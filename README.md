@@ -349,8 +349,8 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 
 ## Commands
     bun run dev          # Catalog with demo (restart after changes to .md files)
-    bun test             # Behavior and specification; with Chromium also the tests in a real browser (*.browser.test.ts)
-    bunx playwright-core install chromium-headless-shell   # Chromium for those, once
+    bun test             # Behavior and specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
+    bunx playwright-core install chromium-headless-shell firefox webkit   # the browsers for those, once; each one missing is skipped
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
     bun run build        # Packages of both designs in dist/

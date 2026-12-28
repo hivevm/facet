@@ -1,9 +1,12 @@
 /**
  * Forced colors (high contrast in Windows) in a real browser: the colors of the design are replaced by system colors there, so a state that
  * the design shows by a color alone can vanish. Each pair of states has to look different, in every design (ADR 007).
+ * Chromium and Firefox: WebKit reports the media query when it is emulated, but keeps the colors, as Safari has no such mode.
  */
 import { expect, test } from 'bun:test';
-import { DESIGNS, browser, open } from './browser/page';
+import { DESIGNS, engines as all, open } from './browser/page';
+
+const engines = all.filter((e) => e !== 'webkit');
 
 const O = '<option value="a">A</option><option value="b">B</option>';
 const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg>';
@@ -25,19 +28,19 @@ const PAIRS: [name: string, a: string, b: string][] = [
   ['radio area disabled', `<h5-area-radio label="R" value="a" disabled>${O}</h5-area-radio>`, `<h5-area-radio label="R" value="a">${O}</h5-area-radio>`],
 ];
 
-test.skipIf(!browser)('in forced colors, checked, on and disabled stay visible and distinct, in every design', async () => {
+test.skipIf(!engines.length)('in forced colors, checked, on and disabled stay visible and distinct, in every design, in Chromium and Firefox', async () => {
   const same: string[] = [];
-  for (const design of DESIGNS) {
+  for (const engine of engines) for (const design of DESIGNS) {
     // Each state also beside itself hidden: a state that vanishes looks like nothing.
     const box = (id: string, html: string, hidden = false) => `<div id="${id}" class="box${hidden ? ' hidden' : ''}">${html}</div>`;
     const body = PAIRS.map(([, a, b], i) => box(`a${i}`, a) + box(`b${i}`, b) + box(`ha${i}`, a, true) + box(`hb${i}`, b, true)).join('');
     const page = await open(design, `<style>.box { display: inline-block; width: 320px; padding: 4px; vertical-align: top; } .box > * { vertical-align: top; }
-      .hidden > * { visibility: hidden; }</style>${body}`);
+      .hidden > * { visibility: hidden; }</style>${body}`, engine);
     await page.emulateMedia({ forcedColors: 'active' });
     for (const [i, [name]] of PAIRS.entries()) {
       const [a, b, ha, hb] = await Promise.all(['a', 'b', 'ha', 'hb'].map((k) => page.locator(`#${k}${i}`).screenshot()));
-      if (a.equals(b)) same.push(`${design}: ${name}`);
-      if (a.equals(ha) || b.equals(hb)) same.push(`${design}: ${name}, invisible`);
+      if (a.equals(b)) same.push(`${engine} ${design}: ${name}`);
+      if (a.equals(ha) || b.equals(hb)) same.push(`${engine} ${design}: ${name}, invisible`);
     }
     await page.close();
   }
