@@ -371,15 +371,16 @@ Prerequisites: Docker or Podman and an editor with dev container support.
     bun run dev          # Catalog with demo (restart after changes to .md files)
     bun test             # Behavior and specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
     bunx playwright-core install chromium-headless-shell firefox webkit   # the browsers for those, once; each one missing is skipped
-
-On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
-(`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)).
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
     bun run build        # Packages of both designs in dist/
     bun run pack         # The same, and their package files (.tgz) in this folder
     bun build.ts browser # Browser bundles in dist/browser, release archives and SHA256SUMS in dist/release
     bun build.ts release # All assets of a release in dist/release: bundles and package files, also without the version, and SHA256SUMS
+
+On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
+(`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)). The screen reader check with NVDA and VoiceOver runs by hand before a release:
+Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).

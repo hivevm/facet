@@ -16,6 +16,8 @@ of setup each time, for branches that change a little and often.
 - **A newer run replaces an older one** of the same branch or pull request.
 - **The release stays quick.** A tag is set on `main`, whose changes passed the deep run in their pull request; the release checks
   that it builds, that the tests pass and that the archives match their sums.
+- **Screen readers on demand.** NVDA and VoiceOver need runners of Windows and macOS and take long; their check runs by hand
+  before a release, and for a pull request that changes it (ADR 034).
 
 ## Consequences
 - What only a browser shows, forms, names for screen readers, forced colors, is checked before a merge, in all three engines.
