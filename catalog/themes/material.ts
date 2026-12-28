@@ -1,6 +1,6 @@
 /** Themes of the Material design: computes all Material 3 color roles from one source color. No DOM. */
 import { DynamicScheme, Hct, MaterialDynamicColors, TonalPalette, type DynamicColor, Variant, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
-import { isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
+import { STATUS, isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
 
 export const STYLES = {
   'tonal-spot': ['Tonal spot', Variant.TONAL_SPOT],
@@ -33,9 +33,21 @@ export interface ThemeConfig {
 const accent = (n: string) => [n, `on-${n}`, `${n}-container`, `on-${n}-container`];
 const fixed = (n: string) => [`${n}-fixed`, `${n}-fixed-dim`, `on-${n}-fixed`, `on-${n}-fixed-variant`];
 
+/** Colors of a state as custom colors of Material 3, hue and chroma from STATUS (ADR 023). */
+type Status = keyof typeof STATUS;
+/** Tones of the four roles of a state, light and dark, as those of error. */
+const STATUS_TONES: [prefix: string, suffix: string, light: number, dark: number][] = [['', '', 40, 80], ['on-', '', 100, 20], ['', '-container', 90, 30], ['on-', '-container', 10, 90]];
+const statusRole = (role: string) => {
+  for (const name of Object.keys(STATUS) as Status[]) for (const [prefix, suffix, light, dark] of STATUS_TONES) {
+    if (role === `${prefix}${name}${suffix}`) return { name, light, dark };
+  }
+  return undefined;
+};
+const statusPalette = (name: Status) => TonalPalette.fromHueAndChroma(STATUS[name][0], STATUS[name][1]);
+
 /** All color roles, in the order of theme/material.css. */
 export const ROLES: string[] = [
-  ...['primary', 'secondary', 'tertiary', 'error'].flatMap(accent),
+  ...['primary', 'secondary', 'tertiary', 'error', 'success', 'warning'].flatMap(accent),
   'surface', 'surface-dim', 'surface-bright',
   'surface-container-lowest', 'surface-container-low', 'surface-container',
   'surface-container-high', 'surface-container-highest', 'surface-variant',
@@ -81,16 +93,19 @@ export function colors(config: ThemeConfig): Record<string, [light: string, dark
   const light = scheme(config, false) as unknown as Record<string, number>;
   const dark = scheme(config, true) as unknown as Record<string, number>;
   return Object.fromEntries(ROLES.map((role) => {
+    const status = statusRole(role);
+    if (status) return [role, [status.light, status.dark].map((t) => hexFromArgb(statusPalette(status.name).tone(t))) as [string, string]];
     const key = camel(role);
     return [role, [hexFromArgb(light[key]!), hexFromArgb(dark[key]!)]];
   }));
 }
 
-export const PALETTES = ['primary', 'secondary', 'tertiary', 'error', 'neutral', 'neutral-variant'] as const;
+export const PALETTES = ['primary', 'secondary', 'tertiary', 'error', 'success', 'warning', 'neutral', 'neutral-variant'] as const;
 export type Palette = (typeof PALETTES)[number];
 
 const own = (s: DynamicScheme): Record<Palette, TonalPalette> => ({
   primary: s.primaryPalette, secondary: s.secondaryPalette, tertiary: s.tertiaryPalette, error: s.errorPalette,
+  success: statusPalette('success'), warning: statusPalette('warning'),
   neutral: s.neutralPalette, 'neutral-variant': s.neutralVariantPalette,
 });
 
@@ -99,6 +114,8 @@ const dynamic = new MaterialDynamicColors() as unknown as Record<string, () => D
 export function references(config: ThemeConfig): Record<string, [light: string, dark: string]> {
   const schemes = [scheme(config, false), scheme(config, true)] as const;
   return Object.fromEntries(ROLES.map((role) => {
+    const status = statusRole(role);
+    if (status) return [role, [reference(status.name, status.light), reference(status.name, status.dark)]];
     const color = dynamic[camel(role)]!();
     const [light, dark] = schemes.map((s) => {
       const used = color.palette(s), name = PALETTES.find((p) => own(s)[p] === used)!;
@@ -109,7 +126,7 @@ export function references(config: ThemeConfig): Record<string, [light: string, 
 }
 
 /** Tone 40 of the baseline palettes. The tones between Google's fixed values are computed from it. */
-const BASELINE_KEYS: Record<Palette, string> = {
+const BASELINE_KEYS: Record<Exclude<Palette, Status>, string> = {
   primary: '#6750a4', secondary: '#625b71', tertiary: '#7d5260', error: '#b3261e', neutral: '#605d64', 'neutral-variant': '#605d66',
 };
 
@@ -117,7 +134,7 @@ const BASELINE_KEYS: Record<Palette, string> = {
 export function palettes(config?: ThemeConfig): Record<Palette, (tone: number) => string> {
   const s = config && own(scheme(config, false));
   return Object.fromEntries(PALETTES.map((name) => {
-    const palette = s ? s[name] : TonalPalette.fromInt(argbFromHex(BASELINE_KEYS[name]));
+    const palette = s ? s[name] : name === 'success' || name === 'warning' ? statusPalette(name) : TonalPalette.fromInt(argbFromHex(BASELINE_KEYS[name]));
     return [name, (tone: number) => hexFromArgb(palette.tone(tone))];
   })) as Record<Palette, (tone: number) => string>;
 }

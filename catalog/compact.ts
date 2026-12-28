@@ -1,5 +1,6 @@
 /** All components in the compact design. A page loads one design only, because the tags are the same. */
 import '../components/others/badge/renderers/compact';
+import '../components/others/tag/renderers/compact';
 import '../components/actions/button/renderers/compact';
 import '../components/values/checkbox/renderers/compact';
 import '../components/values/area-checkbox/renderers/compact';

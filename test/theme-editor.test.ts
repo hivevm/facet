@@ -29,9 +29,9 @@ test('the scheme of every design names the palette and tone of every role, as it
     }
     for (const { key } of Object.values(scheme.palettes)) expect(Object.keys(scheme.roles)).toContain(key);
   }
-  expect(Object.keys(schemes.material.palettes)).toHaveLength(6);
-  expect(Object.keys(schemes.compact.palettes)).toHaveLength(3);
-  expect(Object.keys(schemes.carbon.palettes)).toHaveLength(4);
+  expect(Object.keys(schemes.material.palettes)).toHaveLength(8);
+  expect(Object.keys(schemes.compact.palettes)).toHaveLength(5);
+  expect(Object.keys(schemes.carbon.palettes)).toHaveLength(5);
 });
 
 test('carbon: a step of the IBM palette stands for its tone, from white to dark', () => {

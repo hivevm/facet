@@ -1,6 +1,6 @@
 /** Themes of the compact design: tonal palettes from one accent color and a tint for the grays. No DOM. */
 import { Hct, TonalPalette, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
-import { BASELINE, isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
+import { BASELINE, STATUS, isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
 
 /** Tint of surfaces, text and outlines: hue and chroma. Accent: takes the hue of the accent color. */
 export const NEUTRALS = {
@@ -13,7 +13,7 @@ export type Neutral = keyof typeof NEUTRALS;
 
 export interface CompactTheme { name: string; accent: string; neutral: Neutral }
 
-export const COMPACT_PALETTES = ['accent', 'neutral', 'error'] as const;
+export const COMPACT_PALETTES = ['accent', 'neutral', 'error', 'success', 'warning'] as const;
 type Palette = (typeof COMPACT_PALETTES)[number];
 
 /**
@@ -32,6 +32,8 @@ const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> =
   'accent-strong': ['accent', 40, 40],
   'on-accent': ['accent', 100, 100],
   error: ['error', 40, 70],
+  success: ['success', 40, 70],
+  warning: ['warning', 40, 70],
   track: ['neutral', 60, 50],
 };
 export const COMPACT_ROLES = Object.keys(SOURCES);
@@ -58,6 +60,9 @@ export function compactPalettes({ accent, neutral }: CompactTheme = COMPACT_BASE
     neutral: palette(tint ?? hue, Math.min(strength, tint === undefined ? chroma : strength)),
     // The same red in all themes.
     error: palette(25, 84),
+    // As in Material: a green and an amber of their own.
+    success: palette(...STATUS.success),
+    warning: palette(...STATUS.warning),
   };
 }
 

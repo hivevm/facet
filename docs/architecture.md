@@ -62,7 +62,7 @@ and their bindings share a base class in `components/shared`. See [ADR 010](adr/
 | `values`: show one value or let people change it (ADR 015) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of ADR 014 the rest. Progress only shows a value and builds on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge | `FacetElement`, the chip on `ControlElement` |
+| `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge, tag | `FacetElement`, the chip on `ControlElement` |
 
 ```mermaid
 classDiagram
