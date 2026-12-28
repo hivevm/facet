@@ -6,6 +6,7 @@
 import { $, Glob } from 'bun';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { writeTypeface, themeWithTypeface } from './typeface';
+import { presetsCss, presetsOf } from './themes';
 
 /** Licences of the packages that the bundle contains, besides facet's own. */
 const BUNDLED = ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'];
@@ -55,6 +56,7 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
 
   await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/theme/${design}.css`).text()));
+  await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, root);
   await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;
   for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${root}/node_modules/${name}/LICENSE`));
@@ -66,6 +68,9 @@ ES modules that a browser loads as they are, with Lit included. See "Without a b
 <link rel="stylesheet" href="theme.css">
 <script type="module" src="facet.js"></script>
 \`\`\`
+
+\`themes.css\` has the presets of the design: ${presetsOf(design).map(({ id }) => `\`${id}\``).join(', ')}. Load it after \`theme.css\` and choose
+one with an attribute on the root, \`<html data-h5-theme="${presetsOf(design)[0]!.id}">\`; without it, \`theme.css\` applies. The page can change it at any time.
 
 \`facet.js\` registers every component, \`<name>.js\` one of them, for example \`select.js\`. Do not load this bundle and the npm package
 on the same page: both register the same tags. \`SHA256SUMS\` has the checksum of every file: \`sha256sum -c SHA256SUMS\`.

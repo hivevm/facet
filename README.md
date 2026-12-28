@@ -78,6 +78,26 @@ If you replace the `theme.css` of the package, keep its first line, `@import url
 `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface of your own, for example that of your brand.
 The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-bundle-and-typeface.md).
 
+### Presets
+`theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle, adds the presets of the catalog, each
+in light and dark. A page loads it after `theme.css` and chooses a preset with an attribute on the root; it can change it at any time,
+and every component follows at once. Without the attribute, `theme.css` applies.
+
+| Design | `data-h5-theme` |
+|---|---|
+| Material | `teal`, `green`, `blue`, `orange` |
+| Compact | `blue`, `slate`, `forest`, `violet`, `cobalt` |
+| Carbon | `gray`, `purple`, `teal`, `magenta` |
+
+```js
+import '@hivevm/facet/theme.css';
+import '@hivevm/facet/themes.css';
+document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the baseline
+```
+
+The names stay from release to release, so a page may store the choice of its user. The colors are those of the theme page of the catalog.
+See [ADR 032](docs/adr/032-presets-in-the-packages.md).
+
 ### Without a bundler
 Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as they are, with Lit included.
 Download `facet-<design>-<version>.tar.gz` from the release, check it against the `SHA256SUMS` of the release, unpack it and serve it with your page.
@@ -392,7 +412,8 @@ Every color is a tone of a tonal palette, in Carbon a step of the IBM color pale
 --md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
 ```
 
-Saved themes stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
+The presets are also in the packages and bundles, as `themes.css`, see Presets above. Saved themes stay in the browser. To ship one, replace
+`theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
 eight in Material, five in compact and five in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).

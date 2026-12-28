@@ -6,6 +6,8 @@ import { BASELINE, STATUS, isHex, isReservedBy, reference, rootCss, type ThemeSy
 export const NEUTRALS = {
   warm: ['Warm', 120, 3.5],
   pure: ['Pure gray', 0, 0],
+  // Between pure gray and warm: grays that are nearly without tint.
+  soft: ['Soft warm', 120, 1.5],
   cool: ['Cool', 260, 5],
   accent: ['Accent tint', undefined, 6],
 } as const;
@@ -50,6 +52,7 @@ export const COMPACT_BASELINE: CompactTheme = { name: BASELINE, accent: '#c15f3c
 const preset = (name: string, accent: string, neutral: Neutral): CompactTheme => ({ name, accent, neutral });
 export const COMPACT_PRESETS: CompactTheme[] = [
   preset('Blue', '#2f7de1', 'warm'), preset('Slate', '#4a6fa5', 'cool'), preset('Forest', '#2e7d4f', 'warm'), preset('Violet', '#7a5af5', 'accent'),
+  preset('Cobalt', '#2f7de1', 'soft'),
 ];
 
 /** Without a theme: the baseline. */
