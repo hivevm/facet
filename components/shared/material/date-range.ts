@@ -11,8 +11,11 @@ const c = design.variants.range;
 /** Band behind the days of the range, as high as a day. */
 const band = (from: string) => css`linear-gradient(${unsafeCSS(from)}, transparent 50%, ${color(c.range)} 50%) center / 100% ${px(d.day)} no-repeat`;
 
-/** Material look of the date range picker (the calendar with range, shared/pickers/calendar/view.ts) in the panel beside the date range field.
- * A day is taken over at once, the band lies between start and end. Sizes and colors: its specification. */
+/**
+ * Material look of the date range picker (the calendar with range, shared/pickers/calendar/view.ts)
+ * in the panel beside the date range field. A day is taken over at once, the band lies between
+ * start and end. Sizes and colors: its specification.
+ */
 export const dateRangeStyles = [css`
   [part="panel"] {
     ${dropdown} padding: 0; border-radius: ${px(d.panelRadius)}; max-height: calc(100dvh - 16px);

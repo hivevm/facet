@@ -1,4 +1,7 @@
-/** One choice out of several visible options: common part of segmented button, radio area and tabs. Without Lit, without DOM. */
+/**
+ * One choice out of several visible options: common part of segmented button, radio area and tabs.
+ * Without Lit, without DOM.
+ */
 import type { Option } from './option';
 
 export interface ChoiceState { options: Option[]; value: string; disabled: boolean }
@@ -16,7 +19,9 @@ export class ChoiceBehavior<S extends ChoiceState = ChoiceState> {
   /** Index of the selected option, or -1. */
   get selected(): number { return this.state.options.findIndex((o) => o.value === this.state.value); }
 
-  /** Index of the option that Tab leads to: the selected one, otherwise the first selectable one. */
+  /**
+   * Index of the option that Tab leads to: the selected one, otherwise the first selectable one.
+   */
   get entry(): number {
     return this.enabled.includes(this.selected) ? this.selected : this.enabled[0] ?? -1;
   }
@@ -29,7 +34,10 @@ export class ChoiceBehavior<S extends ChoiceState = ChoiceState> {
     this.notify('change');
   }
 
-  /** Selects the next (1) or previous (-1) selectable option, continues at the other end. Infinity: the last one, -Infinity: the first one. */
+  /**
+   * Selects the next (1) or previous (-1) selectable option, continues at the other end. Infinity:
+   * the last one, -Infinity: the first one.
+   */
   move(step: number, from = this.entry) {
     const { enabled } = this;
     const at = enabled.indexOf(from);

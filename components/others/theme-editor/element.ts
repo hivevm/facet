@@ -1,4 +1,7 @@
-/** Binding of the theme editor: properties, events, ARIA and the markup that carries them. A renderer adds the look and its fields. */
+/**
+ * Binding of the theme editor: properties, events, ARIA and the markup that carries them. A
+ * renderer adds the look and its fields.
+ */
 import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { ThemeEditorBehavior, type Reaction, type ThemeScheme } from './behavior';
 import { tonalPalette, tone } from '../../shared/tones';
@@ -7,7 +10,10 @@ import { Texts } from '../../shared/texts';
 import { FacetElement } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors from an image, check: the suggestion in use. */
+/**
+ * Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors
+ * from an image, check: the suggestion in use.
+ */
 export interface ThemeEditorIcons { reset: SVGTemplateResult; image: SVGTemplateResult; check: SVGTemplateResult }
 
 /** Tone of the color that stands for a palette without an own color. */
@@ -35,9 +41,11 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
   Object.keys(a).length === Object.keys(b).length && Object.entries(a).every(([k, v]) => b[k] === v);
 
 /**
- * Lets people put together their own theme: one color per tonal palette of the design, the color roles follow with their tones.
- * Material has eight palettes, Compact and Carbon five. A palette without an own color keeps the colors of the theme, also of a preset (DSGN-themes-and-presets).
- * The colors apply at once to target, the root of the page by default. value holds them for storage, css as a file.
+ * Lets people put together their own theme: one color per tonal palette of the design, the color
+ * roles follow with their tones. Material has eight palettes, Compact and Carbon five. A palette
+ * without an own color keeps the colors of the theme, also of a preset (DSGN-themes-and-presets).
+ * The colors apply at once to target, the root of the page by default. value holds them for
+ * storage, css as a file.
  */
 export abstract class ThemeEditorElement extends FacetElement {
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
@@ -49,9 +57,15 @@ export abstract class ThemeEditorElement extends FacetElement {
   };
   /** Name of the editor, shown above it. Without it, the editor needs an aria-label. */
   declare label: string;
-  /** Own colors by palette, #rrggbb, for example { primary: '#006a6a' }. Palettes without one keep the colors of the theme. */
+  /**
+   * Own colors by palette, #rrggbb, for example { primary: '#006a6a' }. Palettes without one keep
+   * the colors of the theme.
+   */
   declare value: Record<string, string>;
-  /** Element whose color roles change, by default the root of the page. null: changes nothing, see css. */
+  /**
+   * Element whose color roles change, by default the root of the page. null: changes nothing, see
+   * css.
+   */
   declare target: HTMLElement | null | undefined;
   declare disabled: boolean;
 
@@ -61,7 +75,10 @@ export abstract class ThemeEditorElement extends FacetElement {
   protected abstract readonly icons: ThemeEditorIcons;
   /** Color field of the design for one palette. Must pass on its events input and change. */
   protected abstract colorField(field: PaletteField): TemplateResult;
-  /** Button that gives a palette the colors of the theme again, with part="reset" and its label as aria-label. */
+  /**
+   * Button that gives a palette the colors of the theme again, with part="reset" and its label as
+   * aria-label.
+   */
   protected abstract resetButton(button: EditorButton): TemplateResult;
   /** Button that resets all palettes, with part="reset-all". */
   protected abstract resetAllButton(button: EditorButton): TemplateResult;
@@ -80,7 +97,10 @@ export abstract class ThemeEditorElement extends FacetElement {
   private canvas?: CanvasRenderingContext2D | null;
   /** Announces the result of reading an image. */
   private status = '';
-  /** Reads the colors again when the page chooses another preset or theme on its root (DSGN-themes-and-presets). */
+  /**
+   * Reads the colors again when the page chooses another preset or theme on its root
+   * (DSGN-themes-and-presets).
+   */
   private themeWatch = new MutationObserver(() => this.readTheme());
 
   constructor() {
@@ -93,7 +113,8 @@ export abstract class ThemeEditorElement extends FacetElement {
   connectedCallback() {
     super.connectedCallback();
     if (this.target === undefined) this.target = document.documentElement;
-    // A preset is an attribute on the root, the theme of a page often a class there. Own colors are inline styles: not watched.
+    // A preset is an attribute on the root, the theme of a page often a class there. Own colors are
+    // inline styles: not watched.
     this.themeWatch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-h5-theme', 'class'] });
   }
 
@@ -102,12 +123,15 @@ export abstract class ThemeEditorElement extends FacetElement {
     this.themeWatch.disconnect();
   }
 
-  /** CSS to load after the theme file, with the roles of the own colors only. Empty without own colors. */
+  /**
+   * CSS to load after the theme file, with the roles of the own colors only. Empty without own
+   * colors.
+   */
   get css(): string { this.push(); return this.behavior.css; }
 
   /**
-   * Reads the colors of the theme again. A preset chosen by data-h5-theme or a class on the root is read by itself;
-   * call it after the application loaded or replaced a theme file.
+   * Reads the colors of the theme again. A preset chosen by data-h5-theme or a class on the root is
+   * read by itself; call it after the application loaded or replaced a theme file.
    */
   refresh() { this.readTheme(); }
 

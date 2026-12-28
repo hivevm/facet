@@ -1,7 +1,8 @@
 /**
- * Binding of the calendar: a part of the field that opens it, not an element of its own (ARCH-views-render-into-host). It renders into the shadow root of the field,
- * with keyboard and ARIA. Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; when modal the layout of a dialog.
- * The look comes from the field's design.
+ * Binding of the calendar: a part of the field that opens it, not an element of its own
+ * (ARCH-views-render-into-host). It renders into the shadow root of the field, with keyboard and
+ * ARIA. Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; when
+ * modal the layout of a dialog. The look comes from the field's design.
  */
 import { html, nothing, type ReactiveController, type ReactiveControllerHost, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
@@ -9,10 +10,16 @@ import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
 
-/** Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and after. menu: on the buttons for month and year, chosen: at the selected month or year. */
+/**
+ * Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and
+ * after. menu: on the buttons for month and year, chosen: at the selected month or year.
+ */
 export interface CalendarIcons { previous: SVGTemplateResult; next: SVGTemplateResult; menu: SVGTemplateResult; chosen: SVGTemplateResult }
 
-/** What the design adds. confirms: whether it confirms a choice at all; without, confirm has no effect. actions: Cancel and OK. */
+/**
+ * What the design adds. confirms: whether it confirms a choice at all; without, confirm has no
+ * effect. actions: Cancel and OK.
+ */
 export interface CalendarLook {
   icons: CalendarIcons;
   confirms: boolean;
@@ -84,7 +91,10 @@ export class CalendarView implements ReactiveController {
     this.follow = '';
   }
 
-  /** config.confirm: a chosen day is a draft until OK, if the look confirms at all. Not with range. modal: shown as a modal dialog, with a headline and the years in a grid. */
+  /**
+   * config.confirm: a chosen day is a draft until OK, if the look confirms at all. Not with range.
+   * modal: shown as a modal dialog, with a headline and the years in a grid.
+   */
   render(config: CalendarConfig, modal: boolean, look: CalendarLook): TemplateResult {
     this.look = look;
     this.modal = modal;
@@ -125,7 +135,9 @@ export class CalendarView implements ReactiveController {
       ${view === 'days' || modal ? this.look.actions(m, () => b.cancel(), () => b.accept(), b.canConfirm) : nothing}`;
   }
 
-  /** Days of the shown month. outside: also those of the months before and after in the same weeks. */
+  /**
+   * Days of the shown month. outside: also those of the months before and after in the same weeks.
+   */
   private days(selected: string, outside = false) {
     const b = this.behavior;
     return html`<table part="calendar" role="grid" aria-labelledby="title" @keydown=${(e: KeyboardEvent) => this.onGridKey(e)}>
@@ -134,7 +146,10 @@ export class CalendarView implements ReactiveController {
       </table>`;
   }
 
-  /** A day. With range, its place in the range as part: start, end, between, or single for a range of one day. */
+  /**
+   * A day. With range, its place in the range as part: start, end, between, or single for a range
+   * of one day.
+   */
   private day({ date, day, disabled, outside }: Day, value: string) {
     const b = this.behavior, { active, range } = b.state, today = date === b.today;
     const common = (parts: string, content: unknown) => html`<button part="day ${parts} ${today ? 'today' : ''}" type="button"
@@ -148,7 +163,10 @@ export class CalendarView implements ReactiveController {
     return html`<td role="gridcell" aria-selected=${selected}>${common(`${selected ? 'selected' : ''} ${outside ? 'outside' : ''}`, day)}</td>`;
   }
 
-  /** Button to the previous (-1) or next (1) month, or year (-12, 12). Not disabled at the limits: the focus would be lost. */
+  /**
+   * Button to the previous (-1) or next (1) month, or year (-12, 12). Not disabled at the limits:
+   * the focus would be lost.
+   */
   private page(months: number, name: string) {
     const icon = months < 0 ? this.look.icons.previous : this.look.icons.next;
     return html`<button part="month" type="button" aria-label=${name} data-tooltip=${name} aria-disabled=${!this.behavior.canMove(months)}

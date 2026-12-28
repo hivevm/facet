@@ -8,7 +8,11 @@ import design from '../pickers/color-picker/spec/design.json';
 const d = design.sizes.default;
 const c = design.variants.picker;
 
-/** Material look of the color picker (shared/pickers/color-picker/view.ts) in the panel beside the color field. Sizes and colors: its specification. fieldHeight: the panel takes at most half of the window beside the field. */
+/**
+ * Material look of the color picker (shared/pickers/color-picker/view.ts) in the panel beside the
+ * color field. Sizes and colors: its specification. fieldHeight: the panel takes at most half of
+ * the window beside the field.
+ */
 export const colorPickerStyles = (fieldHeight: number) => css`
   [part="panel"] {
     ${dropdown} padding: 0;

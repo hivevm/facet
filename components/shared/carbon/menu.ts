@@ -16,7 +16,10 @@ export const carbonMenuStyles = (d: MenuSize, c: MenuColors) => css`
   }
   [part="option"], [part="group"] { display: flex; align-items: center; height: ${px(d.itemHeight)}; padding: 0 ${px(d.itemPadding)}; white-space: nowrap; }
   [part="option"] { border-radius: ${px(d.itemRadius)}; cursor: pointer; }
-  /* Carbon separates the items with a line, which is not shown at the item under the pointer and the one after it. */
+  /*
+   * Carbon separates the items with a line, which is not shown at the item under the pointer and
+   * the one after it.
+   */
   [part="option"] + [part="option"] { box-shadow: inset 0 1px 0 ${color(c.outline)}; }
   [part="option"]:hover, [part="option"]:hover + [part="option"] { box-shadow: none; }
   [part="group"] { font-size: ${px(d.labelSize)}; font-weight: 600; color: ${color(c.group)}; }

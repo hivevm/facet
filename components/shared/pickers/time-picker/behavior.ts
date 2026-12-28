@@ -1,6 +1,6 @@
 /**
- * State, actions and reactions of the time picker: a time that is set on a dial or typed, and only a draft until it is confirmed.
- * Without Lit, without DOM.
+ * State, actions and reactions of the time picker: a time that is set on a dial or typed, and only
+ * a draft until it is confirmed. Without Lit, without DOM.
  */
 import { dateFormat } from '../../picker';
 import type { Problem } from '../../problem';
@@ -42,7 +42,10 @@ export function formatTime(locale: string, value: string): string {
 }
 
 const COUNT = { hour: 24, minute: 60 };
-/** Distance of the numbers from the center, relative to the size of the dial. Hours from 12 on have a ring of their own with 24 hours. */
+/**
+ * Distance of the numbers from the center, relative to the size of the dial. Hours from 12 on have
+ * a ring of their own with 24 hours.
+ */
 const OUTER = 101 / 256, INNER = 69 / 256;
 
 export class TimePickerBehavior {
@@ -53,7 +56,10 @@ export class TimePickerBehavior {
   /** now: for tests, the current time. */
   constructor(private notify: (reaction?: Reaction) => void = () => {}, private now: () => Date = () => new Date()) {}
 
-  /** Value and limits from the application or the field. The draft begins anew at the value, otherwise at the current time. */
+  /**
+   * Value and limits from the application or the field. The draft begins anew at the value,
+   * otherwise at the current time.
+   */
   configure(patch: Partial<TimePickerConfig>) {
     const s = this.state, before = { value: s.value, min: s.min, max: s.max, locale: s.locale };
     if (patch.value !== undefined) s.value = isTime(patch.value) ? patch.value : '';
@@ -142,7 +148,10 @@ export class TimePickerBehavior {
     if (this.draft) this.to(`${pad(hour)}:${pad(this.state.minute)}`); else this.update({ hour });
   }
 
-  /** Press on the dial. x and y: distance from the center, relative to its size. exact: every minute, otherwise only the printed ones. */
+  /**
+   * Press on the dial. x and y: distance from the center, relative to its size. exact: every
+   * minute, otherwise only the printed ones.
+   */
   point(x: number, y: number, exact: boolean) {
     const turn = (Math.atan2(x, -y) / (2 * Math.PI) + 1) % 1;
     if (this.state.unit === 'minute') return this.set(exact ? Math.round(turn * 60) % 60 : (Math.round(turn * 12) % 12) * 5);

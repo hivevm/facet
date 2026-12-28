@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. Opening, moving and searching: shared/list.ts. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching:
+ * shared/list.ts.
+ */
 import { ListBehavior, type ListState } from '../../shared/list';
 import { inOrder, toggled } from '../../shared/option';
 import { custom, type Problem } from '../../shared/problem';
@@ -44,7 +47,10 @@ export class SelectBehavior extends ListBehavior<SelectState> {
     return !!option && this.state.values.includes(option.value);
   }
 
-  /** Selects an option and closes the menu. With multiple: selects or deselects it, the menu stays open. Without an index: the active option. */
+  /**
+   * Selects an option and closes the menu. With multiple: selects or deselects it, the menu stays
+   * open. Without an index: the active option.
+   */
   select(index = this.state.active) {
     const option = this.state.options[index];
     if (this.state.disabled || option?.disabled) return;

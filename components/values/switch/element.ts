@@ -1,4 +1,7 @@
-/** Binding of the switch: everything comes from the common part with the checkbox. A renderer adds the look. */
+/**
+ * Binding of the switch: everything comes from the common part with the checkbox. A renderer adds
+ * the look.
+ */
 import { SwitchBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';
 

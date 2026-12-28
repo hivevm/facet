@@ -15,7 +15,8 @@ const show = () => { output.textContent = editor.css || '/* No own colors yet */
 editor.addEventListener('input', show);
 
 demo(editor, () => {
-  // On the stage only, unless the whole page is wanted. The editor removes its colors from the previous target.
+  // On the stage only, unless the whole page is wanted. The editor removes its colors from the
+  // previous target.
   editor.target = checked('page') ? document.documentElement : stage;
 });
 stage.append(preview);

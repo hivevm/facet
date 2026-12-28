@@ -48,7 +48,10 @@ test('disabled or without items: does not open, closes when it becomes so', () =
   expect(b.state.open).toBe(false);
 });
 
-/** Model, with a submenu Effort of three levels, the first disabled; then View with two items that keep the menu open. */
+/**
+ * Model, with a submenu Effort of three levels, the first disabled; then View with two items that
+ * keep the menu open.
+ */
 function nested() {
   const react = mock(), b = new MenuBehavior(react);
   const effort = [item('Low', true, { check: 'single' }), item('Medium', false, { check: 'single', checked: true }), item('High', false, { check: 'single' })];

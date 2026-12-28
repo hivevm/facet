@@ -1,10 +1,16 @@
-/** Binding of the slider: properties, events, form, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the slider: properties, events, form, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { SliderBehavior } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
 
-/** The native slider brings pointer, touch and keyboard. It is invisible and lies above the drawn one. */
+/**
+ * The native slider brings pointer, touch and keyboard. It is invisible and lies above the drawn
+ * one.
+ */
 export abstract class SliderElement extends ControlElement {
   static properties: PropertyDeclarations = {
     label: {},

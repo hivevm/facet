@@ -1,22 +1,31 @@
 /**
- * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching: shared/list.ts, for the menu and each open submenu.
- * See spec/behavior.json and CMP-menu-nests-and-hovers.
+ * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching:
+ * shared/list.ts, for the menu and each open submenu. See spec/behavior.json and
+ * CMP-menu-nests-and-hovers.
  */
 import { ListBehavior, type ListState } from '../../shared/list';
 import type { Option } from '../../shared/option';
 
-/** single: one item of the group is checked (menuitemradio), multiple: any (menuitemcheckbox). Empty: not checkable. */
+/**
+ * single: one item of the group is checked (menuitemradio), multiple: any (menuitemcheckbox).
+ * Empty: not checkable.
+ */
 export type Check = '' | 'single' | 'multiple';
 
 export interface MenuItem extends Option {
   /** Second, muted line. */
   supporting: string;
-  /** A meaning, never a color (DSGN-tones-by-meaning): error for an action that destroys. Colors its label and icon. Not set: none. */
+  /**
+   * A meaning, never a color (DSGN-tones-by-meaning): error for an action that destroys. Colors its
+   * label and icon. Not set: none.
+   */
   tone?: 'error';
   check: Check;
   /** Set by the page. The menu keeps no value: it reports the choice, the page checks the item. */
   checked: boolean;
-  /** Choosing it leaves the menu open, so that several items of its group can be checked in a row. */
+  /**
+   * Choosing it leaves the menu open, so that several items of its group can be checked in a row.
+   */
   keepOpen: boolean;
   /** The items of its submenu. null: an item that is chosen. */
   items: MenuItem[] | null;
@@ -28,8 +37,9 @@ export interface Submenu { options: MenuItem[]; active: number }
 export interface MenuState extends ListState {
   options: MenuItem[];
   /**
-   * The open submenus, from the outermost to the one that has the keyboard. Each belongs to the active item of the level before it.
-   * The innermost one has no active item (-1) when the pointer opened it: then the keyboard stays on its item (CMP-menu-nests-and-hovers).
+   * The open submenus, from the outermost to the one that has the keyboard. Each belongs to the
+   * active item of the level before it. The innermost one has no active item (-1) when the pointer
+   * opened it: then the keyboard stays on its item (CMP-menu-nests-and-hovers).
    */
   submenus: Submenu[];
 }
@@ -37,8 +47,9 @@ export interface MenuState extends ListState {
 type Point = { x: number; y: number };
 
 /**
- * Whether a point is in the triangle from where the pointer left an item to the near edge of its open submenu, a and b its ends:
- * a pointer on its way to the submenu, that may cross other items of the level (CMP-menu-nests-and-hovers).
+ * Whether a point is in the triangle from where the pointer left an item to the near edge of its
+ * open submenu, a and b its ends: a pointer on its way to the submenu, that may cross other items
+ * of the level (CMP-menu-nests-and-hovers).
  */
 export function towards(point: Point, from: Point, a: Point, b: Point): boolean {
   const side = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -58,7 +69,10 @@ class Level extends ListBehavior<LevelState> {
   }
   protected update(patch: Partial<ListState>) { Object.assign(this.state, patch); this.changed(); }
   get first() { return this.enabled[0] ?? -1; }
-  /** Keeps the active item selectable after a change of the items. A submenu that the pointer opened keeps none. */
+  /**
+   * Keeps the active item selectable after a change of the items. A submenu that the pointer opened
+   * keeps none.
+   */
   settleLevel() { if (this.state.active >= 0 && !this.enabled.includes(this.state.active)) this.state.active = this.first; }
 }
 
@@ -71,7 +85,8 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   configure(patch: Partial<Pick<MenuState, 'options' | 'disabled'>>) {
     Object.assign(this.state, patch);
     this.settle();
-    // The open submenus follow the new items as long as their items still have one, for example after the page checked an item.
+    // The open submenus follow the new items as long as their items still have one, for example
+    // after the page checked an item.
     let items = this.state.options, active = this.state.active;
     const kept: Level[] = [];
     for (const level of this.levels) {
@@ -87,13 +102,18 @@ export class MenuBehavior extends ListBehavior<MenuState> {
     this.update({});
   }
 
-  /** Whether the innermost submenu was opened by the pointer: it is shown, the keyboard stays on its item. */
+  /**
+   * Whether the innermost submenu was opened by the pointer: it is shown, the keyboard stays on its
+   * item.
+   */
   private get shown() { return this.levels.at(-1)?.state.active === -1; }
 
   /** The levels that have an active item: the menu is level 0. */
   private get depth() { return this.levels.length - (this.shown ? 1 : 0); }
 
-  /** The list that has the keyboard: the innermost open submenu with an active item, or the menu. */
+  /**
+   * The list that has the keyboard: the innermost open submenu with an active item, or the menu.
+   */
   private get current(): ListBehavior<ListState> { return this.depth ? this.levels[this.depth - 1]! : this; }
 
   /** The item that has the keyboard. */
@@ -127,7 +147,10 @@ export class MenuBehavior extends ListBehavior<MenuState> {
 
   searching(now = Date.now()): boolean { return this.current === this ? super.searching(now) : this.current.searching(now); }
 
-  /** Opens the submenu of the active item, at its first selectable item. depth: the level of the item, 0 for the menu itself. */
+  /**
+   * Opens the submenu of the active item, at its first selectable item. depth: the level of the
+   * item, 0 for the menu itself.
+   */
   expand(depth = this.depth) {
     if (!this.state.open || depth > this.levels.length) return;
     this.levels.length = depth;
@@ -148,8 +171,8 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * Makes an item active, for example under the pointer, at its level, and closes the submenus below that level.
-   * depth: 0 for the menu itself, 1 for the first submenu, …
+   * Makes an item active, for example under the pointer, at its level, and closes the submenus
+   * below that level. depth: 0 for the menu itself, 1 for the first submenu, …
    */
   focus(depth: number, index: number) {
     if (!this.state.open || depth > this.levels.length) return;
@@ -162,8 +185,9 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, as with the arrow keys. Submenus below its level close, but that of the item
-   * itself stays open, shown, when the pointer comes back to it from there.
+   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, as with the arrow
+   * keys. Submenus below its level close, but that of the item itself stays open, shown, when the
+   * pointer comes back to it from there.
    */
   point(depth: number, index: number) {
     if (!this.state.open || depth > this.levels.length) return;
@@ -179,8 +203,9 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * Shows the submenu of the active item of a level, after the pointer rested on it: the keyboard stays on the item, a click,
-   * Enter, Space or the arrow moves it into the submenu (CMP-menu-nests-and-hovers). Nothing when it is open already.
+   * Shows the submenu of the active item of a level, after the pointer rested on it: the keyboard
+   * stays on the item, a click, Enter, Space or the arrow moves it into the submenu
+   * (CMP-menu-nests-and-hovers). Nothing when it is open already.
    */
   peek(depth: number) {
     if (!this.state.open || depth !== this.depth || this.levels.length > depth) return;
@@ -193,8 +218,9 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * Chooses an item, by default the active one of the list that has the keyboard. An item with a submenu opens it.
-   * Others close the menu, unless their group keeps it open, then report their value.
+   * Chooses an item, by default the active one of the list that has the keyboard. An item with a
+   * submenu opens it. Others close the menu, unless their group keeps it open, then report their
+   * value.
    */
   choose(index?: number, depth = this.levels.length) {
     if (!this.state.open) return;

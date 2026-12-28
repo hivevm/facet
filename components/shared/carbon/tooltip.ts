@@ -1,4 +1,7 @@
-/** Look of the tooltip in this design: of h5-tooltip, and of the tooltips that are parts of other components (ARCH-views-render-into-host). */
+/**
+ * Look of the tooltip in this design: of h5-tooltip, and of the tooltips that are parts of other
+ * components (ARCH-views-render-into-host).
+ */
 import { css } from 'lit';
 import design from '../../others/tooltip/spec/design.carbon.json';
 import { tooltipBox } from '../../others/tooltip/frame';

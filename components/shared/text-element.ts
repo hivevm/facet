@@ -1,4 +1,7 @@
-/** Common binding of text field and text area, the type text: the length and its counter. Everything else: field-element.ts. */
+/**
+ * Common binding of text field and text area, the type text: the length and its counter. Everything
+ * else: field-element.ts.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import type { TextBehavior, TextState } from './text';
 import { TypedFieldElement } from './field-element';

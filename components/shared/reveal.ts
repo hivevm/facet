@@ -1,4 +1,6 @@
-/** Scrolls a list so that an item is visible. Not scrollIntoView: that would also scroll the page. */
+/**
+ * Scrolls a list so that an item is visible. Not scrollIntoView: that would also scroll the page.
+ */
 export function reveal(list: HTMLElement, item: HTMLElement | null) {
   if (!item) return;
   const padding = parseFloat(getComputedStyle(list).paddingTop);

@@ -9,7 +9,10 @@ import '../../../others/menu/renderers/material';
 
 const { breadcrumbs: b } = design.variants;
 
-/** Material 3 has no breadcrumbs: its type scale, colors, chevron and icon button (CMP-navigation-category). */
+/**
+ * Material 3 has no breadcrumbs: its type scale, colors, chevron and icon button
+ * (CMP-navigation-category).
+ */
 export class H5Breadcrumbs extends BreadcrumbsElement {
   protected readonly separator = html`<svg viewBox="0 0 24 24">${icons.next}</svg>`;
   protected readonly more = icons.more;

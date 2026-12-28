@@ -1,4 +1,7 @@
-/** Binding of the checkbox area: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the checkbox area: properties, events, form, keyboard, ARIA and the markup that
+ * carries them. A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaCheckboxBehavior, type AreaCheckboxConfig, type Reaction } from './behavior';
 import { observeOptions, readOptions } from '../../shared/options';
@@ -7,8 +10,8 @@ import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 
 /**
- * Several choices out of a few options, all visible, in an area like the field of the other areas. Reads its checkboxes from <option> children,
- * <option selected> are checked at first.
+ * Several choices out of a few options, all visible, in an area like the field of the other areas.
+ * Reads its checkboxes from <option> children, <option selected> are checked at first.
  */
 export abstract class AreaCheckboxElement extends FieldElement {
   static properties: PropertyDeclarations = {
@@ -18,7 +21,10 @@ export abstract class AreaCheckboxElement extends FieldElement {
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  /** Name of the values in the form. Every checked option is an entry of its own, as with checkboxes of the same name. */
+  /**
+   * Name of the values in the form. Every checked option is an entry of its own, as with checkboxes
+   * of the same name.
+   */
   declare name: string;
   /** Values of the checked options. */
   declare value: string[];
@@ -43,7 +49,8 @@ export abstract class AreaCheckboxElement extends FieldElement {
     super.connectedCallback();
     const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
     this.observer = observeOptions(this, read);
-    // As with a native select, <option selected> is the initial value, unless the application set one.
+    // As with a native select, <option selected> is the initial value, unless the application set
+    // one.
     if (!this.started && !this.value.length) this.value = this.defaults();
     this.started = true;
     read();

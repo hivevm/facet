@@ -1,4 +1,7 @@
-/** State. Without Lit, without DOM. A progress indicator only shows something, so it has no actions or reactions. */
+/**
+ * State. Without Lit, without DOM. A progress indicator only shows something, so it has no actions
+ * or reactions.
+ */
 export interface ProgressState {
   /** null: how long it takes is not known. */
   value: number | null;

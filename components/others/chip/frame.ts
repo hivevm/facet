@@ -3,7 +3,10 @@ import { px } from '../../shared/css';
 
 interface ChipSize { height: number; padding: number; iconPadding: number; gap: number; icon: number; radius: number; outline: number; fontSize: number }
 
-/** Arrangement of icon, label and remove button. The same in every design, only sizes and colors differ. */
+/**
+ * Arrangement of icon, label and remove button. The same in every design, only sizes and colors
+ * differ.
+ */
 export const chipFrame = (d: ChipSize) => css`
   :host { display: inline-flex; max-width: 100%; vertical-align: middle; -webkit-tap-highlight-color: transparent; }
   [part="container"] { position: relative; display: flex; box-sizing: border-box; min-width: 0; height: ${px(d.height)}; border-radius: ${px(d.radius)}; }

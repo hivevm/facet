@@ -9,7 +9,10 @@ import '../../../others/menu/renderers/carbon';
 
 const { breadcrumbs: b } = design.variants;
 
-/** The breadcrumb of Carbon: links, a slash between them, the current page in the text color (CMP-navigation-category). */
+/**
+ * The breadcrumb of Carbon: links, a slash between them, the current page in the text color
+ * (CMP-navigation-category).
+ */
 export class H5Breadcrumbs extends BreadcrumbsElement {
   protected readonly separator = '/';
   protected readonly more = icons.more;

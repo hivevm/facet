@@ -1,4 +1,7 @@
-/** Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the sizes differ. Colors are up to the renderer. */
+/**
+ * Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the
+ * sizes differ. Colors are up to the renderer.
+ */
 import { css } from 'lit';
 import { px } from '../../shared/css';
 
@@ -14,7 +17,10 @@ export const menuFrame = (d: ItemSize) => css`
   [part="supporting"] { font-size: ${px(d.supportingSize)}; font-weight: 400; }
   [part="arrow"] { margin-inline-start: auto; }
   [part="arrow"]:dir(rtl) { scale: -1 1; }
-  /* Beside its item, with its first item at the height of it, or on the other side, or upward, where the window ends. */
+  /*
+   * Beside its item, with its first item at the height of it, or on the other side, or upward,
+   * where the window ends.
+   */
   [part~="submenu"] {
     position-area: self-inline-end span-self-block-end; margin: calc(-1 * ${px(d.menuPadding)}) 0;
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;

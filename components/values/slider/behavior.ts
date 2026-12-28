@@ -42,7 +42,10 @@ export class SliderBehavior {
   private fit(value: number): number { return fit(value, this.state); }
 }
 
-/** Nearest allowed value within min and max. Steps count from the minimum, with step 0 every value is allowed. */
+/**
+ * Nearest allowed value within min and max. Steps count from the minimum, with step 0 every value
+ * is allowed.
+ */
 export function fit(value: number, { min, max, step }: Pick<SliderState, 'min' | 'max' | 'step'>): number {
   if (!Number.isFinite(value) || max <= min) return min;
   const limited = Math.max(min, Math.min(max, value));

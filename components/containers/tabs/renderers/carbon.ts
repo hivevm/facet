@@ -14,7 +14,10 @@ export class H5Tabs extends TabsElement {
     [part="list"] { box-shadow: inset 0 ${px(-d.divider)} ${color(tabs.divider)}; }
     button { border-radius: ${px(d.radius)} ${px(d.radius)} 0 0; color: ${color(tabs.inactive)}; }
     button[aria-selected="true"] { color: ${color(tabs.active)}; }
-    /* The line of Carbon below the tabs: stronger under the tab under the pointer, in the accent color under the selected one. */
+    /*
+     * The line of Carbon below the tabs: stronger under the tab under the pointer, in the accent
+     * color under the selected one.
+     */
     button { letter-spacing: .16px; }
     button:not(:disabled):is(:hover, :active) { color: ${color(tabs.active)}; box-shadow: inset 0 ${px(-d.divider)} ${color('border-strong')}; }
     button[aria-selected="true"] { font-weight: 600; }

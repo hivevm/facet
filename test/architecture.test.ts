@@ -1,4 +1,7 @@
-/** Checks the layers and categories of docs/ARCHITECTURE.md: which file may import which, and what every binding builds on. */
+/**
+ * Checks the layers and categories of docs/ARCHITECTURE.md: which file may import which, and what
+ * every binding builds on.
+ */
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -21,7 +24,10 @@ function imports(file: string) {
 }
 const tsFile = (path: string) => (path.endsWith('.json') ? path : `${path}.ts`);
 
-/** Behaviors: every behavior.ts, every file that says it has no Lit and no DOM, and everything they import. */
+/**
+ * Behaviors: every behavior.ts, every file that says it has no Lit and no DOM, and everything they
+ * import.
+ */
 const behaviors = new Set<string>();
 const visit = (file: string) => {
   if (behaviors.has(file) || !(file in sources)) return;
@@ -32,7 +38,8 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
-  // components/shared/<file>, components/shared/pickers/<picker>/<file> (ARCH-views-render-into-host) or components/<category>/<component>/<file>
+  // components/shared/<file>, components/shared/pickers/<picker>/<file>
+  // (ARCH-views-render-into-host) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
   const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
   const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
@@ -50,7 +57,10 @@ function layer(path: string): Layer {
   return 'binding';
 }
 
-/** What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a design. */
+/**
+ * What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a
+ * design.
+ */
 const allowed = (from: Layer): Layer[] => {
   if (from === 'behavior') return ['behavior'];
   if (from === 'binding') return ['behavior', 'binding'];
@@ -101,7 +111,8 @@ test('icons and breakpoints belong to the designs', () => {
 
 // Verifies: ARCH-texts-and-languages
 test('texts are only in shared/messages.ts', () => {
-  // Names for screen readers, text in templates, messages that are returned, and texts in place of a missing label.
+  // Names for screen readers, text in templates, messages that are returned, and texts in place of
+  // a missing label.
   const text = /aria-(label|valuetext)="[A-Za-z]|>[A-Z][a-z]+( [a-z]+)*<|return [`'][A-Z][a-z]+ |\|\| '[A-Z]|\? '[A-Z][a-z]+[ ']/;
   const wrong = files.filter((f) => layer(f) !== 'catalog' && f !== 'components/shared/messages.ts').flatMap((f) => sources[f]!.split('\n')
     .filter((line) => !/^\s*(\/\*|\*|\/\/)/.test(line) && text.test(line)).map((line) => `${f}: ${line.trim()}`));

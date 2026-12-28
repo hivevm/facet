@@ -1,4 +1,7 @@
-/** Binding of the entry list: entries, groups, events, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the entry list: entries, groups, events, keyboard, ARIA and the markup that carries
+ * them. A renderer adds the look.
+ */
 import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues, type SVGTemplateResult } from 'lit';
 import { EntryListBehavior, STEPS, depth, readCurrent, type CurrentToken } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
@@ -12,10 +15,11 @@ const ENTRY = 'h5-entry', GROUP = 'h5-entry-group';
 const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean | CurrentToken) => v === true ? '' : v || null };
 
 /**
- * A list of entries to open, such as workspaces or the headings of a document (CMP-navigation-category): a list, not a listbox, as an entry is a
- * place to go to, not a value to choose. The entries are <h5-entry> children, in <h5-entry-group>s or not. Arrow down and up,
- * Home and End move between the entries, Tab also reaches the actions of each. When the page puts a new entry in place of the one
- * that had the focus, the focus goes to it.
+ * A list of entries to open, such as workspaces or the headings of a document
+ * (CMP-navigation-category): a list, not a listbox, as an entry is a place to go to, not a value to
+ * choose. The entries are <h5-entry> children, in <h5-entry-group>s or not. Arrow down and up, Home
+ * and End move between the entries, Tab also reaches the actions of each. When the page puts a new
+ * entry in place of the one that had the focus, the focus goes to it.
  */
 export abstract class EntryListElement extends FacetElement {
   static properties: PropertyDeclarations = { label: {} };
@@ -55,7 +59,10 @@ export abstract class EntryListElement extends FacetElement {
   /** The entries, in the order of the page, also those in groups. */
   get entries(): EntryElement[] { return [...this.querySelectorAll<EntryElement>(ENTRY)]; }
 
-  /** The places the arrow keys go to, in the order of the page: the heading of a group that folds, and every entry not folded away. */
+  /**
+   * The places the arrow keys go to, in the order of the page: the heading of a group that folds,
+   * and every entry not folded away.
+   */
   private get stops(): (EntryElement | EntryGroupElement)[] {
     return [...this.querySelectorAll<EntryElement | EntryGroupElement>(`${ENTRY}, ${GROUP}`)].filter((e) => {
       if (e instanceof EntryGroupElement) return e.foldable;
@@ -69,7 +76,10 @@ export abstract class EntryListElement extends FacetElement {
     if (entry) this.behavior.place = { value: entry.value, index: this.entries.indexOf(entry) };
   }
 
-  /** Only on an entry itself or the heading of a group: on the actions of an entry the arrow keys stay theirs. */
+  /**
+   * Only on an entry itself or the heading of a group: on the actions of an entry the arrow keys
+   * stay theirs.
+   */
   private onKey(e: KeyboardEvent) {
     if (!Object.hasOwn(STEPS, e.key) || e.altKey || e.ctrlKey || e.metaKey) return;
     const from = e.composedPath()[0];
@@ -83,8 +93,8 @@ export abstract class EntryListElement extends FacetElement {
   }
 
   /**
-   * The entry with the focus is gone: the focus goes to the one in its place, if it was not taken elsewhere. A new entry has its main
-   * part once it rendered.
+   * The entry with the focus is gone: the focus goes to the one in its place, if it was not taken
+   * elsewhere. A new entry has its main part once it rendered.
    */
   private async keep() {
     const free = () => !document.activeElement || document.activeElement === document.body;
@@ -99,9 +109,10 @@ export abstract class EntryListElement extends FacetElement {
 }
 
 /**
- * An entry of the list. Its text is the title; slot tag: an <h5-tag> beside it, slot supporting: a second line, slot figures: a line
- * of figures, slot actions: buttons at its end, reached apart from the entry. With href it is a link, otherwise a button; either fires
- * action, which a link follows unless it is cancelled.
+ * An entry of the list. Its text is the title; slot tag: an <h5-tag> beside it, slot supporting: a
+ * second line, slot figures: a line of figures, slot actions: buttons at its end, reached apart
+ * from the entry. With href it is a link, otherwise a button; either fires action, which a link
+ * follows unless it is cancelled.
  */
 export abstract class EntryElement extends FacetElement {
   /** The focus of the element goes to its main part, also by a click beside it. */
@@ -113,16 +124,22 @@ export abstract class EntryElement extends FacetElement {
     current: { reflect: true, converter: currentConverter },
     level: { type: Number, reflect: true },
   };
-  /** Reported with action. Also the entry that gets the focus when the page draws the list again. */
+  /**
+   * Reported with action. Also the entry that gets the focus when the page draws the list again.
+   */
   declare value: string;
   declare href: string | null;
   declare target: string | null;
   /**
-   * The entry that is shown, marked as current. One at a time, set by the page. A token of aria-current says what kind of current it
-   * is, such as location for the heading in view of a document.
+   * The entry that is shown, marked as current. One at a time, set by the page. A token of
+   * aria-current says what kind of current it is, such as location for the heading in view of a
+   * document.
    */
   declare current: boolean | CurrentToken;
-  /** The level of the entry, 1 to 6, as of a heading in a document: set in by the step of the design and read as its level (#53). */
+  /**
+   * The level of the entry, 1 to 6, as of a heading in a document: set in by the step of the design
+   * and read as its level (#53).
+   */
   declare level: number | null;
   /** The slots that have content: an empty line takes no room and is not read. */
   private filled = new Set<string>();
@@ -160,7 +177,8 @@ export abstract class EntryElement extends FacetElement {
 
   render() {
     const line = (name: string, part: string) => html`<span part=${part} id=${part} ?hidden=${!this.filled.has(name)}><slot name=${name} @slotchange=${this.onSlot}></slot></span>`;
-    // Only the title and the tag are inside the link or button, its name: the name holds what it shows (WCAG 2.5.3).
+    // Only the title and the tag are inside the link or button, its name: the name holds what it
+    // shows (WCAG 2.5.3).
     const content = html`<span part="title"><slot @slotchange=${this.onSlot}></slot></span>${line('tag', 'tag')}`;
     const description = ['supporting', 'figures'].filter((s) => this.filled.has(s)).join(' ') || nothing;
     const current = this.current === true ? (this.href !== null ? 'page' : 'true') : this.current || nothing;
@@ -174,9 +192,11 @@ export abstract class EntryElement extends FacetElement {
 }
 
 /**
- * A group of entries under a heading, a list of its own named by it. Slot count: a short text beside the heading, as "2/3 running".
- * With foldable, the heading is a button that folds and unfolds the group (#52); open says whether it is unfolded, as of <details>,
- * and the event toggle reports a change by the user. Folded, a group that holds the current entry is marked as current itself.
+ * A group of entries under a heading, a list of its own named by it. Slot count: a short text
+ * beside the heading, as "2/3 running". With foldable, the heading is a button that folds and
+ * unfolds the group (#52); open says whether it is unfolded, as of <details>, and the event toggle
+ * reports a change by the user. Folded, a group that holds the current entry is marked as current
+ * itself.
  */
 export abstract class EntryGroupElement extends FacetElement {
   static properties: PropertyDeclarations = {
@@ -189,12 +209,18 @@ export abstract class EntryGroupElement extends FacetElement {
   declare label: string;
   /** Whether the heading folds and unfolds the group. */
   declare foldable: boolean;
-  /** Whether a group that folds is unfolded. Set by the page, as it remembers it, and by the heading. */
+  /**
+   * Whether a group that folds is unfolded. Set by the page, as it remembers it, and by the
+   * heading.
+   */
   declare open: boolean;
   /** Whether an entry of the group is the current one. */
   declare protected holding: boolean;
 
-  /** The icon before the heading of a group that folds, in a box of 24 × 24: pointing down, turned when folded. */
+  /**
+   * The icon before the heading of a group that folds, in a box of 24 × 24: pointing down, turned
+   * when folded.
+   */
   protected abstract readonly chevron: SVGTemplateResult;
 
   private observer = new MutationObserver(() => this.watch());
@@ -240,7 +266,8 @@ export abstract class EntryGroupElement extends FacetElement {
 
   updated(changed: PropertyValues) {
     super.updated(changed);
-    // Folded while the focus was on one of its entries: the focus goes to the heading, not to the page.
+    // Folded while the focus was on one of its entries: the focus goes to the heading, not to the
+    // page.
     if ((changed.has('open') || changed.has('foldable')) && this.folded && this.contains(document.activeElement)) this.focus();
   }
 

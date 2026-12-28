@@ -1,4 +1,7 @@
-/** Common binding of segmented button and radio area: a choice that is part of a form, like a ControlElement (control-element.ts). */
+/**
+ * Common binding of segmented button and radio area: a choice that is part of a form, like a
+ * ControlElement (control-element.ts).
+ */
 import { LitElement } from 'lit';
 import type { ChoiceState } from './choice';
 import { ChoiceElement } from './choice-element';

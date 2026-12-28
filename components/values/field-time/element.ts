@@ -1,6 +1,7 @@
 /**
- * Binding of the time field: adds to the common part with the date field the time picker (shared/pickers/time-picker/view.ts),
- * in a modal dialog or in a frame beside the field. Which one: from the design. A renderer adds the look.
+ * Binding of the time field: adds to the common part with the date field the time picker
+ * (shared/pickers/time-picker/view.ts), in a modal dialog or in a frame beside the field. Which
+ * one: from the design. A renderer adds the look.
  */
 import { type PropertyDeclarations } from 'lit';
 import { FieldTimeBehavior, type FieldTimeState } from './behavior';

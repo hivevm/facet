@@ -1,4 +1,7 @@
-/** Forms in a real browser (ARCH-form-value-at-once): a value set by a script reaches the form at once, as with a native control. */
+/**
+ * Forms in a real browser (ARCH-form-value-at-once): a value set by a script reaches the form at
+ * once, as with a native control.
+ */
 import { expect, test } from 'bun:test';
 import { DESIGNS, engines, open } from './browser/page';
 

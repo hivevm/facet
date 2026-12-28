@@ -2,7 +2,10 @@ import type { Option } from './option';
 
 export type { Option };
 
-/** Reads the <option> children (also in <optgroup>) of an element. selector: for elements with other content that may contain options. */
+/**
+ * Reads the <option> children (also in <optgroup>) of an element. selector: for elements with other
+ * content that may contain options.
+ */
 export const readOptions = (host: Element, selector = 'option'): Option[] => [...host.querySelectorAll<HTMLOptionElement>(selector)].map((o) => {
   const group = o.closest('optgroup');
   return { value: o.value, label: o.label, group: group?.label ?? '', disabled: o.disabled || !!group?.disabled };

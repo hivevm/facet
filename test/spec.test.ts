@@ -3,7 +3,10 @@ import Ajv from 'ajv';
 import behaviorSchema from '../spec-schema/behavior.schema.json';
 import designSchema from '../spec-schema/design.schema.json';
 
-/** The specifications of the components, and of the pickers, which are parts of the fields (ARCH-views-render-into-host). */
+/**
+ * The specifications of the components, and of the pickers, which are parts of the fields
+ * (ARCH-views-render-into-host).
+ */
 const specs = (name: string) => [...new Bun.Glob(`components/*/*/spec/${name}`).scanSync(), ...new Bun.Glob(`components/shared/pickers/*/spec/${name}`).scanSync()];
 
 const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });

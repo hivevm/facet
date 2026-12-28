@@ -1,6 +1,8 @@
 /**
- * Common binding of select and option field, a choice of options (group C of CMP-fields-share-anatomy): value and values, the options from <option> and
- * <optgroup> children, form value and validity, reset, and the menu with the option list. Each one writes its field itself.
+ * Common binding of select and option field, a choice of options (group C of
+ * CMP-fields-share-anatomy): value and values, the options from <option> and <optgroup> children,
+ * form value and validity, reset, and the menu with the option list. Each one writes its field
+ * itself.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import type { ListState } from './list';
@@ -45,7 +47,9 @@ export abstract class OptionsFieldElement extends FieldElement {
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  /** Value of the chosen option, with multiple the first one. Setting it chooses only this value. */
+  /**
+   * Value of the chosen option, with multiple the first one. Setting it chooses only this value.
+   */
   declare value: string;
   /** Values of all chosen options. */
   declare values: string[];
@@ -77,7 +81,8 @@ export abstract class OptionsFieldElement extends FieldElement {
     super.connectedCallback();
     const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
     this.observer = observeOptions(this, read);
-    // As with a native select, <option selected> is the initial value with multiple, unless the application set one.
+    // As with a native select, <option selected> is the initial value with multiple, unless the
+    // application set one.
     if (!this.started && this.multiple && !this.value && !this.values.length) this.values = this.defaults();
     this.started = true;
     read();

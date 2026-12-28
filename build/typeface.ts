@@ -1,7 +1,8 @@
 /**
- * The typeface of each design, as font files with an @font-face each, for the npm packages and the browser bundles (OPS-package-per-design).
- * The files come unchanged from packages of their makers or of Fontsource (development dependencies): variable fonts in woff2,
- * one per script, so that a browser loads only the scripts a page uses. Upright only: no design uses italics.
+ * The typeface of each design, as font files with an @font-face each, for the npm packages and the
+ * browser bundles (OPS-package-per-design). The files come unchanged from packages of their makers
+ * or of Fontsource (development dependencies): variable fonts in woff2, one per script, so that a
+ * browser loads only the scripts a page uses. Upright only: no design uses italics.
  */
 import { $ } from 'bun';
 import { basename, dirname } from 'node:path';
@@ -10,7 +11,10 @@ interface Typeface {
   family: string;
   /** The package, in node_modules. */
   source: string;
-  /** In the package: the CSS with an @font-face per file, the font files are beside it or in its url()s; and the licence. */
+  /**
+   * In the package: the CSS with an @font-face per file, the font files are beside it or in its
+   * url()s; and the licence.
+   */
   css: string;
   licenseFile: string;
   license: string;
@@ -20,11 +24,15 @@ interface Typeface {
 const fontsource = (family: string, name: string): Typeface =>
   ({ family, source: `@fontsource-variable/${name}`, css: 'wght.css', licenseFile: 'LICENSE', license: 'SIL Open Font License 1.1' });
 
-/** The family is the name that the design's CSS asks for, see shared/<design>/css.ts and the Material renderers. */
+/**
+ * The family is the name that the design's CSS asks for, see shared/<design>/css.ts and the
+ * Material renderers.
+ */
 export const TYPEFACES: Record<string, Typeface> = {
   material: fontsource('Roboto', 'roboto'),
   compact: fontsource('Inter', 'inter'),
-  // IBM's own files, split by script: the Font Software unchanged under its name, as the Reserved Font Name "Plex" asks (OPS-package-per-design).
+  // IBM's own files, split by script: the Font Software unchanged under its name, as the Reserved
+  // Font Name "Plex" asks (OPS-package-per-design).
   carbon: {
     family: 'IBM Plex Sans', source: '@ibm/plex-sans-variable', css: 'fonts/split/woff2/IBM Plex Sans Var-Roman.css',
     licenseFile: 'fonts/split/woff2/license.txt', license: 'SIL Open Font License 1.1, Reserved Font Name "Plex"',
@@ -35,8 +43,8 @@ export const TYPEFACES: Record<string, Typeface> = {
 export const licenseFile = (family: string) => `fonts/${family.replaceAll(' ', '')}-OFL.txt`;
 
 /**
- * Writes typeface.css, fonts/*.woff2 and the licence of the fonts into out. The CSS refers to the fonts by relative URLs only.
- * root: the repository, where node_modules is.
+ * Writes typeface.css, fonts/*.woff2 and the licence of the fonts into out. The CSS refers to the
+ * fonts by relative URLs only. root: the repository, where node_modules is.
  */
 export async function writeTypeface(design: string, out: string, root: string): Promise<void> {
   const typeface = TYPEFACES[design]!, { family, source, license } = typeface;

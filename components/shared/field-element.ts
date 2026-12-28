@@ -1,7 +1,9 @@
 /**
- * Common binding of the fields on FieldBehavior (CMP-fields-share-anatomy): text field, text area, number, date, time and color field.
- * TypedFieldElement exchanges value and configuration with the behavior, gives the form value and validity, completes and resets,
- * and writes the field with one input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens beside the input (group B).
+ * Common binding of the fields on FieldBehavior (CMP-fields-share-anatomy): text field, text area,
+ * number, date, time and color field. TypedFieldElement exchanges value and configuration with the
+ * behavior, gives the form value and validity, completes and resets, and writes the field with one
+ * input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens
+ * beside the input (group B).
  */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
@@ -12,8 +14,9 @@ import { clearButton, leading, sides, trailing } from './field-parts';
 import type { AriaTarget } from './aria';
 
 /**
- * Hints of a native input that the page gives on the element and that reach its input (CMP-read-only-and-hints). They are attributes, not properties:
- * spellcheck, autocapitalize and inputMode are properties of every element already, which write these attributes.
+ * Hints of a native input that the page gives on the element and that reach its input
+ * (CMP-read-only-and-hints). They are attributes, not properties: spellcheck, autocapitalize and
+ * inputMode are properties of every element already, which write these attributes.
  */
 export const INPUT_HINTS = ['spellcheck', 'autocapitalize', 'autocomplete', 'inputmode'] as const;
 
@@ -42,9 +45,15 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
-  /** In the format of the type, regardless of what the field shows. Empty: none, or the text is not a value. */
+  /**
+   * In the format of the type, regardless of what the field shows. Empty: none, or the text is not
+   * a value.
+   */
   declare value: string;
-  /** Shown, focusable and sent with the form, but not changed and not checked, as a native readonly input (CMP-read-only-and-hints). No clear button, no picker. */
+  /**
+   * Shown, focusable and sent with the form, but not changed and not checked, as a native readonly
+   * input (CMP-read-only-and-hints). No clear button, no picker.
+   */
   declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
@@ -65,7 +74,9 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
     if ((INPUT_HINTS as readonly string[]).includes(name)) this.requestUpdate();
   }
 
-  /** The hints of the input: those of the element, otherwise those of the field, see INPUT_HINTS. */
+  /**
+   * The hints of the input: those of the element, otherwise those of the field, see INPUT_HINTS.
+   */
   protected hints(a: InputAttributes = {}) {
     const own = (name: (typeof INPUT_HINTS)[number]) => this.getAttribute(name);
     return {
@@ -123,8 +134,9 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   }
 
   /**
-   * The field with one input (CMP-fields-share-anatomy): before it the icon of the slot leading-icon, after it the buttons (CMP-fields-share-anatomy). See InputAttributes and the parts
-   * beforeInput, afterInput, buttons, popup and below. The text area writes its own.
+   * The field with one input (CMP-fields-share-anatomy): before it the icon of the slot
+   * leading-icon, after it the buttons (CMP-fields-share-anatomy). See InputAttributes and the
+   * parts beforeInput, afterInput, buttons, popup and below. The text area writes its own.
    */
   protected ariaTargets(): AriaTarget[] {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }];
@@ -158,7 +170,10 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   /** In the field, before and after the input. */
   protected beforeInput(): unknown { return nothing; }
   protected afterInput(): unknown { return nothing; }
-  /** The buttons after the input: clear, when there is a value and the field is not required. A field with a picker adds its button. */
+  /**
+   * The buttons after the input: clear, when there is a value and the field is not required. A
+   * field with a picker adds its button.
+   */
   protected buttons(): TemplateResult[] {
     return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon!, () => this.onClear())] : [];
   }
@@ -229,7 +244,10 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
     this.behavior.close();
   }
 
-  /** Whether the focus stays in the component, for example in a picker. Browsers report that not at all, other environments do. */
+  /**
+   * Whether the focus stays in the component, for example in a picker. Browsers report that not at
+   * all, other environments do.
+   */
   private within(e: FocusEvent) { return holds(this, e.relatedTarget as Node | null); }
 
   protected performUpdate() {
@@ -271,7 +289,10 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>${this.trigger()}</button>`];
   }
 
-  /** The input completes on change and when the focus leaves the whole field, not when it moves into the picker. */
+  /**
+   * The input completes on change and when the focus leaves the whole field, not when it moves into
+   * the picker.
+   */
   protected onBlur() {}
   protected onChange(e: Event) {
     e.stopPropagation();
@@ -296,8 +317,9 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   protected opened(_popup: HTMLElement) {}
 
   /**
-   * Frame for a popup that can be modal. Everything in it is a draft until it is confirmed. Its name: the element labelledBy,
-   * or label for content in the shadow root of a picker, which labelledBy cannot reach.
+   * Frame for a popup that can be modal. Everything in it is a draft until it is confirmed. Its
+   * name: the element labelledBy, or label for content in the shadow root of a picker, which
+   * labelledBy cannot reach.
    */
   protected dialog(content: TemplateResult, labelledBy: string, label = ''): TemplateResult {
     const stop = (e: Event) => e.stopPropagation();

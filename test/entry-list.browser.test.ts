@@ -1,6 +1,7 @@
 /**
- * The entry list in a real browser (CMP-navigation-category): its roles and names, the current entry, the keyboard between entries and their actions,
- * and the focus when the page draws the list again, in every design and browser.
+ * The entry list in a real browser (CMP-navigation-category): its roles and names, the current
+ * entry, the keyboard between entries and their actions, and the focus when the page draws the list
+ * again, in every design and browser.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -9,8 +10,9 @@ import { DESIGNS, browser, engines, open } from './browser/page';
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
 const entry = (value: string, attributes = '', more = '') => `<h5-entry value="${value}" ${attributes}>${value}${more}</h5-entry>`;
 /**
- * The accessibility tree of Chromium, as screen readers get it: role, name and description of every node that is not text or a
- * generic container. Playwright's own snapshot does not see the roles of ElementInternals.
+ * The accessibility tree of Chromium, as screen readers get it: role, name and description of every
+ * node that is not text or a generic container. Playwright's own snapshot does not see the roles of
+ * ElementInternals.
  */
 async function tree(page: Page) {
   const cdp = await page.context().newCDPSession(page);
@@ -85,8 +87,8 @@ test.skipIf(!browser)('an entry fires action by a click, Enter and Space; a link
         if ((e as CustomEvent).detail.value === 'c') e.preventDefault();
       });
     });
-    // The second line opens the entry too, the action does not.
-    // The layer of the entry is over it, as meant: Playwright would wait for the line itself to take the click.
+    // The second line opens the entry too, the action does not. The layer of the entry is over it,
+    // as meant: Playwright would wait for the line itself to take the click.
     await page.locator('h5-entry[value="a"] [slot="supporting"]').click({ force: true });
     await page.locator('h5-icon-button[aria-label="Stop"]').click();
     // The focus is on the action, inside the entry: focusing the entry would leave it there.
@@ -137,7 +139,10 @@ test.skipIf(!browser)('empty slots take no room, and the tag, the second line, t
   }
 }, 60_000);
 
-/** The heading of each group: whether it is a button, unfolded, marked current; and the entries that are shown, by value. */
+/**
+ * The heading of each group: whether it is a button, unfolded, marked current; and the entries that
+ * are shown, by value.
+ */
 const groups = (page: Page) => page.evaluate(() => [...document.querySelectorAll('h5-entry-group')].map((g) => {
   const heading = g.shadowRoot!.querySelector('[part~="heading"]')!;
   const shown = [...g.querySelectorAll('h5-entry')].filter((e) => e.checkVisibility()).map((e) => e.getAttribute('value'));
@@ -160,7 +165,8 @@ test.skipIf(!browser)('a group folds by its heading, a button, with a click, Ent
       expect({ ...at, groups: await groups(page) }).toEqual({ ...at, groups: [
         'brood:button:true:null:heading:db,web', 'notes:button:false:null:heading:', 'Other:div:null:null:heading:cache',
       ] });
-      // The heading is named by the label and the count, the list of the group by its label only; a folded list is not read.
+      // The heading is named by the label and the count, the list of the group by its label only; a
+      // folded list is not read.
       if (engine === 'chromium') {
         const named = (await tree(page)).filter((n) => /^(button|list): /.test(n)).sort();
         expect({ ...at, named }).toEqual({ ...at, named: ['button: brood 1/2 running', 'button: cache', 'button: db', 'button: notes 2', 'button: web', 'list: Containers', 'list: Other', 'list: brood'] });

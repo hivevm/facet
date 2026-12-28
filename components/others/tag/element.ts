@@ -1,9 +1,14 @@
-/** Binding of the tag: properties, semantics and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the tag: properties, semantics and the markup that carries them. A renderer adds the
+ * look.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TagBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 
-/** A short label, fully rounded, with a dot of color for a state. Not a control: no focus, no role. */
+/**
+ * A short label, fully rounded, with a dot of color for a state. Not a control: no focus, no role.
+ */
 export abstract class TagElement extends FacetElement {
   static properties: PropertyDeclarations = {
     tone: { reflect: true },
@@ -14,7 +19,10 @@ export abstract class TagElement extends FacetElement {
   declare tone: string | null;
   /** A state that is going on: the dot pulses, without motion it keeps a ring. */
   declare active: boolean;
-  /** Read instead of the text, where the text alone does not say the state, for example "Build: failed". */
+  /**
+   * Read instead of the text, where the text alone does not say the state, for example "Build:
+   * failed".
+   */
   declare label: string;
 
   protected behavior = new TagBehavior();

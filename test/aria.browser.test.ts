@@ -1,13 +1,17 @@
 /**
- * Name and description from the page in a real browser (ACC-names-from-page): aria-label, aria-labelledby, aria-describedby and aria-description on an element
- * reach the control in its shadow root, as the browser reports it to screen readers.
+ * Name and description from the page in a real browser (ACC-names-from-page): aria-label,
+ * aria-labelledby, aria-describedby and aria-description on an element reach the control in its
+ * shadow root, as the browser reports it to screen readers.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, browsers, open } from './browser/page';
 
 const OPTION = '<option value="a">A</option>';
-/** Each component, its content, and the control with its role, as the browser reports it. Its name may add to the name from the page. */
+/**
+ * Each component, its content, and the control with its role, as the browser reports it. Its name
+ * may add to the name from the page.
+ */
 const COMPONENTS: [tag: string, content: string, role: string, suffix?: string][] = [
   ['h5-field-text', '', 'textbox'], ['h5-area-text', '', 'textbox'], ['h5-field-number', '', 'spinbutton'], ['h5-field-date', '', 'textbox'],
   ['h5-field-time', '', 'textbox'], ['h5-field-color', '', 'textbox'], ['h5-field-date-range', '', 'textbox', ' Start date'],
@@ -17,7 +21,10 @@ const COMPONENTS: [tag: string, content: string, role: string, suffix?: string][
   ['h5-icon-button', 'x', 'button'], ['h5-breadcrumbs', OPTION + OPTION, 'navigation'], ['h5-entry-list', '<h5-entry>x</h5-entry>', 'list'], ['h5-checkbox', '', 'checkbox'], ['h5-switch', '', 'switch'], ['h5-list', OPTION, 'listbox'], ['h5-tree', '', 'tree'],
 ];
 
-/** The nodes of the accessibility tree that are not text or a generic container, such as the element itself. */
+/**
+ * The nodes of the accessibility tree that are not text or a generic container, such as the element
+ * itself.
+ */
 async function controls(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string }; description?: { value: string } }[] };
@@ -170,7 +177,8 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
       }, id);
       const seen: (string | null)[] = [];
       await page.focus('#before');
-      // The input of the text field, its clear button, the input of the date field, its button, the button that removes the chip.
+      // The input of the text field, its clear button, the input of the date field, its button, the
+      // button that removes the chip.
       for (const id of ['t', 't', 'd', 'd', 'c']) { await page.keyboard.press('Tab'); seen.push(await tip(id)); }
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Enter');
@@ -181,7 +189,10 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   }, 60_000);
 }
 
-/** The components whose control is in their shadow root: checkbox, switch and icon button are the control themselves. */
+/**
+ * The components whose control is in their shadow root: checkbox, switch and icon button are the
+ * control themselves.
+ */
 const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button', 'h5-entry-list'].includes(tag));
 
 for (const engine of ['firefox', 'webkit'] as const) {
@@ -190,7 +201,8 @@ for (const engine of ['firefox', 'webkit'] as const) {
       <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}><${tag} aria-label="Label${i}" aria-description="Text${i}">${content}</${tag}>`).join('\n');
     for (const design of DESIGNS) {
       const page = await open(design, body, engine);
-      // For each element: the texts of the elements that name and describe the first control that has them.
+      // For each element: the texts of the elements that name and describe the first control that
+      // has them.
       const found = await page.evaluate((tags) => tags.map((tag) => [...document.querySelectorAll(tag)].map((host) => {
         const control = [...host.shadowRoot!.querySelectorAll<HTMLElement>('*')].find((e) => e.ariaLabelledByElements?.length);
         const texts = (list?: readonly Element[] | null) => [...(list ?? [])].map((e) => e.textContent!.trim());

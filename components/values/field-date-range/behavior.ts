@@ -1,6 +1,7 @@
 /**
- * State, actions and reactions. Without Lit, without DOM. Typing and checks come from two date fields: field-date/behavior.ts.
- * The calendar with its range: shared/pickers/calendar/behavior.ts. Dates are calculated in UTC, so that no time zone shifts them.
+ * State, actions and reactions. Without Lit, without DOM. Typing and checks come from two date
+ * fields: field-date/behavior.ts. The calendar with its range: shared/pickers/calendar/behavior.ts.
+ * Dates are calculated in UTC, so that no time zone shifts them.
  */
 import { FieldDateBehavior, isDate } from '../field-date/behavior';
 import type { DateFields, DateTimeConfig } from '../../shared/picker';
@@ -37,7 +38,10 @@ export class FieldDateRangeBehavior {
     start: '', end: '', startText: '', endText: '', min: '', max: '', locale: 'en', required: false, open: false,
     disabled: false, readOnly: false, touched: false, customError: '', error: null,
   };
-  /** Typing and checks of each date. Their own reactions are not used: the range reports once for both. */
+  /**
+   * Typing and checks of each date. Their own reactions are not used: the range reports once for
+   * both.
+   */
   private from: FieldDateBehavior;
   private to: FieldDateBehavior;
   /** Values at the last input and change event. */
@@ -68,7 +72,10 @@ export class FieldDateRangeBehavior {
     this.update();
   }
 
-  /** Completes the text of one input, for example a short year, while the focus moves to the other one. Errors wait until commit(). */
+  /**
+   * Completes the text of one input, for example a short year, while the focus moves to the other
+   * one. Errors wait until commit().
+   */
   complete(which: 'start' | 'end') {
     if (this.state.disabled) return;
     (which === 'start' ? this.from : this.to).commit();
@@ -103,7 +110,10 @@ export class FieldDateRangeBehavior {
 
   toggle() { if (this.state.open) this.close(); else this.open(); }
 
-  /** A range chosen in the calendar: both dates, then the calendar closes and the input is completed. */
+  /**
+   * A range chosen in the calendar: both dates, then the calendar closes and the input is
+   * completed.
+   */
   pick(start: string, end: string) {
     if (!this.state.open || !isDate(start) || !isDate(end) || this.from.beyond(start) || this.from.beyond(end)) return;
     this.from.configure({ value: start });
@@ -115,7 +125,9 @@ export class FieldDateRangeBehavior {
   /** Whether there is something to clear in one of the inputs. */
   get canClear(): boolean { return !this.locked && (this.state.startText !== '' || this.state.endText !== ''); }
 
-  /** The clear button: both inputs empty, the calendar closed. Completed with commit(), like typing. */
+  /**
+   * The clear button: both inputs empty, the calendar closed. Completed with commit(), like typing.
+   */
   clear() {
     if (!this.canClear) return;
     this.close();

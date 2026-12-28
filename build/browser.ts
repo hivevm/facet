@@ -1,7 +1,8 @@
 /**
- * Self-contained browser bundle of a design (OPS-package-per-design): ES modules with relative imports only, Lit included, for pages without a
- * package manager or a bundler. facet.js registers every component, <name>.js one; what they share, Lit among it, is in shared
- * files under chunks/, so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
+ * Self-contained browser bundle of a design (OPS-package-per-design): ES modules with relative
+ * imports only, Lit included, for pages without a package manager or a bundler. facet.js registers
+ * every component, <name>.js one; what they share, Lit among it, is in shared files under chunks/,
+ * so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
  */
 import { $, Glob } from 'bun';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
@@ -35,7 +36,8 @@ export async function checksums(dir: string, names: string[]): Promise<string> {
 /** Builds the bundle of a design into out, which is emptied first. root: the repository. */
 export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
   const renderers = scan(root, `components/*/*/renderers/${design}.ts`);
-  // A small module per component as entry point, so that the files are named after the components, not after the design.
+  // A small module per component as entry point, so that the files are named after the components,
+  // not after the design.
   const entries = `${out}.entries`;
   await rm(out, { recursive: true, force: true });
   await rm(entries, { recursive: true, force: true });
@@ -48,7 +50,8 @@ export async function buildBrowser(design: string, out: string, root: string, ve
     root: entries, outdir: out, target: 'browser', format: 'esm', splitting: true,
     // Readable, so that a project that keeps a copy can read what it runs.
     minify: false,
-    // Lit's production build: Bun takes its development build otherwise, which is slower and warns in the console.
+    // Lit's production build: Bun takes its development build otherwise, which is slower and warns
+    // in the console.
     define: { 'process.env.NODE_ENV': '"production"' },
     naming: { entry: '[name].[ext]', chunk: 'chunks/[hash].[ext]' },
   });
@@ -82,11 +85,12 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
 }
 
 /**
- * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle in a folder of the same name,
- * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user that builds them.
- * With packages, the package file of each design: hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there
- * without the version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of the latest release
- * needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
+ * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle
+ * in a folder of the same name, and dist/release/SHA256SUMS over the archives. The archives do not
+ * depend on the time or the user that builds them. With packages, the package file of each design:
+ * hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there without the
+ * version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
+ * the latest release needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
  */
 export async function buildRelease(designs: string[], root: string, version: string, packages?: Record<string, string>): Promise<string[]> {
   const release = `${root}/dist/release`, staging = `${root}/dist/browser`;

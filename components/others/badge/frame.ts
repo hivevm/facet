@@ -3,7 +3,10 @@ import { px } from '../../shared/css';
 
 interface BadgeSize { small: number; height: number; padding: number; fontSize: number; overlapX: number; overlapY: number }
 
-/** Shape and place at the upper corner of an icon. The same in every design, only sizes and colors differ. */
+/**
+ * Shape and place at the upper corner of an icon. The same in every design, only sizes and colors
+ * differ.
+ */
 export const badgeFrame = (d: BadgeSize) => css`
   :host { position: relative; display: inline-flex; vertical-align: middle; }
   ::slotted(svg) { width: 100%; height: 100%; fill: currentColor; }

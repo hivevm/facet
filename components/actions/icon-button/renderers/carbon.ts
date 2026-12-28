@@ -7,8 +7,9 @@ import { color, focusRing, tint } from '../../../shared/carbon/css';
 const d = design.sizes.default;
 const on = design.pressed.standard, filled = design.variants.filled, error = design.tones.error;
 /**
- * filled: the one action of a view that is an icon alone, as the primary button (issue #42). A toggle shows standard while it is off,
- * so that on stays distinct. The focus line gets an inner line in focus-inset, as it has the color of button-primary.
+ * filled: the one action of a view that is an icon alone, as the primary button (issue #42). A
+ * toggle shows standard while it is off, so that on stays distinct. The focus line gets an inner
+ * line in focus-inset, as it has the color of button-primary.
  */
 const solid = (host: string, v: { container: string; icon: string }) => `
   :host(${host}:not([disabled])) [part="container"] { background: ${color(v.container)}; color: ${color(v.icon)}; }
@@ -38,7 +39,10 @@ export class H5IconButton extends IconButtonElement {
     :host([disabled]) { cursor: default; }
     :host([disabled]) [part="container"] { color: ${color('text-disabled')}; }
     :host([disabled]) [part="container"] { background: none; }
-    /* On: as the selected segment of the segmented button. The focus line gets an inner line in focus-inset, so that it shows on the dark container. */
+    /*
+     * On: as the selected segment of the segmented button. The focus line gets an inner line in
+     * focus-inset, so that it shows on the dark container.
+     */
     :host([toggle][pressed]:not([disabled])) [part="container"] { background: ${color(on.container)}; color: ${color(on.icon)}; }
     :host([toggle][pressed]:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 10)}; }
     :host([toggle][pressed]:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 18)}; }

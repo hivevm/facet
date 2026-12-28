@@ -1,4 +1,7 @@
-/** Binding of the badge: properties, semantics and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the badge: properties, semantics and the markup that carries them. A renderer adds the
+ * look.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { BadgeBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';

@@ -1,7 +1,12 @@
-/** Choice of a component, for example of a select. Without Lit, without DOM: options.ts reads it from the DOM. */
+/**
+ * Choice of a component, for example of a select. Without Lit, without DOM: options.ts reads it
+ * from the DOM.
+ */
 export interface Option { value: string; label: string; group: string; disabled: boolean }
 
-/** Values without duplicates, in the order of the options. Values without an option stay at the end. */
+/**
+ * Values without duplicates, in the order of the options. Values without an option stay at the end.
+ */
 export function inOrder(options: readonly Option[], values: Iterable<string>): string[] {
   const on = new Set(values), known = options.map((o) => o.value);
   return [...new Set([...known.filter((v) => on.has(v)), ...[...on].filter((v) => !known.includes(v))])];

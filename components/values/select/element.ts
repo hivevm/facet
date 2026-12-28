@@ -1,4 +1,7 @@
-/** Binding of the select: the field without an input, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
+/**
+ * Binding of the select: the field without an input, its keyboard and ARIA. Options, form and menu:
+ * shared/options-field-element.ts. A renderer adds the look.
+ */
 import { html, nothing, type SVGTemplateResult } from 'lit';
 import { SelectBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
@@ -7,7 +10,10 @@ import type { AriaTarget } from '../../shared/aria';
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
 export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
 
-/** Reads its options from <option> and <optgroup> children. With multiple, <option selected> are selected at first. */
+/**
+ * Reads its options from <option> and <optgroup> children. With multiple, <option selected> are
+ * selected at first.
+ */
 export abstract class SelectElement extends OptionsFieldElement {
   /** Icons of the design, see SelectIcons. */
   protected abstract readonly icons: SelectIcons;

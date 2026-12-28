@@ -1,11 +1,17 @@
-/** Binding of the radio area: adds label, required and errors to the common part with the segmented button. A renderer adds the look. */
+/**
+ * Binding of the radio area: adds label, required and errors to the common part with the segmented
+ * button. A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaRadioBehavior, type AreaRadioState } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import { Texts } from '../../shared/texts';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Reads its radio buttons from <option> children. They are in an area like the field of the other areas. */
+/**
+ * Reads its radio buttons from <option> children. They are in an area like the field of the other
+ * areas.
+ */
 export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState> {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -64,7 +70,9 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
       <div part="support" id="support" class="${state.error ? 'error' : ''} ${text ? '' : 'empty'}" aria-live="polite">${text}</div>`;
   }
 
-  /** A press on the label leads to the selected radio button, the browser would take the first one. */
+  /**
+   * A press on the label leads to the selected radio button, the browser would take the first one.
+   */
   private onLabel(e: Event) {
     e.preventDefault();
     this.focus();

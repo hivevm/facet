@@ -1,9 +1,15 @@
-/** Helpers for the styles of every design. Colors are per design: shared/material/css.ts, shared/compact/css.ts. */
+/**
+ * Helpers for the styles of every design. Colors are per design: shared/material/css.ts,
+ * shared/compact/css.ts.
+ */
 import { css, unsafeCSS } from 'lit';
 
 export const px = (n: number) => unsafeCSS(`${n}px`);
 
-/** Places a popover below its field (anchor --field), or where there is room. The height is up to the renderer. */
+/**
+ * Places a popover below its field (anchor --field), or where there is room. The height is up to
+ * the renderer.
+ */
 export const dropdown = css`
   position-anchor: --field; position-area: block-end span-inline-end; justify-self: start;
   position-try-fallbacks: flip-block, flip-inline, flip-block flip-inline;

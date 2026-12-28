@@ -10,8 +10,9 @@ interface FieldSize {
 interface FieldColors { input: string; label: string; supporting: string; container: string; outline: string; hover: string; focus: string; error: string }
 
 /**
- * Compact frame of text field, select and color field: label above the container, supporting text below. Same markup as the Material frame,
- * see field.ts. The label is part of the field, so it is placed outside of it here.
+ * Compact frame of text field, select and color field: label above the container, supporting text
+ * below. Same markup as the Material frame, see field.ts. The label is part of the field, so it is
+ * placed outside of it here.
  */
 export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :host { display: inline-block; width: 220px; font-family: ${font}; }
@@ -43,7 +44,10 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :is([part="support"], [part="counter"]).error { color: ${color(c.error)}; }
   :host([disabled]) { opacity: .45; }
   :host([disabled]) [part="field"] { pointer-events: none; }
-  /* Read-only (CMP-read-only-and-hints): the text as it is, without container, in the fine line; the focus stays visible. */
+  /*
+   * Read-only (CMP-read-only-and-hints): the text as it is, without container, in the fine line;
+   * the focus stays visible.
+   */
   :host([readonly]) [part="field"] { background: transparent; }
   :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline')}; }
   /* Backgrounds and shadows are not shown there. */
@@ -56,8 +60,10 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 
 /**
- * Compact look of the parts beside the input of every field (CMP-fields-share-anatomy, markup: shared/field-parts.ts): the icon before it, the clear button and the
- * button of a picker after it. The buttons are larger than the icon and extend beyond its place. --leading and --end: the room before and after the input.
+ * Compact look of the parts beside the input of every field (CMP-fields-share-anatomy, markup:
+ * shared/field-parts.ts): the icon before it, the clear button and the button of a picker after it.
+ * The buttons are larger than the icon and extend beyond its place. --leading and --end: the room
+ * before and after the input.
  */
 export const compactSideStyles = (d: SideSize, c: { icon: string }) => {
   const inset = (d.iconTarget - d.icon) / 2;

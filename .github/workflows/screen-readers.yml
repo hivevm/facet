@@ -1,6 +1,8 @@
-# The screen reader check of issue #30 with Guidepup (ACC-checked-by-machines): VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows.
-# A pipeline of its own, not part of a build or a pull request (OPS-tests-in-two-gate-jobs): a real screen reader needs a desktop, runners of macOS and
-# Windows and half an hour, and the runners of macOS often wait long for a machine.
+# The screen reader check of issue #30 with Guidepup (ACC-checked-by-machines): VoiceOver with
+# WebKit on macOS, NVDA with Chromium and Firefox on Windows. A pipeline of its own, not part of a
+# build or a pull request (OPS-tests-in-two-gate-jobs): a real screen reader needs a desktop,
+# runners of macOS and Windows and half an hour, and the runners of macOS often wait long for a
+# machine.
 # - Every two months, on the 1st of January, March, May, July, September and November, on main.
 # - By hand: Actions > Screen readers > Run workflow, or gh workflow run screen-readers.yml.
 # The summary of each run shows what the screen reader said, item by item.
@@ -49,7 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Intel: the runners of macOS arm64 often were not to be had, the job was cancelled after waiting for hours.
+          # Intel: the runners of macOS arm64 often were not to be had, the job was cancelled after
+          # waiting for hours.
           - { os: macos-15-intel, project: voiceover-webkit, browser: webkit }
           - { os: windows-2025, project: nvda-chromium, browser: chromium }
           - { os: windows-2025, project: nvda-firefox, browser: firefox }
@@ -70,20 +73,28 @@ jobs:
         with:
           name: bundles
           path: bundles
-      # As Guidepup sets up its own runners: npm 12 for the flags of npx, the screen reader allowed to automate, then its assets.
+      # As Guidepup sets up its own runners: npm 12 for the flags of npx, the screen reader allowed
+      # to automate, then its assets.
       - run: npm install --global npm@12
-      - run: npx --min-release-age=0 --include=optional --allow-scripts=ffmpeg-static -y @guidepup/setup@0.30.0 setup --ci
+      - run: |
+          npx --min-release-age=0 --include=optional --allow-scripts=ffmpeg-static -y \
+            @guidepup/setup@0.30.0 setup --ci
       - run: bun install --frozen-lockfile
-      - run: npx --min-release-age=0 --include=optional --allow-scripts=ffmpeg-static -y @guidepup/setup@0.30.0 install
+      - run: |
+          npx --min-release-age=0 --include=optional --allow-scripts=ffmpeg-static -y \
+            @guidepup/setup@0.30.0 install
       - run: npx playwright install ${{ matrix.browser }}
-      - run: npx playwright test -c test/screen-reader/playwright.config.ts --project ${{ matrix.project }}
+      - run: |
+          npx playwright test -c test/screen-reader/playwright.config.ts \
+            --project ${{ matrix.project }}
         env:
           FACET_BUNDLES: ${{ github.workspace }}/bundles
           FACET_DESIGNS: ${{ inputs.designs || 'material,compact,carbon' }}
       - if: always()
         run: |
           echo "## ${{ matrix.project }}" >> "$GITHUB_STEP_SUMMARY"
-          cat test-results/screen-reader-phrases.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null || echo "Nothing was said." >> "$GITHUB_STEP_SUMMARY"
+          cat test-results/screen-reader-phrases.md >> "$GITHUB_STEP_SUMMARY" 2>/dev/null \
+            || echo "Nothing was said." >> "$GITHUB_STEP_SUMMARY"
       - if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         continue-on-error: true

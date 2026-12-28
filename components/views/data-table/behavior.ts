@@ -8,7 +8,10 @@ export type Row = Record<string, unknown>;
 export type Selection = 'none' | 'single' | 'multiple';
 export type Direction = 'ascending' | 'descending';
 export interface Sort { key: string; direction: Direction }
-/** Cell that the keyboard is on. row: index in the rows that are shown, -1 for the header row. column: index in all columns of the grid. */
+/**
+ * Cell that the keyboard is on. row: index in the rows that are shown, -1 for the header row.
+ * column: index in all columns of the grid.
+ */
 export interface Cell { row: number; column: number }
 
 export interface DataTableState {
@@ -36,7 +39,10 @@ export interface DataTableState {
 export type Reaction = 'input' | 'change' | 'sort' | 'page';
 export type DataTableConfig = Pick<DataTableState, 'columns' | 'rows' | 'rowKey' | 'selectable' | 'values' | 'sort' | 'pageSize' | 'page' | 'manual' | 'total' | 'locale' | 'disabled'>;
 
-/** A column from what an application gives: label from the key, numbers at the end, sortable unless it says otherwise. */
+/**
+ * A column from what an application gives: label from the key, numbers at the end, sortable unless
+ * it says otherwise.
+ */
 export function toColumn(column: Partial<Column> & { key: string }): Column {
   const type = column.type === 'number' ? 'number' : 'text';
   return {
@@ -145,7 +151,10 @@ export class DataTableBehavior {
     this.notify();
   }
 
-  /** Selects a row of the page, with multiple checks or unchecks it. Without an index: the active row. */
+  /**
+   * Selects a row of the page, with multiple checks or unchecks it. Without an index: the active
+   * row.
+   */
   select(index = this.state.active.row) {
     const row = this.visible[index];
     const { selectable, values, disabled } = this.state;
@@ -162,7 +171,10 @@ export class DataTableBehavior {
     this.choose(this.all === true ? this.state.values.filter((v) => !keys.includes(v)) : [...new Set([...this.state.values, ...keys])]);
   }
 
-  /** Enter or Space on the active cell: sorts by a header, checks all in the header of the checkboxes, selects a row. */
+  /**
+   * Enter or Space on the active cell: sorts by a header, checks all in the header of the
+   * checkboxes, selects a row.
+   */
   activate() {
     const { row, column } = this.state.active;
     if (row >= 0) this.select(row);

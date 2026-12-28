@@ -10,7 +10,10 @@ import design from '../pickers/date-range/spec/design.compact.json';
 const d = design.sizes.default;
 const c = design.variants.range;
 
-/** Compact look of the date range picker (the calendar with range, shared/pickers/calendar/view.ts) in the panel beside the date range field. Sizes and colors: its specification. */
+/**
+ * Compact look of the date range picker (the calendar with range, shared/pickers/calendar/view.ts)
+ * in the panel beside the date range field. Sizes and colors: its specification.
+ */
 export const compactDateRangeStyles = [compactPanelStyles(d.panelRadius, c), baseCompactCalendarStyles(d, c), css`
   /* The range: a light shade of its color. */
   [part~="cell"]:is([part~="start"], [part~="between"], [part~="end"]) { background: color-mix(in srgb, ${color(c.range)} 16%, ${color(c.container)}); }

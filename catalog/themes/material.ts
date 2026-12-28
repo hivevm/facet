@@ -1,4 +1,6 @@
-/** Themes of the Material design: computes all Material 3 color roles from one source color. No DOM. */
+/**
+ * Themes of the Material design: computes all Material 3 color roles from one source color. No DOM.
+ */
 import { DynamicScheme, Hct, MaterialDynamicColors, TonalPalette, type DynamicColor, Variant, argbFromHex, hexFromArgb } from '@material/material-color-utilities';
 import { STATUS, isHex, isReservedBy, reference, rootCss, type ThemeSystem } from './common';
 
@@ -33,7 +35,10 @@ export interface ThemeConfig {
 const accent = (n: string) => [n, `on-${n}`, `${n}-container`, `on-${n}-container`];
 const fixed = (n: string) => [`${n}-fixed`, `${n}-fixed-dim`, `on-${n}-fixed`, `on-${n}-fixed-variant`];
 
-/** Colors of a state as custom colors of Material 3, hue and chroma from STATUS (DSGN-tones-by-meaning). */
+/**
+ * Colors of a state as custom colors of Material 3, hue and chroma from STATUS
+ * (DSGN-tones-by-meaning).
+ */
 type Status = keyof typeof STATUS;
 /** Tones of the four roles of a state, light and dark, as those of error. */
 const STATUS_TONES: [prefix: string, suffix: string, light: number, dark: number][] = [['', '', 40, 80], ['on-', '', 100, 20], ['', '-container', 90, 30], ['on-', '-container', 10, 90]];
@@ -125,7 +130,9 @@ export function references(config: ThemeConfig): Record<string, [light: string, 
   }));
 }
 
-/** Tone 40 of the baseline palettes. The tones between Google's fixed values are computed from it. */
+/**
+ * Tone 40 of the baseline palettes. The tones between Google's fixed values are computed from it.
+ */
 const BASELINE_KEYS: Record<Exclude<Palette, Status>, string> = {
   primary: '#6750a4', secondary: '#625b71', tertiary: '#7d5260', error: '#b3261e', neutral: '#605d64', 'neutral-variant': '#605d66',
 };

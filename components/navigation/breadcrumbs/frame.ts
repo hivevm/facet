@@ -4,8 +4,9 @@ import { px } from '../../shared/css';
 interface BreadcrumbsSize { height: number; padding: number; gap: number; separator: number; fontSize: number; lineHeight: number; radius: number }
 
 /**
- * A row of parts with a separator before each but the first. The last part takes what is left of the row and is cut with an ellipsis.
- * While the parts are measured, none of them shrinks (CMP-navigation-category). The same in every design, only the sizes differ.
+ * A row of parts with a separator before each but the first. The last part takes what is left of
+ * the row and is cut with an ellipsis. While the parts are measured, none of them shrinks
+ * (CMP-navigation-category). The same in every design, only the sizes differ.
  */
 export const breadcrumbsFrame = (d: BreadcrumbsSize) => css`
   :host { display: block; min-width: 0; }

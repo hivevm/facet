@@ -6,7 +6,10 @@ import { color, focusRing, tint } from '../../../shared/compact/css';
 
 const d = design.sizes.default;
 const on = design.pressed.standard, filled = design.variants.filled, error = design.tones.error;
-/** filled: the one action of a view that is an icon alone (issue #42). A toggle shows standard while it is off, so that on stays distinct. */
+/**
+ * filled: the one action of a view that is an icon alone (issue #42). A toggle shows standard while
+ * it is off, so that on stays distinct.
+ */
 const solid = (host: string, v: { container: string; icon: string }) => `
   :host(${host}) [part="container"] { background: ${color(v.container)}; color: ${color(v.icon)}; }
   :host(${host}:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-compact-${v.container})`, 10)}; }
@@ -29,7 +32,10 @@ export class H5IconButton extends IconButtonElement {
     :host(:focus-visible) [part="container"] { ${focusRing} }
     [part="icon"] { display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; }
     ::slotted(*) { width: 100%; height: 100%; fill: currentColor; pointer-events: none; }
-    /* On: in the accent. Disabled, it keeps it at the opacity of the whole component, so that its state stays visible. */
+    /*
+     * On: in the accent. Disabled, it keeps it at the opacity of the whole component, so that its
+     * state stays visible.
+     */
     :host([toggle][pressed]) [part="container"] { background: ${color(on.container)}; color: ${color(on.icon)}; }
     :host([toggle][pressed]:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-compact-${on.container})`, 10)}; }
     :host([toggle][pressed]:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-compact-${on.container})`, 18)}; }

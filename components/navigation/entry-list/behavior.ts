@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. The entries are elements of the page, the list only leads the keyboard. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. The entries are elements of the page, the
+ * list only leads the keyboard.
+ */
 
 /** Where the keyboard was: the value of the entry and its position among all entries. */
 export interface Place { value: string; index: number }
@@ -9,7 +12,10 @@ export class EntryListBehavior {
   /** The entry the keyboard was on last, while the focus is in the list. */
   place: Place | null = null;
 
-  /** The entry that a key leads to from index, among count entries: one down or up, the first or the last. It does not wrap. */
+  /**
+   * The entry that a key leads to from index, among count entries: one down or up, the first or the
+   * last. It does not wrap.
+   */
   move(key: string, index: number, count: number): number {
     const step = STEPS[key];
     if (step === undefined || !count) return -1;
@@ -17,8 +23,9 @@ export class EntryListBehavior {
   }
 
   /**
-   * The entry to give the focus back to when the entry that had it is gone: the one with the same value, as a page that draws its
-   * entries again puts a new element in place of the old one, else the one now in its place, else the last. -1 without entries.
+   * The entry to give the focus back to when the entry that had it is gone: the one with the same
+   * value, as a page that draws its entries again puts a new element in place of the old one, else
+   * the one now in its place, else the last. -1 without entries.
    */
   restore(values: readonly string[]): number {
     if (!this.place || !values.length) return -1;
@@ -28,12 +35,15 @@ export class EntryListBehavior {
 }
 
 /**
- * The tokens of aria-current that current may give (#53): location for the place read now, as the heading in view of a document.
- * current alone gives page for a link and true otherwise.
+ * The tokens of aria-current that current may give (#53): location for the place read now, as the
+ * heading in view of a document. current alone gives page for a link and true otherwise.
  */
 export type CurrentToken = 'page' | 'step' | 'location' | 'date' | 'time' | 'true';
 
-/** The attribute current: absent or "false" is false, empty or "true" is true, another token stays as it is. */
+/**
+ * The attribute current: absent or "false" is false, empty or "true" is true, another token stays
+ * as it is.
+ */
 export function readCurrent(attribute: string | null): boolean | CurrentToken {
   if (attribute === null || attribute === 'false') return false;
   return attribute === '' || attribute === 'true' ? true : attribute as CurrentToken;

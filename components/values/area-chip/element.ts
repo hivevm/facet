@@ -1,6 +1,7 @@
 /**
- * Binding of the chip area: an option field with multiple whose chosen values are chips in the field, before the input, each with a button that removes it.
- * Typing, the list, the keyboard and the form: field-option/element.ts. A renderer adds the look and registers h5-chip of its design.
+ * Binding of the chip area: an option field with multiple whose chosen values are chips in the
+ * field, before the input, each with a button that removes it. Typing, the list, the keyboard and
+ * the form: field-option/element.ts. A renderer adds the look and registers h5-chip of its design.
  */
 import { html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
@@ -36,8 +37,9 @@ export abstract class AreaChipElement extends FieldOptionElement {
   protected get clearable() { return false; }
 
   /**
-   * A chip for every chosen value in the field, kept by its value, the input after them. Its button names the value, Delete and Backspace on it
-   * remove it as well. The input is still described by the chosen values.
+   * A chip for every chosen value in the field, kept by its value, the input after them. Its button
+   * names the value, Delete and Backspace on it remove it as well. The input is still described by
+   * the chosen values.
    */
   protected chips() {
     const { values } = this.behavior.state, { labels } = this.behavior, m = this.texts.messages;

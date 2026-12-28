@@ -8,7 +8,10 @@ import design from '../pickers/color-picker/spec/design.compact.json';
 const d = design.sizes.default;
 const c = design.variants.picker;
 
-/* The browsers name the parts of a slider differently, and one unknown name makes a whole rule invalid. */
+/*
+ * The browsers name the parts of a slider differently, and one unknown name makes a whole rule
+ * invalid.
+ */
 const track = `box-sizing: border-box; height: ${px(d.track)}; border-radius: ${px(d.track / 2)}; background: var(--track);
   box-shadow: inset 0 0 0 1px ${color(c.outline)};`;
 const thumb = `appearance: none; box-sizing: border-box; width: ${px(d.handle)}; height: ${px(d.handle)}; border: 2px solid ${color(c.handleOutline)};
@@ -18,7 +21,11 @@ const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz
   [part="slider"]::${handle} { ${thumb} }
   [part="slider"]:focus-visible::${handle} { ${focusRing} }`).join('');
 
-/** Compact look of the color picker (shared/pickers/color-picker/view.ts) in the panel beside the color field. Sizes and colors: its specification. fieldHeight: the panel takes at most half of the window beside the field. */
+/**
+ * Compact look of the color picker (shared/pickers/color-picker/view.ts) in the panel beside the
+ * color field. Sizes and colors: its specification. fieldHeight: the panel takes at most half of
+ * the window beside the field.
+ */
 export const compactColorPickerStyles = (fieldHeight: number) => [css`
   [part="panel"] {
     ${dropdown} padding: 0;

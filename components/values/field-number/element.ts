@@ -1,4 +1,7 @@
-/** Binding of the number field: adds limits, step, locale, keyboard and ARIA to the common part of the fields. A renderer adds the look. */
+/**
+ * Binding of the number field: adds limits, step, locale, keyboard and ARIA to the common part of
+ * the fields. A renderer adds the look.
+ */
 import { type PropertyDeclarations } from 'lit';
 import { FieldNumberBehavior, type FieldNumberConfig, type FieldNumberState } from './behavior';
 import { TypedFieldElement, type InputAttributes } from '../../shared/field-element';
@@ -10,7 +13,10 @@ export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberSt
     step: { type: Number },
     locale: {},
   };
-  /** The number as JavaScript writes it, for example 1234.5, regardless of what the field shows. Empty: none. */
+  /**
+   * The number as JavaScript writes it, for example 1234.5, regardless of what the field shows.
+   * Empty: none.
+   */
   declare value: string;
   declare min: string;
   declare max: string;

@@ -1,10 +1,16 @@
-/** The presets of themes.css in a real browser (DSGN-themes-and-presets): one attribute on the root switches every component at once, without reloading. */
+/**
+ * The presets of themes.css in a real browser (DSGN-themes-and-presets): one attribute on the root
+ * switches every component at once, without reloading.
+ */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, open } from './browser/page';
 import { THEME_SYSTEMS, presetsOf } from '../build/themes';
 
-/** Colors that components show: the container of a filled button, the track of a checked switch, the text and the container of a field. */
+/**
+ * Colors that components show: the container of a filled button, the track of a checked switch, the
+ * text and the container of a field.
+ */
 const shown = (page: Page) => page.evaluate(async () => {
   // After the transitions of the colors, which start once the styles are computed.
   const roots = [...document.querySelectorAll("h5-switch, h5-button, h5-field-text")].map((e) => e.shadowRoot!);

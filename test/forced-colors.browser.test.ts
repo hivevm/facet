@@ -1,7 +1,9 @@
 /**
- * Forced colors (high contrast in Windows) in a real browser: the colors of the design are replaced by system colors there, so a state that
- * the design shows by a color alone can vanish. Each pair of states has to look different, in every design (ACC-wcag-aa-everywhere).
- * Chromium and Firefox: WebKit reports the media query when it is emulated, but keeps the colors, as Safari has no such mode.
+ * Forced colors (high contrast in Windows) in a real browser: the colors of the design are replaced
+ * by system colors there, so a state that the design shows by a color alone can vanish. Each pair
+ * of states has to look different, in every design (ACC-wcag-aa-everywhere). Chromium and Firefox:
+ * WebKit reports the media query when it is emulated, but keeps the colors, as Safari has no such
+ * mode.
  */
 import { expect, test } from 'bun:test';
 import { DESIGNS, engines as all, open } from './browser/page';

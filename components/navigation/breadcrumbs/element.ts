@@ -1,4 +1,7 @@
-/** Binding of the breadcrumbs: parts, folding, events, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the breadcrumbs: parts, folding, events, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { BreadcrumbsBehavior, type Part } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
@@ -21,13 +24,17 @@ export function readParts(host: Element): Part[] {
 }
 
 /**
- * A path from the root to the current place, a navigation with a list of its parts (CMP-navigation-category). Each part but the last goes back to it:
- * an <a> child is a link, an <option> child an action reported with the event action. The last part is the current one.
- * A path that does not fit its row folds the parts after the first into a menu.
+ * A path from the root to the current place, a navigation with a list of its parts
+ * (CMP-navigation-category). Each part but the last goes back to it: an <a> child is a link, an
+ * <option> child an action reported with the event action. The last part is the current one. A path
+ * that does not fit its row folds the parts after the first into a menu.
  */
 export abstract class BreadcrumbsElement extends FacetElement {
   static properties: PropertyDeclarations = { label: {} };
-  /** The name of the navigation. Without one, aria-label or aria-labelledby of the page, or "Breadcrumbs". */
+  /**
+   * The name of the navigation. Without one, aria-label or aria-labelledby of the page, or
+   * "Breadcrumbs".
+   */
   declare label: string;
 
   /** The separator of the design between two parts, hidden from screen readers. */
@@ -81,7 +88,10 @@ export abstract class BreadcrumbsElement extends FacetElement {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('nav'), named: !!this.label }];
   }
 
-  /** Reports a part, the browser follows a link unless the event is cancelled. Returns whether it is to be followed. */
+  /**
+   * Reports a part, the browser follows a link unless the event is cancelled. Returns whether it is
+   * to be followed.
+   */
   private act(index: number): boolean {
     if (!this.behavior.actionable(index)) return false;
     const part = this.behavior.state.parts[index]!;
@@ -94,7 +104,10 @@ export abstract class BreadcrumbsElement extends FacetElement {
     if (!this.act(index)) e.preventDefault();
   }
 
-  /** A folded part, chosen in the menu: the action of the menu stays inside, the part is reported, a link is followed. */
+  /**
+   * A folded part, chosen in the menu: the action of the menu stays inside, the part is reported, a
+   * link is followed.
+   */
   private onMenu(e: CustomEvent<{ value: string }>) {
     e.stopPropagation();
     const index = Number(e.detail.value), part = this.behavior.state.parts[index];
@@ -141,8 +154,9 @@ export abstract class BreadcrumbsElement extends FacetElement {
   private pass = 0;
 
   /**
-   * Measures the parts as shown in full and folds them. The button with the folded parts is an element of its own that draws itself
-   * after this one: its width counts only once it is drawn (#51).
+   * Measures the parts as shown in full and folds them. The button with the folded parts is an
+   * element of its own that draws itself after this one: its width counts only once it is drawn
+   * (#51).
    */
   private async fit() {
     const pass = ++this.pass, list = this.renderRoot.querySelector<HTMLElement>('[part="list"]')!;

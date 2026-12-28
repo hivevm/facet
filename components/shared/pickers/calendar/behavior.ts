@@ -1,6 +1,7 @@
 /**
- * State, actions and reactions. Without Lit, without DOM. The days of a month to choose one, or with range a start and an end,
- * and months and years to jump. Dates are calculated in UTC, so that no time zone shifts them.
+ * State, actions and reactions. Without Lit, without DOM. The days of a month to choose one, or
+ * with range a start and an end, and months and years to jump. Dates are calculated in UTC, so that
+ * no time zone shifts them.
  */
 import { dateFormat } from '../../picker';
 
@@ -38,7 +39,8 @@ export function addMonths(date: string, months: number): string {
 }
 const daysIn = (date: string) => {
   const [year, month] = date.split('-').map(Number) as [number, number];
-  // Every 400 years the calendar repeats. That avoids years below 100, which Date.UTC understands differently.
+  // Every 400 years the calendar repeats. That avoids years below 100, which Date.UTC understands
+  // differently.
   return new Date(Date.UTC((year % 400) + 2000, month, 0)).getUTCDate();
 };
 
@@ -67,7 +69,10 @@ export interface CalendarState {
   /** Day that is chosen, but not confirmed yet. */
   draft: string;
   view: View;
-  /** With range: start chosen while the end is still missing. Empty: the next day chosen is the start. */
+  /**
+   * With range: start chosen while the end is still missing. Empty: the next day chosen is the
+   * start.
+   */
   anchor: string;
   /** With range: day under the pointer, it shows where the range would end. */
   preview: string;
@@ -86,8 +91,8 @@ export class CalendarBehavior {
   }
 
   /**
-   * Properties of the application or the field. A new day moves the calendar there and drops a draft or a start without an end.
-   * The active day stays within the limits.
+   * Properties of the application or the field. A new day moves the calendar there and drops a
+   * draft or a start without an end. The active day stays within the limits.
    */
   configure({ value, start, end, ...patch }: Partial<CalendarConfig>) {
     const s = this.state;
@@ -107,7 +112,10 @@ export class CalendarBehavior {
 
   get today(): string { return today(this.now()); }
 
-  /** A press on a day, or Enter on it. Confirm: a draft. Range: first the start, then the end. Otherwise: the value. */
+  /**
+   * A press on a day, or Enter on it. Confirm: a draft. Range: first the start, then the end.
+   * Otherwise: the value.
+   */
   press(date: string) {
     const s = this.state;
     if (s.disabled || !isDate(date) || !this.allowed(date)) return;
@@ -145,7 +153,10 @@ export class CalendarBehavior {
       return { value: i + 1 - current, label: dateFormat(this.state.locale, { month: 'long' }).format(time(`${month}-01`)), selected: i + 1 === current, disabled: !this.within(month) };
     });
   }
-  /** Years within the limits, otherwise from 1900 to 2100, at most 150 before and after the shown one. value: distance in months. */
+  /**
+   * Years within the limits, otherwise from 1900 to 2100, at most 150 before and after the shown
+   * one. value: distance in months.
+   */
   get years(): Choice[] {
     const { active, min, max } = this.state, current = Number(active.slice(0, 4));
     const from = Math.max(isDate(min) ? Number(min.slice(0, 4)) : Math.min(1900, current), current - 150);
@@ -173,7 +184,10 @@ export class CalendarBehavior {
     return months < 0 ? shown > (min || FIRST).slice(0, length) : shown < (max || LAST).slice(0, length);
   }
 
-  /** Weeks of the shown month, always six, so that the calendar keeps its height. null: before the first or after the last year. */
+  /**
+   * Weeks of the shown month, always six, so that the calendar keeps its height. null: before the
+   * first or after the last year.
+   */
   get weeks(): (Day | null)[][] {
     const first = `${this.state.active.slice(0, 8)}01`, before = this.column(first), start = time(first) - before * DAY;
     return Array.from({ length: 6 }, (_, week) => Array.from({ length: 7 }, (_, column) => {
@@ -184,7 +198,10 @@ export class CalendarBehavior {
     }));
   }
 
-  /** Where a day lies in the range. While the end is chosen, the range reaches from the start to the day under the pointer or the active day. */
+  /**
+   * Where a day lies in the range. While the end is chosen, the range reaches from the start to the
+   * day under the pointer or the active day.
+   */
   place(date: string): Place {
     const { anchor, start, end, preview, active } = this.state;
     let from = start, to = end;

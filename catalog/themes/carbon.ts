@@ -1,6 +1,7 @@
 /**
- * Themes of the Carbon design: the IBM color palette, steps 10 (light) to 100 (dark), and white as step 0. A theme chooses the accent family and the
- * pair of Carbon themes for light and dark mode. Every role is a fixed step, as in the themes of Carbon. No DOM.
+ * Themes of the Carbon design: the IBM color palette, steps 10 (light) to 100 (dark), and white as
+ * step 0. A theme chooses the accent family and the pair of Carbon themes for light and dark mode.
+ * Every role is a fixed step, as in the themes of Carbon. No DOM.
  */
 import { BASELINE, isReservedBy, rootCss, type ThemeSystem } from './common';
 
@@ -18,7 +19,10 @@ const STEPS = {
 } as const;
 type Family = keyof typeof STEPS;
 
-/** Families for the accent: interactive elements, focus and selection. Red, green and yellow are taken by errors, success and warnings. */
+/**
+ * Families for the accent: interactive elements, focus and selection. Red, green and yellow are
+ * taken by errors, success and warnings.
+ */
 export const ACCENTS = { blue: 'Blue', purple: 'Purple', cyan: 'Cyan', teal: 'Teal', magenta: 'Magenta' } as const;
 export type Accent = keyof typeof ACCENTS;
 
@@ -33,8 +37,9 @@ type Palette = (typeof CARBON_PALETTES)[number];
 type Source = [palette: Palette, step: number];
 
 /**
- * Palette and step of every role in the four Carbon themes White, Gray 10, Gray 90 and Gray 100, in the order of theme/carbon.css.
- * The names are those of the Carbon tokens, shortened where there is only one of a kind: layer for layer-01, field for field-01.
+ * Palette and step of every role in the four Carbon themes White, Gray 10, Gray 90 and Gray 100, in
+ * the order of theme/carbon.css. The names are those of the Carbon tokens, shortened where there is
+ * only one of a kind: layer for layer-01, field for field-01.
  */
 const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: Source]> = {
   background: [['gray', 0], ['gray', 10], ['gray', 90], ['gray', 100]],
@@ -59,11 +64,13 @@ const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: So
   'button-primary': [['accent', 60], ['accent', 60], ['accent', 60], ['accent', 60]],
   'button-secondary': [['gray', 80], ['gray', 80], ['gray', 60], ['gray', 60]],
   'button-tertiary': [['accent', 60], ['accent', 60], ['accent', 0], ['accent', 0]],
-  // An action that destroys, as button-danger-primary of Carbon: red 60 in every theme (DSGN-tones-by-meaning).
+  // An action that destroys, as button-danger-primary of Carbon: red 60 in every theme
+  // (DSGN-tones-by-meaning).
   'button-danger-primary': [['red', 60], ['red', 60], ['red', 60], ['red', 60]],
   'support-error': [['red', 60], ['red', 60], ['red', 40], ['red', 50]],
   'support-success': [['green', 50], ['green', 50], ['green', 40], ['green', 40]],
-  // Carbon takes yellow 30 in all themes, on white it has a contrast of 1.68 only: light themes take yellow 50 (DSGN-tones-by-meaning).
+  // Carbon takes yellow 30 in all themes, on white it has a contrast of 1.68 only: light themes
+  // take yellow 50 (DSGN-tones-by-meaning).
   'support-warning': [['yellow', 50], ['yellow', 50], ['yellow', 30], ['yellow', 30]],
   'toggle-off': [['gray', 50], ['gray', 50], ['gray', 60], ['gray', 60]],
   highlight: [['accent', 20], ['accent', 20], ['accent', 80], ['accent', 80]],

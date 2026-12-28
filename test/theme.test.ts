@@ -90,7 +90,8 @@ test('compact: the container follows the tint of every preset in light, two step
   for (const preset of [COMPACT_BASELINE, ...COMPACT_PRESETS]) {
     const colors = compactColors(preset);
     expect({ preset: preset.name, white: colors.container[0] === '#ffffff' }).toEqual({ preset: preset.name, white: false });
-    // In light, at least the contrast that the text has on the page. In dark the container lies above the page, as before; at least 4.5:1, see above.
+    // In light, at least the contrast that the text has on the page. In dark the container lies
+    // above the page, as before; at least 4.5:1, see above.
     for (const text of ['on-surface', 'on-surface-muted']) {
       expect({ preset: preset.name, text, kept: ratio(colors, text, 'container', 0) >= ratio(colors, text, 'surface', 0) })
         .toEqual({ preset: preset.name, text, kept: true });
@@ -224,7 +225,8 @@ test('icon button: the icon stands out from its container, off and on, in every 
   ];
   const low: string[] = [];
   for (const { looks, surface, themes } of designs) for (const theme of themes) for (const { container, icon, on } of looks) {
-    // The icon against its container or the surface. A toggle that is on shows it with its container, so that stands out from the surface too.
+    // The icon against its container or the surface. A toggle that is on shows it with its
+    // container, so that stands out from the surface too.
     const pairs = [[icon, container ?? surface], ...(on && container ? [[container, surface]] : [])];
     for (const [a, b] of pairs) for (const mode of [0, 1]) {
       const ratio = Contrast.ratioOfTones(tone(theme[a!]![mode]!), tone(theme[b!]![mode]!));
@@ -234,7 +236,10 @@ test('icon button: the icon stands out from its container, off and on, in every 
   expect([...new Set(low)]).toEqual([]);
 });
 
-/** Text 4.5:1 and dot 3:1 on the container of the tag, in every design and theme, light and dark (DSGN-tones-by-meaning). */
+/**
+ * Text 4.5:1 and dot 3:1 on the container of the tag, in every design and theme, light and dark
+ * (DSGN-tones-by-meaning).
+ */
 // Verifies: DSGN-tones-by-meaning
 test('tag: text and dot of every tone have enough contrast in every theme, light and dark', async () => {
   const designs: [string, Record<string, [string, string]>[]][] = [
@@ -257,7 +262,10 @@ test('tag: text and dot of every tone have enough contrast in every theme, light
   expect([...new Set(low)]).toEqual([]);
 });
 
-/** Label and icon of a segment have the contrast of text, 4.5:1, selected and unselected, in every design and theme, light and dark (CMP-segment-icons). */
+/**
+ * Label and icon of a segment have the contrast of text, 4.5:1, selected and unselected, in every
+ * design and theme, light and dark (CMP-segment-icons).
+ */
 // Verifies: CMP-segment-icons
 test('segmented button: label and icon stand out from their segment in every design and theme, light and dark', async () => {
   type Spec = { variants: { selected: { container: string; label: string }; unselected: { label: string } }; colors?: { container?: string } };
@@ -316,8 +324,9 @@ test('buttons and menus: an action that destroys, a toggle that is on and a fill
     /** [what, background, foreground, least]. */
     const pairs: [string, string, string, number][] = [];
     /**
-     * Text or icon on its container, or on the page. An outline stands out from the page where the button has no container. A state:
-     * a toggle that is on stands out from the page by its outline, or else by its container (WCAG 1.4.11).
+     * Text or icon on its container, or on the page. An outline stands out from the page where the
+     * button has no container. A state: a toggle that is on stands out from the page by its
+     * outline, or else by its container (WCAG 1.4.11).
      */
     const add = (what: string, v: Look, state = false) => {
       const fg = v.label ?? v.icon!, least = v.label ? 4.5 : 3;

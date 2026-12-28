@@ -1,10 +1,12 @@
 /**
- * The pages of the screen reader check (items.ts): the bundles of the designs, built as for a release, and /<design>/<item>.html.
- * Nothing else is served.
- *   bun test/screen-reader/serve.ts build <dir>   builds the bundles into dir. The workflow does it on Linux, as the build expects
- *                                                 its paths, and gives them to the runners of macOS and Windows.
- *   bun test/screen-reader/serve.ts <port>        serves the bundles of FACET_BUNDLES, or builds them first into a temporary folder.
- *                                                 Playwright starts it as its web server (playwright.config.ts).
+ * The pages of the screen reader check (items.ts): the bundles of the designs, built as for a
+ * release, and /<design>/<item>.html. Nothing else is served.
+ *   bun test/screen-reader/serve.ts build <dir>
+ *     builds the bundles into dir. The workflow does it on Linux, as the build expects its paths,
+ *     and gives them to the runners of macOS and Windows.
+ *   bun test/screen-reader/serve.ts <port>
+ *     serves the bundles of FACET_BUNDLES, or builds them first into a temporary folder.
+ *     Playwright starts it as its web server (playwright.config.ts).
  */
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';

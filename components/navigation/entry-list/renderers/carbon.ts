@@ -7,7 +7,10 @@ import { icons } from '../../../shared/carbon/icons';
 
 const d = design.sizes.default, { entry } = design.variants;
 
-/** The items of the side navigation of Carbon, the current one with a bar in the interactive color (CMP-navigation-category). */
+/**
+ * The items of the side navigation of Carbon, the current one with a bar in the interactive color
+ * (CMP-navigation-category).
+ */
 export class H5EntryList extends EntryListElement {
   static styles = [entryListFrame(d.gap)];
 }

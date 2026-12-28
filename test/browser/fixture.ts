@@ -1,6 +1,8 @@
 /**
- * A page with every component of facet, as a project would write it: named, with values, and in the states that change what is announced.
- * For the automatic checks of accessibility (test/axe.browser.test.ts). The tree gets its nodes from the script, they cannot be written in HTML.
+ * A page with every component of facet, as a project would write it: named, with values, and in the
+ * states that change what is announced. For the automatic checks of accessibility
+ * (test/axe.browser.test.ts). The tree gets its nodes from the script, they cannot be written in
+ * HTML.
  */
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4z"/></svg>';
 const OPTIONS = '<option value="apple">Apple</option><option value="pear">Pear</option><option value="plum" disabled>Plum</option>';

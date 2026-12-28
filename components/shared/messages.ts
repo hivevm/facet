@@ -1,8 +1,14 @@
-/** Texts of the components: English, and the table of further languages. Without Lit, without DOM: shared/texts.ts picks the language. */
+/**
+ * Texts of the components: English, and the table of further languages. Without Lit, without DOM:
+ * shared/texts.ts picks the language.
+ */
 import type { DateFields } from './picker';
 import type { Problem } from './problem';
 
-/** Every text that a component shows or gives to screen readers. Functions receive the details that the text contains. */
+/**
+ * Every text that a component shows or gives to screen readers. Functions receive the details that
+ * the text contains.
+ */
 export interface Messages {
   /** Errors, see Problem. */
   required: string;
@@ -22,7 +28,10 @@ export interface Messages {
   fileType: (name: string) => string;
   fileSize: (name: string, limit: string) => string;
   oneFile: string;
-  /** Placeholders of day, month and year in the format of a date field. The order and separators come from the locale. */
+  /**
+   * Placeholders of day, month and year in the format of a date field. The order and separators
+   * come from the locale.
+   */
   dateFields: DateFields;
 
   /** Buttons of several components. */
@@ -69,7 +78,10 @@ export interface Messages {
   chooseColor: string;
   /** Name of the color panel, if the field has no label. */
   color: string;
-  /** Name of the switch between the color models HSV, RGB, HSL and CMYK, and the values of the models. */
+  /**
+   * Name of the switch between the color models HSV, RGB, HSL and CMYK, and the values of the
+   * models.
+   */
   colorModel: string;
   hue: string;
   saturation: string;
@@ -96,7 +108,10 @@ export interface Messages {
   /** Name of the list of chosen files. */
   chosenFiles: string;
 
-  /** Tonal palettes of the theme editor, by their name in the design. Without a text, the name itself. */
+  /**
+   * Tonal palettes of the theme editor, by their name in the design. Without a text, the name
+   * itself.
+   */
   palettes: Record<string, string>;
   /** Supporting text of a palette with an own color, and of one with the color of the theme. */
   ownColor: string;
@@ -107,20 +122,29 @@ export interface Messages {
   /** Field of the source color that the palettes are derived from, with its supporting text. */
   sourceColor: string;
   sourceSupporting: string;
-  /** Button that takes colors from an image, the group of these colors, and what reading the image gave. */
+  /**
+   * Button that takes colors from an image, the group of these colors, and what reading the image
+   * gave.
+   */
   fromImage: string;
   imageColors: string;
   imageColorsFound: (count: number) => string;
   imageFailed: string;
 
-  /** Data table: checkbox in the header, shown without rows, pages. rowRange: the rows on the page, already written as numbers. */
+  /**
+   * Data table: checkbox in the header, shown without rows, pages. rowRange: the rows on the page,
+   * already written as numbers.
+   */
   selectAll: string;
   noRows: string;
   rowRange: (first: string, last: string, total: string) => string;
   previousPage: string;
   nextPage: string;
 
-  /** Breadcrumbs: the name of the navigation without a label, and the button that shows the folded parts of the path. */
+  /**
+   * Breadcrumbs: the name of the navigation without a label, and the button that shows the folded
+   * parts of the path.
+   */
   breadcrumbs: string;
   morePath: string;
 }
@@ -227,8 +251,9 @@ const merged = new Map<string, Messages>();
 const listeners = new Set<() => void>();
 
 /**
- * Adds or changes the texts of a language, for example 'de' or 'de-AT'. Missing texts come from the base language (de for de-AT),
- * then from English. Components on the page show the new texts at once.
+ * Adds or changes the texts of a language, for example 'de' or 'de-AT'. Missing texts come from the
+ * base language (de for de-AT), then from English. Components on the page show the new texts at
+ * once.
  */
 export function defineMessages(lang: string, messages: Partial<Messages>) {
   const key = lang.toLowerCase();

@@ -1,4 +1,7 @@
-/** Binding of the range slider: properties, events, form, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the range slider: properties, events, form, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { RangeSliderBehavior, type Handle } from './behavior';
@@ -6,7 +9,10 @@ import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Two native sliders bring touch and keyboard, one for each handle. They are invisible and lie above the drawn ones. */
+/**
+ * Two native sliders bring touch and keyboard, one for each handle. They are invisible and lie
+ * above the drawn ones.
+ */
 export abstract class RangeSliderElement extends ControlElement {
   static properties: PropertyDeclarations = {
     label: {},
@@ -17,7 +23,10 @@ export abstract class RangeSliderElement extends ControlElement {
     step: { type: Number },
     unit: {},
   };
-  /** Name for screen readers, it is not visible. Each handle adds whether it is the minimum or the maximum. */
+  /**
+   * Name for screen readers, it is not visible. Each handle adds whether it is the minimum or the
+   * maximum.
+   */
   declare label: string;
   declare start: number;
   declare end: number;
@@ -89,7 +98,10 @@ export abstract class RangeSliderElement extends ControlElement {
       @change=${(e: Event) => { e.stopPropagation(); this.behavior.commit(); }}>`;
   }
 
-  /** A press beside the handles moves the nearest one there. The handles themselves are the native sliders. */
+  /**
+   * A press beside the handles moves the nearest one there. The handles themselves are the native
+   * sliders.
+   */
   private onTrack(e: PointerEvent) {
     if (this.disabled || e.button !== 0 || (e.target as Element).matches('input')) return;
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();

@@ -4,7 +4,10 @@ import '../../actions/button/renderers/compact';
 import { dropdown, px } from '../css';
 import { color } from './css';
 
-/** Compact look of the panel beside a field in which a picker opens (calendar, date range, time picker). Expects the part panel. Sizes and colors: from the specification of the picker. */
+/**
+ * Compact look of the panel beside a field in which a picker opens (calendar, date range, time
+ * picker). Expects the part panel. Sizes and colors: from the specification of the picker.
+ */
 export const compactPanelStyles = (radius: number, c: { container: string; outline: string }) => css`
   [part="panel"] {
     ${dropdown} padding: 0; border-radius: ${px(radius)}; max-height: calc(100dvh - 16px);

@@ -1,6 +1,7 @@
 /**
- * Files of a form, chosen or dropped: file area and file field. State, actions and reactions. Without Lit, without DOM: files are described by
- * name, size and type, the binding keeps the File objects. The checks and when a problem is shown: CheckedBehavior in field.ts, as in every field.
+ * Files of a form, chosen or dropped: file area and file field. State, actions and reactions.
+ * Without Lit, without DOM: files are described by name, size and type, the binding keeps the File
+ * objects. The checks and when a problem is shown: CheckedBehavior in field.ts, as in every field.
  */
 import { CheckedBehavior, type CheckedState } from './field';
 import type { Problem } from './problem';
@@ -11,7 +12,10 @@ export interface FileInfo { name: string; size: number; type: string }
 export interface FileState<F extends FileInfo = FileInfo> extends CheckedState {
   /** Chosen files, in the order they were added. */
   files: F[];
-  /** Like the attribute of a native file input: extensions and types, separated by commas, for example ".pdf, image/*". Empty: every file. */
+  /**
+   * Like the attribute of a native file input: extensions and types, separated by commas, for
+   * example ".pdf, image/*". Empty: every file.
+   */
   accept: string;
   multiple: boolean;
   /** Largest size of a file in bytes. 0: no limit. */
@@ -27,13 +31,19 @@ export type FileConfig<F extends FileInfo = FileInfo> = Pick<FileState<F>, 'file
 const UNITS = [['byte', 1], ['kilobyte', 1e3], ['megabyte', 1e6], ['gigabyte', 1e9]] as const;
 const known = (locale: string) => { try { return !!Intl.getCanonicalLocales(locale)[0]; } catch { return false; } };
 
-/** Size in the largest unit below it, for example 2.4 MB. Units of 1000 bytes, as browsers and operating systems show them. */
+/**
+ * Size in the largest unit below it, for example 2.4 MB. Units of 1000 bytes, as browsers and
+ * operating systems show them.
+ */
 export function formatSize(bytes: number, locale = 'en'): string {
   const [unit, factor] = [...UNITS].reverse().find(([, f]) => bytes >= f) ?? UNITS[0];
   return new Intl.NumberFormat(known(locale) ? locale : 'en', { style: 'unit', unit, unitDisplay: 'short', maximumFractionDigits: factor === 1 ? 0 : 1 }).format(bytes / factor);
 }
 
-/** Whether a file fits accept: an extension (.pdf), a type (application/pdf) or a group of types (image/*). */
+/**
+ * Whether a file fits accept: an extension (.pdf), a type (application/pdf) or a group of types
+ * (image/*).
+ */
 export function accepts(accept: string, { name, type }: FileInfo): boolean {
   const tokens = accept.split(',').map((t) => t.trim().toLowerCase()).filter(Boolean);
   const lower = name.toLowerCase(), kind = type.toLowerCase();
@@ -52,7 +62,10 @@ export class FileBehavior<F extends FileInfo = FileInfo> extends CheckedBehavior
     this.update(patch);
   }
 
-  /** Adds files that fit accept and the size limit. Without multiple, one file replaces the chosen one. The same file is not added twice. */
+  /**
+   * Adds files that fit accept and the size limit. Without multiple, one file replaces the chosen
+   * one. The same file is not added twice.
+   */
   add(files: readonly F[]) {
     const { disabled, multiple, accept, maxSize, locale } = this.state;
     if (disabled || !files.length) return;

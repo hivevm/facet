@@ -1,4 +1,7 @@
-/** Binding of the color field: adds the swatch and the color picker to the common part of the fields with a picker. A renderer adds the look. */
+/**
+ * Binding of the color field: adds the swatch and the color picker to the common part of the fields
+ * with a picker. A renderer adds the look.
+ */
 import { html, nothing } from 'lit';
 import { FieldColorBehavior, type FieldColorState } from './behavior';
 import { ColorPickerView, type ColorPickerLook } from '../../shared/pickers/color-picker/view';

@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. Choosing, checking and clearing: shared/file.ts, shared with the file area. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Choosing, checking and clearing:
+ * shared/file.ts, shared with the file area.
+ */
 import { FileBehavior, type FileConfig, type FileInfo, type FileState } from '../../shared/file';
 
 export { formatSize, type FileInfo, type Reaction } from '../../shared/file';

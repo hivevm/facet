@@ -1,4 +1,7 @@
-/** The self-contained browser bundles and the typeface of each design (OPS-package-per-design). Builds every bundle into a temporary folder. */
+/**
+ * The self-contained browser bundles and the typeface of each design (OPS-package-per-design).
+ * Builds every bundle into a temporary folder.
+ */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -55,21 +58,30 @@ test('a tag is registered in one file and Lit is in one file, whichever entries 
     expect(Object.keys(defined).length).toBeGreaterThan(30);
     expect(lit).toHaveLength(1);
     expect(await text(design, lit[0]!)).not.toContain('Lit is in dev mode');
-    // Entries only import, they define nothing themselves: select.js and dialog.js reach the same shared files.
+    // Entries only import, they define nothing themselves: select.js and dialog.js reach the same
+    // shared files.
     expect(Object.values(defined).flat().every((file) => file.startsWith('chunks/'))).toBe(true);
   }
 });
 
-/** Hosts whose URLs are only text: error messages of Lit and XML namespaces. A browser loads nothing from them. */
+/**
+ * Hosts whose URLs are only text: error messages of Lit and XML namespaces. A browser loads nothing
+ * from them.
+ */
 const TEXT_ONLY = ['lit.dev', 'github.com/lit/lit', 'www.w3.org'];
-/** Where a browser would load a URL: CSS url() and @import, imports, fetch, new URL, src and href. */
+/**
+ * Where a browser would load a URL: CSS url() and @import, imports, fetch, new URL, src and href.
+ */
 const LOADING = [
   /url\(\s*["']?\s*(?:https?:)?\/\//, /@import\s+(?:url\()?\s*["']?(?:https?:)?\/\//,
   /(?:from|import)\s*\(?\s*["'`](?:https?:)?\/\//, /fetch\(\s*["'`](?:https?:)?\/\//, /new URL\(\s*["'`](?:https?:)?\/\//,
   /\b(?:src|href)\s*=\s*["'`]?(?:https?:)?\/\//,
 ];
 
-/** Problems of a text: URLs from other hosts where a browser loads them, and URLs that are not known to be text only. */
+/**
+ * Problems of a text: URLs from other hosts where a browser loads them, and URLs that are not known
+ * to be text only.
+ */
 function remote(code: string): string[] {
   const loading = LOADING.flatMap((pattern) => code.match(new RegExp(pattern, 'g')) ?? []);
   const unknown = [...code.matchAll(/https?:\/\/([^\s"'`)<>]+)/g)].map((m) => m[1]!).filter((url) => !TEXT_ONLY.some((host) => url.startsWith(host)));
@@ -83,7 +95,8 @@ test('nothing of a bundle loads a file from another host', async () => {
 });
 
 test('nothing that goes into the npm packages loads a file from another host', async () => {
-  // The packages are the components and the themes; the comments of the sources may name where something comes from.
+  // The packages are the components and the themes; the comments of the sources may name where
+  // something comes from.
   const sources = [...new Bun.Glob('components/**/*.{ts,json}').scanSync({ cwd: root }), ...new Bun.Glob('theme/*.css').scanSync({ cwd: root })];
   for (const file of sources) {
     const code = (await Bun.file(`${root}/${file}`).text()).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');

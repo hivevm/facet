@@ -1,4 +1,7 @@
-/** Binding of the progress indicator: properties, semantics and the markup for bar and circle. A renderer adds the look. */
+/**
+ * Binding of the progress indicator: properties, semantics and the markup for bar and circle. A
+ * renderer adds the look.
+ */
 import { html, svg, nothing, type PropertyDeclarations } from 'lit';
 import { ProgressBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';

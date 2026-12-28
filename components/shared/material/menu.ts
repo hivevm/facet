@@ -5,7 +5,10 @@ import { color } from './css';
 interface MenuSize { radius: number; menuPadding: number; itemHeight: number; itemPadding: number; itemFontSize: number; labelSize: number }
 interface MenuColors { container: string; text: string }
 
-/** Material look of an open list: the menu, and the list of a select. Expects the parts menu, option and group. */
+/**
+ * Material look of an open list: the menu, and the list of a select. Expects the parts menu, option
+ * and group.
+ */
 export const menuStyles = (d: MenuSize, c: MenuColors) => css`
   [part~="menu"] {
     ${dropdown} padding: ${px(d.menuPadding)} 0;

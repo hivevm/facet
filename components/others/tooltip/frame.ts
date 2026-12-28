@@ -4,8 +4,9 @@ import { px } from '../../shared/css';
 export interface TooltipSize { padding: number; paddingBlock: number; radius: number; maxWidth: number; fontSize: number; lineHeight: number; gap: number }
 
 /**
- * The box of the tooltip, above its anchor, also as a part of another component (view.ts, ARCH-views-render-into-host). The same in every design, only sizes
- * and colors differ: see tooltipLook in shared/<design>/tooltip.ts.
+ * The box of the tooltip, above its anchor, also as a part of another component (view.ts,
+ * ARCH-views-render-into-host). The same in every design, only sizes and colors differ: see
+ * tooltipLook in shared/<design>/tooltip.ts.
  */
 export const tooltipBox = (d: TooltipSize) => css`
   [part="tooltip"] {
@@ -14,7 +15,10 @@ export const tooltipBox = (d: TooltipSize) => css`
     border-radius: ${px(d.radius)}; font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; font-weight: 400; text-align: start; white-space: normal; overflow-wrap: anywhere;
     letter-spacing: normal; pointer-events: auto;
   }
-  /* The part the tooltip belongs to, while it shows (view.ts). h5-tooltip anchors it to its own part. */
+  /*
+   * The part the tooltip belongs to, while it shows (view.ts). h5-tooltip anchors it to its own
+   * part.
+   */
   [data-tooltip-anchor] { anchor-name: --tooltip; }
   [part="tooltip"] { position-anchor: --tooltip; }
   @media (prefers-reduced-motion: no-preference) {

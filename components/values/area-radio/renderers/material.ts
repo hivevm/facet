@@ -15,7 +15,10 @@ export class H5AreaRadio extends AreaRadioElement {
 
   static styles = [css`
     :host { display: inline-block; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
-    /* The group is the area, as the field of a text field: the label at its top, the radio buttons below it. */
+    /*
+     * The group is the area, as the field of a text field: the label at its top, the radio buttons
+     * below it.
+     */
     [part="group"] {
       --line: ${color(c.areaOutline)}; --width: ${px(d.areaOutline)}; --layer: 0%;
       display: flex; flex-direction: column; align-items: stretch; padding: ${px(d.areaPaddingBlock)} ${px(d.areaPadding)}; border-radius: ${px(d.areaRadius)};

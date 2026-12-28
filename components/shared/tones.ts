@@ -1,7 +1,8 @@
 /**
- * Tonal palettes from one color: the same hue in every tone, from 0 (black) to 100 (white). Without Lit, without DOM.
- * A tone is the lightness L* of CIELAB, as in the tones of Material. Contrast depends on it alone, so colors of the same tones
- * have the same contrasts, whatever their hue. Where a tone cannot show the whole chroma in sRGB, the chroma is reduced, never the tone.
+ * Tonal palettes from one color: the same hue in every tone, from 0 (black) to 100 (white). Without
+ * Lit, without DOM. A tone is the lightness L* of CIELAB, as in the tones of Material. Contrast
+ * depends on it alone, so colors of the same tones have the same contrasts, whatever their hue.
+ * Where a tone cannot show the whole chroma in sRGB, the chroma is reduced, never the tone.
  */
 
 type Rgb = [r: number, g: number, b: number];
@@ -69,7 +70,10 @@ export function colorOf(l: number, c: number, h: number): string {
   return toHex(rgbOf({ l, c: low, h }));
 }
 
-/** Tonal palette of a color: the color of every tone. maxChroma: keeps grays calm, even if a strong color is chosen. */
+/**
+ * Tonal palette of a color: the color of every tone. maxChroma: keeps grays calm, even if a strong
+ * color is chosen.
+ */
 export function tonalPalette(hex: string, maxChroma = Infinity): (tone: number) => string {
   const { c, h } = lch(hex), chroma = Math.min(c, maxChroma);
   const cache = new Map<number, string>();
@@ -80,15 +84,24 @@ export function tonalPalette(hex: string, maxChroma = Infinity): (tone: number) 
   };
 }
 
-/** Below this chroma, a color counts as gray: its hue is chance, so palettes derived from it stay gray as well. */
+/**
+ * Below this chroma, a color counts as gray: its hue is chance, so palettes derived from it stay
+ * gray as well.
+ */
 const GRAY = 5;
 /** Tone of a derived color. Most hues show a medium chroma there. */
 const DERIVED_TONE = 50;
 
-/** How a palette follows a source color: hue turned by degrees, and a chroma of its own. Without chroma: that of the source. */
+/**
+ * How a palette follows a source color: hue turned by degrees, and a chroma of its own. Without
+ * chroma: that of the source.
+ */
 export interface Derivation { hue?: number; chroma?: number }
 
-/** Color that stands for a palette derived from a source color. Without turn and chroma: the source itself. */
+/**
+ * Color that stands for a palette derived from a source color. Without turn and chroma: the source
+ * itself.
+ */
 export function derive(source: string, { hue = 0, chroma }: Derivation): string {
   if (!hue && chroma === undefined) return source.toLowerCase();
   const { c, h } = lch(source);

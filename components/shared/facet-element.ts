@@ -1,6 +1,7 @@
 /**
- * Common binding of every component, whatever its category: reports reactions as events and, for components in a form,
- * gives the form their value and validity. The categories add to it: control-element.ts for controls, view-element.ts for views.
+ * Common binding of every component, whatever its category: reports reactions as events and, for
+ * components in a form, gives the form their value and validity. The categories add to it:
+ * control-element.ts for controls, view-element.ts for views.
  */
 import { LitElement, type PropertyDeclaration, type PropertyValues } from 'lit';
 import { type AriaTarget, HOST_ARIA, applyHostAria, clearHostAria } from './aria';
@@ -12,15 +13,22 @@ export abstract class FacetElement extends LitElement {
   /** Role and states for screen readers and, for components with formAssociated, the form. */
   protected internals = this.attachInternals();
   private syncing = false;
-  /** Set once connectedCallback ran: an element that upgrades in the page is connected while its constructor still runs. */
+  /**
+   * Set once connectedCallback ran: an element that upgrades in the page is connected while its
+   * constructor still runs.
+   */
   private ready = false;
-  /** Watches the ARIA attributes of the element, and the page while an id it names has no element yet (ACC-names-from-page). */
+  /**
+   * Watches the ARIA attributes of the element, and the page while an id it names has no element
+   * yet (ACC-names-from-page).
+   */
   private ariaObserver = new MutationObserver(() => this.requestUpdate());
   private pageObserver?: MutationObserver;
 
   /**
-   * A component in a form gives the form its value and validity as soon as a property is set, as a native control does: a script that sets
-   * value and sends the form in the same task sends the new value (ARCH-form-value-at-once). Lit calls this from the setter of every property, at once.
+   * A component in a form gives the form its value and validity as soon as a property is set, as a
+   * native control does: a script that sets value and sends the form in the same task sends the new
+   * value (ARCH-form-value-at-once). Lit calls this from the setter of every property, at once.
    */
   requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration, ...rest: unknown[]) {
     // @ts-expect-error: further arguments of newer Lit versions are passed on as they are.
@@ -41,7 +49,10 @@ export abstract class FacetElement extends LitElement {
     this.watchPage(false);
   }
 
-  /** Properties to the behavior (willUpdate), then value and validity to the form (formState). Only in a form-associated component that is connected. */
+  /**
+   * Properties to the behavior (willUpdate), then value and validity to the form (formState). Only
+   * in a form-associated component that is connected.
+   */
   private syncForm() {
     if (this.syncing || !this.ready || !this.isConnected || !(this.constructor as { formAssociated?: boolean }).formAssociated) return;
     this.syncing = true;
@@ -53,12 +64,16 @@ export abstract class FacetElement extends LitElement {
     }
   }
 
-  /** Value and validity of a component in a form, see submit and validate. After every update, and at once when a property is set. */
+  /**
+   * Value and validity of a component in a form, see submit and validate. After every update, and
+   * at once when a property is set.
+   */
   protected formState() {}
 
   /**
-   * The controls in the shadow root that take the name and description given to the element in the page, through aria-label,
-   * aria-labelledby, aria-describedby and aria-description (ACC-names-from-page). None by default: then the element itself is the control.
+   * The controls in the shadow root that take the name and description given to the element in the
+   * page, through aria-label, aria-labelledby, aria-describedby and aria-description
+   * (ACC-names-from-page). None by default: then the element itself is the control.
    */
   protected ariaTargets(): AriaTarget[] {
     return [];
@@ -76,7 +91,10 @@ export abstract class FacetElement extends LitElement {
     this.watchPage(targets.length > 0 && applyHostAria(this, targets));
   }
 
-  /** Applies the ARIA again when the page changes, as long as an id named by the element has no element yet. */
+  /**
+   * Applies the ARIA again when the page changes, as long as an id named by the element has no
+   * element yet.
+   */
   private watchPage(on: boolean) {
     if (!on) {
       this.pageObserver?.disconnect();
@@ -87,14 +105,17 @@ export abstract class FacetElement extends LitElement {
     }
   }
 
-  /** Reports a reaction of the behavior as an event that bubbles and leaves shadow roots, as those of native controls. Nothing without one. */
+  /**
+   * Reports a reaction of the behavior as an event that bubbles and leaves shadow roots, as those
+   * of native controls. Nothing without one.
+   */
   protected emit(reaction?: string | null) {
     if (reaction) this.dispatchEvent(new Event(reaction, { bubbles: true, composed: true }));
   }
 
   /**
-   * Value of the component in its form, as with native controls under the attribute name. Several values are an entry each,
-   * then nothing is sent without a name or without values.
+   * Value of the component in its form, as with native controls under the attribute name. Several
+   * values are an entry each, then nothing is sent without a name or without values.
    */
   protected submit(value: string | File | null | readonly (string | File)[]) {
     if (!Array.isArray(value)) {
@@ -106,7 +127,10 @@ export abstract class FacetElement extends LitElement {
     this.internals.setFormValue(name && value.length ? data : null);
   }
 
-  /** Validity in the form: invalid with the text of a problem, valid without one. anchor: where the browser shows the text. */
+  /**
+   * Validity in the form: invalid with the text of a problem, valid without one. anchor: where the
+   * browser shows the text.
+   */
   protected validate(problem: string, anchor?: HTMLElement | null, flags: ValidityStateFlags = { customError: true }) {
     this.internals.setValidity(problem ? flags : {}, problem, anchor ?? undefined);
   }

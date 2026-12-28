@@ -1,6 +1,7 @@
 /**
- * Binding of the date field: adds the calendar (shared/pickers/calendar/view.ts) to the common part with the time field. In a design that confirms,
- * the calendar opens in a frame that is beside the field or, in narrow windows, a modal dialog. A renderer adds the look.
+ * Binding of the date field: adds the calendar (shared/pickers/calendar/view.ts) to the common part
+ * with the time field. In a design that confirms, the calendar opens in a frame that is beside the
+ * field or, in narrow windows, a modal dialog. A renderer adds the look.
  */
 import { html } from 'lit';
 import { FieldDateBehavior, type FieldDateState } from './behavior';
@@ -11,9 +12,15 @@ export abstract class FieldDateElement extends DateTimeElement<FieldDateState> {
   protected behavior = new FieldDateBehavior((reaction) => this.react(reaction));
   protected abstract readonly icons: PickerIcons;
   protected get action() { return this.texts.messages.chooseDate; }
-  /** The look of the calendar, and whether a chosen day is a draft until OK, with menus for month and year. From the design. */
+  /**
+   * The look of the calendar, and whether a chosen day is a draft until OK, with menus for month
+   * and year. From the design.
+   */
   protected abstract readonly calendar: CalendarLook;
-  /** Media query of the windows in which the calendar opens as a modal dialog. From the design, empty: never. */
+  /**
+   * Media query of the windows in which the calendar opens as a modal dialog. From the design,
+   * empty: never.
+   */
   protected readonly narrow: string = '';
 
   private picker = new CalendarView(this, this.texts, {
