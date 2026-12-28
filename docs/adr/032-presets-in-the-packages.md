@@ -18,9 +18,9 @@ with the releases by hand.
   `forest`, `violet`, `cobalt`; Carbon `gray`, `purple`, `teal`, `magenta`. A page may store the choice of its user. A preset may be added
   in a release; one is not renamed or removed without a major version.
 - **Compact gains Cobalt**: the accent of Blue, `#2f7de1`, with grays nearly without tint. A new tint of the grays, *Soft warm* (hue 120,
-  chroma 1.5), lies between *Pure gray* and *Warm* (chroma 3.5); the theme page and the theme editor offer it too. The tones stay those of
-  Compact, so contrasts are kept. It gives a project that used plain grays and this blue before facet its former look, as one choice
-  among the others (issue #33).
+  chroma 1.5), lies between *Pure gray* and *Warm* (chroma 3.5); the theme page of the catalog offers it among the tints of the grays.
+  `<h5-theme-editor>` has no choice of the tint (ADR 009). The tones stay those of Compact, so contrasts are kept. It gives a project
+  that used plain grays and this blue before facet its former look, as one choice among the others (issue #33).
 
 ## Tests
 - `test/themes.test.ts`: the ids; each preset of themes.css has the colors of the catalog and sets every role of its design; the file has no rule
