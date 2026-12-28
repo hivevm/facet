@@ -49,7 +49,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { os: macos-15, project: voiceover-webkit, browser: webkit }
+          # Intel: the runners of macOS arm64 often were not to be had, the job was cancelled after waiting for hours.
+          - { os: macos-15-intel, project: voiceover-webkit, browser: webkit }
           - { os: windows-2025, project: nvda-chromium, browser: chromium }
           - { os: windows-2025, project: nvda-firefox, browser: firefox }
     name: ${{ matrix.project }}
