@@ -91,3 +91,17 @@ test.skipIf(!browser)('a popup that is closed takes the name too: the menu and t
   expect(names).toEqual(['Actions', 'Fruit']);
   await page.close();
 }, 60_000);
+
+test.skipIf(!browser)('a segment with an icon alone is named by the label of its option and shows it as a tooltip, in every design (ADR 029)', async () => {
+  const svg = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/></svg>';
+  for (const design of DESIGNS) {
+    const page = await open(design, `<h5-segmented-button label="View" value="grid">
+      <option value="list">${svg}List</option><option value="grid" label="Grid">${svg}</option></h5-segmented-button>`);
+    const radios = (await controls(page)).filter((n) => n.role === 'radio').map((n) => n.name);
+    const segments = await page.evaluate(() => [...document.querySelector('h5-segmented-button')!.shadowRoot!.querySelectorAll('button')]
+      .map((b) => ({ title: b.title, icon: !!b.querySelector('[part="icon"] svg'), label: b.querySelector('[part="label"]')?.textContent ?? null })));
+    expect({ design, radios, segments }).toEqual({ design, radios: ['List', 'Grid'], segments: [
+      { title: '', icon: true, label: 'List' }, { title: 'Grid', icon: true, label: null }] });
+    await page.close();
+  }
+}, 60_000);

@@ -15,10 +15,14 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
       border-radius: ${px(d.radius)}; background: ${color(c.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(c.outline)}; }
     button {
-      position: relative; display: flex; align-items: center; box-sizing: border-box; height: ${px(d.segment)}; margin: 0; padding: 0 ${px(d.padding)};
+      position: relative; display: flex; align-items: center; gap: ${px(d.gap)}; box-sizing: border-box; height: ${px(d.segment)}; margin: 0; padding: 0 ${px(d.padding)};
       border: 0; border-radius: 0; background: transparent; color: ${color(unselected.label)};
       font-family: ${font}; font-size: ${px(d.fontSize)}; letter-spacing: .16px; white-space: nowrap; cursor: pointer;
     }
+    /* An icon alone: Carbon's icon content switcher, a square segment. */
+    button.icon-only { justify-content: center; width: ${px(d.segment)}; padding: 0; }
+    [part="icon"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+    [part="icon"] > * { width: 100%; height: 100%; }
     button:first-child { border-radius: ${px(d.radius)} 0 0 ${px(d.radius)}; }
     button:last-child { border-radius: 0 ${px(d.radius)} ${px(d.radius)} 0; }
     /* The line between two segments, not beside the selected one. */

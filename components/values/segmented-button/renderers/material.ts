@@ -42,7 +42,8 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     button:focus-visible { z-index: 1; outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
     button:disabled { cursor: default; opacity: .38; }
     button:disabled::after { display: none; }
-    [part="check"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+    [part="check"], [part="icon"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+    [part="icon"] > * { width: 100%; height: 100%; }
     /* Backgrounds and shadows are not shown there. */
     @media (forced-colors: active) {
       button { outline: ${px(d.outline)} solid ButtonText; outline-offset: ${px(-d.outline)}; }
