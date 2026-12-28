@@ -32,3 +32,4 @@ with the releases by hand.
 ## Consequences
 - The README has a section "Presets"; the README of each bundle says how to choose one.
 - A new preset in the catalog reaches the packages with the next build, and needs its id in the test.
+- The theme editor follows a preset chosen on the root, and its own colors stay over it (ADR 009).
