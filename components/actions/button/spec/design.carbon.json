@@ -6,6 +6,20 @@
     "outlined": { "label": "button-tertiary", "outline": "button-tertiary" },
     "text": { "label": "link" }
   },
+  "tones": {
+    "error": {
+      "filled": { "container": "button-danger-primary", "label": "text-on-color" },
+      "tonal": { "container": "button-danger-primary", "label": "text-on-color" },
+      "outlined": { "label": "text-error", "outline": "text-error" },
+      "text": { "label": "text-error" }
+    }
+  },
+  "pressed": {
+    "filled": { "container": "text-primary", "label": "text-inverse" },
+    "tonal": { "container": "text-primary", "label": "text-inverse" },
+    "outlined": { "container": "text-primary", "label": "text-inverse" },
+    "text": { "container": "text-primary", "label": "text-inverse" }
+  },
   "minTouchTarget": 40,
   "anatomy": [
     { "name": "Container", "part": "button", "side": "left", "ring": true },
@@ -26,6 +40,8 @@
     "hovered": "Filled and tonal 12 % darker. Outlined gets its color as container, ghost 8 % of the label color",
     "focused": "Line of 1 px and inner ring of 1 px in the focus color, with a gap in the background color, for keyboard focus only",
     "pressed": "Filled and tonal 24 % darker, the others like hovered with more of the color",
-    "disabled": "Container in the disabled color, label in the strong border color. Outlined and ghost without container"
+    "disabled": "Container in the disabled color, label in the strong border color. Outlined and ghost without container",
+    "toggled": "With toggle, off: primary and secondary look tertiary, as they look on otherwise. On: container in text-primary, label in text-inverse, as the selected segment of the segmented button",
+    "toned": "tone=\"error\": an action that destroys, as the danger buttons of Carbon. Primary and secondary in button-danger-primary, tertiary and ghost with the label in text-error, tertiary with its outline in it. A toggle takes no tone"
   }
 }

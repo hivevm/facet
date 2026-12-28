@@ -27,7 +27,8 @@ test('components use defined roles only', async () => {
     const roles = path.endsWith('compact.json') ? compactRoles : path.endsWith('carbon.json') ? carbonRoles : ROLES;
     const design = await Bun.file(path).json();
     for (const variant of [...Object.values<Record<string, unknown>>({ ...design.variants, colors: design.colors ?? {} }),
-      ...Object.values<Record<string, unknown>>(design.pressed ?? {}), ...Object.values<Record<string, unknown>>(design.unpressed ?? {})]) {
+      ...Object.values<Record<string, unknown>>(design.pressed ?? {}), ...Object.values<Record<string, unknown>>(design.unpressed ?? {}),
+      ...Object.values<Record<string, Record<string, unknown>>>(design.tones ?? {}).flatMap((tone) => Object.values(tone))]) {
       for (const role of Object.values(variant)) if (typeof role === 'string') expect(roles).toContain(role);
     }
   }
@@ -285,6 +286,50 @@ test('pickers: the text on a filled state (current unit, period, the hand of the
           const ratio = Contrast.ratioOfTones(tone(colors[bg!]!.colors[mode]!), tone(colors[fg!]!.colors[mode]!));
           if (ratio < 4.5) low.push(`${design} ${picker} ${name} ${mode ? 'dark' : 'light'}: ${fg} on ${bg} ${ratio.toFixed(2)}`);
         }
+      }
+    }
+  }
+  expect(low).toEqual([]);
+});
+
+test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (ADR 035)', async () => {
+  const { THEME_SYSTEMS } = await import('../build/themes');
+  /** The page a button stands on: text 4.5:1, an outline or an icon 3:1 against it. */
+  const PAGE: Record<string, string[]> = { material: ['surface'], compact: ['surface', 'container'], carbon: ['background', 'layer'] };
+  type Look = { container?: string; label?: string; icon?: string; outline?: string };
+  const low: string[] = [];
+  for (const design of ['material', 'compact', 'carbon']) {
+    const system = THEME_SYSTEMS[design]!, suffix = design === 'material' ? '' : `.${design}`;
+    const themes: [string, string][] = [['baseline', await Bun.file(`theme/${design}.css`).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
+    const button = await Bun.file(`components/actions/button/spec/design${suffix}.json`).json();
+    const icon = await Bun.file(`components/actions/icon-button/spec/design${suffix}.json`).json();
+    const menu = (await Bun.file(`components/others/menu/spec/design${suffix}.json`).json()).variants.menu;
+    /** [what, background, foreground, least]. */
+    const pairs: [string, string, string, number][] = [];
+    /**
+     * Text or icon on its container, or on the page. An outline stands out from the page where the button has no container. A state:
+     * a toggle that is on stands out from the page by its outline, or else by its container (WCAG 1.4.11).
+     */
+    const add = (what: string, v: Look, state = false) => {
+      const fg = v.label ?? v.icon!, least = v.label ? 4.5 : 3;
+      if (v.container) pairs.push([what, v.container, fg, least]);
+      else for (const page of PAGE[design]!) pairs.push([what, page, fg, least]);
+      const edge = v.outline && (!v.container || state) ? v.outline : state ? v.container : undefined;
+      if (edge) for (const page of PAGE[design]!) pairs.push([`${what}, its edge`, page, edge, 3]);
+    };
+    for (const [variant, v] of Object.entries<Look>(button.tones.error)) add(`button ${variant} error`, v);
+    for (const [variant, v] of Object.entries<Look>(button.pressed)) add(`button ${variant} on`, v, true);
+    for (const [variant, v] of Object.entries<Look>(icon.tones.error)) add(`icon button ${variant} error`, v);
+    add('icon button filled', icon.variants.filled);
+    pairs.push(['menu error', menu.container, menu.error, 4.5]);
+    if (menu.active) pairs.push(['menu error, active', menu.active, menu.error, 4.5]);
+    if (menu.errorActive) pairs.push(['menu error, active', menu.errorActive, menu.onErrorActive, 4.5]);
+    for (const [name, css] of themes) {
+      const colors = readCss(css);
+      for (const [what, bg, fg, least] of pairs) for (const mode of [0, 1]) {
+        if (what === 'menu error, active' && bg === menu.active && menu.errorActive) continue;
+        const ratio = Contrast.ratioOfTones(tone(colors[bg]!.colors[mode]!), tone(colors[fg]!.colors[mode]!));
+        if (ratio < least) low.push(`${design} ${name} ${mode ? 'dark' : 'light'}: ${what}, ${fg} on ${bg} ${ratio.toFixed(2)}`);
       }
     }
   }

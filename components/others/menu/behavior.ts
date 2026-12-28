@@ -11,6 +11,8 @@ export type Check = '' | 'single' | 'multiple';
 export interface MenuItem extends Option {
   /** Second, muted line. */
   supporting: string;
+  /** A meaning, never a color (ADR 035): error for an action that destroys. Colors its label and icon. Not set: none. */
+  tone?: 'error';
   check: Check;
   /** Set by the page. The menu keeps no value: it reports the choice, the page checks the item. */
   checked: boolean;

@@ -3,8 +3,10 @@
     "default": { "height": 40, "padding": 12, "icon": 16, "radius": 0 }
   },
   "variants": {
-    "standard": { "icon": "text-primary" }
+    "standard": { "icon": "text-primary" },
+    "filled": { "container": "button-primary", "icon": "text-on-color" }
   },
+  "tones": { "error": { "standard": { "icon": "text-error" }, "filled": { "container": "button-danger-primary", "icon": "text-on-color" } } },
   "pressed": { "standard": { "container": "text-primary", "icon": "text-inverse" } },
   "minTouchTarget": 40,
   "anatomy": [
@@ -20,11 +22,12 @@
     { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" }
   ],
   "states": {
-    "enabled": "Default appearance, no visible container",
+    "enabled": "Default appearance. standard without a visible container, as the ghost icon button; filled in button-primary, as the primary one. tonal and outlined look standard",
     "hovered": "Container in the icon color at 10 %",
     "focused": "Inner line of 2 px in the focus color, for keyboard focus only",
     "pressed": "Container in the icon color at 18 %",
     "disabled": "Icon in the disabled text color",
-    "toggled": "With toggle and on: container in text-primary, icon in text-inverse, as the selected segment of the segmented button. Off: as enabled"
+    "toned": "tone=\"error\": an action that destroys. standard with the icon in text-error, filled in button-danger-primary. A toggle takes no tone",
+    "toggled": "With toggle and on: container in text-primary, icon in text-inverse, as the selected segment of the segmented button. Off: as standard, also when filled"
   }
 }

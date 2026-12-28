@@ -1,6 +1,6 @@
 /** Binding of the icon button: properties, events, form and semantics. A renderer adds the look. */
 import { html, LitElement, type PropertyDeclarations } from 'lit';
-import { IconButtonBehavior, type ButtonType } from './behavior';
+import { IconButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 
 /** The element itself is the button, so that aria attributes on it can refer to the page. */
@@ -10,6 +10,7 @@ export abstract class IconButtonElement extends ControlElement {
     variant: { reflect: true },
     size: { reflect: true },
     type: {},
+    tone: { reflect: true },
     toggle: { type: Boolean, reflect: true },
     pressed: { type: Boolean, reflect: true },
     hasPressedIcon: { state: true },
@@ -19,6 +20,8 @@ export abstract class IconButtonElement extends ControlElement {
   /** Only for designs with several sizes. */
   declare size: 'xs' | 's' | 'm' | 'l' | 'xl';
   declare type: ButtonType;
+  /** Colors the icon, and the container where the variant has one, in the tone (ADR 035). A toggle takes none. */
+  declare tone: ButtonTone | null;
   /** The button is on or off: aria-pressed, and a click flips pressed and fires change (ADR 019). */
   declare toggle: boolean;
   /** On, when toggle is set. Without toggle it means nothing. */
@@ -36,6 +39,7 @@ export abstract class IconButtonElement extends ControlElement {
     this.variant = variant;
     this.size = 's';
     this.type = 'button';
+    this.tone = null;
     this.toggle = false;
     this.pressed = false;
     this.hasPressedIcon = false;

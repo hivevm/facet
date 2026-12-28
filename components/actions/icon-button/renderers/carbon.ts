@@ -1,18 +1,32 @@
-import { css, html } from 'lit';
+import { css, html, unsafeCSS } from 'lit';
 import design from '../spec/design.carbon.json';
 import { IconButtonElement } from '../element';
 import { px } from '../../../shared/css';
 import { color, focusRing, tint } from '../../../shared/carbon/css';
 
 const d = design.sizes.default;
-const on = design.pressed.standard;
+const on = design.pressed.standard, filled = design.variants.filled, error = design.tones.error;
+/**
+ * filled: the one action of a view that is an icon alone, as the primary button (issue #42). A toggle shows standard while it is off,
+ * so that on stays distinct. The focus line gets an inner line in focus-inset, as it has the color of button-primary.
+ */
+const solid = (host: string, v: { container: string; icon: string }) => `
+  :host(${host}:not([disabled])) [part="container"] { background: ${color(v.container)}; color: ${color(v.icon)}; }
+  :host(${host}:not([disabled]):focus-visible) [part="container"] { box-shadow: inset 0 0 0 3px ${color('focus-inset')}; }
+  :host(${host}:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 10)}; }
+  :host(${host}:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 18)}; }`;
 
 export class H5IconButton extends IconButtonElement {
   constructor() { super('standard'); }
 
   render() { return html`<span part="container"><span part="icon">${this.icon()}</span></span>`; }
 
-  static styles = [css`
+  static styles = [unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
+    // An action that destroys (ADR 035). A toggle takes no tone.
+    + solid('[variant="filled"][tone="error"]:not([toggle])', error.filled)
+    + `:host(:not([variant="filled"])[tone="error"]:not([toggle]):not([disabled])) [part="container"] { color: ${color(error.standard.icon)}; }`
+    // Disabled, as the disabled primary button.
+    + `:host([variant="filled"][disabled]:not([toggle])) [part="container"] { background: ${color('text-disabled')}; color: ${color('border-strong')}; }`), css`
     :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
     [part="container"] { display: flex; box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; padding: ${px(d.padding)};
       border-radius: ${px(d.radius)}; color: ${color(design.variants.standard.icon)}; }

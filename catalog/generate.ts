@@ -293,7 +293,9 @@ const material: Page[] = ([
     anatomy: [iconButton('m')], measured: Object.keys(buttonDesign.sizes).map(iconButton),
     controls: `${select('size', 'Size', Object.keys(buttonDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="m"')}
   ${variants(Object.keys(buttonDesign.variants))}
-  ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}`,
+  ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}
+  ${toggle('h5-checkbox', 'tone', 'Destroys')}
+  ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
     accessibility: `<p>Minimum touch target: ${buttonDesign.minTouchTarget} px</p>`,
   },
   {
@@ -304,6 +306,7 @@ const material: Page[] = ([
     sample: (v) => `<h5-icon-button variant="${v}" aria-label="${v}">${MENU_ICON}</h5-icon-button>`,
     controls: `${select('size', 'Size', Object.keys(iconDesign.sizes).map((s) => [s, s.toUpperCase()] as const), 'value="s"')}
   ${variants(Object.keys(iconDesign.variants))}
+  ${toggle('h5-checkbox', 'tone', 'Destroys')}
   ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
     accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
   },
@@ -708,11 +711,12 @@ function compact(component: string, design: Design, patch: Partial<Page> = {}): 
 const compacts: Page[] = [
   compact('button', buttonCompact, {
     anatomy: [{ variant: 'outlined', html: `<h5-button>${PEN.replace('<svg', '<svg slot="icon"')}Label</h5-button>` }], measured: undefined, zoom: 2,
-    controls: `${variants(Object.keys(buttonCompact.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}`,
+    controls: `${variants(Object.keys(buttonCompact.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}\n  ${toggle('h5-checkbox', 'tone', 'Destroys')}\n  ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
   }),
   compact('icon-button', iconCompact, {
     sample: () => `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>`,
-    anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3, controls: toggle('h5-checkbox', 'toggle', 'Toggle'),
+    anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3,
+    controls: `${variants(Object.keys(iconCompact.variants))}\n  ${toggle('h5-checkbox', 'tone', 'Destroys')}\n  ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
     accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
@@ -755,7 +759,7 @@ const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag,
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
-  controls: p.component === 'button' ? `${variants(Object.keys(carbonButton.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}` : p.controls,
+  controls: p.component === 'button' ? `${variants(Object.keys(carbonButton.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}\n  ${toggle('h5-checkbox', 'tone', 'Destroys')}\n  ${toggle('h5-checkbox', 'toggle', 'Toggle')}` : p.controls,
   anatomy: p.component === 'button' ? [{ ...p.anatomy[0]!, variant: Object.keys(carbonButton.variants)[0]! }] : p.anatomy,
   accessibility: p.component === 'icon-button' ? p.accessibility.replace('28 px', '40 px') : p.accessibility.replace('Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.',
     'Fields and buttons are 40 px high, the size medium of Carbon.'),
@@ -1182,7 +1186,7 @@ cards, dialogs and menus on it. In dark mode they get lighter in this order.</p>
       row('Surfaces', ['sunken', 'on-surface'], ['surface', 'on-surface'], ['container', 'on-surface']),
       row('On surfaces', ['raised', 'on-surface'], ['fill', 'on-surface'], ['on-surface', 'surface']),
       row('Text', ['on-surface', 'surface'], ['on-surface-muted', 'surface']),
-      row('States', ['error', 'surface'], ['success', 'surface'], ['warning', 'surface']),
+      row('States', ['error', 'surface'], ['error-strong', 'on-error'], ['success', 'surface'], ['warning', 'surface']),
       row('Lines and controls', ['outline', 'on-surface'], ['outline-strong', 'on-accent'], ['track', 'on-accent']),
     ].join('\n'),
   };
@@ -1208,7 +1212,7 @@ White and Gray 100, or Gray 10 and Gray 90. Every color role is a fixed step of 
       row('Text', ['text-primary', 'background'], ['text-secondary', 'background'], ['text-helper', 'background'], ['text-placeholder', 'background'],
         ['text-disabled', 'background'], ['text-error', 'background'], ['text-on-color', 'button-primary'], ['text-inverse', 'background-inverse']),
       row('Interactive', ['interactive', 'text-on-color'], ['focus', 'background'], ['focus-inset', 'text-primary'], ['link', 'background'], ['highlight', 'text-primary']),
-      row('Buttons', ['button-primary', 'text-on-color'], ['button-secondary', 'text-on-color'], ['button-tertiary', 'background']),
+      row('Buttons', ['button-primary', 'text-on-color'], ['button-secondary', 'text-on-color'], ['button-tertiary', 'background'], ['button-danger-primary', 'text-on-color']),
       row('Borders and controls', ['border-subtle', 'text-primary'], ['border-strong', 'text-on-color'], ['toggle-off', 'text-on-color']),
       row('Support', ['support-error', 'text-on-color'], ['support-success', 'text-on-color'], ['support-warning', 'text-inverse']),
     ].join('\n'),

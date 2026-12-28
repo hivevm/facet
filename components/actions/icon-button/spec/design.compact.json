@@ -1,6 +1,10 @@
 {
   "sizes": { "default": { "height": 28, "padding": 6, "icon": 16, "radius": 6 } },
-  "variants": { "standard": { "icon": "on-surface-muted" } },
+  "variants": {
+    "standard": { "icon": "on-surface-muted" },
+    "filled":   { "container": "accent-strong", "icon": "on-accent" }
+  },
+  "tones": { "error": { "standard": { "icon": "error" }, "filled": { "container": "error-strong", "icon": "on-error" } } },
   "pressed": { "standard": { "container": "accent", "icon": "on-accent" } },
   "minTouchTarget": 24,
   "anatomy": [
@@ -16,11 +20,12 @@
     { "name": "Corner radius", "size": "radius", "part": "container", "style": "border-top-left-radius" }
   ],
   "states": {
-    "enabled": "Default appearance, no visible container",
+    "enabled": "Default appearance. standard without a visible container; filled in accent-strong, for the one action of a view that is an icon alone. tonal and outlined look standard",
     "hovered": "Container in the icon color at 10 %",
     "focused": "Focus ring of 2 px in accent, for keyboard focus only",
     "pressed": "Container in the icon color at 18 %",
     "disabled": "The whole component at 45 % opacity",
-    "toggled": "With toggle and on: container in accent, icon in on-accent. Off: as enabled"
+    "toned": "tone=\"error\": an action that destroys. standard with the icon in error, filled in error-strong. A toggle takes no tone",
+    "toggled": "With toggle and on: container in accent, icon in on-accent. Off: as standard, also when filled"
   }
 }

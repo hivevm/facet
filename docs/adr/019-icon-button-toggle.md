@@ -24,8 +24,9 @@ Toolbars hold icon buttons that switch something on and off: pinning a panel, fo
 - **Looks.** Each design specifies its colors in `pressed` (on) and `unpressed` (off, where it differs from the variant), by variant, and a state `toggled`:
   - **Material 3**, as the toggle icon buttons of Material 3: `standard` on with the icon in `primary`; `filled` off in `surface-container`
     with `on-surface-variant`, on in `primary`; `tonal` on in `secondary`; `outlined` off with an outline in `outline-variant`, on in `inverse-surface`.
-  - **Compact**: on in `accent` with the icon in `on-accent`, for every variant, since compact shows them all as `standard`. Disabled, it keeps it at
-    the opacity of the whole component.
+  - **Compact**: on in `accent` with the icon in `on-accent`, for every variant, since compact shows them all as `standard`.
+    Disabled, it keeps it at the opacity of the whole component. Since ADR 035 compact has `filled`; a toggle shows `standard`
+    while it is off, so that on stays distinct.
   - **Carbon**: on in `text-primary` with the icon in `text-inverse`, as the selected segment of the content switcher. The focus line gets an inner line
     in `focus-inset`, so that it shows on the dark container.
   - Hovered and pressed on top of it as in the design, mixed from the icon color. In forced colors, a toggle that is on has an inner outline of 2 px
@@ -35,6 +36,7 @@ Toolbars hold icon buttons that switch something on and off: pinning a panel, fo
   (WCAG 1.4.11). In Material, `standard` shows the state by the color of its icon only, as in Material 3.
 - **The button gets no toggle for now.** A labelled button that is on or off is a segmented button, a filter chip, a checkbox or a switch in facet.
   Since the behavior is shared, a toggle of `h5-button` needs only its binding and its looks, should it be asked for.
+  Changed by ADR 035: `h5-button` takes `toggle` and `pressed` too (issue #42).
 
 ## Consequences
 - Nothing changes for icon buttons without `toggle`, and for every button.

@@ -10,8 +10,11 @@ export const EVERY_COMPONENT = `<style>html { background: Canvas; color: CanvasT
 <section aria-label="Actions">
   <h5-button variant="filled">Save</h5-button> <h5-button variant="outlined" disabled>Delete</h5-button>
   <h5-icon-button aria-label="Edit">${ICON}</h5-icon-button> <h5-icon-button aria-label="Favorite" toggle pressed>${ICON}</h5-icon-button>
+  <p>${['filled', 'tonal', 'elevated', 'outlined', 'text'].map((v) => `<h5-button variant="${v}" tone="error">Remove</h5-button> <h5-button variant="${v}" toggle pressed>On</h5-button> <h5-button variant="${v}" toggle>Off</h5-button>`).join(' ')}</p>
+  <h5-icon-button variant="filled" aria-label="Send">${ICON}</h5-icon-button> <h5-icon-button variant="filled" tone="error" aria-label="Stop">${ICON}</h5-icon-button>
+  <h5-icon-button tone="error" aria-label="End">${ICON}</h5-icon-button>
   <h5-tooltip text="Settings"><h5-icon-button aria-label="Settings">${ICON}</h5-icon-button></h5-tooltip>
-  <h5-menu><h5-button slot="trigger">Export</h5-button><option value="csv">CSV</option><option value="pdf">PDF</option></h5-menu>
+  <h5-menu><h5-button slot="trigger">Export</h5-button><option value="csv">CSV</option><option value="pdf">PDF</option><option value="remove" data-tone="error">Remove</option></h5-menu>
 </section>
 <section aria-label="Values">
   <h5-field-text label="Name" value="Ada" supporting="As on your passport" required></h5-field-text>

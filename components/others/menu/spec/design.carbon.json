@@ -3,7 +3,7 @@
     "default": { "height": 40, "padding": 16, "radius": 0, "menuPadding": 0, "menuMaxHeight": 280, "minWidth": 160, "itemHeight": 40, "itemPadding": 16, "itemFontSize": 14, "itemRadius": 0, "labelSize": 12, "iconSize": 16, "gap": 8, "supportingSize": 12 }
   },
   "variants": {
-    "menu": { "container": "layer", "outline": "border-subtle", "text": "text-primary", "group": "text-secondary", "active": "layer-accent", "supporting": "text-secondary" }
+    "menu": { "container": "layer", "outline": "border-subtle", "text": "text-primary", "group": "text-secondary", "active": "layer-accent", "supporting": "text-secondary", "error": "text-error", "errorActive": "button-danger-primary", "onErrorActive": "text-on-color" }
   },
   "anatomy": [
     { "name": "Container", "part": "menu", "side": "left", "ring": true, "at": 0.75 },
