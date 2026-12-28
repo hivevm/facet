@@ -151,7 +151,7 @@ export class CalendarView implements ReactiveController {
   /** Button to the previous (-1) or next (1) month, or year (-12, 12). Not disabled at the limits: the focus would be lost. */
   private page(months: number, name: string) {
     const icon = months < 0 ? this.look.icons.previous : this.look.icons.next;
-    return html`<button part="month" type="button" aria-label=${name} aria-disabled=${!this.behavior.canMove(months)}
+    return html`<button part="month" type="button" aria-label=${name} data-tooltip=${name} aria-disabled=${!this.behavior.canMove(months)}
       @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
   }
 

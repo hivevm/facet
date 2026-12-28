@@ -85,7 +85,7 @@ export abstract class FieldFileElement extends FieldElement {
     const buttons = [
       ...(this.clearable ? [clearButton(m.clear, this.icons.clear, () => this.onClear())] : []),
       // Announced as the label of the field and what the button does, described by the chosen file.
-      html`<button part="button" id="button" type="button" aria-label=${m.chooseFile} aria-labelledby="label button" aria-describedby="value support"
+      html`<button part="button" id="button" type="button" aria-label=${m.chooseFile} data-tooltip=${m.chooseFile} aria-labelledby="label button" aria-describedby="value support"
         ?disabled=${this.disabled} @click=${this.choose}><svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.choose}</svg></button>`,
     ];
     const side = sides(this, buttons.length);
@@ -95,7 +95,7 @@ export abstract class FieldFileElement extends FieldElement {
         ${leading(this, () => this.requestUpdate())}
         <span part="input" id="value" class="control" @click=${this.choose}>${file ? html`<span part="chip" title=${formatSize(file.size, locale)}><svg
           part="file-icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.file}</svg><span part="chip-label">${file.name}</span></span>` : nothing}</span>
-        ${trailing(buttons)}
+        ${trailing(buttons, this.tooltip)}
         <span part="label" id="label">${this.labelContent}</span>
       </div>
       <input id="native" type="file" hidden tabindex="-1" accept=${this.accept} ?disabled=${this.disabled}

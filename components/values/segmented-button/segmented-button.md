@@ -20,7 +20,8 @@ Options are ordinary `<option>` elements, as in the select.
 
 ## Icons
 An icon inside an `<option>` stands before its text, as in the [menu](menu.html). The selected mark of a design stands beside it.
-An `<option>` with an icon and no text of its own shows the icon alone: its `label` attribute names it for screen readers and is its tooltip.
+An `<option>` with an icon and no text of its own shows the icon alone: its `label` attribute names it for screen readers and is its tooltip,
+which shows on pointing and on keyboard focus (ADR 031).
 Use icons alone only where they are well known, such as a list and a grid, and keep the icons of one segmented button alike: all with text, or all alone.
 Mark the icon `aria-hidden="true"` and give it no `<title>`, as the text of the option names the segment. See ADR 029.
 

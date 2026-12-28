@@ -2,6 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.carbon.json';
 import { ChipElement } from '../element';
 import { chipFrame } from '../frame';
+import { tooltipLook } from '../../../shared/carbon/tooltip';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/carbon/icons';
 import { color, focusRing, font, tint } from '../../../shared/carbon/css';
@@ -13,7 +14,7 @@ export class H5Chip extends ChipElement {
   protected readonly icons = { selected: icons.check, remove: icons.close };
   constructor() { super('outlined'); }
 
-  static styles = [chipFrame(d), css`
+  static styles = [tooltipLook, chipFrame(d), css`
     :host { font-family: ${font}; }
     :host { letter-spacing: .32px; }
     [part="container"] { color: ${color(c.label)}; }

@@ -1,6 +1,7 @@
 import { css } from 'lit';
 import design from '../spec/design.carbon.json';
 import { SegmentedButtonElement } from '../element';
+import { tooltipLook } from '../../../shared/carbon/tooltip';
 import { px } from '../../../shared/css';
 import { color, focusRing, font, tint } from '../../../shared/carbon/css';
 
@@ -10,7 +11,7 @@ const c = design.colors;
 
 /** The content switcher of Carbon: segments in a frame, divided by lines, the selected one dark. */
 export class H5SegmentedButton extends SegmentedButtonElement {
-  static styles = [css`
+  static styles = [tooltipLook, css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
       border-radius: ${px(d.radius)}; background: ${color(c.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(c.outline)}; }

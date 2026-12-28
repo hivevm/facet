@@ -2,6 +2,7 @@ import { css } from 'lit';
 import design from '../spec/design.json';
 import { ChipElement } from '../element';
 import { chipFrame } from '../frame';
+import { tooltipLook } from '../../../shared/material/tooltip';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
@@ -13,7 +14,7 @@ export class H5Chip extends ChipElement {
   protected readonly icons = { selected: icons.check, remove: icons.close };
   constructor() { super('outlined'); }
 
-  static styles = [chipFrame(d), css`
+  static styles = [tooltipLook, chipFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="container"] { color: ${color(c.label)}; }
     :host([variant="outlined"]) [part="container"]:not(.selected) { box-shadow: inset 0 0 0 ${px(d.outline)} ${color(outlined.outline)}; }

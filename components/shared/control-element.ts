@@ -6,6 +6,7 @@ import { html, LitElement, type PropertyDeclarations } from 'lit';
 import type { Problem } from './problem';
 import { FacetElement } from './facet-element';
 import { Texts } from './texts';
+import { TooltipView } from '../others/tooltip/view';
 
 export abstract class ControlElement extends FacetElement {
   static formAssociated = true;
@@ -40,6 +41,8 @@ export abstract class FieldElement extends ControlElement {
 
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
+  /** The tooltip of the buttons beside the input that show an icon alone (ADR 031): rendered with them, see trailing in field-parts.ts. */
+  protected tooltip = new TooltipView(this);
 
   constructor() {
     super();
