@@ -39,6 +39,19 @@ And no design shipped its typeface: a page showed whichever of the named fonts t
     The licences of Inter and Roboto declare no Reserved Font Name, so the subsets of Fontsource may keep their names.
   - `@ibm/plex-sans-variable` has an install script that sends usage data to IBM (`@ibm/telemetry-js`). Bun runs install scripts of
     trusted dependencies only, and facet trusts none (`trustedDependencies` is empty, a test checks it), so the script does not run.
+- **Compact keeps Inter, after a trial of Hanken Grotesk** (comment on PR #17). Hanken Grotesk would suit the warm look of ADR 021 and
+  fits the licence as Inter does (OFL 1.1, no Reserved Font Name). Both faces were compared in a headless Chromium on the compact catalog
+  pages of data table, tree, list, menu, select, fields, chips, buttons, tabs, segmented button, calendar and time picker, light and dark:
+  - Small sizes: Hanken Grotesk has an x-height of 0.493 em against 0.546 em; at Compact's 10 to 14 px it reads smaller and lighter, it
+    would need about 1 px more to match. Against it.
+  - Line boxes: the middle of capitals sits within 1 px of the middle of button, chip, tab, segment and input in both faces. Even.
+  - Figures: Hanken Grotesk has tabular figures only, Inter proportional ones with `tnum`; numbers line up in the data table in both. Even.
+  - `Il1`, `O0`, `rn`/`m`: `I` and `l` are hard to tell apart in both. Even.
+  - Scripts: Hanken Grotesk has no basic Cyrillic and no Greek; Russian and Greek text falls back to another face, visibly, mixed within
+    a word. Against it.
+  - Size: 72 KB of woff2 against 324 KB (Latin alone 35 KB against 48 KB). For it.
+
+  Small sizes and scripts weigh more than the size of the files, so Compact keeps Inter.
 - **Nothing loads a file from another host.** No font, stylesheet, script or image from a CDN: every file a component needs is in the package
   and in the bundle.
 - **The typeface hook stays.** `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` are for a typeface of a project's
