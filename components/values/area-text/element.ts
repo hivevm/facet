@@ -2,10 +2,11 @@
  * Binding of the text area: the markup, everything else comes from the common part with the text field. As the only area it has the clear button
  * of the fields (ADR 016), beside its first line. A renderer adds the look.
  */
-import { html, type PropertyDeclarations } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { trailing } from '../../shared/field-parts';
 import { AreaTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export abstract class AreaTextElement extends TextElement {
   static properties: PropertyDeclarations = {
@@ -25,12 +26,17 @@ export abstract class AreaTextElement extends TextElement {
     this.maxRows = 10;
   }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }];
+  }
+
   render() {
-    const { error } = this.behavior.state, buttons = this.buttons();
+    const { error } = this.behavior.state, buttons = this.buttons(), h = this.hints();
     return html`
       <div part="field" class="${error ? 'error' : ''} ${this.value ? 'populated' : ''} ${buttons.length ? 'with-trailing' : ''}"
         style="--rows: ${this.rows}; --max-rows: ${this.maxRows}; --buttons: ${buttons.length}">
-        <textarea part="input" id="input" class="control" rows=${this.rows} .value=${this.value} ?disabled=${this.disabled}
+        <textarea part="input" id="input" class="control" rows=${this.rows} .value=${this.value} ?disabled=${this.disabled} ?readonly=${this.readOnly}
+          spellcheck=${h.spellcheck ?? nothing} autocapitalize=${h.autocapitalize ?? nothing} autocomplete=${h.autocomplete ?? nothing} inputmode=${h.inputmode ?? nothing}
           ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter"
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @blur=${() => this.behavior.commit()}></textarea>
         ${trailing(buttons)}

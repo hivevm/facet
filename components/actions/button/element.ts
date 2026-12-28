@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { ButtonBehavior, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export type ButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined' | 'text';
 
@@ -45,6 +46,10 @@ export abstract class ButtonElement extends ControlElement {
       this.behavior.configure({ disabled: this.disabled, type: this.type });
       if (!this.behavior.activate()) { e.preventDefault(); e.stopImmediatePropagation(); }
     }, true);
+  }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('button'), named: false }];
   }
 
   render() {

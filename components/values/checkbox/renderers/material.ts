@@ -42,6 +42,15 @@ export class H5Checkbox extends CheckboxElement {
     :host([disabled]) [part="container"] { border-color: var(--md-sys-color-on-surface); opacity: .38; }
     :host([disabled]) .on [part="container"] { background: var(--md-sys-color-on-surface); }
     :host([disabled]) [part="icon"] { fill: var(--md-sys-color-surface); }
+    /* The colors of the design are replaced there: a checked box would vanish. It keeps system colors, GrayText when disabled. */
+    @media (forced-colors: active) {
+      [part="container"] { forced-color-adjust: none; border-color: CanvasText; }
+      .on [part="container"] { background: Highlight; }
+      .on [part="icon"] { fill: HighlightText; }
+      :host([disabled]) [part="container"] { border-color: GrayText; opacity: 1; }
+      :host([disabled]) .on [part="container"] { background: GrayText; }
+      :host([disabled]) [part="icon"] { fill: Canvas; }
+    }
   `];
 }
 

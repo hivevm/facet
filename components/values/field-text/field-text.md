@@ -10,4 +10,7 @@ A text field accepts a single line of input.
 - `prefix-text` and `suffix-text` show a currency or a unit, for example. They are visible as soon as the field has the focus or a value.
 - `maxlength` also shows a character counter.
 
+## Attributes
+`value`, `maxlength`, `pattern`, `prefix-text`, `suffix-text` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. A value that does not match `pattern` is an error, and `title` explains the format in its message. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](fields.html) and ADR 028.
+
 The measurements are **preliminary** until a specification drawing is available.

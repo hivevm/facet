@@ -4,6 +4,7 @@ import { live } from 'lit/directives/live.js';
 import { RangeSliderBehavior, type Handle } from './behavior';
 import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Two native sliders bring touch and keyboard, one for each handle. They are invisible and lie above the drawn ones. */
 export abstract class RangeSliderElement extends ControlElement {
@@ -54,11 +55,15 @@ export abstract class RangeSliderElement extends ControlElement {
   }
 
   /** Both values under the name of the slider, first the start. */
-  updated() { this.submit([String(this.start), String(this.end)]); }
+  protected formState() { this.submit([String(this.start), String(this.end)]); }
 
   formResetCallback() {
     const value = (name: string, fallback: number) => (this.hasAttribute(name) ? Number(this.getAttribute(name)) : fallback);
     this.behavior.reset(value('start', this.min), value('end', this.max));
+  }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="slider"]'), named: !!this.label }];
   }
 
   render() {

@@ -1,5 +1,5 @@
 {
-  "sizes": { "default": { "height": 28, "segment": 24, "inset": 2, "padding": 10, "radius": 8, "fontSize": 13 } },
+  "sizes": { "default": { "height": 28, "segment": 24, "inset": 2, "padding": 10, "radius": 8, "fontSize": 13, "icon": 16, "gap": 6, "iconPadding": 6 } },
   "variants": {
     "selected":   { "container": "raised", "label": "on-surface" },
     "unselected": { "label": "on-surface" }

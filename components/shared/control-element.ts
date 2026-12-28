@@ -49,6 +49,9 @@ export abstract class FieldElement extends ControlElement {
     this.required = false;
   }
 
+  /** The text of the label: with a star when required, nothing without a label, so that its part stays :empty (ADR 027). */
+  protected get labelContent() { return this.label && this.required ? `${this.label} *` : this.label; }
+
   /**
    * Supporting text, or in place of it the text of the problem that is shown, below the field. hint: example of the format in the message.
    * kept: keeps its room also without text, so that the field does not move when a message appears.

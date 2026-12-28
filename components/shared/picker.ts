@@ -39,10 +39,10 @@ export function dateFormat(locale: string, options: Intl.DateTimeFormatOptions):
 export abstract class PickerBehavior<S extends PickerFieldState = PickerFieldState> extends FieldBehavior<S> {
   configure(patch: Partial<FieldConfig> & Partial<S>) {
     super.configure(patch);
-    if (this.state.disabled) this.close();
+    if (this.locked) this.close();
   }
 
-  open() { if (!this.state.disabled && !this.state.open) this.update({ open: true } as Partial<S>); }
+  open() { if (!this.locked && !this.state.open) this.update({ open: true } as Partial<S>); }
   close() { if (this.state.open) this.update({ open: false } as Partial<S>); }
   toggle() { if (this.state.open) this.close(); else this.open(); }
 
@@ -53,7 +53,7 @@ export abstract class PickerBehavior<S extends PickerFieldState = PickerFieldSta
 
   /** A value of the picker: it closes, and the value is taken over and completed. */
   protected confirmChoice(value: string) {
-    if (this.state.disabled || !this.allowed(value)) return;
+    if (this.locked || !this.allowed(value)) return;
     this.close();
     this.change(value, this.format(value));
     this.commit();

@@ -3,6 +3,7 @@ import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from
 import { FieldOptionBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on a chosen value with multiple. */
 export interface FieldOptionIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
@@ -34,6 +35,10 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
   /** Whether the clear button is there: with a text or a value, when the option field is not required (ADR 016). */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }, { control: this.renderRoot.querySelector<HTMLElement>('#menu'), named: !!this.label }];
+  }
+
   render() {
     const { error, open, active, text, values } = this.behavior.state;
     const chosen = this.multiple && values.length > 0;
@@ -53,7 +58,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
           @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @click=${() => this.act(() => this.behavior.open())}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>
         ${trailing(buttons)}
-        <label part="label" id="label" for="input">${this.label}${this.required ? ' *' : ''}</label>
+        <label part="label" id="label" for="input">${this.labelContent}</label>
       </div>
       ${this.menu(this.behavior.visible)}
       ${this.supportText(error, this.required)}`;

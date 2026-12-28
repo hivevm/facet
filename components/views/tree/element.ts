@@ -3,6 +3,7 @@ import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type 
 import { TreeBehavior, type Reaction, type TreeConfig, type TreeItem, type TreeNode } from './behavior';
 import { reveal } from '../../shared/reveal';
 import { ViewElement, same } from '../../shared/view-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export type { TreeItem };
 
@@ -79,15 +80,23 @@ export abstract class TreeElement extends ViewElement {
     this.started = true;
   }
 
-  updated() {
+  protected formState() {
     this.submit(this.values);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('tree'));
+  }
+
+  updated() {
+    super.updated();
     reveal(this.find('tree'), this.renderRoot.querySelector<HTMLElement>(`#row-${this.behavior.state.active}`));
   }
 
   formResetCallback() { this.behavior.reset(this.initial); }
 
   private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="tree"]'), named: !!this.label }];
+  }
 
   render() {
     const { error, active, options } = this.behavior.state;
@@ -99,7 +108,7 @@ export abstract class TreeElement extends ViewElement {
     return html`
       <div part="label" id="label" class=${error ? 'error' : ''} @mousedown=${this.onLabel}>${this.label}${this.label && this.required ? ' *' : ''}</div>
       <div part="tree" class=${error ? 'error' : ''} role="tree" tabindex=${this.disabled ? -1 : 0}
-        aria-labelledby=${this.label ? 'label' : nothing} aria-label=${this.label ? nothing : this.getAttribute('aria-label') ?? nothing}
+        aria-labelledby=${this.label ? 'label' : nothing}
         aria-describedby="support" aria-multiselectable=${this.multiple} aria-required=${this.required} aria-invalid=${!!error}
         aria-disabled=${this.disabled} aria-activedescendant=${active >= 0 ? `node-${active}` : nothing}
         @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>${level(-1)}</div>

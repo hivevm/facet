@@ -42,11 +42,17 @@ export const fieldStyles = (d: FieldSize, { filled, outlined }: FieldVariants, c
   }
   [part="field"]:focus-within [part="label"] { color: ${color(c.focus)}; }
   [part="field"].error [part="label"] { color: ${color(c.error)}; }
+  /* Without a label, named by aria-label or aria-labelledby (ADR 027), the text stands in the middle, as in a field of Material 3 without label. */
+  [part="field"]:has([part="label"]:empty) .control:not(textarea) { padding-top: ${px((d.height - d.lineHeight) / 2)}; padding-bottom: ${px((d.height - d.lineHeight) / 2)}; }
 
   [part="support"] { min-height: ${px(d.supportLineHeight)}; padding: ${px(d.supportGap)} ${px(d.padding)} 0; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
   [part="support"].error { color: ${color(c.error)}; }
   :host([disabled]) { opacity: .38; }
   :host([disabled]) [part="field"] { pointer-events: none; }
+  /* Read-only (ADR 028): the text as it is, in a frame of a fine line without container and state layer; the focus stays visible. */
+  :host([readonly]) [part="field"] { --layer: 0%; background: transparent !important; }
+  :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline-variant')}; --width: ${px(d.outline)}; }
+  :host([readonly]) [part="field"] { box-shadow: inset 0 0 0 var(--width) var(--line); }
   /* Backgrounds and shadows are not shown there. */
   @media (forced-colors: active) {
     [part="field"] { outline: ${px(d.outline)} solid CanvasText; outline-offset: ${px(-d.outline)}; }

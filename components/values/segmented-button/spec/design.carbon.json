@@ -1,6 +1,6 @@
 {
   "sizes": {
-    "default": { "height": 40, "segment": 40, "inset": 0, "padding": 16, "radius": 4, "fontSize": 14, "outline": 1 }
+    "default": { "height": 40, "segment": 40, "inset": 0, "padding": 16, "radius": 4, "fontSize": 14, "outline": 1, "icon": 16, "gap": 8 }
   },
   "variants": {
     "selected": { "container": "text-primary", "label": "text-inverse" },

@@ -276,6 +276,9 @@ const dataTable = (attributes: string) => `<h5-data-table ${attributes} sort-key
   columns='[{"key": "name", "label": "Name"}, {"key": "origin", "label": "Origin", "sortable": false}, {"key": "price", "label": "Price", "type": "number"}]'
   rows='[{"id": "1", "name": "Apple", "origin": "Austria", "price": 1.2}, {"id": "2", "name": "Banana", "origin": "Ecuador", "price": 0.9}, {"id": "3", "name": "Cherry", "origin": "Italy", "price": 4.5}]'></h5-data-table>`;
 
+/** Icons of the segments of a view: a list and a grid. */
+const LIST = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>';
+const GRID = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v8h8V3H3zm6 6H5V5h4v4zm-6 4v8h8v-8H3zm6 6H5v-4h4v4zm4-16v8h8V3h-8zm6 6h-4V5h4v4zm-6 4v8h8v-8h-8zm6 6h-4v-4h4v4z"/></svg>';
 const SEARCH = '<svg slot="leading-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 14h-.8l-.3-.3a6.5 6.5 0 1 0-.7.7l.3.3v.8l5 5 1.5-1.5zm-6 0a4.5 4.5 0 1 1 0-9 4.5 4.5 0 0 1 0 9z"/></svg>';
 
 const F = ['filled', 'outlined'];
@@ -311,7 +314,15 @@ const material: Page[] = ([
     sample: (v) => `<h5-segmented-button label="Size, ${v}" ${v === 'selected' ? 'value="s"' : ''}>
   <option value="s">S</option><option value="m">M</option></h5-segmented-button>`,
     controls: '',
-    accessibility: `<p>Minimum touch target: ${segmentedDesign.minTouchTarget} px. Announced as a group of radio buttons.</p>`,
+    accessibility: `<p>Minimum touch target: ${segmentedDesign.minTouchTarget} px. Announced as a group of radio buttons.
+A segment with an icon alone is named by the <code>label</code> of its option, which is also its tooltip.</p>`,
+    extra: [{
+      id: 'icons', title: 'Icons',
+      html: `<div class="types wide">${[
+        ['icon and text', `<h5-segmented-button label="View" value="list"><option value="list">${LIST}List</option><option value="grid">${GRID}Grid</option></h5-segmented-button>`],
+        ['icon alone', `<h5-segmented-button label="View" value="grid"><option value="list" label="List">${LIST}</option><option value="grid" label="Grid">${GRID}</option></h5-segmented-button>`],
+      ].map(([name, field]) => `<figure>${field}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
+    }],
   },
   {
     file: 'field-text.html', component: 'field-text', title: 'Text field', tag: 'h5-field-text',

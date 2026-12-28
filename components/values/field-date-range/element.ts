@@ -5,6 +5,7 @@ import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/v
 import { FieldElement } from '../../shared/control-element';
 import { holds } from '../../shared/field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
 export interface FieldDateRangeIcons { open: SVGTemplateResult }
@@ -18,6 +19,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
     min: {},
     max: {},
     locale: {},
+    readOnly: { type: Boolean, attribute: 'readonly', reflect: true },
   };
   /** A design may show several values the same way, but accepts all of them. */
   declare variant: 'filled' | 'outlined';
@@ -28,6 +30,8 @@ export abstract class FieldDateRangeElement extends FieldElement {
   declare max: string;
   /** Decides how dates are written. Without it: the language of the page. */
   declare locale: string;
+  /** Shown, focusable and sent, but not changed and not checked, as a native readonly input (ADR 028). No clear button, no calendar. */
+  declare readOnly: boolean;
   /** Both dates are needed. */
   declare required: boolean;
 
@@ -55,6 +59,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
     this.end = '';
     this.min = '';
     this.max = '';
+    this.readOnly = false;
     this.locale = '';
     // Only fires here when the focus leaves the whole component. An update may remove the element with the focus.
     this.addEventListener('focusout', (e) => {
@@ -83,8 +88,8 @@ export abstract class FieldDateRangeElement extends FieldElement {
 
   /** Properties to behavior. */
   private push() {
-    const { start, end, min, max, required, disabled } = this, s = this.behavior.state;
-    const config: Partial<FieldDateRangeConfig> = { start, end, min, max, required, disabled, locale: this.locale || this.texts.lang, customError: this.error };
+    const { start, end, min, max, required, disabled, readOnly } = this, s = this.behavior.state;
+    const config: Partial<FieldDateRangeConfig> = { start, end, min, max, required, disabled, readOnly, locale: this.locale || this.texts.lang, customError: this.error };
     if ((Object.keys(config) as (keyof FieldDateRangeConfig)[]).some((key) => s[key] !== config[key])) this.behavior.configure(config);
   }
 
@@ -95,10 +100,14 @@ export abstract class FieldDateRangeElement extends FieldElement {
     this.wasOpen = open;
   }
 
-  updated() {
+  protected formState() {
     // Both under the name, first the start. Nothing while both are empty.
     this.submit(this.start || this.end ? [this.start, this.end] : []);
-    this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.find('start'));
+    this.validate(this.disabled || this.readOnly ? '' : this.texts.problem(this.behavior.problem, this.hint), this.find('start'));
+  }
+
+  updated() {
+    super.updated();
     const { open } = this.behavior.state, popup = this.find('panel');
     if (this.isConnected && open !== popup.matches(':popover-open')) popup.togglePopover(open);
     if (!this.focusCalendar || !open) return;
@@ -113,11 +122,15 @@ export abstract class FieldDateRangeElement extends FieldElement {
   /** Expected format, in the language of the page. */
   protected get hint() { return this.behavior.hint(this.texts.messages.dateFields); }
 
+  protected ariaTargets(): AriaTarget[] {
+    return (['start', 'end'] as const).map((which) => ({ control: this.renderRoot.querySelector<HTMLElement>(`#${which}`), named: !!this.label, nameSuffix: [`${which}-name`] }));
+  }
+
   render() {
     const { error, startText, endText, open } = this.behavior.state, m = this.texts.messages;
     const clear = !this.required && this.behavior.canClear
       ? [clearButton(m.clear, this.clearIcon, () => { this.find('start').focus(); this.act(() => this.behavior.clear()); })] : [];
-    const buttons = [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
+    const buttons = this.readOnly ? clear : [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>
       <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>`];
     const side = sides(this, buttons.length);
@@ -128,7 +141,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
           ${this.input('start', startText, m.startDate)}<span part="separator" aria-hidden="true">–</span>${this.input('end', endText, m.endDate)}
         </div>
         ${trailing(buttons)}
-        <label part="label" id="label" for="start">${this.label}${this.required ? ' *' : ''}</label>
+        <label part="label" id="label" for="start">${this.labelContent}</label>
       </div>
       ${this.popup()}
       ${this.supportText(error, this.required, this.hint)}`;
@@ -136,8 +149,8 @@ export abstract class FieldDateRangeElement extends FieldElement {
 
   private input(which: 'start' | 'end', text: string, name: string) {
     const { error } = this.behavior.state;
-    return html`<input part=${which} id=${which} .value=${text} ?disabled=${this.disabled} autocomplete="off" spellcheck="false"
-      placeholder=${this.hint} ?required=${this.required} aria-labelledby="label ${which}-name" aria-invalid=${!!error} aria-describedby="support"
+    return html`<input part=${which} id=${which} .value=${text} ?disabled=${this.disabled} ?readonly=${this.readOnly} autocomplete="off" spellcheck="false"
+      placeholder=${this.hint} ?required=${this.required} aria-labelledby=${this.label ? `label ${which}-name` : `${which}-name`} aria-invalid=${!!error} aria-describedby="support"
       @input=${(e: Event) => { e.stopPropagation(); this.act(() => this.behavior.input(which, (e.target as HTMLInputElement).value)); }}
       @change=${(e: Event) => { e.stopPropagation(); this.behavior.complete(which); }}
       @keydown=${this.onKey}><span class="name" id="${which}-name">${name}</span>`;

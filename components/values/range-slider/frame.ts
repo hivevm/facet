@@ -47,5 +47,8 @@ export const rangeSliderFrame = (d: RangeSliderSize) => css`
     [part~="track"] { box-sizing: border-box; border: 1px solid CanvasText; }
     [part~="handle"] { background: CanvasText !important; }
     [part~="value"] { outline: 1px solid CanvasText; }
+    /* Disabled: the system color for it, as the colors of the design are replaced there. */
+    :host([disabled]) :is([part="active"], [part~="handle"]) { background: GrayText !important; }
+    :host([disabled]) [part~="track"] { border-color: GrayText; }
   }
 `;

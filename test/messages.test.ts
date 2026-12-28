@@ -12,7 +12,10 @@ test('English texts of the problems', () => {
     describe({ code: 'format' }, en, 'MM/DD/YYYY'),
     describe({ code: 'before', limit: '05/10/2025' }, en),
     describe({ code: 'after', limit: '06/20/2025' }, en),
-  ]).toEqual(['', 'Taken', 'Required field', 'At most 2 characters', 'Format: MM/DD/YYYY', 'Not before 05/10/2025', 'Not after 06/20/2025']);
+    describe({ code: 'pattern' }, en),
+    describe({ code: 'pattern' }, en, 'lowercase letters and digits'),
+  ]).toEqual(['', 'Taken', 'Required field', 'At most 2 characters', 'Format: MM/DD/YYYY', 'Not before 05/10/2025', 'Not after 06/20/2025',
+    'Match the requested format', 'Match the requested format: lowercase letters and digits']);
 });
 
 test('a language falls back to its base language, then to English', () => {

@@ -4,6 +4,7 @@ import { ListBoxBehavior, type ListBoxConfig, type ListItem, type Reaction } fro
 import { reveal } from '../../shared/reveal';
 import { readOptions } from '../../shared/options';
 import { ViewElement, same } from '../../shared/view-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. check: marks a selected option. */
 export interface ListIcons { check: SVGTemplateResult }
@@ -84,9 +85,13 @@ export abstract class ListElement extends ViewElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.values);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('list'));
+  }
+
+  updated() {
+    super.updated();
     reveal(this.find('list'), this.renderRoot.querySelector<HTMLElement>(`#option-${this.behavior.state.active}`));
   }
 
@@ -97,6 +102,10 @@ export abstract class ListElement extends ViewElement {
 
   private find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part="${name}"]`)!; }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="list"]'), named: !!this.label }];
+  }
+
   render() {
     const { error, active, options } = this.behavior.state;
     const text = this.texts.problem(error) || this.supporting;
@@ -105,7 +114,7 @@ export abstract class ListElement extends ViewElement {
     return html`
       <div part="label" id="label" class=${error ? 'error' : ''} @mousedown=${this.onLabel}>${this.label}${this.label && this.required ? ' *' : ''}</div>
       <div part="list" class=${error ? 'error' : ''} role="listbox" tabindex=${this.disabled ? -1 : 0}
-        aria-labelledby=${this.label ? 'label' : nothing} aria-label=${this.label ? nothing : this.getAttribute('aria-label') ?? nothing}
+        aria-labelledby=${this.label ? 'label' : nothing}
         aria-describedby="support" aria-multiselectable=${this.multiple} aria-required=${this.required} aria-invalid=${!!error}
         aria-disabled=${this.disabled} aria-activedescendant=${active >= 0 ? `option-${active}` : nothing}
         @keydown=${this.onKey} @blur=${() => this.behavior.commit()}>

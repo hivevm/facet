@@ -32,6 +32,9 @@ export class H5IconButton extends IconButtonElement {
     :host([toggle][pressed][disabled]) [part="container"] { box-shadow: inset 0 0 0 1px ${color('text-disabled')}; }
     @media (forced-colors: active) {
       :host([toggle][pressed]:not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
+      /* Disabled: the system color for it, as the colors of the design are replaced there. */
+      :host([disabled]) [part="container"] { color: GrayText; }
+      :host([toggle][pressed][disabled]) [part="container"] { outline-color: GrayText; }
     }
   `];
 }

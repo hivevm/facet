@@ -57,7 +57,7 @@ export abstract class ChipElement extends ControlElement {
   }
 
   willUpdate() { this.push(); }
-  updated() { this.submit(this.selectable && this.selected ? this.value : null); }
+  protected formState() { this.submit(this.selectable && this.selected ? this.value : null); }
   formResetCallback() { this.selected = this.initial; }
   /** The attribute follows the property, so the initial value is kept separately. */
   private initial = false;

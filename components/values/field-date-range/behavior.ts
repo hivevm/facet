@@ -22,18 +22,20 @@ export interface FieldDateRangeState {
   required: boolean;
   open: boolean;
   disabled: boolean;
+  /** See CheckedState in shared/field.ts. */
+  readOnly: boolean;
   touched: boolean;
   /** Set by the application, for checks the field does not know. */
   customError: string;
   /** The problem that is currently shown. */
   error: Problem | null;
 }
-export type FieldDateRangeConfig = Pick<FieldDateRangeState, 'start' | 'end' | 'min' | 'max' | 'locale' | 'required' | 'disabled' | 'customError'>;
+export type FieldDateRangeConfig = Pick<FieldDateRangeState, 'start' | 'end' | 'min' | 'max' | 'locale' | 'required' | 'disabled' | 'readOnly' | 'customError'>;
 
 export class FieldDateRangeBehavior {
   state: FieldDateRangeState = {
     start: '', end: '', startText: '', endText: '', min: '', max: '', locale: 'en', required: false, open: false,
-    disabled: false, touched: false, customError: '', error: null,
+    disabled: false, readOnly: false, touched: false, customError: '', error: null,
   };
   /** Typing and checks of each date. Their own reactions are not used: the range reports once for both. */
   private from: FieldDateBehavior;
@@ -54,13 +56,13 @@ export class FieldDateRangeBehavior {
     this.from.configure({ ...shared, ...(start === undefined ? {} : { value: start }) });
     this.to.configure({ ...shared, ...(end === undefined ? {} : { value: end }) });
     if (start !== undefined || end !== undefined) this.reported = this.committed = this.pair;
-    if (this.from.state.disabled) this.close();
+    if (this.locked) this.close();
     this.update();
   }
 
   /** Typing in one of the inputs. The value follows as soon as the text is complete. */
   input(which: 'start' | 'end', text: string) {
-    if (this.state.disabled) return;
+    if (this.locked) return;
     const field = which === 'start' ? this.from : this.to;
     field.input(text);
     this.update();
@@ -87,7 +89,7 @@ export class FieldDateRangeBehavior {
   }
 
   open() {
-    if (this.state.disabled || this.state.open) return;
+    if (this.locked || this.state.open) return;
     this.state.open = true;
     this.update();
   }
@@ -111,7 +113,7 @@ export class FieldDateRangeBehavior {
   }
 
   /** Whether there is something to clear in one of the inputs. */
-  get canClear(): boolean { return !this.state.disabled && (this.state.startText !== '' || this.state.endText !== ''); }
+  get canClear(): boolean { return !this.locked && (this.state.startText !== '' || this.state.endText !== ''); }
 
   /** The clear button: both inputs empty, the calendar closed. Completed with commit(), like typing. */
   clear() {
@@ -140,20 +142,23 @@ export class FieldDateRangeBehavior {
   /** Expected format, for example MM/DD/YYYY. */
   hint(fields: DateFields): string { return this.from.hint(fields); }
 
+  /** Disabled or read-only: the user changes nothing, and no problem is shown. */
+  private get locked() { return this.state.disabled || this.state.readOnly; }
+
   private get pair() { return `${this.from.state.value}/${this.to.state.value}`; }
 
   private sync() {
     const f = this.from.state, t = this.to.state;
     Object.assign(this.state, {
       start: f.value, end: t.value, startText: f.text, endText: t.text, min: f.min, max: f.max, locale: f.locale,
-      required: f.required, disabled: f.disabled,
+      required: f.required, disabled: f.disabled, readOnly: !!f.readOnly,
     });
   }
 
   private update() {
     this.sync();
-    const { touched, customError, disabled } = this.state;
-    this.state.error = !disabled && (touched || customError) ? this.problem : null;
+    const { touched, customError } = this.state;
+    this.state.error = !this.locked && (touched || customError) ? this.problem : null;
     this.notify();
     if (this.pair === this.reported) return;
     this.reported = this.pair;

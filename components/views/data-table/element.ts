@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { DataTableBehavior, toColumn, type Column, type DataTableConfig, type Direction, type Reaction, type Row, type Selection } from './behavior';
 import { ViewElement, same } from '../../shared/view-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export type { Column, Row, Selection, Direction };
 
@@ -103,6 +104,7 @@ export abstract class DataTableElement extends ViewElement {
   willUpdate() { this.push(); }
 
   updated() {
+    super.updated();
     if (!this.follow) return;
     this.follow = false;
     this.renderRoot.querySelector<HTMLElement>('[tabindex="0"]')?.focus();
@@ -118,6 +120,10 @@ export abstract class DataTableElement extends ViewElement {
     return column.type === 'number' && typeof value === 'number' ? new Intl.NumberFormat(this.texts.lang).format(value) : String(value);
   }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('table'), named: !!this.label }];
+  }
+
   render() {
     const b = this.behavior, { columns, selectable, sort, pageSize, active } = b.state, m = this.texts.messages;
     const rows = b.visible, multiple = selectable === 'multiple', first = b.first;
@@ -128,7 +134,6 @@ export abstract class DataTableElement extends ViewElement {
       <div part="label" id="label">${this.label}</div>
       <div part="scroll">
       <table part="table" role="grid" aria-labelledby=${this.label ? 'label' : nothing}
-        aria-label=${this.label ? nothing : this.getAttribute('aria-label') ?? nothing}
         aria-rowcount=${b.count + 1} aria-colcount=${b.columnCount} aria-multiselectable=${selectable === 'none' ? nothing : multiple}
         aria-disabled=${this.disabled} @keydown=${this.onKey}>
         <thead><tr part="header" aria-rowindex="1">

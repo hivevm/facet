@@ -10,6 +10,9 @@ A time field accepts one time of day, typed or chosen on a clock.
 - The button opens the time picker, see [Time picker](time-picker.html). With `mode="input"` it starts with inputs instead of the dial.
 - Nothing changes until people confirm with OK. Cancel, Escape and a press outside of the time picker keep the time.
 
+## Attributes
+`value`, `min`, `max`, `locale`, `mode` and `readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See [Fields](fields.html) and ADR 028.
+
 ```html
 <h5-field-time label="Start" min="08:00" max="18:00"></h5-field-time>
 ```

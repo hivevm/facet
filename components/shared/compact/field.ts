@@ -42,6 +42,9 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :is([part="support"], [part="counter"]).error { color: ${color(c.error)}; }
   :host([disabled]) { opacity: .45; }
   :host([disabled]) [part="field"] { pointer-events: none; }
+  /* Read-only (ADR 028): the text as it is, without container, in the fine line; the focus stays visible. */
+  :host([readonly]) [part="field"] { background: transparent; }
+  :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline')}; }
   /* Backgrounds and shadows are not shown there. */
   @media (forced-colors: active) {
     [part="field"] { outline: ${px(d.outline)} solid CanvasText; outline-offset: ${px(-d.outline)}; }

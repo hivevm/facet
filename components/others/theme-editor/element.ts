@@ -5,6 +5,7 @@ import { tonalPalette, tone } from '../../shared/tones';
 import { imageColors } from '../../shared/image-colors';
 import { Texts } from '../../shared/texts';
 import { FacetElement } from '../../shared/facet-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors from an image, check: the suggestion in use. */
 export interface ThemeEditorIcons { reset: SVGTemplateResult; image: SVGTemplateResult; check: SVGTemplateResult }
@@ -116,6 +117,7 @@ export abstract class ThemeEditorElement extends FacetElement {
   willUpdate() { this.push(); }
 
   updated() {
+    super.updated();
     this.apply();
     this.readTheme();
   }
@@ -161,12 +163,15 @@ export abstract class ThemeEditorElement extends FacetElement {
     return this.texts.messages.palettes[name] ?? name.replace(/-/g, ' ').replace(/^./, (c) => c.toUpperCase());
   }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="palettes"]'), named: !!this.label }];
+  }
+
   render() {
     const m = this.texts.messages, { disabled } = this, b = this.behavior;
     return html`
       <div part="label" id="label">${this.label}</div>
-      <div part="palettes" role="group" aria-labelledby=${this.label ? 'label' : nothing}
-        aria-label=${this.label ? nothing : this.getAttribute('aria-label') ?? nothing}>
+      <div part="palettes" role="group" aria-labelledby=${this.label ? 'label' : nothing}>
         ${b.derived.length ? this.sourceRow() : nothing}
         ${b.palettes.map((name) => this.row(name))}
       </div>

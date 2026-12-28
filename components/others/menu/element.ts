@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { MenuBehavior, towards, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export interface MenuActionDetail { value: string }
 export type { MenuItem };
@@ -118,7 +119,10 @@ export abstract class MenuElement extends FacetElement {
     if (this.behavior.state.disabled !== this.disabled) this.behavior.configure({ disabled: this.disabled });
   }
 
-  updated() { this.sync(); }
+  updated() {
+    super.updated();
+    this.sync();
+  }
 
   get open() { return this.behavior.state.open; }
   show() { this.act(() => this.behavior.open()); }
@@ -162,6 +166,11 @@ export abstract class MenuElement extends FacetElement {
     if (open && this.isConnected) for (const menu of submenus) if (expanded.has(menu.dataset.path!) && !menu.matches(':popover-open')) menu.showPopover();
     const item = open && list.querySelector<HTMLElement>(`#item-${focused.join('-')}`);
     if (item && !item.matches(':focus')) item.focus();
+  }
+
+  /** The menu has no name of its own: it takes the one of the element, see ADR 027. */
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="menu"]'), named: false }];
   }
 
   render() {

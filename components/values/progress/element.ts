@@ -33,6 +33,7 @@ export abstract class ProgressElement extends FacetElement {
   willUpdate() { this.behavior.configure({ value: this.value ?? null, max: this.max }); }
 
   updated() {
+    super.updated();
     const { fraction } = this.behavior;
     this.internals.ariaValueNow = fraction === null ? null : String(Math.round(fraction * 100));
   }

@@ -119,9 +119,13 @@ export abstract class OptionsFieldElement extends FieldElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.multiple ? this.values : this.value);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.control);
+  }
+
+  updated() {
+    super.updated();
 
     const { open, active } = this.behavior.state;
     const list = this.find('menu');
@@ -139,7 +143,7 @@ export abstract class OptionsFieldElement extends FieldElement {
   /** The menu with the options. visible: the indexes of the options that are shown. */
   protected menu(visible: number[]) {
     const { options, active } = this.behavior.state;
-    return html`<div part="menu" id="menu" role="listbox" aria-labelledby="label" aria-multiselectable=${this.multiple ? 'true' : nothing} popover="manual"
+    return html`<div part="menu" id="menu" role="listbox" aria-labelledby=${this.label ? 'label' : nothing} aria-multiselectable=${this.multiple ? 'true' : nothing} popover="manual"
       @mousedown=${(e: Event) => e.preventDefault()}>
       ${optionList({ options, visible, active, isSelected: (i) => this.behavior.isSelected(i), select: (i) => this.act(() => this.behavior.select(i)) })}
     </div>`;

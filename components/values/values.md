@@ -14,6 +14,8 @@ time, color and file field), and the **areas**, which take more room (text area,
   when the field is left, `error` of the application at once. Enter in a field submits its form.
 - **Pickers.** Date field, date range field, time field, color field, select and option field open a picker beside them: a calendar,
   times, colors or options. Material shows the times always, and the calendar in narrow windows, in a modal dialog. The pickers are parts of the fields, not components of their own, and are described in the chapter "Pickers" of the catalog: the pages of the fields only refer to them. See ADR 011 and ADR 012.
+- **Name and description.** `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on the element reach the control inside,
+  also with ids of the page. A visible `label` goes before them, the supporting text before the description from the page. See ADR 027.
 - **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and `focus()` reach it.
 - **Show only.** Progress takes no input, is not part of the form and reports nothing.
 

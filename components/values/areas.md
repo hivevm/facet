@@ -4,7 +4,7 @@ Their height follows what they hold, lines of text, files, chosen values or opti
 
 ## In common
 - **Label, supporting text, error.** Like a field, an area has a label, and below it the supporting text or the error. Every area needs a label;
-  in a checkbox area and a radio area it names the whole group.
+  in a checkbox area and a radio area it names the whole group. Where a text of the page names it, `aria-labelledby` or `aria-label` takes the place of `label` (ADR 027).
 - **Required and errors.** `required`: a text, a file, at least one chosen value or checked option, a chosen option. `error` of the application is shown at once,
   an error of the area when it is left.
 - **Area.** Text area, chip area, checkbox area and radio area hold their content in an area like the field of a text field, **filled** or **outlined**;

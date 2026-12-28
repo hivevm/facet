@@ -229,3 +229,23 @@ test('tag: text and dot of every tone have enough contrast in every theme, light
   }
   expect([...new Set(low)]).toEqual([]);
 });
+
+/** Label and icon of a segment have the contrast of text, 4.5:1, selected and unselected, in every design and theme, light and dark (ADR 029). */
+test('segmented button: label and icon stand out from their segment in every design and theme, light and dark', async () => {
+  type Spec = { variants: { selected: { container: string; label: string }; unselected: { label: string } }; colors?: { container?: string } };
+  const spec = (name: string): Promise<Spec> => Bun.file(`components/values/segmented-button/spec/${name}.json`).json();
+  const designs: [Spec, string, Record<string, [string, string]>[]][] = [
+    [await spec('design'), 'surface', PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast }))))],
+    [await spec('design.compact'), 'surface', [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000']
+      .flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })))],
+    [await spec('design.carbon'), 'background', (Object.keys(ACCENTS) as Accent[]).flatMap((accent) => (Object.keys(PAIRINGS) as Pairing[]).map((pairing) => carbonColors({ name: '', accent, pairing })))],
+  ];
+  const low: string[] = [];
+  for (const [{ variants: { selected, unselected }, colors: own }, surface, themes] of designs) for (const theme of themes) {
+    for (const [a, b] of [[selected.label, selected.container], [unselected.label, own?.container ?? surface]]) for (const mode of [0, 1]) {
+      const ratio = Contrast.ratioOfTones(tone(theme[a!]![mode]!), tone(theme[b!]![mode]!));
+      if (ratio < 4.5) low.push(`${a} on ${b}, ${theme[b!]![mode]}: ${ratio.toFixed(2)}`);
+    }
+  }
+  expect([...new Set(low)]).toEqual([]);
+});

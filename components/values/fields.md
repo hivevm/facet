@@ -12,6 +12,15 @@ They are as high as each other, so that they line up in a form. Their tags begin
   In Material the label is in the field and moves up when it has a value or the focus, in compact it is above the field.
 - **Typed as text.** Except for the file field, the value is typed into the input and read in the format of its type, for example a date in the order of the locale.
   The value property always has the format of the type, such as `2025-05-14`, `14:30` or `#6750a4`. A text that is no value is an error once the field is left.
+- **Name and description.** `label` names the field. Without it, `aria-label` or `aria-labelledby` on the element names its input, and the field shows no label,
+  for example in a row of a settings list whose text names it: `<span id="lang">Language</span> <h5-select aria-labelledby="lang">…`.
+  `aria-describedby` and `aria-description` describe it, read after the supporting text and the error. See ADR 027.
+- **Read-only.** `readonly` on text, number, date, date range, time and color field, and on the text area: the value is shown, can be selected and copied,
+  and is sent with the form, but not changed, and not checked. The field stays in the tab order and has no clear button and no picker. Each design shows it
+  in a frame of its own, distinct from `disabled`. Option field, select and file field have none, as their native counterparts. See ADR 028.
+- **Input hints.** `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach the input, for paths, addresses or identifiers.
+- **No placeholder.** It disappears as soon as something is typed and is often too faint to read. An example belongs in the supporting text;
+  date and time fields show their format themselves.
 - **Required and errors.** `required`, and `error` of the application for checks the field does not know. An error is shown when the field is left, `error` at once.
 - **Enter** completes the input and submits the form.
 - **Pickers.** Option field, date field, date range field, time field and color field open a picker beside them: options, a calendar, times or colors.
