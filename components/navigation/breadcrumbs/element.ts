@@ -134,10 +134,23 @@ export abstract class BreadcrumbsElement extends FacetElement {
 
   updated() {
     super.updated();
-    if (!this.measuring) return;
-    const list = this.renderRoot.querySelector<HTMLElement>('[part="list"]')!;
-    const items = [...list.querySelectorAll<HTMLElement>('li:not([part~="more"])')], more = list.querySelector<HTMLElement>('[part~="more"]');
-    const style = getComputedStyle(list);
+    if (this.measuring) void this.fit();
+  }
+
+  /** A pass of measuring that a newer one has not overtaken. */
+  private pass = 0;
+
+  /**
+   * Measures the parts as shown in full and folds them. The button with the folded parts is an element of its own that draws itself
+   * after this one: its width counts only once it is drawn (#51).
+   */
+  private async fit() {
+    const pass = ++this.pass, list = this.renderRoot.querySelector<HTMLElement>('[part="list"]')!;
+    const more = list.querySelector<HTMLElement>('[part~="more"]');
+    const drawn = more ? [...more.querySelectorAll('*')].flatMap((e) => 'updateComplete' in e ? [(e as unknown as { updateComplete: Promise<unknown> }).updateComplete] : []) : [];
+    await Promise.all(drawn);
+    if (pass !== this.pass || !this.isConnected) return;
+    const items = [...list.querySelectorAll<HTMLElement>('li:not([part~="more"])')], style = getComputedStyle(list);
     this.width = this.clientWidth;
     this.measuring = false;
     this.behavior.fold({ parts: items.map((li) => li.getBoundingClientRect().width), more: more?.getBoundingClientRect().width ?? 0, available: list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) });

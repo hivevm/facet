@@ -156,7 +156,7 @@ a field without `label` is named by them, and a text beside a control describes 
 | progress, badge | `value` | none |
 | tag | none, the text is its content | none |
 | menu | none | `action`, with `event.detail.value` |
-| entry list | none; `current` on an entry, set by the page | `action`, with `event.detail.value`; cancelable, then a link is not followed |
+| entry list | none; `current` on an entry, set by the page; `open` on a group that folds | `action`, with `event.detail.value`; cancelable, then a link is not followed; `toggle` from a group that folds |
 | breadcrumbs | none | `action`, with `event.detail.value` and `index`; cancelable, then a link is not followed |
 | dialog | `returnValue`, after `show()` | `closed` |
 | snackbar | none, open it with `show("Saved")` | `action`, `closed` |

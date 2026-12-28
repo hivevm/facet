@@ -1,6 +1,6 @@
 /** The keyboard and the focus of the entry list (ADR 036), without a browser. */
 import { expect, test } from 'bun:test';
-import { EntryListBehavior } from '../components/navigation/entry-list/behavior';
+import { EntryListBehavior, depth, readCurrent } from '../components/navigation/entry-list/behavior';
 
 test('the arrow keys move one entry, Home and End to the first and the last, without wrapping', () => {
   const b = new EntryListBehavior();
@@ -19,4 +19,12 @@ test('the focus goes back to the entry with the same value, else to the one in i
   expect(b.restore([])).toBe(-1);
   b.place = { value: '', index: 1 };
   expect(b.restore(['', '', ''])).toBe(1);
+});
+
+test('current is false, true or a token of aria-current, as location for the heading in view (#53)', () => {
+  expect([null, 'false', '', 'true', 'location', 'page'].map(readCurrent)).toEqual([false, false, true, true, 'location', 'page']);
+});
+
+test('a level is a whole number from 1 to 6, or none (#53)', () => {
+  expect([null, undefined, 0, 1, 2.4, 6, 9, Number.NaN].map(depth)).toEqual([null, null, 1, 1, 2, 6, 6, null]);
 });
