@@ -19,7 +19,7 @@ a Mac for every release, and they are not checked again when something changes.
 - **The bundles are built on Linux** and given to the runners of macOS and Windows, which only serve them: the build expects the paths of Linux.
 - **What was said is the result**, more than the check marks. The summary of a run lists, item by item, every phrase and which
   expectation it meets. The wording is for a person to judge; the patterns check only what matters.
-- **A second try** when an item fails: a screen reader on a runner misses a key now and then. An item that fails three times is a problem.
+- **A second try** when an item fails: a screen reader on a runner misses a key now and then. An item that fails twice is a problem.
 
 ## Consequences
 - The seven items of issue #30 are checked again before every release, without a person with Windows and a Mac.

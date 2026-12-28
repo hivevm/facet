@@ -16,7 +16,7 @@ export default withGuidepup({
   reportSlowTests: null,
   timeout: 5 * 60 * 1000,
   // A screen reader on a runner misses a key now and then; a second try tells that from a problem of facet.
-  retries: process.env.CI ? 2 : 0,
+  retries: process.env.CI ? 1 : 0,
   reporter: process.env.CI ? [['github'], ['list'], ['html', { open: 'never', outputFolder: '../../test-results/screen-reader-report' }]] : 'list',
   use: { baseURL: `http://localhost:${port}` },
   webServer: { command: `bun test/screen-reader/serve.ts ${port}`, cwd: root, url: `http://localhost:${port}/`, timeout: 120_000, reuseExistingServer: !process.env.CI },

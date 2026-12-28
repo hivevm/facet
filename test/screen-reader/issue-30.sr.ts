@@ -18,6 +18,16 @@ test.use({ screenReaderStartOptions: { capture: true } });
 const REPORT = fileURLToPath(new URL('../../test-results/screen-reader-phrases.md', import.meta.url));
 const designs = DESIGNS.filter((d) => !process.env.FACET_DESIGNS || process.env.FACET_DESIGNS.split(',').includes(d));
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+/** Waits until the screen reader has said nothing new for a second, at most ten seconds. */
+async function quiet(screenReader: { spokenPhraseLog(): Promise<string[]> }) {
+  let count = -1;
+  for (let waited = 0; waited < 10_000; waited += 1000) {
+    const now = (await screenReader.spokenPhraseLog()).length;
+    if (now === count) return;
+    count = now;
+    await pause(1000);
+  }
+}
 
 /** Whether the phrases meet an expectation: one phrase matches, or, for an order across phrases, all of them in a row. */
 function meets(phrases: string[], e: Item['expect'][number]) {
@@ -31,18 +41,24 @@ for (const design of designs) for (const item of ITEMS) {
     await page.waitForFunction(() => customElements.get('h5-field-text'));
     await page.evaluate(() => Promise.all([...document.querySelectorAll('*')].map((e) => (e as Element & { updateComplete?: Promise<unknown> }).updateComplete)));
     await screenReader.navigateToWebContent();
-    await page.locator('#start').focus();
-    await pause(1000);
+    // To the button "Start" with the screen reader's own Tab: a focus set by the page does not move NVDA in browse mode.
+    for (let i = 0; i < 5 && !/\bStart\b/.test(await screenReader.lastSpokenPhrase()); i++) {
+      await screenReader.press('Tab');
+      await quiet(screenReader);
+    }
+    expect(await screenReader.lastSpokenPhrase(), 'the screen reader is on the button "Start"').toMatch(/\bStart\b/);
     await screenReader.clearSpokenPhraseLog();
 
     for (const step of item.steps) {
       if ('press' in step) await screenReader.press(step.press);
       else if ('type' in step) await screenReader.type(step.type);
       else for (let i = 0; i < step.next; i++) await screenReader.next();
-      await pause(500);
+      // The next key only once the screen reader has said all: NVDA takes the keys of a field for its own while it is in browse mode.
+      await quiet(screenReader);
     }
     // VoiceOver reads a description after a pause; NVDA a live region after the key.
-    await pause(2000);
+    await pause(1500);
+    await quiet(screenReader);
     const phrases = (await screenReader.spokenPhraseLog()).filter((p) => p.trim());
 
     const results = item.expect.map((e) => ({ e, ok: meets(phrases, e) }));
