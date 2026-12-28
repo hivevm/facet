@@ -43,7 +43,10 @@ export abstract class DialogElement extends FacetElement {
     this.close();
   }
 
-  updated() { this.sync(); }
+  updated() {
+    super.updated();
+    this.sync();
+  }
 
   private sync() {
     const box = this.renderRoot?.querySelector('dialog');

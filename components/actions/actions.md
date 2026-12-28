@@ -5,7 +5,7 @@ Actions trigger exactly one action and have no value: button and icon button. Se
 - **Part of a form.** `type="submit"` sends the form, `type="reset"` resets it, `disabled` stops them, like a native button.
 - **Events.** A press, Enter and Space give `click`. There is no `input`: an action changes no value. An icon button with `toggle` is on or off,
   and fires `change` when a press flips `pressed`; that state is not sent with the form (ADR 019).
-- **Name.** The text names the button, an icon button needs its `aria-label`. `aria-haspopup`, `aria-expanded` and `aria-description` are set on the element.
+- **Name.** The text names the button, an icon button needs its `aria-label`. `aria-haspopup`, `aria-expanded` and `aria-description` are set on the element, as are `aria-labelledby` and `aria-describedby` with ids of the page (ADR 027).
 - **Focus.** The button passes the focus to the native button inside; the icon button is the button itself (ADR 013).
 
 ## Builds on

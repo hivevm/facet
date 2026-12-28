@@ -19,6 +19,7 @@ export class H5AreaText extends AreaTextElement {
     .trailing { margin-top: ${px((d.lineHeight - d.iconTarget) / 2)}; }
     /* The label keeps its place while the text scrolls below it. */
     [part="field"] { padding: ${px(d.paddingBlock + d.labelLineHeight)} 0 ${px(d.paddingBlock)}; }
+    [part="field"]:has([part="label"]:empty) { padding-top: ${px((d.height - d.lineHeight) / 2)}; }
     [part="label"] { top: ${px(d.height / 2)}; max-width: calc(100% - ${px(d.padding)} - var(--end)); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="counter"] {
       flex: none; padding: ${px(d.supportGap)} ${px(d.padding)} 0 0;

@@ -7,6 +7,7 @@ import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from
 import { FieldFileBehavior, formatSize, type FieldFileConfig, type Reaction } from './behavior';
 import { FieldElement } from '../../shared/control-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. choose: on the button, file: in the chip, clear: on the clear button. */
 export interface FieldFileIcons { choose: SVGTemplateResult; file: SVGTemplateResult; clear: SVGTemplateResult }
@@ -75,6 +76,10 @@ export abstract class FieldFileElement extends FieldElement {
   /** Whether the field offers to remove its file: with a file, and when it is not required (ADR 016). */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('#button'), named: !!this.label, nameSuffix: ['button'] }];
+  }
+
   render() {
     const { error, locale } = this.behavior.state, file = this.behavior.file, m = this.texts.messages;
     const buttons = [
@@ -91,7 +96,7 @@ export abstract class FieldFileElement extends FieldElement {
         <span part="input" id="value" class="control" @click=${this.choose}>${file ? html`<span part="chip" title=${formatSize(file.size, locale)}><svg
           part="file-icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.file}</svg><span part="chip-label">${file.name}</span></span>` : nothing}</span>
         ${trailing(buttons)}
-        <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
+        <span part="label" id="label">${this.labelContent}</span>
       </div>
       <input id="native" type="file" hidden tabindex="-1" accept=${this.accept} ?disabled=${this.disabled}
         @change=${this.onPicked} @input=${(e: Event) => e.stopPropagation()} @cancel=${(e: Event) => e.stopPropagation()}>

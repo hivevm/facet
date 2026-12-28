@@ -2,11 +2,12 @@
  * Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that carries them. The chosen files are chips in the
  * area, above the button. A renderer adds the look and registers h5-chip of its design.
  */
-import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { AreaFileBehavior, formatSize, type AreaFileConfig, type Reaction } from './behavior';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. upload: in the area for dropping while it is empty, file: in the chip of every chosen file. */
 export interface AreaFileIcons { upload: SVGTemplateResult; file: SVGTemplateResult }
@@ -84,12 +85,16 @@ export abstract class AreaFileElement extends FieldElement {
 
   protected find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part~="${name}"]`)!; }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="field"]'), named: !!this.label }];
+  }
+
   render() {
     const { error, files, locale } = this.behavior.state, m = this.texts.messages;
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${this.dragging ? 'dragging' : ''} ${files.length ? 'with-files' : ''}" role="group" aria-labelledby="label"
+      <div part="field" class="${error ? 'error' : ''} ${this.dragging ? 'dragging' : ''} ${files.length ? 'with-files' : ''}" role="group" aria-labelledby=${this.label ? 'label' : nothing}
         @dragenter=${this.onDrag} @dragover=${this.onDrag} @dragleave=${this.onLeave} @drop=${this.onDrop}>
-        <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
+        <span part="label" id="label">${this.labelContent}</span>
         <div part="zone" @click=${this.onZone}>
           <span part="files" role="group" aria-label=${m.chosenFiles} ?hidden=${!files.length}>${repeat(files, (file) => file, (file, i) => html`
             <h5-chip part="file" removable ?disabled=${this.disabled} @remove=${(e: Event) => this.removeFile(e, i)}><svg slot="icon" part="file-icon" viewBox="0 0 24 24"

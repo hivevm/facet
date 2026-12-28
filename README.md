@@ -110,6 +110,8 @@ The bundle is also no way to extend a component with `css` from `lit`: that need
 
 Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
 contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
+`aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on a component reach the control in its shadow root, also with ids of your page:
+a field without `label` is named by them, and a text beside a control describes it, after its own supporting text. See [ADR 027](docs/adr/027-name-and-description-from-the-page.md).
 
 ### Bind data
 | Component | Property | Events |

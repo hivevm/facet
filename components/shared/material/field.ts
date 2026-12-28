@@ -42,6 +42,8 @@ export const fieldStyles = (d: FieldSize, { filled, outlined }: FieldVariants, c
   }
   [part="field"]:focus-within [part="label"] { color: ${color(c.focus)}; }
   [part="field"].error [part="label"] { color: ${color(c.error)}; }
+  /* Without a label, named by aria-label or aria-labelledby (ADR 027), the text stands in the middle, as in a field of Material 3 without label. */
+  [part="field"]:has([part="label"]:empty) .control:not(textarea) { padding-top: ${px((d.height - d.lineHeight) / 2)}; padding-bottom: ${px((d.height - d.lineHeight) / 2)}; }
 
   [part="support"] { min-height: ${px(d.supportLineHeight)}; padding: ${px(d.supportGap)} ${px(d.padding)} 0; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
   [part="support"].error { color: ${color(c.error)}; }

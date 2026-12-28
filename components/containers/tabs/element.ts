@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../../shared/choice-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Reads its tabs from <option> children. The content of a tab has the value of the tab as its slot. */
 export abstract class TabsElement extends ChoiceElement {
@@ -20,6 +21,10 @@ export abstract class TabsElement extends ChoiceElement {
   }
 
   private hasPanel(value: string) { return [...this.children].some((el) => el.slot === value); }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="list"]'), named: !!this.label }];
+  }
 
   render() {
     const { selected, entry, state } = this.behavior;
@@ -40,6 +45,7 @@ export abstract class TabsElement extends ChoiceElement {
 
   /** Brings a selected tab into view when not all of them fit. */
   updated() {
+    super.updated();
     if (this.shown === this.value) return;
     this.shown = this.value;
     const list = this.renderRoot.querySelector<HTMLElement>('[part="list"]')!, tab = list.querySelector<HTMLElement>('[aria-selected="true"]');

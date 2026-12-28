@@ -6,6 +6,7 @@ import { html, type PropertyDeclarations } from 'lit';
 import { trailing } from '../../shared/field-parts';
 import { AreaTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
+import type { AriaTarget } from '../../shared/aria';
 
 export abstract class AreaTextElement extends TextElement {
   static properties: PropertyDeclarations = {
@@ -23,6 +24,10 @@ export abstract class AreaTextElement extends TextElement {
     super(variant);
     this.rows = 3;
     this.maxRows = 10;
+  }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }];
   }
 
   render() {

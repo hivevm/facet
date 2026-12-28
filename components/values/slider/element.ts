@@ -2,6 +2,7 @@
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { SliderBehavior } from './behavior';
 import { ControlElement } from '../../shared/control-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** The native slider brings pointer, touch and keyboard. It is invisible and lies above the drawn one. */
 export abstract class SliderElement extends ControlElement {
@@ -45,6 +46,10 @@ export abstract class SliderElement extends ControlElement {
 
   protected formState() { this.submit(String(this.value)); }
   formResetCallback() { this.behavior.reset(Number(this.getAttribute('value') ?? this.min)); }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('input'), named: !!this.label }];
+  }
 
   render() {
     const { value, min, max, step } = this.behavior.state, { fraction } = this.behavior;

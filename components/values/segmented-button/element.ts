@@ -2,6 +2,7 @@
 import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Reads its segments from <option> children. The label is the name for screen readers, it is not visible. */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
@@ -9,6 +10,10 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
 
   /** What a renderer adds in front of the label of the selected segment. */
   protected mark(): unknown { return nothing; }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="group"]'), named: !!this.label }];
+  }
 
   render() {
     const { selected, entry, state } = this.behavior;

@@ -72,6 +72,7 @@ export abstract class IconButtonElement extends ControlElement {
   }
 
   updated() {
+    super.updated();
     this.tabIndex = this.disabled ? -1 : 0;
     this.internals.ariaDisabled = String(this.disabled);
     this.internals.ariaPressed = this.toggle ? String(this.pressed) : null;

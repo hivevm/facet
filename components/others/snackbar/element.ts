@@ -50,6 +50,7 @@ export abstract class SnackbarElement extends FacetElement {
   }
 
   updated() {
+    super.updated();
     const { open } = this.behavior.state, box = this.renderRoot.querySelector<HTMLElement>('[part="container"]')!;
     if (!this.isConnected || open === box.matches(':popover-open')) return;
     const focused = box.matches(':focus-within');

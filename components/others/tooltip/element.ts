@@ -32,7 +32,10 @@ export abstract class TooltipElement extends FacetElement {
   }
 
   willUpdate() { this.behavior.configure({ text: this.text }); }
-  updated() { this.describe(); }
+  updated() {
+    super.updated();
+    this.describe();
+  }
 
   private sync() {
     const box = this.renderRoot?.querySelector<HTMLElement>('[part="tooltip"]');

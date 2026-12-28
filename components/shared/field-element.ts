@@ -9,6 +9,7 @@ import type { FieldBehavior, FieldState, Reaction } from './field';
 import type { PickerFieldState } from './picker';
 import { FieldElement } from './control-element';
 import { clearButton, leading, sides, trailing } from './field-parts';
+import type { AriaTarget } from './aria';
 
 /** Attributes of the input that differ between the fields. One that is not given is not set. */
 export interface InputAttributes {
@@ -99,6 +100,10 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
    * The field with one input (ADR 014): before it the icon of the slot leading-icon, after it the buttons (ADR 016). See InputAttributes and the parts
    * beforeInput, afterInput, buttons, popup and below. The text area writes its own.
    */
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }];
+  }
+
   render() {
     const { error, text } = this.behavior.state, a = this.inputAttributes(), buttons = this.buttons(), side = sides(this, buttons.length);
     return html`
@@ -154,7 +159,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   /** Only the field reports change, see react(). */
   protected onChange(e: Event) { e.stopPropagation(); }
 
-  protected labelText() { return html`<label part="label" for="input">${this.label}${this.required ? ' *' : ''}</label>`; }
+  protected labelText() { return html`<label part="label" for="input">${this.labelContent}</label>`; }
 
   /** Supporting text or the problem, below the field. kept: keeps its room also without text. */
   protected support(kept = false) {

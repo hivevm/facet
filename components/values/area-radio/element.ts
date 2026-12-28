@@ -1,8 +1,9 @@
 /** Binding of the radio area: adds label, required and errors to the common part with the segmented button. A renderer adds the look. */
-import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaRadioBehavior, type AreaRadioState } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import { Texts } from '../../shared/texts';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Reads its radio buttons from <option> children. They are in an area like the field of the other areas. */
 export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState> {
@@ -43,13 +44,17 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.renderRoot.querySelector<HTMLElement>('[part="group"]'));
   }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="group"]'), named: !!this.label }];
+  }
+
   render() {
     const { selected, entry, state } = this.behavior;
     const text = this.texts.problem(state.error) || this.supporting;
     return html`
-      <div part="group" class=${state.error ? 'error' : ''} role="radiogroup" aria-labelledby="label" aria-describedby="support"
+      <div part="group" class=${state.error ? 'error' : ''} role="radiogroup" aria-labelledby=${this.label ? 'label' : nothing} aria-describedby="support"
         aria-required=${this.required} aria-invalid=${!!state.error} aria-disabled=${this.disabled}>
-        <span part="label" id="label" @mousedown=${this.onLabel}>${this.label}${this.required ? ' *' : ''}</span>
+        <span part="label" id="label" @mousedown=${this.onLabel}>${this.label && this.required ? `${this.label} *` : this.label}</span>
         <div part="area">${state.options.map((option, i) => html`
           <button part="option" type="button" role="radio" aria-checked=${i === selected} tabindex=${i === entry ? 0 : -1}
             ?disabled=${this.disabled || option.disabled} @click=${() => this.choose(i)} @keydown=${(e: KeyboardEvent) => this.onKey(e, i)}>

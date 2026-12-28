@@ -2,6 +2,7 @@
 import { html, nothing, type SVGTemplateResult } from 'lit';
 import { SelectBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
 export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
@@ -21,6 +22,10 @@ export abstract class SelectElement extends OptionsFieldElement {
     return values.map((v) => options.find((o) => o.value === v)?.label).filter(Boolean).join(', ');
   }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }, { control: this.renderRoot.querySelector<HTMLElement>('#menu'), named: !!this.label }];
+  }
+
   render() {
     const { error, open, active, options } = this.behavior.state;
     const { text } = this;
@@ -28,9 +33,9 @@ export abstract class SelectElement extends OptionsFieldElement {
       <div part="field" class="${error ? 'error' : ''} ${text ? 'populated' : ''}" @click=${() => this.act(() => this.behavior.toggle())}>
         <div part="control" class="control" role="combobox" tabindex=${this.disabled ? -1 : 0}
           aria-haspopup="listbox" aria-controls="menu" aria-expanded=${open} aria-activedescendant=${open ? `option-${active}` : nothing}
-          aria-labelledby="label" aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
+          aria-labelledby=${this.label ? 'label' : nothing} aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}><span>${text}</span></div>
-        <span part="label" id="label">${this.label}${this.required ? ' *' : ''}</span>
+        <span part="label" id="label">${this.labelContent}</span>
         <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${open ? this.icons.collapse : this.icons.expand}</svg>
       </div>
       ${this.menu(options.map((_, i) => i))}

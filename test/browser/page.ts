@@ -3,8 +3,7 @@
  * They run in Chromium when Playwright finds one (bunx playwright-core install chromium-headless-shell) and are skipped otherwise.
  * The bundles of the designs are built into a temporary folder and served on localhost; nothing else is loaded.
  */
-import { afterAll, beforeAll } from 'bun:test';
-import { mkdtemp, rm } from 'node:fs/promises';
+import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { chromium, type Browser, type Page } from 'playwright-core';
 import { buildBrowser } from '../../build/browser';
@@ -17,26 +16,28 @@ export type Design = (typeof DESIGNS)[number];
 export const browser: Browser | undefined = await chromium.launch().catch(() => undefined);
 if (!browser) console.warn('test/browser: no Chromium, browser tests skipped. Install one with: bunx playwright-core install chromium-headless-shell');
 
-let tmp = '', server: ReturnType<typeof Bun.serve> | undefined;
-beforeAll(async () => {
-  if (!browser) return;
-  tmp = await mkdtemp(`${tmpdir()}/facet-browser-`);
-  const root = `${import.meta.dir}/../..`;
-  await Promise.all(DESIGNS.map((d) => buildBrowser(d, `${tmp}/${d}`, root, version)));
-  server = Bun.serve({ port: 0, async fetch(req) {
-    const path = decodeURIComponent(new URL(req.url).pathname), file = Bun.file(`${tmp}${path}`);
-    return (await file.exists()) ? new Response(file) : new Response('', { status: 404 });
-  } });
-}, 120_000);
-afterAll(async () => {
-  await browser?.close();
-  server?.stop();
-  if (tmp) await rm(tmp, { recursive: true, force: true });
-});
+/**
+ * The bundles, built once for all test files, which share this module, and served on localhost. Always the same folder, emptied
+ * before: Bun does not tell when the last file ended. Playwright closes the browser when the tests end.
+ */
+let served: Promise<ReturnType<typeof Bun.serve>> | undefined;
+function serve() {
+  return served ??= (async () => {
+    const tmp = `${tmpdir()}/facet-browser-tests`, root = `${import.meta.dir}/../..`;
+    await rm(tmp, { recursive: true, force: true });
+    await Promise.all(DESIGNS.map((d) => buildBrowser(d, `${tmp}/${d}`, root, version)));
+    const server = Bun.serve({ port: 0, async fetch(req) {
+      const path = decodeURIComponent(new URL(req.url).pathname), file = Bun.file(`${tmp}${path}`);
+      return (await file.exists()) ? new Response(file) : new Response('', { status: 404 });
+    } });
+    server.unref();
+    return server;
+  })();
+}
 
 /** A page with every component of a design and the given body. Requests to another host fail, errors of the page fail the test. */
 export async function open(design: Design, body: string): Promise<Page> {
-  const page = await browser!.newPage(), base = `http://localhost:${server!.port}`;
+  const server = await serve(), page = await browser!.newPage(), base = `http://localhost:${server.port}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route((url) => !url.href.startsWith(base), (r) => r.abort());

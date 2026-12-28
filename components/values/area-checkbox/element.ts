@@ -1,9 +1,10 @@
 /** Binding of the checkbox area: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
-import { html, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { AreaCheckboxBehavior, type AreaCheckboxConfig, type Reaction } from './behavior';
 import { observeOptions, readOptions } from '../../shared/options';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
+import type { AriaTarget } from '../../shared/aria';
 
 /**
  * Several choices out of a few options, all visible, in an area like the field of the other areas. Reads its checkboxes from <option> children,
@@ -80,11 +81,15 @@ export abstract class AreaCheckboxElement extends FieldElement {
 
   formResetCallback() { this.behavior.reset(this.defaults()); }
 
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="group"]'), named: !!this.label }];
+  }
+
   render() {
     const { state } = this.behavior;
     return html`
-      <div part="group" class=${state.error ? 'error' : ''} role="group" aria-labelledby="label" aria-describedby="support">
-        <span part="label" id="label" @mousedown=${this.onLabel}>${this.label}${this.required ? ' *' : ''}</span>
+      <div part="group" class=${state.error ? 'error' : ''} role="group" aria-labelledby=${this.label ? 'label' : nothing} aria-describedby="support">
+        <span part="label" id="label" @mousedown=${this.onLabel}>${this.labelContent}</span>
         <div part="area">${state.options.map((option, i) => html`
           <button part="option" type="button" role="checkbox" aria-checked=${this.behavior.checked(i)} aria-invalid=${!!state.error}
             ?disabled=${this.disabled || option.disabled} @click=${() => this.toggle(i)} @keydown=${this.onKey}>
