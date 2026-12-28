@@ -66,6 +66,10 @@ import progressBehavior from '../components/values/progress/spec/behavior.json';
 import badgeDesign from '../components/others/badge/spec/design.json';
 import badgeCompact from '../components/others/badge/spec/design.compact.json';
 import badgeBehavior from '../components/others/badge/spec/behavior.json';
+import tagDesign from '../components/others/tag/spec/design.json';
+import tagCompact from '../components/others/tag/spec/design.compact.json';
+import tagBehavior from '../components/others/tag/spec/behavior.json';
+import { TAG_TONES } from '../components/others/tag/behavior';
 import sliderDesign from '../components/values/slider/spec/design.json';
 import sliderCompact from '../components/values/slider/spec/design.compact.json';
 import sliderBehavior from '../components/values/slider/spec/behavior.json';
@@ -144,6 +148,7 @@ import carbonDateRangePicker from '../components/shared/pickers/date-range/spec/
 import carbonOptionListPicker from '../components/shared/pickers/option-list/spec/design.carbon.json';
 import carbonTimePickerPicker from '../components/shared/pickers/time-picker/spec/design.carbon.json';
 import carbonBadge from '../components/others/badge/spec/design.carbon.json';
+import carbonTag from '../components/others/tag/spec/design.carbon.json';
 import carbonDataTable from '../components/views/data-table/spec/design.carbon.json';
 import carbonList from '../components/views/list/spec/design.carbon.json';
 import carbonProgress from '../components/values/progress/spec/design.carbon.json';
@@ -258,6 +263,9 @@ const select = (id: string, label: string, options: (readonly [string, string])[
   `<h5-select id="${id}" label="${label}" ${attributes}>${options.map(([value, text]) =>
     `<option value="${esc(value)}">${esc(text)}</option>`).join('')}</h5-select>`;
 const variants = (names: string[]) => select('variant', 'Variant', names.map((v) => [v, v] as const), `value="${names[0]}"`);
+
+/** Texts of the samples of a tag, by tone. */
+const TAG_SAMPLES: Record<string, string> = { neutral: 'Stopped', accent: 'Running', success: 'Done', warning: 'Waiting', error: 'Failed' };
 
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
 
@@ -609,6 +617,17 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     accessibility: '<p>Color alone does not say what is new. Describe it in the label.</p>',
   },
   {
+    file: 'tag.html', component: 'tag', title: 'Tag', tag: 'h5-tag',
+    design: tagDesign, behavior: tagBehavior,
+    anatomy: [{ variant: 'neutral', html: '<h5-tag tone="neutral">Label</h5-tag>' }], zoom: 3,
+    sample: (v) => (v === 'plain' ? '<h5-tag>Draft</h5-tag>' : `<h5-tag tone="${v}"${v === 'accent' ? ' active' : ''}>${TAG_SAMPLES[v]}</h5-tag>`),
+    controls: `${select('tone', 'Tone', [['', 'none'], ...TAG_TONES.map((t) => [t, t] as const)], 'value="success"')}
+  <h5-field-text id="text" label="Text" value="Running"></h5-field-text>
+  ${toggle('h5-checkbox', 'active', 'Active', 'checked')}`,
+    accessibility: `<p>Not a control: no focus and no role. A screen reader reads the text, the dot is not announced, so the text has to say the state
+(WCAG 1.4.1). Where it does not, give a <code>label</code> that is read instead. The pulse of an active dot stops under reduced motion.</p>`,
+  },
+  {
     file: 'progress.html', component: 'progress', title: 'Progress', tag: 'h5-progress',
     design: progressDesign, behavior: progressBehavior,
     anatomy: [{ variant: 'linear', html: '<h5-progress aria-label="Example" value="40"></h5-progress>' }, { variant: 'circular', html: '<h5-progress variant="circular" aria-label="Example" value="40"></h5-progress>' }], zoom: 2,
@@ -713,13 +732,14 @@ const compacts: Page[] = [
   }),
   compact('tooltip', tooltipCompact, { accessibility: page('tooltip').accessibility }),
   compact('badge', badgeCompact, { accessibility: page('badge').accessibility }),
+  compact('tag', tagCompact, { accessibility: page('tag').accessibility }),
   compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
 /** Specifications of the Carbon design, by component. */
-const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
@@ -1107,7 +1127,7 @@ function materialTheme(): ThemePage {
   const accent = (n: string) => `<div class="stack">${cell(n, 'tall')}${cell(`on-${n}`)}<i></i>${cell(`${n}-container`, 'tall')}${cell(`on-${n}-container`)}</div>`;
   /** Arrangement as in the Material Theme Builder. */
   const scheme = `<div class="accents">${['primary', 'secondary', 'tertiary'].map(accent).join('\n')}</div>
-${accent('error')}
+<div class="accents">${['error', 'success', 'warning'].map(accent).join('\n')}</div>
 <div class="stack">${row('surface-dim', 'surface', 'surface-bright')}<i></i>
 ${row('surface-container-lowest', 'surface-container-low', 'surface-container', 'surface-container-high', 'surface-container-highest')}<i></i>
 <div class="row">${['on-surface', 'on-surface-variant', 'outline', 'outline-variant'].map((r) => cell(r)).join('')}</div></div>
@@ -1136,7 +1156,7 @@ function compactTheme(): ThemePage {
     `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('compact', role, text, 'tall')).join('')}</div></div>`;
   return {
     samples: samples('compact'), palettes: COMPACT_PALETTES,
-    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error is the same in all themes. Shown are the steps of ten, the three surfaces and the lines and controls on them use tones in between.',
+    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error, success and warning are the same in all themes. Shown are the steps of ten, the three surfaces and the lines and controls on them use tones in between.',
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
 Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.
 There are three surfaces: <code>sunken</code> below the page, such as a side bar, <code>surface</code> for the page, and <code>container</code> for panels,
@@ -1149,7 +1169,8 @@ cards, dialogs and menus on it. In dark mode they get lighter in this order.</p>
       row('Accent', ['accent', 'on-accent'], ['accent-strong', 'on-accent'], ['on-accent', 'accent-strong']),
       row('Surfaces', ['sunken', 'on-surface'], ['surface', 'on-surface'], ['container', 'on-surface']),
       row('On surfaces', ['raised', 'on-surface'], ['fill', 'on-surface'], ['on-surface', 'surface']),
-      row('Text', ['on-surface', 'surface'], ['on-surface-muted', 'surface'], ['error', 'surface']),
+      row('Text', ['on-surface', 'surface'], ['on-surface-muted', 'surface']),
+      row('States', ['error', 'surface'], ['success', 'surface'], ['warning', 'surface']),
       row('Lines and controls', ['outline', 'on-surface'], ['outline-strong', 'on-accent'], ['track', 'on-accent']),
     ].join('\n'),
   };
@@ -1175,8 +1196,9 @@ White and Gray 100, or Gray 10 and Gray 90. Every color role is a fixed step of 
       row('Text', ['text-primary', 'background'], ['text-secondary', 'background'], ['text-helper', 'background'], ['text-placeholder', 'background'],
         ['text-disabled', 'background'], ['text-error', 'background'], ['text-on-color', 'button-primary'], ['text-inverse', 'background-inverse']),
       row('Interactive', ['interactive', 'text-on-color'], ['focus', 'background'], ['focus-inset', 'text-primary'], ['link', 'background'], ['highlight', 'text-primary']),
-      row('Buttons', ['button-primary', 'text-on-color'], ['button-secondary', 'text-on-color'], ['button-tertiary', 'background'], ['support-error', 'text-on-color']),
-      row('Borders and controls', ['border-subtle', 'text-primary'], ['border-strong', 'text-on-color'], ['toggle-off', 'text-on-color'], ['support-success', 'text-on-color']),
+      row('Buttons', ['button-primary', 'text-on-color'], ['button-secondary', 'text-on-color'], ['button-tertiary', 'background']),
+      row('Borders and controls', ['border-subtle', 'text-primary'], ['border-strong', 'text-on-color'], ['toggle-off', 'text-on-color']),
+      row('Support', ['support-error', 'text-on-color'], ['support-success', 'text-on-color'], ['support-warning', 'text-inverse']),
     ].join('\n'),
   };
 }

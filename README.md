@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
-file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -117,6 +117,7 @@ contrast, target size and forced colors. Your page is up to you: give every fiel
 | data table | `values` (array of row keys), `value`; `sortKey`, `sortDirection`, `page`; data in `columns`, `rows` | `input`, then `change` on selection; `sort` and `page` when they change |
 | chip | `selected` | `input`, then `change`; `remove` |
 | progress, badge | `value` | none |
+| tag | none, the text is its content | none |
 | menu | none | `action`, with `event.detail.value` |
 | dialog | `returnValue`, after `show()` | `closed` |
 | snackbar | none, open it with `show("Saved")` | `action`, `closed` |
@@ -363,7 +364,7 @@ Every color is a tone of a tonal palette, in Carbon a step of the IBM color pale
 Saved themes stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
-six in Material, three in compact and four in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
+eight in Material, five in compact and five in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
 
 ## References
 - [Material Design 3](https://m3.material.io): design system

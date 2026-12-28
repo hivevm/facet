@@ -24,6 +24,12 @@ export const isReservedBy = (presets: NamedTheme[], name: string) =>
 
 export const isHex = (value: unknown): value is string => typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value);
 
+/**
+ * Hue and chroma of the colors of a state (ADR 023): the same in every theme, as the red of an error, so that they are never taken for
+ * each other. Not harmonized with the source color: that would move the amber of a warning towards the red of an error.
+ */
+export const STATUS = { success: [145, 48], warning: [75, 60] } as const;
+
 /** Tones that are shown of a palette, from white (100) to black (0). */
 export const TONES = [100, 90, 80, 70, 60, 50, 40, 30, 20, 10, 0];
 

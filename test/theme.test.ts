@@ -207,3 +207,25 @@ test('icon button: the icon stands out from its container, off and on, in every 
   }
   expect([...new Set(low)]).toEqual([]);
 });
+
+/** Text 4.5:1 and dot 3:1 on the container of the tag, in every design and theme, light and dark (ADR 023). */
+test('tag: text and dot of every tone have enough contrast in every theme, light and dark', async () => {
+  const designs: [string, Record<string, [string, string]>[]][] = [
+    ['design.json', PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast }))))],
+    ['design.compact.json', [...COMPACT_PRESETS.map((p) => p.accent), COMPACT_BASELINE.accent, '#ffff00', '#000000', '#ffffff']
+      .flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })))],
+    ['design.carbon.json', (Object.keys(ACCENTS) as Accent[]).flatMap((accent) => (Object.keys(PAIRINGS) as Pairing[]).map((pairing) => carbonColors({ name: '', accent, pairing })))],
+  ];
+  const low: string[] = [];
+  for (const [file, themes] of designs) {
+    const { variants } = await Bun.file(`components/others/tag/spec/${file}`).json() as { variants: Record<string, Record<string, string>> };
+    for (const theme of themes) for (const [name, { container, text, dot }] of Object.entries(variants)) for (const mode of [0, 1]) {
+      const on = tone(theme[container!]![mode]!);
+      for (const [role, least] of [[text, 4.5], [dot, 3]] as const) if (role) {
+        const ratio = Contrast.ratioOfTones(tone(theme[role]![mode]!), on);
+        if (ratio <= least) low.push(`${file} ${name}: ${role} on ${container} ${theme[container!]![mode]}: ${ratio.toFixed(2)}`);
+      }
+    }
+  }
+  expect([...new Set(low)]).toEqual([]);
+});

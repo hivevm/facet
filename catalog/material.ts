@@ -1,5 +1,6 @@
 /** All components in the Material design. A page loads one design only, because the tags are the same. */
 import '../components/others/badge/renderers/material';
+import '../components/others/tag/renderers/material';
 import '../components/actions/button/renderers/material';
 import '../components/values/checkbox/renderers/material';
 import '../components/values/area-checkbox/renderers/material';

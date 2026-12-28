@@ -18,6 +18,14 @@
   --md-sys-color-on-error: light-dark(#ffffff, #601410); /* error 100, error 20 */
   --md-sys-color-error-container: light-dark(#f9dedc, #8c1d18); /* error 90, error 30 */
   --md-sys-color-on-error-container: light-dark(#410e0b, #f9dedc); /* error 10, error 90 */
+  --md-sys-color-success: light-dark(#296b2a, #91d888); /* success 40, success 80 */
+  --md-sys-color-on-success: light-dark(#ffffff, #003908); /* success 100, success 20 */
+  --md-sys-color-success-container: light-dark(#acf4a2, #0b5314); /* success 90, success 30 */
+  --md-sys-color-on-success-container: light-dark(#002203, #acf4a2); /* success 10, success 90 */
+  --md-sys-color-warning: light-dark(#825500, #ffb94e); /* warning 40, warning 80 */
+  --md-sys-color-on-warning: light-dark(#ffffff, #452b00); /* warning 100, warning 20 */
+  --md-sys-color-warning-container: light-dark(#ffddb2, #624000); /* warning 90, warning 30 */
+  --md-sys-color-on-warning-container: light-dark(#291800, #ffddb2); /* warning 10, warning 90 */
   --md-sys-color-surface: light-dark(#fef7ff, #141218); /* neutral 98, neutral 6 */
   --md-sys-color-surface-dim: light-dark(#ded8e1, #141218); /* neutral 87, neutral 6 */
   --md-sys-color-surface-bright: light-dark(#fef7ff, #3b383e); /* neutral 98, neutral 24 */
