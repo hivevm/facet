@@ -1,0 +1,28 @@
+/** State, actions and reactions. Without Lit, without DOM. The entries are elements of the page, the list only leads the keyboard. */
+
+/** Where the keyboard was: the value of the entry and its position among all entries. */
+export interface Place { value: string; index: number }
+
+export const STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity };
+
+export class EntryListBehavior {
+  /** The entry the keyboard was on last, while the focus is in the list. */
+  place: Place | null = null;
+
+  /** The entry that a key leads to from index, among count entries: one down or up, the first or the last. It does not wrap. */
+  move(key: string, index: number, count: number): number {
+    const step = STEPS[key];
+    if (step === undefined || !count) return -1;
+    return Math.min(count - 1, Math.max(0, index + step));
+  }
+
+  /**
+   * The entry to give the focus back to when the entry that had it is gone: the one with the same value, as a page that draws its
+   * entries again puts a new element in place of the old one, else the one now in its place, else the last. -1 without entries.
+   */
+  restore(values: readonly string[]): number {
+    if (!this.place || !values.length) return -1;
+    const same = this.place.value ? values.indexOf(this.place.value) : -1;
+    return same >= 0 ? same : Math.min(this.place.index, values.length - 1);
+  }
+}

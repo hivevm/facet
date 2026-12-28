@@ -8,6 +8,8 @@ export const icons = {
   arrowUp: icon('M7 14l5-5 5 5z'),
   previous: icon('M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z'),
   next: icon('M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z'),
+  /** Three dots in a row: more of something that does not fit, such as the folded parts of breadcrumbs. */
+  more: icon('M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'),
   /** Expanded, for example a node of a tree. */
   chevronDown: icon('M16.6 8.6 12 13.2 7.4 8.6 6 10l6 6 6-6z'),
   check: icon('M9 16.2 4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4z'),

@@ -14,7 +14,7 @@ const COMPONENTS: [tag: string, content: string, role: string, suffix?: string][
   ['h5-field-file', '', 'button', ' Choose file'], ['h5-select', OPTION, 'combobox'], ['h5-field-option', OPTION, 'combobox'], ['h5-area-chip', OPTION, 'combobox'],
   ['h5-area-checkbox', OPTION, 'group'], ['h5-area-radio', OPTION, 'radiogroup'], ['h5-area-file', '', 'group'], ['h5-slider', '', 'slider'],
   ['h5-range-slider', '', 'group'], ['h5-segmented-button', OPTION, 'radiogroup'], ['h5-tabs', OPTION, 'tablist'], ['h5-button', 'Go', 'button'],
-  ['h5-icon-button', 'x', 'button'], ['h5-checkbox', '', 'checkbox'], ['h5-switch', '', 'switch'], ['h5-list', OPTION, 'listbox'], ['h5-tree', '', 'tree'],
+  ['h5-icon-button', 'x', 'button'], ['h5-breadcrumbs', OPTION + OPTION, 'navigation'], ['h5-entry-list', '<h5-entry>x</h5-entry>', 'list'], ['h5-checkbox', '', 'checkbox'], ['h5-switch', '', 'switch'], ['h5-list', OPTION, 'listbox'], ['h5-tree', '', 'tree'],
 ];
 
 /** The nodes of the accessibility tree that are not text or a generic container, such as the element itself. */
@@ -178,7 +178,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
 }
 
 /** The components whose control is in their shadow root: checkbox, switch and icon button are the control themselves. */
-const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button'].includes(tag));
+const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button', 'h5-entry-list'].includes(tag));
 
 for (const engine of ['firefox', 'webkit'] as const) {
   test.skipIf(!browsers[engine])(`${engine}: the elements of the page reach the control by element reflection, in every design`, async () => {

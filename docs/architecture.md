@@ -53,7 +53,7 @@ Dependencies point in one direction only: a behavior never knows its element, an
 
 ## Categories
 
-Every component is in one of four categories, the folder `components/<category>/<name>`. Components of a category behave alike,
+Every component is in one of five categories, the folder `components/<category>/<name>`. Components of a category behave alike,
 and their bindings share a base class in `components/shared`. See [ADR 010](adr/010-categories.md).
 
 | Category | Components | Builds on |
@@ -62,6 +62,7 @@ and their bindings share a base class in `components/shared`. See [ADR 010](adr/
 | `values`: show one value or let people change it (ADR 015) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of ADR 014 the rest. Progress only shows a value and builds on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
+| `navigation`: lead to another place (ADR 036) | breadcrumbs, entry list | `FacetElement` |
 | `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge, tag | `FacetElement`, the chip on `ControlElement` |
 
 ```mermaid

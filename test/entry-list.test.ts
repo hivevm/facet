@@ -1,0 +1,22 @@
+/** The keyboard and the focus of the entry list (ADR 036), without a browser. */
+import { expect, test } from 'bun:test';
+import { EntryListBehavior } from '../components/navigation/entry-list/behavior';
+
+test('the arrow keys move one entry, Home and End to the first and the last, without wrapping', () => {
+  const b = new EntryListBehavior();
+  expect(['ArrowDown', 'ArrowUp', 'Home', 'End'].map((k) => b.move(k, 1, 4))).toEqual([2, 0, 0, 3]);
+  expect([b.move('ArrowDown', 3, 4), b.move('ArrowUp', 0, 4)]).toEqual([3, 0]);
+  expect([b.move('ArrowRight', 1, 4), b.move('ArrowDown', 0, 0)]).toEqual([-1, -1]);
+});
+
+test('the focus goes back to the entry with the same value, else to the one in its place, else to the last', () => {
+  const b = new EntryListBehavior();
+  expect(b.restore(['a', 'b'])).toBe(-1);
+  b.place = { value: 'b', index: 1 };
+  expect(b.restore(['x', 'y', 'b'])).toBe(2);
+  expect(b.restore(['a', 'c', 'd'])).toBe(1);
+  expect(b.restore(['a'])).toBe(0);
+  expect(b.restore([])).toBe(-1);
+  b.place = { value: '', index: 1 };
+  expect(b.restore(['', '', ''])).toBe(1);
+});

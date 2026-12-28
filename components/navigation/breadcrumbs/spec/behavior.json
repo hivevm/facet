@@ -1,0 +1,7 @@
+{
+  "state": { "parts": "{ label, value, href, target }[]", "folded": "number[]" },
+  "actions": { "fold": "fold the fewest parts after the first that make the path fit its row" },
+  "reactions": { "action": "a part that is not the current one is chosen, by a click, Enter or the menu of the folded parts. Cancelable: a link is not followed then" },
+  "keyboard": { "Tab": "focus the next part, or the button of the folded parts", "Enter": "follow a link, choose an action", "Space": "choose an action", "Enter, Space, Arrow down on the button of the folded parts": "open their menu" },
+  "rules": ["An <a> child is a link, an <option> child an action, in the order of the children", "The last part is the current one: marked with aria-current=\"page\", no link and no action", "A navigation named by its label, by aria-label or aria-labelledby of the page, or \"Breadcrumbs\", with a list of its parts", "The separator is the design's and hidden from screen readers", "A path that does not fit its row folds the parts after the first into a menu, as few as needed: the first and the last part stay. One that does not fit even then cuts the current part with an ellipsis", "The parts can change while the path is shown; it folds again, as when its width changes"]
+}

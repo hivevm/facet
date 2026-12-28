@@ -119,6 +119,10 @@ export interface Messages {
   rowRange: (first: string, last: string, total: string) => string;
   previousPage: string;
   nextPage: string;
+
+  /** Breadcrumbs: the name of the navigation without a label, and the button that shows the folded parts of the path. */
+  breadcrumbs: string;
+  morePath: string;
 }
 
 export const en: Messages = {
@@ -213,6 +217,8 @@ export const en: Messages = {
   rowRange: (first, last, total) => `${first}–${last} of ${total}`,
   previousPage: 'Previous page',
   nextPage: 'Next page',
+  breadcrumbs: 'Breadcrumbs',
+  morePath: 'Show more of the path',
 };
 
 /** Texts per language, in lowercase: de, de-at. */

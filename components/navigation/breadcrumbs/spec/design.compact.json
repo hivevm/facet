@@ -1,0 +1,24 @@
+{
+  "sizes": { "default": { "height": 28, "padding": 4, "gap": 0, "separator": 16, "fontSize": 13, "lineHeight": 18, "radius": 4 } },
+  "variants": {
+    "breadcrumbs": { "part": "on-surface-muted", "current": "on-surface", "separator": "on-surface-muted", "focus": "accent" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Part", "part": "part", "side": "top" },
+    { "name": "Separator", "part": "separator", "side": "bottom" },
+    { "name": "Folded parts", "part": "more", "side": "top" },
+    { "name": "Current part", "part": "current", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "list.top", "to": "list.bottom", "side": "left" },
+    { "name": "Separator", "size": "separator", "from": "separator.left", "to": "separator.right", "side": "bottom" },
+    { "name": "Font size", "size": "fontSize", "part": "part", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "The parts in the muted text color, the current one in the text color, a chevron between two parts, as the path above an editor",
+    "hovered": "In the text color, on 6 % of it",
+    "focused": "Focus ring of 2 px in accent, for keyboard focus only",
+    "pressed": "12 % of the text color"
+  }
+}
