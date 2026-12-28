@@ -27,6 +27,8 @@ import '../components/values/slider/renderers/carbon';
 import '../components/others/snackbar/renderers/carbon';
 import '../components/values/switch/renderers/carbon';
 import '../components/containers/tabs/renderers/carbon';
+import '../components/navigation/breadcrumbs/renderers/carbon';
+import '../components/navigation/entry-list/renderers/carbon';
 import '../components/values/area-text/renderers/carbon';
 import '../components/values/field-text/renderers/carbon';
 import '../components/others/theme-editor/renderers/carbon';

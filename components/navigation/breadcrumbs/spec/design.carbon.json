@@ -1,0 +1,24 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 0, "gap": 8, "separator": 0, "fontSize": 14, "lineHeight": 18, "radius": 0 } },
+  "variants": {
+    "breadcrumbs": { "part": "link", "current": "text-primary", "separator": "text-primary", "focus": "focus" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Link", "part": "part", "side": "top" },
+    { "name": "Separator", "part": "separator", "side": "bottom" },
+    { "name": "Overflow menu", "part": "more", "side": "top" },
+    { "name": "Current page", "part": "current", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "list.top", "to": "list.bottom", "side": "left" },
+    { "name": "Space around the separator", "size": "gap", "from": "separator.right", "to": "last.left", "side": "bottom", "zone": true },
+    { "name": "Font size", "size": "fontSize", "part": "part", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "Links in the link color, the current page in the primary text color, a slash between two parts, as the breadcrumb of Carbon",
+    "hovered": "Underlined",
+    "focused": "Outline of 1 px in the focus color, for keyboard focus only, as the links of Carbon",
+    "pressed": "In the primary text color, underlined"
+  }
+}

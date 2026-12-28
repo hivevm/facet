@@ -1,0 +1,24 @@
+{
+  "sizes": { "default": { "height": 40, "padding": 4, "gap": 2, "separator": 18, "fontSize": 14, "lineHeight": 20, "radius": 4 } },
+  "variants": {
+    "breadcrumbs": { "part": "on-surface-variant", "current": "on-surface", "separator": "on-surface-variant", "focus": "secondary" }
+  },
+  "minTouchTarget": 24,
+  "anatomy": [
+    { "name": "Part", "part": "part", "side": "top" },
+    { "name": "Separator", "part": "separator", "side": "bottom" },
+    { "name": "Folded parts", "part": "more", "side": "top" },
+    { "name": "Current part", "part": "current", "side": "bottom" }
+  ],
+  "measurements": [
+    { "name": "Height", "size": "height", "from": "list.top", "to": "list.bottom", "side": "left" },
+    { "name": "Separator", "size": "separator", "from": "separator.left", "to": "separator.right", "side": "bottom" },
+    { "name": "Font size", "size": "fontSize", "part": "part", "style": "font-size" }
+  ],
+  "states": {
+    "enabled": "The parts in the variant color of the surface, the current one in the color of the surface. A chevron between two parts. Material 3 has no breadcrumbs: built from its type scale, colors and icon button",
+    "hovered": "Underlined, on 8 % of the label color",
+    "focused": "Focus ring of 3 px in secondary, for keyboard focus only",
+    "pressed": "12 % of the label color"
+  }
+}

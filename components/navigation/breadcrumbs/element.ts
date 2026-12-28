@@ -1,0 +1,146 @@
+/** Binding of the breadcrumbs: parts, folding, events, ARIA and the markup that carries them. A renderer adds the look. */
+import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { BreadcrumbsBehavior, type Part } from './behavior';
+import { FacetElement } from '../../shared/facet-element';
+import { Texts } from '../../shared/texts';
+import type { AriaTarget } from '../../shared/aria';
+
+export interface BreadcrumbsActionDetail { value: string; index: number }
+export type { Part };
+
+/** The parts of the path: the <a> and <option> children, in order (ADR 036). */
+export function readParts(host: Element): Part[] {
+  return [...host.children].flatMap((child): Part[] => {
+    if (child instanceof HTMLOptionElement) return [{ label: child.label, value: child.value, href: null, target: '' }];
+    if (child instanceof HTMLAnchorElement) {
+      const href = child.getAttribute('href') ?? '';
+      return [{ label: child.textContent?.trim() ?? '', value: href, href, target: child.target }];
+    }
+    return [];
+  });
+}
+
+/**
+ * A path from the root to the current place, a navigation with a list of its parts (ADR 036). Each part but the last goes back to it:
+ * an <a> child is a link, an <option> child an action reported with the event action. The last part is the current one.
+ * A path that does not fit its row folds the parts after the first into a menu.
+ */
+export abstract class BreadcrumbsElement extends FacetElement {
+  static properties: PropertyDeclarations = { label: {} };
+  /** The name of the navigation. Without one, aria-label or aria-labelledby of the page, or "Breadcrumbs". */
+  declare label: string;
+
+  /** The separator of the design between two parts, hidden from screen readers. */
+  protected abstract readonly separator: TemplateResult | string;
+  /** The icon of the button that shows the folded parts, in a box of 24 × 24. */
+  protected abstract readonly more: SVGTemplateResult;
+  /** The size of that button, where the design has several. */
+  protected readonly moreSize: string | null = null;
+
+  protected behavior = new BreadcrumbsBehavior();
+  protected texts = new Texts(this);
+  private observer = new MutationObserver(() => this.read());
+  private resize = new ResizeObserver(() => this.measure());
+  private width = -1;
+  /** All parts are shown once, to measure them, before the path folds. */
+  private measuring = true;
+
+  constructor() {
+    super();
+    this.label = '';
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.observer.observe(this, { childList: true, subtree: true, characterData: true, attributeFilter: ['value', 'label', 'href', 'target'] });
+    this.resize.observe(this);
+    this.read();
+  }
+
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.observer.disconnect();
+    this.resize.disconnect();
+  }
+
+  private read() {
+    this.behavior.configure({ parts: readParts(this) });
+    this.measuring = true;
+    this.requestUpdate();
+  }
+
+  /** Only when the width changed: the parts do not change the width of the element. */
+  private measure() {
+    if (this.clientWidth === this.width) return;
+    this.width = this.clientWidth;
+    this.measuring = true;
+    this.requestUpdate();
+  }
+
+  protected ariaTargets(): AriaTarget[] {
+    return [{ control: this.renderRoot.querySelector<HTMLElement>('nav'), named: !!this.label }];
+  }
+
+  /** Reports a part, the browser follows a link unless the event is cancelled. Returns whether it is to be followed. */
+  private act(index: number): boolean {
+    if (!this.behavior.actionable(index)) return false;
+    const part = this.behavior.state.parts[index]!;
+    return this.dispatchEvent(new CustomEvent<BreadcrumbsActionDetail>('action', {
+      detail: { value: part.value, index }, bubbles: true, composed: true, cancelable: true,
+    }));
+  }
+
+  private onClick(e: Event, index: number) {
+    if (!this.act(index)) e.preventDefault();
+  }
+
+  /** A folded part, chosen in the menu: the action of the menu stays inside, the part is reported, a link is followed. */
+  private onMenu(e: CustomEvent<{ value: string }>) {
+    e.stopPropagation();
+    const index = Number(e.detail.value), part = this.behavior.state.parts[index];
+    if (!part || !this.act(index) || part.href === null) return;
+    if (part.target && part.target !== '_self') window.open(part.href, part.target, 'noopener');
+    else location.assign(part.href);
+  }
+
+  private link(part: Part, index: number) {
+    const { current } = this.behavior;
+    if (index === current) return html`<span part="part current" aria-current="page">${part.label}</span>`;
+    return part.href !== null
+      ? html`<a part="part" href=${part.href} target=${part.target || nothing} @click=${(e: Event) => this.onClick(e, index)}>${part.label}</a>`
+      : html`<button part="part" type="button" @click=${(e: Event) => this.onClick(e, index)}>${part.label}</button>`;
+  }
+
+  private separate(index: number) {
+    return index > 0 ? html`<span part="separator" aria-hidden="true">${this.separator}</span>` : nothing;
+  }
+
+  render() {
+    const { parts } = this.behavior.state, folded = this.measuring ? [] : this.behavior.state.folded, m = this.texts.messages;
+    const first = folded[0] ?? -1;
+    return html`<nav aria-label=${this.label || m.breadcrumbs}><ol part="list" class=${this.measuring ? 'measuring' : nothing}>
+      ${parts.map((part, i) => {
+        if (i === first || (this.measuring && i === 1)) {
+          const more = html`<li part="item more">${this.separate(1)}<h5-menu @action=${this.onMenu}>
+            <h5-icon-button slot="trigger" size=${this.moreSize ?? nothing} aria-label=${m.morePath}><svg viewBox="0 0 24 24" aria-hidden="true">${this.more}</svg></h5-icon-button>
+            ${folded.map((f) => html`<option value=${f}>${parts[f]!.label}</option>`)}</h5-menu></li>`;
+          if (i === first) return more;
+          return html`${more}<li part=${i === parts.length - 1 ? 'item last' : 'item'}>${this.separate(i)}${this.link(part, i)}</li>`;
+        }
+        if (folded.includes(i)) return nothing;
+        return html`<li part=${i === parts.length - 1 ? 'item last' : 'item'}>${this.separate(i)}${this.link(part, i)}</li>`;
+      })}</ol></nav>`;
+  }
+
+  updated() {
+    super.updated();
+    if (!this.measuring) return;
+    const list = this.renderRoot.querySelector<HTMLElement>('[part="list"]')!;
+    const items = [...list.querySelectorAll<HTMLElement>('li:not([part~="more"])')], more = list.querySelector<HTMLElement>('[part~="more"]');
+    const style = getComputedStyle(list);
+    this.width = this.clientWidth;
+    this.measuring = false;
+    this.behavior.fold({ parts: items.map((li) => li.getBoundingClientRect().width), more: more?.getBoundingClientRect().width ?? 0, available: list.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight) });
+    this.requestUpdate();
+  }
+}

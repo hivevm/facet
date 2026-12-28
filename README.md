@@ -1,7 +1,7 @@
 # HiveVM Facet
 
 Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
-file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
+file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -156,6 +156,8 @@ a field without `label` is named by them, and a text beside a control describes 
 | progress, badge | `value` | none |
 | tag | none, the text is its content | none |
 | menu | none | `action`, with `event.detail.value` |
+| entry list | none; `current` on an entry, set by the page | `action`, with `event.detail.value`; cancelable, then a link is not followed |
+| breadcrumbs | none | `action`, with `event.detail.value` and `index`; cancelable, then a link is not followed |
 | dialog | `returnValue`, after `show()` | `closed` |
 | snackbar | none, open it with `show("Saved")` | `action`, `closed` |
 | theme editor | `value` (own colors by palette, `{ primary: "#006a6a" }`), `css` to read | `input` while choosing, `change` when completed or reset |

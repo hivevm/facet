@@ -1,0 +1,30 @@
+import { css } from 'lit';
+import design from '../spec/design.compact.json';
+import { EntryElement, EntryGroupElement, EntryListElement } from '../element';
+import { entryFrame, entryGroupFrame, entryListFrame } from '../frame';
+import { color, font } from '../../../shared/compact/css';
+
+const d = design.sizes.default, { entry } = design.variants;
+
+/** The entries of a sidebar: dense, the current one on the fill with a bar in the accent (ADR 036). */
+export class H5EntryList extends EntryListElement {
+  static styles = [entryListFrame(d.gap)];
+}
+
+export class H5Entry extends EntryElement {
+  static styles = [entryFrame(d, entry, color), css`
+    :host { font-family: ${font}; }
+    [part="title"] { font-weight: 500; }
+  `];
+}
+
+export class H5EntryGroup extends EntryGroupElement {
+  static styles = [entryGroupFrame(d, entry.heading, color), css`
+    :host { font-family: ${font}; }
+    [part="heading"] { font-weight: 600; }
+  `];
+}
+
+customElements.define('h5-entry-list', H5EntryList);
+customElements.define('h5-entry', H5Entry);
+customElements.define('h5-entry-group', H5EntryGroup);

@@ -57,6 +57,12 @@ import areaBehavior from '../components/values/area-text/spec/behavior.json';
 import tabsDesign from '../components/containers/tabs/spec/design.json';
 import tabsCompact from '../components/containers/tabs/spec/design.compact.json';
 import tabsBehavior from '../components/containers/tabs/spec/behavior.json';
+import breadcrumbsDesign from '../components/navigation/breadcrumbs/spec/design.json';
+import breadcrumbsCompact from '../components/navigation/breadcrumbs/spec/design.compact.json';
+import breadcrumbsBehavior from '../components/navigation/breadcrumbs/spec/behavior.json';
+import entryListDesign from '../components/navigation/entry-list/spec/design.json';
+import entryListCompact from '../components/navigation/entry-list/spec/design.compact.json';
+import entryListBehavior from '../components/navigation/entry-list/spec/behavior.json';
 import tooltipDesign from '../components/others/tooltip/spec/design.json';
 import tooltipCompact from '../components/others/tooltip/spec/design.compact.json';
 import tooltipBehavior from '../components/others/tooltip/spec/behavior.json';
@@ -155,6 +161,8 @@ import carbonProgress from '../components/values/progress/spec/design.carbon.jso
 import carbonRangeSlider from '../components/values/range-slider/spec/design.carbon.json';
 import carbonSlider from '../components/values/slider/spec/design.carbon.json';
 import carbonTabs from '../components/containers/tabs/spec/design.carbon.json';
+import carbonBreadcrumbs from '../components/navigation/breadcrumbs/spec/design.carbon.json';
+import carbonEntryList from '../components/navigation/entry-list/spec/design.carbon.json';
 import carbonThemeEditor from '../components/others/theme-editor/spec/design.carbon.json';
 import carbonTree from '../components/views/tree/spec/design.carbon.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
@@ -185,7 +193,7 @@ type Look = (typeof LOOKS)[number];
 /** Pages of Material have no prefix, those of the other designs their name. */
 const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${look}-${file}`);
 /** The categories of components/<category>/<name>, in the order of the navigation. */
-const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', others: 'Others' };
+const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
 /**
  * Groups within a category, only for the catalog: the folders stay components/<category>/<name> (ADR 015).
@@ -265,6 +273,15 @@ const select = (id: string, label: string, options: (readonly [string, string])[
 const variants = (names: string[]) => select('variant', 'Variant', names.map((v) => [v, v] as const), `value="${names[0]}"`);
 
 /** Texts of the samples of a tag, by tone. */
+/** A path of folders, as options: the catalog follows no link. */
+const PATH = ['/', 'home', 'dev', 'brood', 'src', 'components'].map((p) => `<option value="${p}">${p}</option>`).join('');
+/** Entries of workspaces, as in a sidebar: a tag, a second line, figures and an action. */
+const STOP = '<h5-icon-button slot="actions" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></h5-icon-button>';
+const ENTRIES = `<h5-entry-group label="Workspaces">
+  <h5-entry value="brood" current>brood<h5-tag slot="tag" tone="success" active>Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 % · 412 MB</span>${STOP}</h5-entry>
+  <h5-entry value="facet">facet<h5-tag slot="tag" tone="neutral">Stopped</h5-tag><span slot="supporting">~/dev/facet</span></h5-entry>
+</h5-entry-group>
+<h5-entry-group label="Documents"><h5-entry value="readme">README</h5-entry></h5-entry-group>`;
 const TAG_SAMPLES: Record<string, string> = { neutral: 'Stopped', accent: 'Running', success: 'Done', warning: 'Waiting', error: 'Failed' };
 
 const MENU_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18v-2H3zm0-5h18v-2H3zm0-7v2h18V6z"/></svg>';
@@ -614,6 +631,25 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     accessibility: `<p>Minimum touch target: ${tabsDesign.minTouchTarget} px. Every tab names its content.</p>`,
   },
   {
+    file: 'breadcrumbs.html', component: 'breadcrumbs', title: 'Breadcrumbs', tag: 'h5-breadcrumbs',
+    design: breadcrumbsDesign, behavior: breadcrumbsBehavior, wide: true,
+    // The second one is too narrow for its path, so that it folds.
+    anatomy: [{ variant: 'breadcrumbs', html: `<h5-breadcrumbs label="Path" style="width: 300px">${PATH}</h5-breadcrumbs>` }], zoom: 1.5,
+    sample: () => `<h5-breadcrumbs label="Path">${PATH}</h5-breadcrumbs>
+  <h5-breadcrumbs label="Path, folded" style="width: 280px">${PATH}</h5-breadcrumbs>`,
+    controls: toggle('h5-checkbox', 'narrow', 'Narrow row'),
+    accessibility: `<p>Minimum touch target: ${breadcrumbsDesign.minTouchTarget} px. A navigation with a list of its parts; the current part is announced as the current page, the separators are not read. The folded parts are in a menu behind a button with a name.</p>`,
+  },
+  {
+    file: 'entry-list.html', component: 'entry-list', title: 'Entry list', tag: 'h5-entry-list',
+    design: entryListDesign, behavior: entryListBehavior, wide: true,
+    anatomy: [{ variant: 'entry', html: `<h5-entry-list label="Workspaces" style="width: 360px">${ENTRIES}</h5-entry-list>` }],
+    sample: () => `<h5-entry-list label="Workspaces" style="max-width: 360px">${ENTRIES}</h5-entry-list>`,
+    controls: `${toggle('h5-checkbox', 'links', 'Links')}
+  ${toggle('h5-checkbox', 'groups', 'Groups', 'checked')}`,
+    accessibility: `<p>Minimum touch target: ${entryListDesign.minTouchTarget} px. A list: each entry is a link or a button, named by its title and tag and described by its second line and figures; the current one is announced as current. Its actions are buttons of their own. The arrow keys move between the entries, Tab also to their actions.</p>`,
+  },
+  {
     file: 'tooltip.html', component: 'tooltip', title: 'Tooltip', tag: 'h5-tooltip',
     design: tooltipDesign, behavior: tooltipBehavior,
     // The class "open" shows a tooltip without an element in place, see style.css.
@@ -746,6 +782,8 @@ const compacts: Page[] = [
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),
+  compact('breadcrumbs', breadcrumbsCompact, { accessibility: page('breadcrumbs').accessibility }),
+  compact('entry-list', entryListCompact, { accessibility: page('entry-list').accessibility }),
   compact('tooltip', tooltipCompact, { accessibility: page('tooltip').accessibility }),
   compact('badge', badgeCompact, { accessibility: page('badge').accessibility }),
   compact('tag', tagCompact, { accessibility: page('tag').accessibility }),
@@ -755,7 +793,7 @@ const compacts: Page[] = [
   compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
 ];
 /** Specifications of the Carbon design, by component. */
-const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,

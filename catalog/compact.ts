@@ -27,6 +27,8 @@ import '../components/values/slider/renderers/compact';
 import '../components/others/snackbar/renderers/compact';
 import '../components/values/switch/renderers/compact';
 import '../components/containers/tabs/renderers/compact';
+import '../components/navigation/breadcrumbs/renderers/compact';
+import '../components/navigation/entry-list/renderers/compact';
 import '../components/values/area-text/renderers/compact';
 import '../components/values/field-text/renderers/compact';
 import '../components/others/theme-editor/renderers/compact';

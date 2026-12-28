@@ -1,0 +1,7 @@
+{
+  "state": { "place": "{ value, index } | null: the entry the keyboard was on last" },
+  "actions": { "move": "the next or previous entry, the first or the last", "restore": "the entry in place of the one that had the focus and is gone" },
+  "reactions": { "action": "an entry is opened, by a click, Enter or, on a button, Space. Cancelable: a link is not followed then" },
+  "keyboard": { "Tab": "focus the next entry or one of its actions", "Arrow down, Arrow up": "focus the next or previous entry", "Home, End": "focus the first or last entry", "Enter": "open the entry" },
+  "rules": ["A list, not a listbox: an entry is a place to open, not a value to choose", "An entry with href is a link, otherwise a button. Its title and tag name it, the second line and the figures describe it", "Slots that are empty take no room and are not read", "The current entry is marked with aria-current, page for a link; one at a time, set by the page", "The actions of an entry are elements of the page beside it, reached by Tab, not by the arrow keys", "A group is an item of the list with a list of its own, named by its heading", "When the page puts a new entry in place of the one that had the focus, the focus goes to the entry with the same value, or to the one now in its place"]
+}

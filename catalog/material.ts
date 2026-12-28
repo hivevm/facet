@@ -27,6 +27,8 @@ import '../components/values/slider/renderers/material';
 import '../components/others/snackbar/renderers/material';
 import '../components/values/switch/renderers/material';
 import '../components/containers/tabs/renderers/material';
+import '../components/navigation/breadcrumbs/renderers/material';
+import '../components/navigation/entry-list/renderers/material';
 import '../components/values/area-text/renderers/material';
 import '../components/values/field-text/renderers/material';
 import '../components/others/theme-editor/renderers/material';

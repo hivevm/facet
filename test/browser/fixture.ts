@@ -55,6 +55,12 @@ export const EVERY_COMPONENT = `<style>html { background: Canvas; color: CanvasT
   <h5-data-table label="Orders" selectable="multiple" sort-key="customer"
     columns='[{"key": "customer", "label": "Customer"}, {"key": "total", "label": "Total", "type": "number"}]'
     rows='[{"id": "1", "customer": "Lisbon Bakery", "total": 248.5}, {"id": "2", "customer": "Oslo Books", "total": 61.2}]'></h5-data-table>
+  <h5-breadcrumbs label="Folder"><a href="#root">/</a><option value="home">home</option><option value="src">src</option></h5-breadcrumbs>
+  <h5-breadcrumbs label="Folder, folded" style="width: 160px"><option value="/">/</option><option value="home">home</option><option value="dev">dev</option><option value="brood">brood</option><option value="src">src</option></h5-breadcrumbs>
+  <h5-entry-list label="Workspaces"><h5-entry-group label="Running">
+    <h5-entry value="brood" current>brood<h5-tag slot="tag" tone="success" active>Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 %</span>
+      <h5-icon-button slot="actions" aria-label="Stop brood">${ICON}</h5-icon-button></h5-entry>
+    <h5-entry value="facet" href="#facet">facet<span slot="supporting">~/dev/facet</span></h5-entry></h5-entry-group></h5-entry-list>
   <h5-tabs label="Account" value="profile"><option value="profile">Profile</option><option value="security">Security</option>
     <div slot="profile">Profile settings</div><div slot="security">Security settings</div></h5-tabs>
   <h5-dialog headline="Rename" id="dialog"><h5-field-text label="New name" value="Report"></h5-field-text><h5-button slot="actions">OK</h5-button></h5-dialog>
