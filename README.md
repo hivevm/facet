@@ -380,7 +380,7 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 
 On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
 (`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)). The screen reader check with NVDA and VoiceOver has a pipeline of its own:
-every two weeks, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
+every two months, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
 
 ## Structure
 How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).

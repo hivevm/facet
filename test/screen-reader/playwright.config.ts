@@ -1,6 +1,6 @@
 /**
  * The screen reader check of issue #30 with Guidepup (ADR 034): VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows.
- * It needs a machine set up for it (npx @guidepup/setup setup), so it runs on GitHub every two weeks (.github/workflows/screen-readers.yml), not with bun test.
+ * It needs a machine set up for it (npx @guidepup/setup setup), so it runs on GitHub every two months (.github/workflows/screen-readers.yml), not with bun test.
  *   npx playwright test -c test/screen-reader/playwright.config.ts --project voiceover-webkit
  */
 import { devices } from '@playwright/test';

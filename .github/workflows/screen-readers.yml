@@ -1,14 +1,14 @@
 # The screen reader check of issue #30 with Guidepup (ADR 034): VoiceOver with WebKit on macOS, NVDA with Chromium and Firefox on Windows.
 # A pipeline of its own, not part of a build or a pull request (ADR 030): a real screen reader needs a desktop, runners of macOS and
 # Windows and half an hour, and the runners of macOS often wait long for a machine.
-# - Every two weeks, on the 1st and the 15th of the month, on main.
+# - Every two months, on the 1st of January, March, May, July, September and November, on main.
 # - By hand: Actions > Screen readers > Run workflow, or gh workflow run screen-readers.yml.
 # The summary of each run shows what the screen reader said, item by item.
 name: Screen readers
 
 on:
   schedule:
-    - cron: '0 3 1,15 * *'
+    - cron: '0 3 1 1,3,5,7,9,11 *'
   workflow_dispatch:
     inputs:
       designs:

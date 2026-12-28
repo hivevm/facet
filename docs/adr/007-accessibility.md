@@ -31,7 +31,7 @@ Every criterion belongs to one layer, so it holds for every design, or is checke
 - `test/axe.browser.test.ts`: axe-core checks a page with every component, and each popup open, against WCAG 2.2 A and AA, in every design and
   all three browsers, and in dark in Chromium (ADR 033).
 - `.github/workflows/screen-readers.yml`: the items of issue #30 with VoiceOver on macOS and NVDA on Windows, driven by Guidepup,
-  in every design, every two weeks and by hand (ADR 034).
+  in every design, every two months and by hand (ADR 034).
 - Planned: further tests of the bindings in the browser, in every design, with the keyboard only.
 - Automatic checks find only part of the problems. A new component is also tried with the keyboard only and with a screen reader
   (NVDA or VoiceOver), and with forced colors and text enlarged to 200%.
