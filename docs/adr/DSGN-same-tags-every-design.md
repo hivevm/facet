@@ -136,7 +136,8 @@ None.
 `test/spec.test.ts` verifies that every design has all components with the same tags and class
 names, and that the catalog loads every component of a design. `test/architecture.test.ts`
 verifies that only renderers register tags, that icons and breakpoints belong to the designs,
-and that every design is known to the test.
+and that every design is known to the test. `test/theme.test.ts` verifies the contrast of Carbon
+with every accent and both pairs of themes, light and dark.
 
 **Not mechanically decidable:** that a value without a look of its own shows the closest one, and
 that the looks of Carbon match its system; the review compares them with the design system.

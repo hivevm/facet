@@ -91,9 +91,12 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
  * hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there without the
  * version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
  * the latest release needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
+ * The release goes to dist/release and the bundles to dist/browser of root, unless named.
  */
-export async function buildRelease(designs: string[], root: string, version: string, packages?: Record<string, string>): Promise<string[]> {
-  const release = `${root}/dist/release`, staging = `${root}/dist/browser`;
+export async function buildRelease(
+  designs: string[], root: string, version: string, packages?: Record<string, string>,
+  release = `${root}/dist/release`, staging = `${root}/dist/browser`,
+): Promise<string[]> {
   await rm(release, { recursive: true, force: true });
   await mkdir(release, { recursive: true });
   const archives: string[] = [];

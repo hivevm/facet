@@ -309,7 +309,7 @@ test('pickers: the text on a filled state (current unit, period, the hand of the
 });
 
 // Verifies: DSGN-tones-by-meaning, CMP-buttons-and-toggles
-test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning)', async () => {
+test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning, CMP-buttons-and-toggles)', async () => {
   const { THEME_SYSTEMS } = await import('../build/themes');
   /** The page a button stands on: text 4.5:1, an outline or an icon 3:1 against it. */
   const PAGE: Record<string, string[]> = { material: ['surface'], compact: ['surface', 'container'], carbon: ['background', 'layer'] };

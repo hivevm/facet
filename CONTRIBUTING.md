@@ -101,9 +101,9 @@ docs/plan/            # open work: feature specs and their tickets, deleted as t
                       # before a commit, a merge, and a push; their blob list nuc.blobs
 nuc.toml              # the minimum nuc the hooks need, the rules it runs: the hook/ rules and
                       # the list of the template release; and the checks the list does not carry
-.github/workflows/    # checks.yml: one job that runs the checks by nuc gate --ci; ci.yml:
-                      # typecheck and tests; release.yml: a release from a tag v*;
-                      # screen-readers.yml: NVDA and VoiceOver
+.github/workflows/    # checks.yml: the jobs checks and browsers, each runs nuc gate --ci;
+                      # release.yml: a release from a tag v*; screen-readers.yml: NVDA and
+                      # VoiceOver
 .github/              # Dependabot, issue & pull request templates, code owners, and the
                       # sensor of the repository settings under .github/scripts/
 .devcontainer/        # Dev Container definition (Dockerfile with Bun + Features)

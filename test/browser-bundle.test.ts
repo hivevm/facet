@@ -5,7 +5,7 @@
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { buildBrowser, files } from '../build/browser';
+import { buildBrowser, buildRelease, files } from '../build/browser';
 import { TYPEFACES, licenseFile } from '../build/typeface';
 import { presetsCss, presetsOf } from '../build/themes';
 import { version } from '../package.json';
@@ -128,7 +128,6 @@ test('the typeface is the one that the design asks for', async () => {
   }
 });
 
-// Verifies: OPS-release-assets, G-6
 test('licences of facet and Lit are in every bundle, and SHA256SUMS covers every other file', async () => {
   for (const design of DESIGNS) {
     const all = await files(out(design));
@@ -161,3 +160,17 @@ test('each bundle has the presets of its design in themes.css, and its README sa
     expect(readme).toContain('data-h5-theme');
   }
 });
+
+// Verifies: OPS-release-assets, G-6
+test('a release has per design the archive and the package file, each also without the version, and SHA256SUMS of them all', async () => {
+  const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`;
+  await Bun.write(pkg, 'package of compact');
+  const assets = await buildRelease(['compact'], root, version, { compact: pkg }, dir, `${tmp}/staging`);
+  expect(assets.sort()).toEqual([`facet-compact-${version}.tar.gz`, 'facet-compact.tar.gz', `hivevm-facet-compact-${version}.tgz`, 'hivevm-facet-compact.tgz'].sort());
+  expect(await Bun.file(`${dir}/hivevm-facet-compact.tgz`).text()).toBe('package of compact');
+  const archive = await Bun.file(`${dir}/facet-compact-${version}.tar.gz`).bytes();
+  expect(await Bun.file(`${dir}/facet-compact.tar.gz`).bytes()).toEqual(archive);
+  const sums = (await Bun.file(`${dir}/SHA256SUMS`).text()).trim().split('\n').map((l) => l.split(/\s+\*?/));
+  expect(sums.map(([, name]) => name).sort()).toEqual(assets.sort());
+  for (const [sum, name] of sums) expect(new Bun.CryptoHasher('sha256').update(await Bun.file(`${dir}/${name}`).bytes()).digest('hex')).toBe(sum!);
+}, 60_000);

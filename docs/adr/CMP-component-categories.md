@@ -43,7 +43,8 @@ categories shared base classes by behavior, not by folder.
 2. **Base classes.** The base classes of the bindings lie in `components/shared`.
    - `FacetElement` is the root of all of them: the internals, the events of the reactions, value
      and validity in the form. Every binding builds on it, also one that had no internals before.
-   - `ControlElement` adds the form and `disabled`. Actions and values build on it.
+   - `ControlElement` adds the form and `disabled`. Actions and values build on it, except progress,
+     which only shows its value and builds on `FacetElement`.
    - `FieldElement` adds label, supporting text, error, and `required`. The fields and areas build
      on it, as [CMP-fields-share-anatomy](CMP-fields-share-anatomy.md) details.
    - `ViewElement` has the label and the selection, `value` and `values`. Every view builds on it.

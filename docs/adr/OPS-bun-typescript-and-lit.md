@@ -35,8 +35,8 @@ on the typecheck and `bun test`.
    - Mutation testing: none; the browser tests and axe-core weigh more for Q-1 and Q-3.
 5. **CI.** The gate jobs of `checks.yml` set up Bun and install `bun.lock` before `nuc gate`.
 
-**Out of scope:** when the tests in a browser run on GitHub, which the ADR on the gate jobs
-decides.
+**Out of scope:** when the tests in a browser run on GitHub, which
+[OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) decides.
 
 ## Latitude
 

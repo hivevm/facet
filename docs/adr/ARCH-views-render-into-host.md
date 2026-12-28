@@ -52,7 +52,8 @@ shadow root of the component that uses them, not as elements.
 5. **The look of a picker.** `shared/<design>/calendar.ts`, `date-range.ts`, `time-picker.ts`,
    `color-picker.ts`, and `option-list.ts` are the looks.
    - A look takes its sizes and colors from the specification of the picker and adds what the
-     design gives: icons, the buttons Cancel and OK, whether it confirms, whether it is modal.
+     design gives: icons, the buttons Cancel and OK, whether it confirms, whether it is modal. The
+     color picker and the time picker confirm in every design.
    - Its styles also draw the panel or dialog around the picker.
    - The renderer of the field passes the look to the view, for example
      `protected readonly calendar = carbonCalendar`, and adds its styles.
@@ -72,8 +73,9 @@ shadow root of the component that uses them, not as elements.
    - Time picker: a time, `hh:mm`, within `min` and `max`, 12 or 24 hours by the locale, every
      minute. A dial, one slider for the hours and then the minutes, which can switch to typing in
      two named inputs; confirmed with OK.
-   - Color picker: a color, `#rrggbb`, chosen with native sliders, each with its name and its value
-     with the unit.
+   - Color picker: a color, `#rrggbb`, in one of the models HSV, RGB, HSL, and CMYK. Each value
+     has a native slider and a number, with its name and unit. The color is a draft until OK, and
+     Cancel keeps the color of the field.
    - Option list: `value`, and `values` with `multiple`, from `<option>` and `<optgroup>` children,
      filtered by the text of the field where it gives one; a listbox with moving and typing to
      search. The focus stays in the input, which names the active option with
@@ -86,8 +88,8 @@ shadow root of the component that uses them, not as elements.
    list and has no `step`. Select and option field show their options alike; in Compact a check
    mark after the text marks a chosen option.
 10. **The tooltip of a part is a view.** `components/others/tooltip/view.ts`, `TooltipView`, is a
-    controller, as the pickers are. It renders the tooltip into the shadow root of its component,
-    with the behavior of `h5-tooltip`, `TooltipBehavior`.
+    controller, as the views of calendar and time picker are. It renders the tooltip into the shadow
+    root of its component, with the behavior of `h5-tooltip`, `TooltipBehavior`.
     - It shows after a pause on pointing, and at once on keyboard focus (`:focus-visible`).
     - It stays while the pointer is on it, and moves at once from one part to the next while open.
     - It closes on Escape, on a press, and when the pointer or the focus leaves.
@@ -177,7 +179,8 @@ None.
 ## Enforcement
 
 `test/aria.browser.test.ts`, in Chromium, Firefox, and WebKit and every design: the tests that the
-tooltip of a segment with an icon alone shows on focus and on pointing and Escape closes it, that
+tooltip of a segment with an icon alone shows on focus and on pointing, that Escape closes it and
+leaving hides it, that
 it is named once without the tooltip being announced, and that the buttons with an icon alone in
 fields and chips show their name on focus, but not while their popup is open.
 `test/tooltip.test.ts` tests `TooltipBehavior`. `test/spec.test.ts` validates the specifications

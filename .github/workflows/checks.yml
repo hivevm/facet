@@ -34,7 +34,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Install nuc, which runs the checks and which the git hooks hand their work to
-        uses: hivevm/nuc-tools@v0
+        uses: hivevm/nuc-tools@c9a9258bbad6f7f2d8ef2c974fb457921a6e1d5f # v0.16.4
         with:
           args: --version
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
@@ -58,7 +58,7 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
       - name: Install nuc, which runs the checks and which the git hooks hand their work to
-        uses: hivevm/nuc-tools@v0
+        uses: hivevm/nuc-tools@c9a9258bbad6f7f2d8ef2c974fb457921a6e1d5f # v0.16.4
         with:
           args: --version
       - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0

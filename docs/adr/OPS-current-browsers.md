@@ -48,8 +48,8 @@ None.
 ## Enforcement
 
 The tests in a browser run in the Chromium, Firefox, and WebKit of the `playwright-core` in
-`bun.lock`, current releases; `open()` in `test/browser/page.ts` fails a test on any error of the
-page, so a feature a browser lacks shows there.
+`bun.lock`, current releases; `open()` in `test/browser/page.ts` fails a test on any error of a
+script of the page, so a feature of JavaScript a browser lacks shows there.
 
 **Not mechanically decidable:** which versions count as current, and whether a feature is supported
 by all of them; the review weighs a new feature against the current stable releases.

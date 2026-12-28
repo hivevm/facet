@@ -1,7 +1,7 @@
 /**
- * Buttons in a real browser (DSGN-tones-by-meaning): a button with text that toggles, a tone for an
- * action that destroys, and the filled icon button, in every design. The colors are compared with
- * the roles of the theme, as the browser resolves them.
+ * Buttons in a real browser (DSGN-tones-by-meaning, CMP-buttons-and-toggles): a button with text
+ * that toggles, a tone for an action that destroys, and the filled icon button, in every design.
+ * The colors are compared with the roles of the theme, as the browser resolves them.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';

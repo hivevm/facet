@@ -10,7 +10,7 @@
 The tests in a browser need Chromium, Firefox, and WebKit, whose setup costs minutes on every run.
 Up to 0.1.0, `ci.yml` ran the typecheck and `bun test` without a browser on every push to any
 branch, and the same with the browsers for a pull request that is ready for review and changes more
-than documentation, from a workflow of its own.
+than documentation, in a second job of the same workflow.
 
 NUC runs every check by `nuc gate`: each job of a workflow that is a gate runs the gate on a
 one-line step, with no condition on the job or on that step, and the gate decides the same on
@@ -24,7 +24,8 @@ forced colors, and axe-core, serves Q-1 and Q-3.
 We will run the tests in two gate jobs of `checks.yml`, the second one with the browsers for a
 pull request that is ready for review.
 
-1. **checks.** Every pull request and every push to `main` runs `nuc gate` without a browser.
+1. **checks.** Every pull request, every push to `main`, and a run by hand runs `nuc gate` without
+   a browser.
    The gate runs the list of the template release and the checks of `nuc.toml`, the typecheck and
    `bun test` among them. The tests in a browser skip themselves.
 2. **browsers.** The same events run `nuc gate --only Tests` in a second job. For a pull request

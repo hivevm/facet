@@ -1,7 +1,6 @@
 # HiveVM Facet
 
 [![Checks](https://github.com/hivevm/facet/actions/workflows/checks.yml/badge.svg)](https://github.com/hivevm/facet/actions/workflows/checks.yml)
-[![CI](https://github.com/hivevm/facet/actions/workflows/ci.yml/badge.svg)](https://github.com/hivevm/facet/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/hivevm/facet)](https://github.com/hivevm/facet/releases/latest)
 [![License](https://img.shields.io/github/license/hivevm/facet)](LICENSE)
 
@@ -437,18 +436,25 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 
 In detail:
 
-    bun run dev # Catalog with demo (restart after changes to .md files) bun test # Behavior and
-    specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
-    bunx playwright-core install chromium-headless-shell firefox webkit # the browsers for those,
-    once; each one missing is skipped bun run typecheck # Check TypeScript bun run build:demo #
-    Standalone HTML files in catalog/dist bun run build # Packages of both designs in dist/ bun run
-    pack # The same, and their package files (.tgz) in this folder bun build.ts browser # Browser
-    bundles in dist/browser, release archives and SHA256SUMS in dist/release bun build.ts release #
-    All assets of a release in dist/release: bundles and package files, also without the version,
-    and SHA256SUMS
+```sh
+bun run dev          # catalog with demo (restart after changes to .md files)
+bun test             # behavior and specification; with browsers also the tests
+                     # in Chromium, Firefox and WebKit (*.browser.test.ts)
+bunx playwright-core install chromium-headless-shell firefox webkit
+                     # the browsers for those, once; each one missing is skipped
+bun run typecheck    # check TypeScript
+bun run build:demo   # standalone HTML files in catalog/dist
+bun run build        # the packages of the three designs in dist/
+bun run pack         # the same, and their package files (.tgz) in this folder
+bun build.ts browser # browser bundles in dist/browser, release archives and
+                     # SHA256SUMS in dist/release
+bun build.ts release # every asset of a release in dist/release: bundles and package
+                     # files, also without the version, and SHA256SUMS
+```
 
-On GitHub every push runs the typecheck and the tests without a browser; a pull request that is
-ready for review runs them in all three browsers (`.github/workflows/ci.yml`,
+On GitHub every pull request and every push to `main` runs `nuc gate` without a browser; for a
+pull request that is ready for review a second job runs the tests in all three browsers
+(`.github/workflows/checks.yml`,
 [OPS-tests-in-two-gate-jobs](docs/adr/OPS-tests-in-two-gate-jobs.md)). The screen reader check with
 NVDA and VoiceOver has a pipeline of its own: every two months, and by hand with Actions, "Screen
 readers", "Run workflow", or `gh workflow run screen-readers.yml`
