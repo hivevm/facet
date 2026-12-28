@@ -46,6 +46,9 @@ The submenu opens beside its item, with a click, Enter, Space or the arrow to th
 where the window ends. The arrow to the start of the line and Escape close it, the focus returns to its item. `action` is fired by the
 menu around it, whatever level the item is on.
 
+With a mouse, resting the pointer on the item for a moment also opens the submenu, but leaves the focus on the item: a click, Enter or
+the arrow moves it in. On the way to the submenu, the pointer may cross other items without closing it (ADR 024). On touch, a tap opens it.
+
 ## Items that can be checked
 `data-check` on an `<optgroup>` makes its items checkable: `single` for a choice of one (radio items), `multiple` for any (checkbox items).
 `<option selected>` is checked. The menu still keeps no value: it reports the item that was chosen, and the page checks it.
