@@ -76,6 +76,7 @@ test('every import follows the direction of the layers', () => {
   expect(wrong).toEqual([]);
 });
 
+// Verifies: OPS-bun-typescript-and-lit
 test('behaviors use no package, only bindings and looks use Lit', () => {
   const wrong: string[] = [];
   for (const file of files) {

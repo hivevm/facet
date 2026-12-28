@@ -25,6 +25,7 @@ export const browser = browsers.chromium;
 /** The engines that were found. */
 export const engines = ENGINES.filter((e) => browsers[e]);
 const missing = ENGINES.filter((e) => !browsers[e]);
+// Verifies: OPS-tests-in-two-gate-jobs
 // The pull requests on GitHub set FACET_BROWSERS=all: there a missing browser is an error, not a skipped test (checks.yml).
 if (missing.length && process.env.FACET_BROWSERS === 'all') throw new Error(`test/browser: FACET_BROWSERS=all, but no ${missing.join(', ')}`);
 if (missing.length) console.warn(`test/browser: no ${missing.join(', ')}, their tests skipped. Install with: bunx playwright-core install chromium-headless-shell firefox webkit`);
