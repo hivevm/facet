@@ -56,7 +56,8 @@ export const ITEMS: Item[] = [
     steps: [{ press: 'Tab' }, { press: 'Tab' }],
     expect: [
       { said: /\bCustomer number\b/, why: 'reached with Tab, by its name' },
-      { said: /Customer number[^\n]*read[\s-]?only|read[\s-]?only[^\n]*Customer number/i, why: 'announced as read-only' },
+      { said: /Customer number[^\n]*read[\s-]?only|read[\s-]?only[^\n]*Customer number/i, why: 'announced as read-only',
+        except: { 'voiceover-webkit': 'VoiceOver in WebKit does not say read-only of a native <input readonly> either, the field beside it' } },
       { said: /C-?\s?1042/, why: 'its value is read' },
     ],
   },
