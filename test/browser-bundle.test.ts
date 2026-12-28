@@ -4,6 +4,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { buildBrowser, files } from '../build/browser';
 import { TYPEFACES, licenseFile } from '../build/typeface';
+import { presetsCss, presetsOf } from '../build/themes';
 import { version } from '../package.json';
 
 const DESIGNS = ['material', 'compact', 'carbon'];
@@ -133,4 +134,13 @@ test('the checks find what they look for', () => {
 test('no development dependency runs an install script: IBM Plex would send telemetry (ADR 022)', async () => {
   const pkg = await Bun.file(`${root}/package.json`).json();
   expect(pkg.trustedDependencies ?? []).toEqual([]);
+});
+
+test('each bundle has the presets of its design in themes.css, and its README says how to choose one (ADR 032)', async () => {
+  for (const design of DESIGNS) {
+    expect(await text(design, 'themes.css')).toBe(presetsCss(design));
+    const readme = await text(design, 'README.md');
+    for (const { id } of presetsOf(design)) expect(readme).toContain(`\`${id}\``);
+    expect(readme).toContain('data-h5-theme');
+  }
 });

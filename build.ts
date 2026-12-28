@@ -9,6 +9,7 @@
 import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';
 import { themeWithTypeface, writeTypeface } from './build/typeface';
+import { presetsCss } from './build/themes';
 import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact', 'carbon'];
@@ -67,6 +68,7 @@ async function buildPackage(design: string) {
       ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
       ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
       './theme.css': './theme.css',
+      './themes.css': './themes.css',
       './typeface.css': './typeface.css',
       './fonts/*': './fonts/*',
     },
@@ -74,6 +76,8 @@ async function buildPackage(design: string) {
   }, null, 2)}\n`);
   // The theme imports the typeface of the design, whose files lie beside it (ADR 022).
   await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`theme/${design}.css`).text()));
+  // The presets of the catalog, chosen by data-h5-theme on the root (ADR 032).
+  await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, import.meta.dir);
   await $`cp README.md LICENSE NOTICE ${out}`;
 }
