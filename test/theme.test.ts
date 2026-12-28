@@ -45,10 +45,15 @@ test('compact: text and controls have enough contrast in every theme, light and 
   }));
   const accents = [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000'];
   const computed = accents.flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })));
+  // Text, lines and controls on each of the three surfaces (ADR 021).
+  const onSurfaces = (['sunken', 'surface', 'container'] as const).flatMap((s) => [
+    ['on-surface', s, 4.5], ['on-surface-muted', s, 4.5], ['error', s, 4.5], ['outline-strong', s, 3], ['track', s, 3], ['accent', s, 3],
+  ] as const);
   for (const theme of [fixed, ...computed]) for (const [a, b, least] of [
-    ['on-surface', 'surface', 4.5], ['on-surface-muted', 'surface', 4.5], ['on-surface', 'fill', 4.5], ['on-surface', 'raised', 4.5],
-    ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3], ['track', 'surface', 3], ['accent', 'surface', 3],
-    ['outline-strong', 'surface', 3], ['error', 'surface', 4.5],
+    ...onSurfaces, ['on-surface', 'fill', 4.5], ['on-surface-muted', 'fill', 4.5], ['on-surface', 'raised', 4.5],
+    ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3],
+    // The neutral filled button (ADR 021): the page in the color of the text.
+    ['surface', 'on-surface', 4.5],
   ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!))).toBeGreaterThan(least);
 });
 
@@ -57,8 +62,18 @@ test('compact: the theme file is the computed baseline', () => {
   expect(declarations(compact)).toBe(declarations(compactThemes.toCss(COMPACT_BASELINE)));
 });
 
-test('compact: every color is a tone that the palettes show', () => {
-  for (const { references } of Object.values(readCss(compact))) for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
+test('compact: every color is a tone that the palettes show, but the surfaces and what stands out from them (ADR 021)', () => {
+  const between = ['sunken', 'surface', 'container', 'outline-strong', 'fill', 'track'];
+  for (const [role, { references }] of Object.entries(readCss(compact))) if (!between.includes(role)) {
+    for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
+  }
+});
+
+test('compact: the surfaces fall in light and rise in dark, in the order sunken, surface, container', () => {
+  const tones = (role: string) => readCss(compact)[role]!.references.map((r) => Number(r.split(' ')[1]));
+  const [sunken, surface, container] = ['sunken', 'surface', 'container'].map(tones) as [number[], number[], number[]];
+  expect(sunken[0]! < surface[0]! && surface[0]! < container[0]!).toBe(true);
+  expect(sunken[1]! < surface[1]! && surface[1]! < container[1]!).toBe(true);
 });
 
 test('theme files name palette and tone of every color, and they are right', () => {

@@ -1128,16 +1128,19 @@ function compactTheme(): ThemePage {
     `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('compact', role, text, 'tall')).join('')}</div></div>`;
   return {
     samples: samples('compact'), palettes: COMPACT_PALETTES,
-    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error is the same in all themes.',
+    about: 'Accent has hue and strength of the accent color, neutral has the tint of the grays. Error is the same in all themes. Shown are the steps of ten, the three surfaces and the lines and controls on them use tones in between.',
     intro: `<p>A compact theme has two settings: one accent color and the tint of the grays. There are no secondary or tertiary colors.
-Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.</p>`,
+Every color role is a fixed tone of a palette, so contrasts stay the same in every theme. The accent color is adjusted to its tone.
+There are three surfaces: <code>sunken</code> below the page, such as a side bar, <code>surface</code> for the page, and <code>container</code> for panels,
+cards, dialogs and menus on it. In dark mode they get lighter in this order.</p>`,
     fields: `  <div class="fields">
     <h5-field-color id="accent" label="Accent color" required></h5-field-color>
     ${select('neutral', 'Grays', Object.entries(NEUTRALS).map(([value, [label]]) => [value, label] as const))}
   </div>`,
     scheme: [
       row('Accent', ['accent', 'on-accent'], ['accent-strong', 'on-accent'], ['on-accent', 'accent-strong']),
-      row('Surfaces', ['surface', 'on-surface'], ['raised', 'on-surface'], ['fill', 'on-surface']),
+      row('Surfaces', ['sunken', 'on-surface'], ['surface', 'on-surface'], ['container', 'on-surface']),
+      row('On surfaces', ['raised', 'on-surface'], ['fill', 'on-surface'], ['on-surface', 'surface']),
       row('Text', ['on-surface', 'surface'], ['on-surface-muted', 'surface'], ['error', 'surface']),
       row('Lines and controls', ['outline', 'on-surface'], ['outline-strong', 'on-accent'], ['track', 'on-accent']),
     ].join('\n'),

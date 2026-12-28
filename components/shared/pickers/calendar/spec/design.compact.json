@@ -1,7 +1,7 @@
 {
   "sizes": { "default": { "padding": 8, "header": 28, "title": 14, "cell": 28, "day": 28, "dayRadius": 6, "daySize": 13, "weekdaySize": 12, "icon": 16, "panelRadius": 8 } },
   "variants": {
-    "calendar": { "container": "surface", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "today": "outline-strong", "outline": "outline" }
+    "calendar": { "container": "container", "text": "on-surface", "weekday": "on-surface-muted", "selected": "accent-strong", "selectedText": "on-accent", "today": "outline-strong", "outline": "outline" }
   },
   "anatomy": [
     { "name": "Panel beside the field", "part": "panel", "side": "left", "ring": true, "at": 0.9 },

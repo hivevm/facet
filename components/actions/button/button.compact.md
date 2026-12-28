@@ -3,7 +3,8 @@ A button triggers exactly one action.
 
 ## Usage
 - **outlined**: default
-- **filled**: most important action, ideally only once per view
+- **tonal**: neutral and filled, in the color of the text. The main action of a view in a calm workspace UI
+- **filled**: in the accent, for the one action with a meaning of its own, such as Send. Ideally only once per view
 - **text**: low-emphasis actions
-- `tonal` and `elevated` are accepted and look like `outlined`. There is only one `size`.
+- `elevated` is accepted and looks like `outlined`. There is only one `size`.
 - Meant for dense interfaces that are mostly used with a mouse. For touch, use the Material design.

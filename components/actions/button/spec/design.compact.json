@@ -3,6 +3,7 @@
   "variants": {
     "outlined": { "container": "surface", "label": "on-surface", "outline": "outline" },
     "filled":   { "container": "accent-strong", "label": "on-accent" },
+    "tonal":    { "container": "on-surface", "label": "surface" },
     "text":     { "label": "on-surface" }
   },
   "minTouchTarget": 24,
