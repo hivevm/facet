@@ -35,6 +35,10 @@ export class H5Checkbox extends CheckboxElement {
     @media (forced-colors: active) {
       [part="container"] { border: 1px solid; }
       [part="icon"] { inset: -1px; stroke: CanvasText; }
+      /* Disabled: the system color for it, as the colors of the design are replaced there. */
+      :host([disabled]) { color: GrayText; }
+      :host([disabled]) [part="container"] { border-color: GrayText; }
+      :host([disabled]) [part="icon"] { stroke: GrayText; }
     }
   `];
 }

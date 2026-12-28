@@ -51,6 +51,9 @@ export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
   @media (forced-colors: active) {
     [part="field"] { border-bottom: ${px(d.outline)} solid CanvasText; }
     [part="field"]:focus-within { outline-color: Highlight; }
+    /* Disabled: the system color for it, as the colors of the design are replaced there. */
+    :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: GrayText; }
+    :host([disabled]) [part="field"] { border-bottom-color: GrayText; }
   }
 `;
 

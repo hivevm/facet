@@ -37,6 +37,9 @@ export class H5SegmentedButton extends SegmentedButtonElement {
     @media (forced-colors: active) {
       [part="group"] { outline: 1px solid; outline-offset: -1px; }
       button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+      /* Disabled: the system color for it, as the colors of the design are replaced there. */
+      button:disabled { color: GrayText; }
+      button[aria-checked="true"]:disabled { outline-color: GrayText; }
     }
   `];
 }

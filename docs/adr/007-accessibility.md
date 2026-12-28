@@ -25,6 +25,7 @@ Every criterion belongs to one layer, so it holds for every design, or is checke
 - `test/spec.test.ts`: no target size in a design specification is below 24 px.
 - Behavior tests: timing, for example of snackbar and tooltip.
 - `test/aria.browser.test.ts`: accessible names and descriptions in Chromium, in every design (ADR 027).
+- `test/forced-colors.browser.test.ts`: in forced colors, emulated in Chromium, checked, on and disabled stay visible and distinct, in every design.
 - Planned: further tests of the bindings in the browser, in every design. They use the keyboard only and run an automatic check (axe-core).
 - Automatic checks find only part of the problems. A new component is also tried with the keyboard only and with a screen reader
   (NVDA or VoiceOver), and with forced colors and text enlarged to 200%.

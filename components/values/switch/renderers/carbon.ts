@@ -29,6 +29,10 @@ export class H5Switch extends SwitchElement {
       [part="track"] { outline: 1px solid; }
       [part="handle"] { forced-color-adjust: none; background: ButtonText; }
       .on [part="handle"] { background: Highlight; }
+      /* Disabled: the system color for it, as the colors of the design are replaced there. */
+      :host([disabled]) { color: GrayText; }
+      :host([disabled]) [part="track"] { outline-color: GrayText; }
+      :host([disabled]) [part="handle"] { background: GrayText; }
     }
     @media (prefers-reduced-motion: reduce) { [part="track"], [part="handle"] { transition: none; } }
   `];
