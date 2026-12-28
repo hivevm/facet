@@ -43,7 +43,7 @@ export abstract class SliderElement extends ControlElement {
     if (s.value !== value || s.min !== min || s.max !== max || s.step !== step || s.disabled !== disabled) this.behavior.configure({ value, min, max, step, disabled });
   }
 
-  updated() { this.submit(String(this.value)); }
+  protected formState() { this.submit(String(this.value)); }
   formResetCallback() { this.behavior.reset(Number(this.getAttribute('value') ?? this.min)); }
 
   render() {

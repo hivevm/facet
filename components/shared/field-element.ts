@@ -68,7 +68,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.value);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.input);
   }

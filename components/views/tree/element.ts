@@ -79,9 +79,13 @@ export abstract class TreeElement extends ViewElement {
     this.started = true;
   }
 
-  updated() {
+  protected formState() {
     this.submit(this.values);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('tree'));
+  }
+
+  updated() {
+    super.updated();
     reveal(this.find('tree'), this.renderRoot.querySelector<HTMLElement>(`#row-${this.behavior.state.active}`));
   }
 

@@ -37,6 +37,10 @@ export abstract class CheckboxElement extends ToggleElement {
     if (this.indeterminate) this.internals.ariaChecked = 'mixed';
     this.internals.ariaRequired = String(this.required);
     this.internals.ariaInvalid = String(!!this.behavior.state.error);
+  }
+
+  protected formState() {
+    super.formState();
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), null, { valueMissing: true });
   }
 }

@@ -84,9 +84,13 @@ export abstract class ListElement extends ViewElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.values);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('list'));
+  }
+
+  updated() {
+    super.updated();
     reveal(this.find('list'), this.renderRoot.querySelector<HTMLElement>(`#option-${this.behavior.state.active}`));
   }
 

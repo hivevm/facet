@@ -95,10 +95,14 @@ export abstract class FieldDateRangeElement extends FieldElement {
     this.wasOpen = open;
   }
 
-  updated() {
+  protected formState() {
     // Both under the name, first the start. Nothing while both are empty.
     this.submit(this.start || this.end ? [this.start, this.end] : []);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem, this.hint), this.find('start'));
+  }
+
+  updated() {
+    super.updated();
     const { open } = this.behavior.state, popup = this.find('panel');
     if (this.isConnected && open !== popup.matches(':popover-open')) popup.togglePopover(open);
     if (!this.focusCalendar || !open) return;

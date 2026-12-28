@@ -54,7 +54,7 @@ export abstract class RangeSliderElement extends ControlElement {
   }
 
   /** Both values under the name of the slider, first the start. */
-  updated() { this.submit([String(this.start), String(this.end)]); }
+  protected formState() { this.submit([String(this.start), String(this.end)]); }
 
   formResetCallback() {
     const value = (name: string, fallback: number) => (this.hasAttribute(name) ? Number(this.getAttribute(name)) : fallback);

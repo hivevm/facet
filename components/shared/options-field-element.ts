@@ -119,9 +119,13 @@ export abstract class OptionsFieldElement extends FieldElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.multiple ? this.values : this.value);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.control);
+  }
+
+  updated() {
+    super.updated();
 
     const { open, active } = this.behavior.state;
     const list = this.find('menu');

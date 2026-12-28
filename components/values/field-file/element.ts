@@ -63,7 +63,7 @@ export abstract class FieldFileElement extends FieldElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.file);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('button'));
   }

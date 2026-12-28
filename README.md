@@ -167,6 +167,10 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 A reset of the form returns every field to its attribute `value` (for the date range field `start` and `end`), as a native `<input>` does,
 and empties a field without one. Text field and text area returned to empty before.
 
+The form learns a value as soon as it is set, as with a native control: a script may set `value` (or `checked`, `values`, `start`, `end`,
+`files`, `file`) and call `form.requestSubmit()` or `checkValidity()` right after, without waiting for the component to update
+([ADR 026](docs/adr/026-form-value-at-once.md)).
+
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
 
 ### Languages
@@ -338,7 +342,8 @@ Prerequisites: Docker or Podman and an editor with dev container support.
 
 ## Commands
     bun run dev          # Catalog with demo (restart after changes to .md files)
-    bun test             # Behavior and specification
+    bun test             # Behavior and specification; with Chromium also the tests in a real browser (*.browser.test.ts)
+    bunx playwright-core install chromium-headless-shell   # Chromium for those, once
     bun run typecheck    # Check TypeScript
     bun run build:demo   # Standalone HTML files in catalog/dist
     bun run build        # Packages of both designs in dist/

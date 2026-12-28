@@ -72,7 +72,7 @@ export abstract class AreaCheckboxElement extends FieldElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     // name is reflected, so it is the attribute name that submit() takes.
     this.submit(this.value);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.renderRoot.querySelector<HTMLElement>('[part="option"]'));

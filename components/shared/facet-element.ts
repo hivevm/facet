@@ -2,7 +2,7 @@
  * Common binding of every component, whatever its category: reports reactions as events and, for components in a form,
  * gives the form their value and validity. The categories add to it: control-element.ts for controls, view-element.ts for views.
  */
-import { LitElement } from 'lit';
+import { LitElement, type PropertyDeclaration, type PropertyValues } from 'lit';
 
 /** Whether two lists of values are equal, in the same order. */
 export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -10,6 +10,45 @@ export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.leng
 export abstract class FacetElement extends LitElement {
   /** Role and states for screen readers and, for components with formAssociated, the form. */
   protected internals = this.attachInternals();
+  private syncing = false;
+  /** Set once connectedCallback ran: an element that upgrades in the page is connected while its constructor still runs. */
+  private ready = false;
+
+  /**
+   * A component in a form gives the form its value and validity as soon as a property is set, as a native control does: a script that sets
+   * value and sends the form in the same task sends the new value (ADR 026). Lit calls this from the setter of every property, at once.
+   */
+  requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration, ...rest: unknown[]) {
+    // @ts-expect-error: further arguments of newer Lit versions are passed on as they are.
+    super.requestUpdate(name, oldValue, options, ...rest);
+    if (name !== undefined && !options?.state) this.syncForm();
+  }
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.ready = true;
+    this.syncForm();
+  }
+
+  /** Properties to the behavior (willUpdate), then value and validity to the form (formState). Only in a form-associated component that is connected. */
+  private syncForm() {
+    if (this.syncing || !this.ready || !this.isConnected || !(this.constructor as { formAssociated?: boolean }).formAssociated) return;
+    this.syncing = true;
+    try {
+      this.willUpdate(new Map() as PropertyValues);
+      this.formState();
+    } finally {
+      this.syncing = false;
+    }
+  }
+
+  /** Value and validity of a component in a form, see submit and validate. After every update, and at once when a property is set. */
+  protected formState() {}
+
+  updated(changed: PropertyValues = new Map()) {
+    super.updated(changed);
+    this.formState();
+  }
 
   /** Reports a reaction of the behavior as an event that bubbles and leaves shadow roots, as those of native controls. Nothing without one. */
   protected emit(reaction?: string | null) {

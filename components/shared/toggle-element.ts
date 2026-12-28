@@ -51,8 +51,10 @@ export abstract class ToggleElement extends ControlElement {
     this.tabIndex = this.disabled ? -1 : 0;
     this.internals.ariaChecked = String(this.checked);
     this.internals.ariaDisabled = String(this.disabled);
-    this.submit(this.checked ? this.value : null);
+    super.updated();
   }
+
+  protected formState() { this.submit(this.checked ? this.value : null); }
 
   /** As with native controls, the attribute is the initial value. */
   formResetCallback() {

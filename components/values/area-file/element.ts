@@ -66,9 +66,13 @@ export abstract class AreaFileElement extends FieldElement {
 
   willUpdate() { this.push(); }
 
-  updated() {
+  protected formState() {
     this.submit(this.files);
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.find('button'));
+  }
+
+  updated() {
+    super.updated();
     if (this.follow < 0) return;
     // The next file, or the one before it, or the button when none is left.
     const chips = this.renderRoot.querySelectorAll<HTMLElement>('[part="file"]');

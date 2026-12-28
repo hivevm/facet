@@ -38,8 +38,8 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
 
   protected config() { return { ...super.config(), required: this.required, customError: this.error }; }
 
-  updated() {
-    super.updated();
+  protected formState() {
+    super.formState();
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), this.renderRoot.querySelector<HTMLElement>('[part="group"]'));
   }
 

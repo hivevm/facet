@@ -7,6 +7,6 @@ export abstract class ChoiceFieldElement<S extends ChoiceState = ChoiceState> ex
   static formAssociated = true;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
 
-  updated() { this.submit(this.value); }
+  protected formState() { this.submit(this.value); }
   formResetCallback() { this.behavior.reset(this.getAttribute('value') ?? ''); }
 }
