@@ -500,20 +500,20 @@ How the parts work together, and how to add a design or a component:
   see [CMP-component-categories](docs/adr/CMP-component-categories.md) and
   [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`,
   areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
-- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states,
-  measurements)
+- components/<category>/<name>/spec/behavior.json: the specification of the behavior
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties,
   events, form, keyboard)
-- components/<category>/<name>/renderers/material.ts: rendering with Lit
-- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design;
-  renderers/carbon.ts, spec/design.carbon.json: third design
 - components/shared: the base classes of the categories and common parts of similar components, for
-  example of select and menu; shared/material, shared/compact and shared/carbon: looks of one design
+  example of select and menu
+- designs/material, designs/compact, designs/carbon: the package of each design, a workspace of the
+  repository: per component `<category>/<name>.ts` (rendering with Lit) and `<category>/<name>.json`
+  (anatomy, colors, states, measurements), the looks that its components share, its icons, and
+  `theme.css`
 - build.ts: builds one package per design, including its package.json; build/: the browser bundles
   and the typeface of each design
-- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values
-  (Material 3 baseline, compact design, Carbon White and Gray 100)
+- designs/<design>/theme.css: the only places with color values (Material 3 baseline, compact
+  design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
@@ -535,8 +535,8 @@ shows which one, and the CSS names it behind each color:
 ```
 
 The presets are also in the packages and bundles, as `themes.css`, see Presets above. Saved themes
-stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or
-`theme/carbon.css` with the exported CSS.
+stay in the browser. To ship one, replace `designs/material/theme.css`, `designs/compact/theme.css`
+or `designs/carbon/theme.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per
 palette of the design, eight in Material, five in compact and five in Carbon. It keeps the tones (in

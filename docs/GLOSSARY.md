@@ -39,17 +39,18 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   entry point for applications.
 - **Layout component** — a component of the framework that arranges other components, the same
   in every design.
-- **Look** — the styles of a design that several components share, under
-  `components/shared/<design>/`.
+- **Look** — the styles of a design that several components share, in its package,
+  `designs/<design>/`.
 - **Picker** — the popup of a field that chooses a value, such as the calendar: a view in the
   field's shadow root, not an element of its own.
 - **Preset** — a further theme of a design, chosen by `data-h5-theme` on the root.
-- **Renderer** — `renderers/<design>.ts`: it draws the state of the binding in one design, as the
-  entry of the component in that design; it holds no logic.
-- **Specification** — the JSON of a component (`spec/behavior.json`, `spec/design*.json`):
-  anatomy, states, measurements and colors, from which the catalog and tests read.
-- **Theme** — the colors of a design, as roles in `theme/<design>.css`; the only place with
-  color values.
+- **Renderer** — `designs/<design>/<category>/<name>.ts`: it draws the state of the binding in one
+  design, as the entry of the component in that design; it holds no logic.
+- **Specification** — the JSON of a component, its behavior in `spec/behavior.json` beside it and
+  its design in `designs/<design>/<category>/<name>.json`: anatomy, states, measurements and
+  colors, from which the catalog and tests read.
+- **Theme** — the colors of a design, as roles in `designs/<design>/theme.css`; the only place
+  with color values.
 - **Tone** — a meaning given to a component, such as `error` for an action that destroys, which
   the design turns into colors.
 - **View** — code that renders into the shadow root of a component and reports by callbacks, such

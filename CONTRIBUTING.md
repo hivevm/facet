@@ -79,14 +79,14 @@ SECURITY.md           # how to report a vulnerability, and what the configuratio
 CODE_OF_CONDUCT.md    # the standards everyone taking part is held to
 LICENSE               # the license the project is released under
 NOTICE                # the copyright and the names the license grants no rights to
-package.json          # the package of the repository: scripts and dev dependencies
+package.json          # the package of the repository: scripts, dependencies, workspaces
 bun.lock              # the resolved dependencies
 tsconfig.json         # TypeScript settings of the typecheck
 build.ts              # builds a package per design, the demo, the bundles and a release
 build/                # the browser bundles, the typeface and the presets of each design
-components/           # the components by category: behavior, binding, renderers, spec
-spec-schema/          # JSON Schema of the specifications under components/*/*/spec/
-theme/                # the colors of each design, the only place with color values
+components/           # the framework: the components by category, behavior, binding, frame, tag
+designs/              # a package per design: entries, specifications, looks, icons, theme.css
+spec-schema/          # JSON Schema of the specifications
 catalog/              # the catalog with the demo of every component, and the theme page
 test/                 # bun test: behavior and spec; *.browser.test.ts in Chromium, Firefox
                       # and WebKit; screen-reader/ with Guidepup

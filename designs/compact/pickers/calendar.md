@@ -12,4 +12,4 @@ The calendar chooses a day from the days of a month.
 
 ## In the code
 `CalendarView` in `shared/pickers/calendar/view.ts`, with the behavior `CalendarBehavior` in
-`behavior.ts`. The look, with the panel, comes from `shared/compact/calendar.ts`.
+`behavior.ts`. The look, with the panel, comes from `designs/compact/calendar.ts`.

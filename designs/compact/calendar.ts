@@ -13,7 +13,7 @@ interface BaseSize { padding: number; header: number; title: number; cell: numbe
 interface BaseColors { text: string; weekday: string; today: string; selected: string; selectedText: string }
 
 /**
- * What calendar and date range (shared/compact/date-range.ts) have in common: header, weekdays and
+ * What calendar and date range (designs/compact/date-range.ts) have in common: header, weekdays and
  * days. Sizes and colors: from the specification of the picker.
  */
 export const baseCompactCalendarStyles = (d: BaseSize, c: BaseColors) => css`

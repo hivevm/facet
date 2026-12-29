@@ -52,19 +52,36 @@ flowchart BT
   material -->|extends| element
   compact -->|extends| element
   carbon -->|extends| element
-  materialSpec["design.json<br>+ theme/material.css"] -.-> material
-  compactSpec["design.compact.json<br>+ theme/compact.css"] -.-> compact
-  carbonSpec["design.carbon.json<br>+ theme/carbon.css"] -.-> carbon
+  materialSpec["designs/material/values/select.json<br>+ designs/material/theme.css"] -.-> material
+  compactSpec["designs/compact/values/select.json<br>+ designs/compact/theme.css"] -.-> compact
+  carbonSpec["designs/carbon/values/select.json<br>+ designs/carbon/theme.css"] -.-> carbon
 ```
 
-| Layer | File in `components/<category>/<name>/` | Knows | Shared by all designs |
+| Layer | File | Knows | Shared by all designs |
 |---|---|---|---|
-| Behavior | `behavior.ts`, described in `spec/behavior.json` | neither Lit nor the DOM | yes |
-| Binding | `element.ts` | the behavior, Lit, the browser | yes |
-| Renderer | `renderers/<design>.ts` | the binding and its own design specification | no |
-| Design specification | `spec/design.json` (Material), `spec/design.<design>.json` | color roles by name | no |
-| Theme | `theme/<design>.css` (not per component) | color values | no |
-| Texts | `shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
+| Behavior | `components/<category>/<name>/behavior.ts`, described in `spec/behavior.json` beside it | neither Lit nor the DOM | yes |
+| Binding | `components/<category>/<name>/element.ts` | the behavior, Lit, the browser | yes |
+| Renderer or entry | `designs/<design>/<category>/<name>.ts` | the binding and its own design specification | no |
+| Design specification | `designs/<design>/<category>/<name>.json` | color roles by name | no |
+| Theme | `designs/<design>/theme.css` (not per component) | color values | no |
+| Texts | `components/shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
+
+The framework is `components/`; every file of a design is in its package, `designs/<design>/`
+([ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) §9), a workspace of the
+repository with a `package.json` of its own:
+
+| In `designs/<design>/` | Contains |
+|---|---|
+| `<category>/<name>.ts` | the entry or the renderer of a component |
+| `<category>/<name>.json` | its design specification ([ARCH-spec-beside-its-code](adr/ARCH-spec-beside-its-code.md)) |
+| `<category>/<name>.md` | the description of its drawing, where it differs from the component's `<name>.md` |
+| `pickers/<picker>.json`, `pickers/<picker>.md` | the same for a picker, which has no category |
+| `css.ts`, `icons.ts`, `field.ts`, … | the looks that several components share, and the icons |
+| `design.ts`, `plugin.ts` | the design with all its entries, and the bridge that installs it |
+| `theme.css` | the colors |
+| `package.json` | the workspace `@hivevm/facet-<design>` |
+
+`build/places.ts` tells the build, the catalog and the tests where these files are.
 
 Dependencies point in one direction only: a behavior never knows its element, an element never knows
 its designs. `test/architecture.test.ts` checks every import:
@@ -72,9 +89,9 @@ its designs. `test/architecture.test.ts` checks every import:
 | A file of the layer | may import |
 |---|---|
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
-| Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
-| Neutral look: `frame.ts`, `shared/css.ts` | neutral looks, Lit |
-| Design: `renderers/<design>.ts`, `shared/<design>/` | all of the above, and only its own design and specification |
+| Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `components/shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
+| Neutral look: `frame.ts`, `components/shared/css.ts` | neutral looks, Lit |
+| Design: `designs/<design>/` | all of the above, and only its own design and specification. Nothing in `components/` imports it. |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
 
 ### What happens on a key press
@@ -88,7 +105,7 @@ its designs. `test/architecture.test.ts` checks every import:
 The badge, the button and the icon button are on the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
 `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a button imports the plugin
-of its design, `shared/<design>/plugin`, which registers the button.
+of its design, `designs/<design>/plugin`, which registers the button.
 
 | File | Contains |
 |---|---|
@@ -97,9 +114,9 @@ of its design, `shared/<design>/plugin`, which registers the button.
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup. The touch target of the icon button, which only Material draws, is markup of the binding too; the other designs and headless hide it. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
-| `<name>/renderers/<design>.ts` | the entry of the design: the frame with the sizes of its specification, and its colors. No class, no tag. |
-| `shared/<design>/design.ts` | the design, all its entries: `export const material: Design = { button, 'icon-button': iconButton, badge }`. |
-| `shared/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
+| `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, and its colors. No class, no tag. |
+| `designs/<design>/design.ts` | the design, all its entries: `export const material: Design = { button, 'icon-button': iconButton, badge }`. |
+| `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
 derived by spreading another one. Until the framework has a package of its own, only the headless
@@ -176,7 +193,7 @@ Besides the renderer (`@hivevm/facet/select`), every package contains the parts 
 register no tag. Other projects build their own designs or components on them, in the same way as a
 renderer here. `test/architecture.test.ts` checks that only renderers and the `tag.ts` of a
 component on the design plugin register tags. For such a component the package exports
-`shared/<design>/plugin.js` under its name, `@hivevm/facet/badge`, which installs the design and
+`designs/<design>/plugin.js` under its name, `@hivevm/facet/badge`, which installs the design and
 registers the tag. `buildBrowser('headless', …)` makes a browser bundle with only the components
 on the design plugin and `install`, no theme and no font. The browser tests use it; the release does
 not ship it yet.
@@ -195,7 +212,7 @@ add languages with `defineMessages` from `@hivevm/facet/messages`. See
 ## Shared parts
 
 `components/shared` contains what is the same in every design. What belongs to one design is in
-`shared/<design>/`.
+its package, `designs/<design>/`.
 
 Components that behave alike share a base class:
 
@@ -212,7 +229,7 @@ Components that behave alike share a base class:
 | `pickers/<picker>/` | date field, date range field, time field, color field, select, option field | the pickers calendar, date range, time picker, color picker and option list, which are no elements but parts of the field that opens them ([ARCH-views-render-into-host](adr/ARCH-views-render-into-host.md)). Each one like a component: `behavior.ts` (not the option list), `view.ts` that renders into the shadow root of the field, `spec/` and its description. `pickers.md` describes what they have in common |
 | `picker.ts` | date field, time field, color field | `PickerBehavior`: a field whose value can also be chosen from what a button opens: opening, closing, a choice that completes. `DateTimeBehavior` on it, for date and time field: within `min` and `max`, the hint of the format ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)) |
 | `date-time-element.ts` | date field, time field | `min`, `max`, `locale`, the hint of the format and the icon of the button |
-| `field-parts.ts` | text field, number field, option field, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)). Looks: `sideStyles` and `compactSideStyles` in `shared/<design>/field.ts` |
+| `field-parts.ts` | text field, number field, option field, date field, date range field, time field, color field, file field | the parts beside the input of every field: the icon of the slot `leading-icon`, the clear button and the button of a picker ([CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)). Looks: `sideStyles` and `compactSideStyles` in `designs/<design>/field.ts` |
 | `options-field-element.ts` | select, option field, chip area | `OptionsFieldElement`: `value`, `values`, `multiple`, the options from `<option>` children, form value and validity, reset and the menu with the option list (group C of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md)). Each one writes its field |
 | `choice.ts`, `choice-element.ts` | segmented button, radio area, tabs | one of several visible options |
 | `choice-field.ts` | segmented button, radio area | adds the form to a choice |
@@ -227,15 +244,15 @@ Carbon design take a day over at once, and open the time picker in a panel besid
 look also draws the panel or dialog around the picker, with the sizes and colors of its
 specification.
 
-Looks are shared within a design, in `shared/material/`, `shared/compact/` and `shared/carbon/`:
+Looks are shared within a design, in `designs/material/`, `designs/compact/` and `designs/carbon/`:
 `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts` and `menu.ts`, the looks of
 the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and
 `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact and Carbon
 `panel.ts`. A look of a picker takes its sizes and colors from the specification of the picker, and
-gives the icons and buttons of its design. `shared/css.ts` has what every design uses, such as
-`px()`. Where only the sizes differ between designs, a component has a `frame.ts`, for example
-dialog, slider and chip. The date range field reuses the date field: two of its behaviors for the
-inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
+gives the icons and buttons of its design. `components/shared/css.ts` has what every design uses,
+such as `px()`. Where only the sizes differ between designs, a component has a `frame.ts`, for
+example dialog, slider and chip. The date range field reuses the date field: two of its behaviors
+for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
 example `SelectIcons` with `expand` and `collapse`, and the renderer gives them from `icons.ts` of
@@ -265,14 +282,17 @@ renderer shows the closest one.
    another one.
 
 ### Add a design
-1. Create `theme/<design>.css` with its color roles, for light and dark. Test their contrasts in
-   `test/theme.test.ts` ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
-2. For every component, add `spec/design.<design>.json` and `renderers/<design>.ts`, shared looks in
-   `components/shared/<design>/`, the icons in `components/shared/<design>/icons.ts`. The renderer
+1. Create its package, `designs/<design>/` with a `package.json`, and `designs/<design>/theme.css`
+   with its color roles, for light and dark. Test their contrasts in `test/theme.test.ts`
+   ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
+2. For every component, add `designs/<design>/<category>/<name>.json` and
+   `designs/<design>/<category>/<name>.ts`, shared looks in `designs/<design>/`, the icons in
+   `designs/<design>/icons.ts`. The renderer
    extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag
    and class name as the other designs.
-3. Add the design to `DESIGNS` in `build.ts`, which creates its package, and in
-   `test/architecture.test.ts`, and a list of its components, `catalog/<design>.ts`.
+3. Add the design to `DESIGNS` in `build/places.ts`, from which the build creates its package and
+   the tests check it, and in `test/browser/page.ts` and `test/screen-reader/items.ts`, and a list
+   of its components, `catalog/<design>.ts`.
 4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages
    and a theme page, to `themes` in `catalog/shell.ts`, and its settings to `EDITORS` in
    `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to

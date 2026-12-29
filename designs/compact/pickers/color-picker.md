@@ -21,4 +21,4 @@ The color picker chooses a color in one of four models: HSV, RGB, HSL or CMYK.
 ## In the code
 `ColorPickerView` in `shared/pickers/color-picker/view.ts`, with the behavior `ColorPickerBehavior`
 and the conversions in `behavior.ts`. The look, with the panel and Cancel and OK, comes from
-`shared/compact/color-picker.ts`.
+`designs/compact/color-picker.ts`.

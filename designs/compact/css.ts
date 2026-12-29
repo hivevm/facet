@@ -1,4 +1,4 @@
-/** Common look of the compact design. Colors: theme/compact.css */
+/** Common look of the compact design. Colors: designs/compact/theme.css */
 import { css, unsafeCSS } from 'lit';
 
 export const color = (role: string) => unsafeCSS(`var(--h5-compact-${role})`);

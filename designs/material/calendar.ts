@@ -15,7 +15,7 @@ interface BaseSize { header: number; icon: number; cell: number; weekdaySize: nu
 interface BaseColors { text: string; menu: string; weekday: string; today: string; selected: string; selectedText: string }
 
 /**
- * What calendar and date range (shared/material/date-range.ts) have in common: buttons, weekdays
+ * What calendar and date range (designs/material/date-range.ts) have in common: buttons, weekdays
  * and days. Sizes and colors: from the specification of the picker.
  */
 export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`

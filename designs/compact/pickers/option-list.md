@@ -15,4 +15,4 @@ The option list shows the options of a field in the menu that opens below it.
 ## In the code
 `optionList()` in `shared/pickers/option-list/view.ts` only renders the options. The field keeps the
 active option and the choice, see `shared/list.ts`. The look comes from
-`shared/compact/option-list.ts`.
+`designs/compact/option-list.ts`.

@@ -1,4 +1,4 @@
-/** Common look of the Carbon design. Colors: theme/carbon.css */
+/** Common look of the Carbon design. Colors: designs/carbon/theme.css */
 import { css, unsafeCSS } from 'lit';
 
 export const color = (role: string) => unsafeCSS(`var(--h5-carbon-${role})`);

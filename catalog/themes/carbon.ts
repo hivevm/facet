@@ -38,8 +38,8 @@ type Source = [palette: Palette, step: number];
 
 /**
  * Palette and step of every role in the four Carbon themes White, Gray 10, Gray 90 and Gray 100, in
- * the order of theme/carbon.css. The names are those of the Carbon tokens, shortened where there is
- * only one of a kind: layer for layer-01, field for field-01.
+ * the order of designs/carbon/theme.css. The names are those of the Carbon tokens, shortened where
+ * there is only one of a kind: layer for layer-01, field for field-01.
  */
 const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: Source]> = {
   background: [['gray', 0], ['gray', 10], ['gray', 90], ['gray', 100]],
@@ -77,7 +77,7 @@ const SOURCES: Record<string, [white: Source, g10: Source, g90: Source, g100: So
 };
 export const CARBON_ROLES = Object.keys(SOURCES);
 
-/** The settings of theme/carbon.css. */
+/** The settings of designs/carbon/theme.css. */
 export const CARBON_BASELINE: CarbonTheme = { name: BASELINE, accent: 'blue', pairing: 'white-g100' };
 
 const preset = (name: string, accent: Accent, pairing: Pairing): CarbonTheme => ({ name, accent, pairing });

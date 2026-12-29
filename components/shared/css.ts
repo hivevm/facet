@@ -1,6 +1,6 @@
 /**
- * Helpers for the styles of every design. Colors are per design: shared/material/css.ts,
- * shared/compact/css.ts.
+ * Helpers for the styles of every design. Colors are per design: designs/material/css.ts,
+ * designs/compact/css.ts.
  */
 import { css, unsafeCSS } from 'lit';
 

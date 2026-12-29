@@ -16,4 +16,5 @@ The date range picker chooses a start and an end from the days of a month.
 
 ## In the code
 The calendar with `range`: `CalendarView` in `shared/pickers/calendar/view.ts`, see
-[Calendar](../../../components/shared/pickers/calendar/calendar.md). Only the look is its own: `shared/compact/date-range.ts`.
+[Calendar](../../../components/shared/pickers/calendar/calendar.md). Only the look is its own:
+`designs/compact/date-range.ts`.
