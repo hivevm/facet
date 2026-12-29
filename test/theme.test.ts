@@ -41,7 +41,7 @@ test('compact: baseline and computed themes define the same roles', () => {
   expect([...css.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!)).toEqual(COMPACT_ROLES);
 });
 
-// Verifies: ACC-wcag-aa-everywhere, DSGN-compact-for-workspaces
+// Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework, DSGN-compact-for-workspaces
 test('compact: text and controls have enough contrast in every theme, light and dark', () => {
   const fixed = Object.fromEntries(COMPACT_ROLES.map((role) => {
     const hex = [...compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);

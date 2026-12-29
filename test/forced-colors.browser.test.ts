@@ -30,7 +30,7 @@ const PAIRS: [name: string, a: string, b: string][] = [
   ['radio area disabled', `<h5-area-radio label="R" value="a" disabled>${O}</h5-area-radio>`, `<h5-area-radio label="R" value="a">${O}</h5-area-radio>`],
 ];
 
-// Verifies: ACC-wcag-aa-everywhere
+// Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
 test.skipIf(!engines.length)('in forced colors, checked, on and disabled stay visible and distinct, in every design, in Chromium and Firefox', async () => {
   const same: string[] = [];
   for (const engine of engines) for (const design of DESIGNS) {

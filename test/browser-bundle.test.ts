@@ -29,7 +29,7 @@ const specifiers = (code: string) => [
   ...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
 ].map((m) => m[1]!);
 
-// Verifies: OPS-package-per-design, G-7
+// Verifies: OPS-package-per-design, OPS-framework-and-design-packages, G-7
 test('no file of a bundle imports a bare specifier: only relative imports', async () => {
   for (const design of DESIGNS) for (const file of await js(design)) {
     const bare = specifiers(await text(design, file)).filter((s) => !s.startsWith('./') && !s.startsWith('../'));
@@ -145,7 +145,7 @@ test('the checks find what they look for', () => {
   expect(remote(`const doc = "https://example.com/doc";`)).toEqual(['example.com/doc']);
 });
 
-// Verifies: OPS-package-per-design
+// Verifies: OPS-package-per-design, OPS-framework-and-design-packages
 test('no development dependency runs an install script: IBM Plex would send telemetry (OPS-package-per-design)', async () => {
   const pkg = await Bun.file(`${root}/package.json`).json();
   expect(pkg.trustedDependencies ?? []).toEqual([]);
