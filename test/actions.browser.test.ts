@@ -66,7 +66,9 @@ test.skipIf(!browser)('the installed design draws the button and the icon button
 test.skipIf(!browser)('without a design the buttons render headless, in the system colors, with their parts, keys, form and names, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('headless', `<form id="f"><h5-button id="b" type="submit">Send</h5-button>
-      <h5-icon-button id="i" aria-label="Close">${SVG}</h5-icon-button><h5-icon-button id="t" toggle pressed aria-label="Bold">${SVG}</h5-icon-button></form>`, engine);
+      <h5-icon-button id="i" aria-label="Close">${SVG}</h5-icon-button><h5-icon-button id="t" toggle pressed aria-label="Bold">${SVG}</h5-icon-button>
+      <h5-icon-button id="s" type="submit" aria-label="Save">${SVG}</h5-icon-button>
+      <h5-icon-button id="with-badge" aria-label="Menu, 3 new"><h5-badge value="3">${SVG}</h5-badge></h5-icon-button></form>`, engine);
     await page.evaluate(() => { document.body.style.color = 'rgb(10, 20, 30)'; });
     const got = await page.evaluate(() => {
       const root = (id: string) => document.querySelector(id)!.shadowRoot!;
@@ -80,19 +82,24 @@ test.skipIf(!browser)('without a design the buttons render headless, in the syst
         button: { height: inner.getBoundingClientRect().height >= 24, background: getComputedStyle(inner).backgroundColor === system.background, color: getComputedStyle(inner).color === system.color },
         icon: { size: container('#i').getBoundingClientRect().height, color: getComputedStyle(container('#i')).color },
         on: getComputedStyle(container('#t')).backgroundColor,
+        badge: ((host, mark) => ({ overlapX: host.right - mark.left, overlapY: mark.bottom - host.top }))(
+          document.querySelector('#with-badge h5-badge')!.getBoundingClientRect(),
+          document.querySelector('#with-badge h5-badge')!.shadowRoot!.querySelector('[part~="large"]')!.getBoundingClientRect()),
       };
     });
     const highlight = await page.evaluate(() => { const p = document.body.appendChild(document.createElement('div')); p.style.color = 'Highlight'; const c = getComputedStyle(p).color; p.remove(); return c; });
     expect({ engine, ...got }).toEqual({
       engine, parts: [['button', 'icon', 'label'], ['target', 'container', 'icon']],
       button: { height: true, background: true, color: true }, icon: { size: 40, color: 'rgb(10, 20, 30)' }, on: highlight,
+      // The badge on the headless icon button, in the headless sizes of the badge, Material's.
+      badge: { overlapX: badge.sizes.default.overlapX, overlapY: badge.sizes.default.overlapY },
     });
     expect(await page.getByRole('button', { name: 'Send' }).count()).toBe(1);
     if (engine === 'chromium') {
       // The role of the icon button is in its ElementInternals, which only the browser's tree shows.
       const cdp = await page.context().newCDPSession(page);
       const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] };
-      expect(nodes.filter((n) => n.role?.value === 'button').map((n) => n.name?.value).sort()).toEqual(['Bold', 'Close', 'Send']);
+      expect(nodes.filter((n) => n.role?.value === 'button').map((n) => n.name?.value).sort()).toEqual(['Bold', 'Close', 'Menu, 3 new', 'Save', 'Send']);
     }
     // Keys and form: Enter and Space press the icon button, a submit button sends its form.
     await page.evaluate(() => {
@@ -105,7 +112,9 @@ test.skipIf(!browser)('without a design the buttons render headless, in the syst
     await page.keyboard.press('Enter');
     await page.keyboard.press(' ');
     await page.locator('#b').click();
-    expect(await page.evaluate(() => (window as unknown as { log: string[] }).log)).toEqual(['click', 'click', 'submit']);
+    await page.locator('#s').focus();
+    await page.keyboard.press('Enter');
+    expect(await page.evaluate(() => (window as unknown as { log: string[] }).log)).toEqual(['click', 'click', 'submit', 'submit']);
     await page.close();
   }
 }, 120_000);
@@ -114,19 +123,20 @@ test.skipIf(!browser)('without a design the buttons render headless, in the syst
 test.skipIf(!browser)('the defaults of a design installed later replace those of the binding, but not what the page or a script set', async () => {
   const page = await open('headless', '<h5-button id="plain">A</h5-button><h5-button id="attribute" variant="text">B</h5-button><h5-button id="script">C</h5-button>');
   const got = await page.evaluate(async () => {
-    type Button = Element & { variant: string; updateComplete: Promise<unknown> };
+    type Button = Element & { variant: string; type: string; updateComplete: Promise<unknown> };
     const { install } = await import('/headless/facet.js' as string) as { install: (design: object) => void };
     const all = () => [...document.querySelectorAll<Button>('h5-button')];
     (document.querySelector('#script') as Button).variant = 'tonal';
     const before = all().map((e) => e.variant);
-    install({ button: { styles: [], defaults: { variant: 'outlined' } } });
+    // The binding has no default for type, so the entry cannot set it.
+    install({ button: { styles: [], defaults: { variant: 'outlined', type: 'submit' } } });
     document.body.append(Object.assign(document.createElement('h5-button'), { id: 'late' }));
     await Promise.all(all().map((e) => e.updateComplete));
-    return { before, after: all().map((e) => [e.variant, e.getAttribute('variant')]) };
+    return { before, after: all().map((e) => [e.variant, e.getAttribute('variant')]), types: all().map((e) => e.type) };
   });
   expect(got).toEqual({
     before: ['filled', 'text', 'tonal'],
-    after: [['outlined', 'outlined'], ['text', 'text'], ['tonal', 'tonal'], ['outlined', 'outlined']],
+    after: [['outlined', 'outlined'], ['text', 'text'], ['tonal', 'tonal'], ['outlined', 'outlined']], types: ['button', 'button', 'button', 'button'],
   });
   await page.close();
 }, 60_000);

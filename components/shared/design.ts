@@ -12,7 +12,8 @@ export interface DesignEntry {
   /**
    * Values of properties that the component takes where the page sets none, such as the variant
    * of the button, where the design's differ from the binding's
-   * (DSGN-designs-share-one-interface §3).
+   * (DSGN-designs-share-one-interface §3). Only the properties that the binding has a default for
+   * take one; the entry cannot set any other, such as a state.
    */
   readonly defaults?: Readonly<Record<string, unknown>>;
 }

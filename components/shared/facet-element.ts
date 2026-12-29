@@ -45,14 +45,14 @@ export abstract class FacetElement extends LitElement {
   protected static readonly component?: string;
   /**
    * Values of properties that the component takes where the page sets none, headless. The entry of
-   * a design may give others, which replace them.
+   * a design may give others for these properties, and for no other.
    */
   protected static readonly defaults?: Readonly<Record<string, unknown>>;
   /** Stops waiting for a design, while the element waits for one. */
   private stopWaiting?: () => void;
   private designAdopted = false;
-  /** The properties the page or a subclass has set, which a default does not replace. */
-  private setByPage = new Set<PropertyKey>();
+  /** The properties with a default that the page or a subclass has set, which a default keeps. */
+  private setByPage = new Set<string>();
   private takingDefaults = false;
 
   constructor() {
@@ -61,12 +61,15 @@ export abstract class FacetElement extends LitElement {
     this.takeDefaults(name !== undefined && added(ctor) ? designs.entry(name) : undefined);
   }
 
-  /** Sets each default, those of the entry over those of the binding, that nothing has set. */
+  /**
+   * Sets each default that nothing has set: the entry's for a property the binding has a default for,
+   * else the binding's.
+   */
   private takeDefaults(entry?: DesignEntry) {
-    const values = { ...(this.constructor as typeof FacetElement).defaults, ...entry?.defaults };
+    const own = (this.constructor as typeof FacetElement).defaults ?? {}, given = entry?.defaults ?? {};
     this.takingDefaults = true;
     try {
-      for (const [key, value] of Object.entries(values)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = value;
+      for (const key of Object.keys(own)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = key in given ? given[key] : own[key];
     } finally {
       this.takingDefaults = false;
     }
@@ -94,7 +97,8 @@ export abstract class FacetElement extends LitElement {
     // @ts-expect-error: further arguments of newer Lit versions are passed on as they are.
     super.requestUpdate(name, oldValue, options, ...rest);
     // Before the fields of FacetElement exist, Lit asks for its first update without a name.
-    if (name !== undefined && !this.takingDefaults) this.setByPage?.add(name);
+    const own = (this.constructor as typeof FacetElement).defaults;
+    if (typeof name === 'string' && own && name in own && !this.takingDefaults) this.setByPage?.add(name);
     if (name !== undefined && !options?.state) this.syncForm();
   }
 
