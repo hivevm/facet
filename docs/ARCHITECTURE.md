@@ -25,9 +25,9 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The design is on top for every component but the badge: its renderer subclasses the binding and
-  registers the tag (see "Layers"). The badge is on the design plugin already, see "Design
-  plugin", and renders headless without a design.
+- The design is on top for every component but the badge, the button and the icon button: its
+  renderer subclasses the binding and registers the tag (see "Layers"). Those three are on the
+  design plugin already, see "Design plugin", and render headless without a design.
 - The framework has no package of its own. It ships inside each design's package, and a design
   reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
 - Only some components have a `frame.ts`. Others repeat their structure in each renderer.
@@ -85,27 +85,29 @@ its designs. `test/architecture.test.ts` checks every import:
 
 ## Design plugin
 
-The badge is the first component on the design plugin of
+The badge, the button and the icon button are on the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
-`docs/plan/design-plugin/`.
+`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a button imports the plugin
+of its design, `shared/<design>/plugin`, which registers the button.
 
 | File | Contains |
 |---|---|
-| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
-| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. |
+| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component, and the `defaults` of its properties where the design's differ), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant; those of the entry replace them, even when the design is installed later, but never a value the page or a script set. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
-| `<name>/element.ts` | the binding, with the headless look as `static styles`. |
+| `<name>/element.ts` | the binding, with the headless look as `static styles`, and all markup: a part that only one design draws, as the touch target of the icon button in Material, the others hide. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
 | `<name>/renderers/<design>.ts` | the entry of the design: the frame with the sizes of its specification, and its colors. No class, no tag. |
-| `shared/<design>/design.ts` | the design, all its entries: `export const material: Design = { badge }`. |
+| `shared/<design>/design.ts` | the design, all its entries: `export const material: Design = { button, 'icon-button': iconButton, badge }`. |
 | `shared/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
 derived by spreading another one. Until the framework has a package of its own, only the headless
-browser bundle exports `install`: a design's package installs its design when the badge is
-imported. `test/design.test.ts` checks the registry,
-`test/badge.browser.test.ts` the badge in every design, headless, with a design installed after it
-rendered and composed of entries, and under subclasses.
+browser bundle exports `install`: a design's package installs its design when a component on the
+plugin is imported. `test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
+badge in every design, headless, with a design installed after it rendered and composed of
+entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
+button in every design and headless, and the defaults of a design installed later.
 
 ## Categories
 
