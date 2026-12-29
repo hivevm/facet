@@ -113,13 +113,15 @@ test('only the tag of the framework and the renderers not yet on the design plug
 });
 
 // Verifies: ARCH-framework-and-designs
-test('the tag of a component on the design plugin registers it and nothing else, and every design has an entry', () => {
+test('the tag of a component on the design plugin registers it and nothing else, and every design has an entry', async () => {
   for (const tag of files.filter((f) => f.endsWith('/tag.ts'))) {
     const dir = tag.slice(0, -'/tag.ts'.length);
     expect(imports(tag).local).toEqual([`${dir}/element`]);
+    const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
+    expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {
-      expect(sources[`${dir}/renderers/${design}.ts`]).toContain('DesignEntry');
-      expect(sources[`components/shared/${design}/design.ts`]).toContain(`${dir.replace('components/', '../../')}/renderers/${design}'`);
+      const installed = (await import(`../components/shared/${design}/design`))[design] as Record<string, { styles?: unknown }>;
+      expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
       expect(sources[`components/shared/${design}/plugin.ts`]).toContain(`${dir.replace('components/', '../../')}/tag'`);
     }
   }

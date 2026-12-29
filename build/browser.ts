@@ -38,14 +38,14 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   // Headless: the components on the design plugin, registered by the framework, with no design
   // installed, and the call that installs one (ARCH-framework-and-designs §5).
   const headless = design === 'headless';
-  const renderers = scan(root, headless ? 'components/*/*/tag.ts' : `components/*/*/renderers/${design}.ts`);
+  const sources = scan(root, headless ? 'components/*/*/tag.ts' : `components/*/*/renderers/${design}.ts`);
   // A small module per component as entry point, so that the files are named after the components,
   // not after the design.
   const entries = `${out}.entries`;
   await rm(out, { recursive: true, force: true });
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
-  const names = renderers.map((file) => file.split('/')[2]!);
+  const names = sources.map((file) => file.split('/')[2]!);
   // A component on the design plugin registers its tag in the framework, after the bridge of the
   // design has installed it.
   const entry = async (file: string) => {
@@ -55,7 +55,7 @@ export async function buildBrowser(design: string, out: string, root: string, ve
       ? `import '${root}/components/shared/${design}/plugin';\nexport * from '${root}/${tag}';\n`
       : `export * from '${root}/${file}';\n`;
   };
-  for (const [i, file] of renderers.entries()) await Bun.write(`${entries}/${names[i]}.ts`, await entry(file));
+  for (const [i, file] of sources.entries()) await Bun.write(`${entries}/${names[i]}.ts`, await entry(file));
   await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n${headless ? `export * from '${root}/components/shared/design';\n` : ''}`);
   const result = await Bun.build({
     entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),

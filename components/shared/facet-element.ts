@@ -33,13 +33,28 @@ export abstract class FacetElement extends LitElement {
   protected static readonly component?: string;
   /** Stops waiting for a design, while the element waits for one. */
   private stopWaiting?: () => void;
+  private designAdopted = false;
 
-  /** Takes the styles of the entry in the installed design instead of its own, if there is one. */
-  private adoptDesign(root: ShadowRoot): boolean {
-    const name = (this.constructor as typeof FacetElement).component;
-    const entry = name === undefined ? undefined : designs.entry(name);
+  /**
+   * The styles a subclass adds to those of the binding, the class that names the component, or
+   * undefined for a look of its own, whose styles do not start from those of the binding.
+   */
+  private static added(): CSSResultOrNative[] | undefined {
+    let binding: typeof FacetElement = this;
+    while (!Object.hasOwn(binding, 'component')) binding = Object.getPrototypeOf(binding);
+    const own = this.elementStyles, base = binding.elementStyles;
+    return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
+  }
+
+  /**
+   * Takes the entry of the installed design instead of the styles of the binding, and after it what
+   * a subclass adds, if there is an entry.
+   */
+  private adoptDesign(root: ShadowRoot, name: string, added: CSSResultOrNative[]): boolean {
+    const entry = designs.entry(name);
     if (!entry) return false;
-    adoptStyles(root, [entry.styles].flat(Infinity as 1) as CSSResultOrNative[]);
+    adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...added]);
+    this.designAdopted = true;
     return true;
   }
 
@@ -59,17 +74,23 @@ export abstract class FacetElement extends LitElement {
     this.ready = true;
     this.ariaObserver.observe(this, { attributes: true, attributeFilter: HOST_ARIA });
     this.syncForm();
-    // Lit has created the shadow root, but not rendered into it yet. A design installed after the
-    // element renders headless until then.
-    const root = this.renderRoot;
-    if ((this.constructor as typeof FacetElement).component !== undefined && root instanceof ShadowRoot && !this.adoptDesign(root)) {
-      this.stopWaiting ??= designs.onInstall(() => {
-        this.stopWaiting?.();
-        this.stopWaiting = undefined;
-        this.adoptDesign(root);
-        this.requestUpdate();
-      });
-    }
+    this.takeDesign();
+  }
+
+  /**
+   * Lit has created the shadow root, but not rendered into it yet. A design installed after the
+   * element renders headless until then; a subclass with a look of its own takes no design.
+   */
+  private takeDesign() {
+    const ctor = this.constructor as typeof FacetElement, name = ctor.component, root = this.renderRoot;
+    if (name === undefined || this.designAdopted || !(root instanceof ShadowRoot)) return;
+    const added = ctor.added();
+    if (!added || this.adoptDesign(root, name, added)) return;
+    this.stopWaiting ??= designs.onInstall(() => {
+      this.stopWaiting?.();
+      this.stopWaiting = undefined;
+      this.adoptDesign(root, name, added);
+    });
   }
 
   disconnectedCallback() {

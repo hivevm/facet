@@ -68,5 +68,8 @@ test('the catalog loads every component of a design', async () => {
 });
 
 test('styles are a list in every renderer and design entry, so that projects can add their own', async () => {
-  for (const path of new Bun.Glob('components/*/*/renderers/*.ts').scanSync()) expect(await Bun.file(path).text()).toMatch(/static styles = \[|styles: \[/);
+  for (const path of new Bun.Glob('components/*/*/renderers/*.ts').scanSync()) {
+    const moved = await Bun.file(path.replace(/renderers\/\w+\.ts$/, 'tag.ts')).exists();
+    expect({ path, list: (moved ? /styles: \[/ : /static styles = \[/).test(await Bun.file(path).text()) }).toEqual({ path, list: true });
+  }
 });
