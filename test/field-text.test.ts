@@ -73,6 +73,7 @@ test('counter: only with a maximum length, also beyond it', () => {
   expect(b.counter).toBe('4/3');
 });
 
+// Verifies: CMP-fields-share-anatomy
 test('reset returns to the given value, as to the attribute value of a form, and the field is untouched again', () => {
   const b = new FieldTextBehavior();
   b.configure({ value: 'Initial', required: true });
@@ -82,7 +83,8 @@ test('reset returns to the given value, as to the attribute value of a form, and
   expect(b.state).toMatchObject({ value: 'Initial', text: 'Initial', touched: false, error: null });
 });
 
-test('read-only: no typing, no clearing, no problem shown, but the value stays (ADR 028)', () => {
+// Verifies: CMP-read-only-and-hints
+test('read-only: no typing, no clearing, no problem shown, but the value stays (CMP-read-only-and-hints)', () => {
   const b = new FieldTextBehavior();
   b.configure({ value: 'key-1', readOnly: true, required: true, maxLength: 2 });
   b.input('x');
@@ -94,6 +96,7 @@ test('read-only: no typing, no clearing, no problem shown, but the value stays (
   expect(b.state.error).toEqual({ code: 'tooLong', max: 2 });
 });
 
+// Verifies: CMP-read-only-and-hints
 test('pattern: the whole text matches, as the native attribute; empty or not valid is none', () => {
   const b = new FieldTextBehavior();
   b.configure({ pattern: '[a-z0-9]+' });

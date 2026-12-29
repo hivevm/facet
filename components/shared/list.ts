@@ -63,7 +63,9 @@ export abstract class ListBehavior<S extends ListState> {
     if (found !== undefined) this.update({ active: found });
   }
 
-  /** After a change of the options: closes a list without any, keeps the active option selectable. */
+  /**
+   * After a change of the options: closes a list without any, keeps the active option selectable.
+   */
   protected settle() {
     if (this.state.disabled || !this.enabled.length) this.close();
     else if (this.state.open && !this.enabled.includes(this.state.active)) this.update({ active: this.start });

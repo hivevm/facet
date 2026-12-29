@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. The colors of a tonal palette: shared/tones.ts. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. The colors of a tonal palette:
+ * shared/tones.ts.
+ */
 import { derive, isHex, tonalPalette, type Derivation } from '../../shared/tones';
 
 /** A tonal palette of a design. */
@@ -7,13 +10,17 @@ export interface PaletteSpec {
   key: string;
   /** Largest chroma, for the grays. Without it, the chroma of the chosen color. */
   maxChroma?: number;
-  /** How the palette follows a source color, see derive. Without it, the palette keeps its color, as error does. */
+  /**
+   * How the palette follows a source color, see derive. Without it, the palette keeps its color, as
+   * error does.
+   */
   derive?: Derivation;
 }
 
 /**
- * The color scheme of a design: its palettes, and palette and tone of every color role in light and dark, as in its theme file.
- * Material has eight palettes, Compact and Carbon five. Comes from the design specification.
+ * The color scheme of a design: its palettes, and palette and tone of every color role in light and
+ * dark, as in its theme file. Material has eight palettes, Compact and Carbon five. Comes from the
+ * design specification.
  */
 export interface ThemeScheme {
   /** Prefix of the custom properties of the roles, for example --md-sys-color-. */
@@ -21,8 +28,9 @@ export interface ThemeScheme {
   palettes: Record<string, PaletteSpec>;
   roles: Record<string, [palette: string, light: number, dark: number]>;
   /**
-   * Tone of every step that the roles name, for designs that count the steps of their palettes in another way. Carbon numbers them
-   * from 0 (white) to 100 (dark), as the IBM color palette does. Without it, a step is a tone.
+   * Tone of every step that the roles name, for designs that count the steps of their palettes in
+   * another way. Carbon numbers them from 0 (white) to 100 (dark), as the IBM color palette does.
+   * Without it, a step is a tone.
    */
   steps?: Record<string, number>;
 }
@@ -31,7 +39,10 @@ export interface ThemeEditorState {
   scheme: ThemeScheme;
   /** Own colors by palette, #rrggbb. A palette without one keeps the colors of the theme. */
   colors: Record<string, string>;
-  /** Source color that the palettes were last derived from. Gone when the own colors are given or reset. */
+  /**
+   * Source color that the palettes were last derived from. Gone when the own colors are given or
+   * reset.
+   */
   source?: string;
   /** Colors of an image to choose a source from, the best first. */
   suggestions: string[];
@@ -68,8 +79,9 @@ export class ThemeEditorBehavior {
   own(palette: string): boolean { return Object.hasOwn(this.state.colors, palette); }
 
   /**
-   * Gives a palette an own color. done: the choice is completed, for example when the color panel closes.
-   * Reports input when the color changes, change when it is done and differs from the last change.
+   * Gives a palette an own color. done: the choice is completed, for example when the color panel
+   * closes. Reports input when the color changes, change when it is done and differs from the last
+   * change.
    */
   choose(palette: string, color: string, done = false) {
     if (this.state.disabled || !Object.hasOwn(this.state.scheme.palettes, palette) || !isHex(color)) return;
@@ -87,8 +99,8 @@ export class ThemeEditorBehavior {
   get derived(): string[] { return this.palettes.filter((name) => this.state.scheme.palettes[name]!.derive); }
 
   /**
-   * Derives the colors of all palettes with a rule from one source color, as Material does from its source color.
-   * The other palettes keep their colors. Reports as choose does.
+   * Derives the colors of all palettes with a rule from one source color, as Material does from its
+   * source color. The other palettes keep their colors. Reports as choose does.
    */
   derive(source: string, done = false) {
     if (this.state.disabled || !isHex(source)) return;
@@ -144,7 +156,10 @@ export class ThemeEditorBehavior {
     return color ? tonalPalette(color, this.state.scheme.palettes[palette]?.maxChroma) : undefined;
   }
 
-  /** Role to [light, dark], for the roles of the palettes with an own color. The others keep the colors of the theme. */
+  /**
+   * Role to [light, dark], for the roles of the palettes with an own color. The others keep the
+   * colors of the theme.
+   */
   get roles(): Record<string, [light: string, dark: string]> {
     const palettes = new Map(this.palettes.map((name) => [name, this.palette(name)]));
     return Object.fromEntries(Object.entries(this.state.scheme.roles).flatMap(([role, [name, light, dark]]) => {
@@ -153,13 +168,19 @@ export class ThemeEditorBehavior {
     }));
   }
 
-  /** Custom properties of the roles with an own color, as in a theme file. light-dark() picks the color of the mode. */
+  /**
+   * Custom properties of the roles with an own color, as in a theme file. light-dark() picks the
+   * color of the mode.
+   */
   get declarations(): Record<string, string> {
     return Object.fromEntries(Object.entries(this.roles).map(([role, [light, dark]]) =>
       [`${this.state.scheme.prefix}${role}`, light === dark ? light : `light-dark(${light}, ${dark})`]));
   }
 
-  /** CSS to load after the theme file: changes the roles of the own colors only. Empty without own colors. */
+  /**
+   * CSS to load after the theme file: changes the roles of the own colors only. Empty without own
+   * colors.
+   */
   get css(): string {
     const lines = Object.entries(this.declarations).map(([name, value]) => `  ${name}: ${value};`);
     if (!lines.length) return '';

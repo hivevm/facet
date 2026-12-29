@@ -1,8 +1,9 @@
 /**
- * Tests in a real browser: the behavior of components that only a browser has, such as forms with ElementInternals and accessible names.
- * They run in Chromium, Firefox and WebKit, in each that Playwright finds (bunx playwright-core install chromium-headless-shell firefox webkit),
- * and are skipped in the others. Tests that read the accessibility tree use Chromium only.
- * The bundles of the designs are built into a temporary folder and served on localhost; nothing else is loaded.
+ * Tests in a real browser: the behavior of components that only a browser has, such as forms with
+ * ElementInternals and accessible names. They run in Chromium, Firefox and WebKit, in each that
+ * Playwright finds (bunx playwright-core install chromium-headless-shell firefox webkit), and are
+ * skipped in the others. Tests that read the accessibility tree use Chromium only. The bundles of
+ * the designs are built into a temporary folder and served on localhost; nothing else is loaded.
  */
 import { rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -25,13 +26,15 @@ export const browser = browsers.chromium;
 /** The engines that were found. */
 export const engines = ENGINES.filter((e) => browsers[e]);
 const missing = ENGINES.filter((e) => !browsers[e]);
-// The pull requests on GitHub set FACET_BROWSERS=all: there a missing browser is an error, not a skipped test (ci.yml).
+// Verifies: OPS-tests-in-two-gate-jobs The pull requests on GitHub set FACET_BROWSERS=all: there a
+// missing browser is an error, not a skipped test (checks.yml).
 if (missing.length && process.env.FACET_BROWSERS === 'all') throw new Error(`test/browser: FACET_BROWSERS=all, but no ${missing.join(', ')}`);
 if (missing.length) console.warn(`test/browser: no ${missing.join(', ')}, their tests skipped. Install with: bunx playwright-core install chromium-headless-shell firefox webkit`);
 
 /**
- * The bundles, built once for all test files, which share this module, and served on localhost. Always the same folder, emptied
- * before: Bun does not tell when the last file ended. Playwright closes the browser when the tests end.
+ * The bundles, built once for all test files, which share this module, and served on localhost.
+ * Always the same folder, emptied before: Bun does not tell when the last file ended. Playwright
+ * closes the browser when the tests end.
  */
 let served: Promise<ReturnType<typeof Bun.serve>> | undefined;
 function serve() {
@@ -48,7 +51,10 @@ function serve() {
   })();
 }
 
-/** A page with every component of a design and the given body. Requests to another host fail, errors of the page fail the test. */
+/**
+ * A page with every component of a design and the given body. Requests to another host fail, errors
+ * of the page fail the test.
+ */
 export async function open(design: Design, body: string, engine: Engine = 'chromium'): Promise<Page> {
   const server = await serve(), page = await browsers[engine]!.newPage(), base = `http://localhost:${server.port}`;
   const errors: string[] = [];

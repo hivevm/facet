@@ -28,6 +28,7 @@ test('it stays when the pointer comes back in time', () => {
   expect(b.state.open).toBe(false);
 });
 
+// Verifies: ARCH-views-render-into-host
 test('focus shows it at once, the pointer does not close it then', () => {
   const b = create();
   b.focus(); expect(b.state.open).toBe(true);

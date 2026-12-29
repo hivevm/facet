@@ -21,7 +21,10 @@ export class H5AreaChip extends AreaChipElement {
   static styles = [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), css`
     :host { width: 360px; max-width: 100%; vertical-align: top; }
     .control { text-overflow: ellipsis; }
-    /* The chips and the input share the lines of the field, which grows with them. Icon and buttons stay beside the first line. */
+    /*
+     * The chips and the input share the lines of the field, which grows with them. Icon and buttons
+     * stay beside the first line.
+     */
     [part="field"] {
       anchor-name: --field; flex-wrap: wrap; align-content: flex-start; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto;
       min-height: ${px(top + chip + bottom)}; padding: ${px(top)} var(--end) ${px(bottom)} calc(${px((d.height - chip) / 2)} + var(--leading));

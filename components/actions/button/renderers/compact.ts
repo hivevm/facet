@@ -12,14 +12,18 @@ const look = (host: string, v: Look) => `
     --container: ${v.container ? color(v.container) : 'transparent'};
     color: ${color(v.label)}; border-color: ${v.outline ? color(v.outline) : 'transparent'};
   }`;
-/** Values that compact does not have get the look that comes closest. tonal is the neutral filled button (ADR 021). */
+/**
+ * Values that compact does not have get the look that comes closest. tonal is the neutral filled
+ * button (DSGN-compact-for-workspaces).
+ */
 const variants: Record<ButtonVariant, Look> = { ...design.variants, elevated: outlined };
 const tones: Record<ButtonVariant, Look> = { ...design.tones.error, elevated: design.tones.error.outlined };
 const pressed: Record<ButtonVariant, Look> = { ...design.pressed, elevated: design.pressed.outlined };
 const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
-  // An action that destroys (ADR 035). A toggle takes no tone.
+  // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
   + Object.entries(tones).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle])`, v)).join('')
-  // A toggle (ADR 019, ADR 035): off, filled and tonal look outlined, as they look on otherwise; on, in the accent.
+  // A toggle (CMP-buttons-and-toggles): off, filled and tonal look outlined, as they look on
+  // otherwise; on, in the accent.
   + look(':is([variant="filled"], [variant="tonal"])[toggle]:not([pressed])', outlined)
   + Object.entries(pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]`, v)).join('');
 

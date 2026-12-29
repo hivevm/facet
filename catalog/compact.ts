@@ -1,4 +1,7 @@
-/** All components in the compact design. A page loads one design only, because the tags are the same. */
+/**
+ * All components in the compact design. A page loads one design only, because the tags are the
+ * same.
+ */
 import '../components/others/badge/renderers/compact';
 import '../components/others/tag/renderers/compact';
 import '../components/actions/button/renderers/compact';

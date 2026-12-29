@@ -10,7 +10,10 @@ import design from '../pickers/time-picker/spec/design.json';
 const d = design.sizes.default;
 const { dial, input } = design.variants;
 
-/** Material look of the time picker (shared/pickers/time-picker/view.ts) in the modal dialog of the time field. Sizes and colors: its specification. */
+/**
+ * Material look of the time picker (shared/pickers/time-picker/view.ts) in the modal dialog of the
+ * time field. Sizes and colors: its specification.
+ */
 export const timePickerStyles = [pickerDialogStyles(d, dial), css`
   [part="panel"] { width: max-content; border-radius: ${px(d.dialogRadius)}; }
   [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; }

@@ -1,6 +1,7 @@
 /**
- * Breadcrumbs in a real browser (ADR 036): the navigation and its list, the current part, links and actions with the keyboard,
- * and the folding of a path that does not fit its row, in every design and browser.
+ * Breadcrumbs in a real browser (CMP-navigation-category): the navigation and its list, the current
+ * part, links and actions with the keyboard, and the folding of a path that does not fit its row,
+ * in every design and browser.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -27,6 +28,7 @@ const record = (page: Page) => page.evaluate(() => {
 });
 const actions = (page: Page) => page.evaluate(() => (window as unknown as { actions: string[] }).actions);
 
+// Verifies: CMP-navigation-category
 test.skipIf(!browser)('a navigation with a name and a list of its parts, the last one the current page, the separators hidden, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-breadcrumbs id="a" label="Folder">${options(['/', 'home', 'src'])}</h5-breadcrumbs>
@@ -82,7 +84,8 @@ test.skipIf(!browser)('a path that does not fit folds the parts after the first 
       await page.evaluate(() => { document.querySelector<HTMLElement>('h5-breadcrumbs')!.style.width = '300px'; });
       await settle(page);
       const narrow = await shown(page);
-      // The first and the last part stay, those folded are the ones after the first, in order, and the rest is the end of the path.
+      // The first and the last part stay, those folded are the ones after the first, in order, and
+      // the rest is the end of the path.
       expect({ ...at, first: narrow.parts[0], last: narrow.parts.at(-1), folded: narrow.folded, together: [narrow.parts[0], ...narrow.folded, ...narrow.parts.slice(1)] })
         .toEqual({ ...at, first: '/', last: 'navigation', folded: PATH.slice(1, 1 + narrow.folded.length), together: PATH });
       expect({ ...at, some: narrow.folded.length > 0 }).toEqual({ ...at, some: true });

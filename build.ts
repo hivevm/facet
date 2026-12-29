@@ -1,10 +1,12 @@
 /**
- * Builds one package per design in dist/<design>. All have the same name, entry points, tags and properties:
- * a project chooses the design by the package it installs, and nothing else depends on it.
- * With the argument "pack", also their package files. With "demo", standalone catalog pages (catalog/dist/) instead.
- * With "browser", the self-contained browser bundles and their release archives in dist/release (ADR 022).
- * With "release", all assets of a release in dist/release: the archives of the bundles and the package files, each also under
- * a name without the version, for the address of the latest release, and SHA256SUMS over all of them (ADR 025).
+ * Builds one package per design in dist/<design>. All have the same name, entry points, tags and
+ * properties: a project chooses the design by the package it installs, and nothing else depends on
+ * it. With the argument "pack", also their package files. With "demo", standalone catalog pages
+ * (catalog/dist/) instead. With "browser", the self-contained browser bundles and their release
+ * archives in dist/release (OPS-release-assets). With "release", all assets of a release in
+ * dist/release: the archives of the bundles and the package files, each also under a name without
+ * the version, for the address of the latest release, and SHA256SUMS over all of them
+ * (OPS-release-assets).
  */
 import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';
@@ -14,8 +16,9 @@ import { name, version, license, author, dependencies } from './package.json';
 
 const DESIGNS = ['material', 'compact', 'carbon'];
 /**
- * Entry points of a component without a design, besides its renderer: <name>/behavior and <name>/element.
- * They register no tag, so other projects can build their own designs and components on them.
+ * Entry points of a component without a design, besides its renderer: <name>/behavior and
+ * <name>/element. They register no tag, so other projects can build their own designs and
+ * components on them.
  */
 const PARTS = ['behavior', 'element'];
 /** Entry points of the whole library: the texts of every language (@hivevm/facet/messages). */
@@ -52,13 +55,15 @@ async function buildPackage(design: string) {
     compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../components', outDir: design, types: [] },
   }));
   await Promise.all([
-    // One build for all: parts used by several components become shared files, so that each is registered only once.
+    // One build for all: parts used by several components become shared files, so that each is
+    // registered only once.
     $`bun build ${renderers} ${parts} ${library} --outdir=${out} --root=components --splitting --external lit`,
     $`bunx --bun tsc -p ${config}`,
   ]);
   for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
 
-  // components/<category>/<name>/<part>.ts: the category orders the sources, the entry points stay flat (@hivevm/facet/<name>/<part>).
+  // components/<category>/<name>/<part>.ts: the category orders the sources, the entry points stay
+  // flat (@hivevm/facet/<name>/<part>).
   const output = (file: string) => `./${file.slice('components/'.length, -'.ts'.length)}.js`;
   const flat = (file: string) => `./${file.split('/').slice(2).join('/').slice(0, -'.ts'.length)}`;
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
@@ -74,9 +79,10 @@ async function buildPackage(design: string) {
     },
     dependencies,
   }, null, 2)}\n`);
-  // The theme imports the typeface of the design, whose files lie beside it (ADR 022).
+  // The theme imports the typeface of the design, whose files lie beside it
+  // (OPS-package-per-design).
   await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`theme/${design}.css`).text()));
-  // The presets of the catalog, chosen by data-h5-theme on the root (ADR 032).
+  // The presets of the catalog, chosen by data-h5-theme on the root (DSGN-themes-and-presets).
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, import.meta.dir);
   await $`cp README.md LICENSE NOTICE ${out}`;

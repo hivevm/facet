@@ -4,7 +4,10 @@ import { fold, inOrder, matching, toggled } from '../../shared/option';
 import { custom, type Problem } from '../../shared/problem';
 
 export interface FieldOptionState extends ListState {
-  /** Value of the chosen option. With free: also a text that is none of the options. With multiple: the first of the values. */
+  /**
+   * Value of the chosen option. With free: also a text that is none of the options. With multiple:
+   * the first of the values.
+   */
   value: string;
   /** All chosen values. Without multiple at most one. */
   values: string[];
@@ -99,7 +102,10 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
     super.open();
   }
 
-  /** Chooses an option and closes the list. With multiple: chooses it or removes it again, empties the input and keeps the list open. Without an index: the active option. */
+  /**
+   * Chooses an option and closes the list. With multiple: chooses it or removes it again, empties
+   * the input and keeps the list open. Without an index: the active option.
+   */
   select(index = this.state.active) {
     const option = this.state.options[index];
     if (this.state.disabled || !option || option.disabled) return;
@@ -116,8 +122,9 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
   }
 
   /**
-   * Takes over the typed text: the option with this label, with free also a value of its own. With multiple it is added and the input emptied.
-   * Returns whether it was taken over. A text that is none of the options stays in the input, without free.
+   * Takes over the typed text: the option with this label, with free also a value of its own. With
+   * multiple it is added and the input emptied. Returns whether it was taken over. A text that is
+   * none of the options stays in the input, without free.
    */
   take(): boolean {
     if (this.state.disabled || !this.typing) return false;
@@ -162,7 +169,10 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
   /** Whether there is something to clear: a text or a chosen value. */
   get canClear(): boolean { return !this.state.disabled && (this.state.text !== '' || this.state.values.length > 0); }
 
-  /** The clear button: no text, no value, the list closed. Reports input and change at once, like a choice. */
+  /**
+   * The clear button: no text, no value, the list closed. Reports input and change at once, like a
+   * choice.
+   */
   empty() {
     if (!this.canClear) return;
     this.typing = false;
@@ -197,7 +207,10 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
     return required && !values.length ? { code: 'required' } : null;
   }
 
-  /** The chosen option first, otherwise the first one. With typed text in a free option field, none: Enter keeps the text. */
+  /**
+   * The chosen option first, otherwise the first one. With typed text in a free option field, none:
+   * Enter keeps the text.
+   */
   protected get start(): number {
     const { enabled } = this;
     if (!(this.state.multiple && this.typing) && enabled.includes(this.selected)) return this.selected;
@@ -213,7 +226,10 @@ export class FieldOptionBehavior extends ListBehavior<FieldOptionState> {
     this.state.value = this.state.values[0] ?? '';
   }
 
-  /** Text for the value. keep: a text that is none of the options stays, as long as there is no value. With multiple only a typed text. */
+  /**
+   * Text for the value. keep: a text that is none of the options stays, as long as there is no
+   * value. With multiple only a typed text.
+   */
   private show(keep: boolean) {
     const { options, value, free, text, multiple } = this.state;
     if (multiple) {

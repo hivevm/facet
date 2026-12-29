@@ -1,7 +1,9 @@
 /**
- * Automatic check of accessibility with axe-core (ADR 007): every component on one page, in every design and browser, against the rules of
- * WCAG 2.2 A and AA and the best practices of axe. Also with each popup open, whose content is otherwise not on the page.
- * axe finds a part of the problems only: what a screen reader says is checked by test/aria.browser.test.ts and by hand (issue #30).
+ * Automatic check of accessibility with axe-core (ACC-wcag-aa-everywhere): every component on one
+ * page, in every design and browser, against the rules of WCAG 2.2 A and AA and the best practices
+ * of axe. Also with each popup open, whose content is otherwise not on the page. axe finds a part
+ * of the problems only: what a screen reader says is checked by test/aria.browser.test.ts and by
+ * hand (issue #30).
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -11,11 +13,14 @@ import { EVERY_COMPONENT } from './browser/fixture';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
 
-/** What axe reports wrongly, with the reason. Each is limited to its rule and its place, so that the rule still checks everything else. */
+/**
+ * What axe reports wrongly, with the reason. Each is limited to its rule and its place, so that the
+ * rule still checks everything else.
+ */
 const NOT_PROBLEMS: { rule: string; at: RegExp; why: string }[] = [
   {
     rule: 'label-title-only', at: /aria-label=\\"Search\\"/,
-    why: 'A field named by aria-label alone names its input by ARIA element reflection (ADR 027), which axe does not read. '
+    why: 'A field named by aria-label alone names its input by ARIA element reflection (ACC-names-from-page), which axe does not read. '
       + 'The browser reports the name, test/aria.browser.test.ts checks it in every design.',
   },
   {
@@ -39,7 +44,10 @@ async function violations(page: Page) {
     .map(({ text }) => text);
 }
 
-/** Waits until the components have rendered what the script gave them, and a popup has opened: after its transitions, in every shadow root (not the endless ones, as of a circular progress). */
+/**
+ * Waits until the components have rendered what the script gave them, and a popup has opened: after
+ * its transitions, in every shadow root (not the endless ones, as of a circular progress).
+ */
 const settle = (page: Page) => page.evaluate(async () => {
   await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50)));
   const roots: (Document | ShadowRoot)[] = [document];
@@ -61,10 +69,14 @@ const POPUPS: [name: string, act: (page: Page) => Promise<unknown>][] = [
   ['color picker', (page) => page.locator('h5-field-color[label="Color"] button[aria-haspopup="dialog"]').click()],
 ];
 
-/** Light and dark in Chromium; the other browsers in light, as the colors do not depend on the browser. */
+/**
+ * Light and dark in Chromium; the other browsers in light, as the colors do not depend on the
+ * browser.
+ */
 const modes = (engine: string) => (engine === 'chromium' ? ['light', 'dark'] as const : ['light'] as const);
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  // Verifies: ACC-checked-by-machines, Q-1
   test.skipIf(!browsers[engine])(`${engine}: axe finds no violation on a page with every component, in every design`, async () => {
     for (const design of DESIGNS) for (const mode of modes(engine)) {
       const page = await open(design, EVERY_COMPONENT, engine);

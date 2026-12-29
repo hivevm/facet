@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. A field whose value is a color; opening and closing: shared/picker.ts. Its picker: shared/pickers/color-picker/behavior.ts. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. A field whose value is a color; opening
+ * and closing: shared/picker.ts. Its picker: shared/pickers/color-picker/behavior.ts.
+ */
 import type { FieldConfig } from '../../shared/field';
 import { PickerBehavior, type PickerFieldState, type Reaction } from '../../shared/picker';
 import { parseHex } from '../../shared/pickers/color-picker/behavior';

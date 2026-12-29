@@ -1,4 +1,7 @@
-/** The presets of each design in its packages and browser bundles (ADR 032): themes.css, chosen by data-h5-theme on the root. */
+/**
+ * The presets of each design in its packages and browser bundles (DSGN-themes-and-presets):
+ * themes.css, chosen by data-h5-theme on the root.
+ */
 import { expect, test } from 'bun:test';
 import { Hct, argbFromHex } from '@material/material-color-utilities';
 import { readCss } from '../catalog/themes/common';
@@ -9,6 +12,7 @@ const DESIGNS = ['material', 'compact', 'carbon'];
 /** The blocks of themes.css: id and declarations. */
 const blocks = (css: string) => [...css.matchAll(/^:root\[data-h5-theme="([a-z0-9-]+)"\] \{\n([\s\S]*?)^\}/gm)].map(([, id, body]) => ({ id: id!, body: body! }));
 
+// Verifies: DSGN-themes-and-presets
 test('the ids of the presets stay from release to release: a page may have stored them', () => {
   expect(Object.fromEntries(DESIGNS.map((d) => [d, presetsOf(d).map(({ id }) => id)]))).toEqual({
     material: ['teal', 'green', 'blue', 'orange'],
@@ -41,7 +45,8 @@ test('compact: Cobalt has the accent of Blue and grays nearly without tint, with
   expect(cobalt.accent).toBe(COMPACT_PRESETS.find((p) => p.name === 'Blue')!.accent);
   expect(cobalt.accent).toBe('#2f7de1');
   const neutral = compactPalettes(cobalt).neutral, rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
-  // Page, sunken, panel, text, muted and line, light and dark: the gray of the preset at the same tone differs by a few steps of 255 at most.
+  // Page, sunken, panel, text, muted and line, light and dark: the gray of the preset at the same
+  // tone differs by a few steps of 255 at most.
   for (const gray of ['#ffffff', '#262624', '#f4f4f2', '#1f1e1d', '#30302e', '#1f1f1e', '#ecebe6', '#73726c', '#a3a29b', '#e6e5e1', '#3a3a37']) {
     const ours = neutral(Hct.fromInt(argbFromHex(gray)).tone);
     expect({ gray, ours, off: Math.max(...rgb(gray).map((v, i) => Math.abs(v - rgb(ours)[i]!))) <= 4 }).toEqual({ gray, ours, off: true });

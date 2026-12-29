@@ -1,19 +1,26 @@
 /**
- * The items of the screen reader check of issue #30, each on a page of its own: what is on it, and what a screen reader has to say.
- * The expected phrases are patterns, as NVDA and VoiceOver say the same with other words ("selected", "checked"; "dimmed", "unavailable").
- * Shared by the server, which renders the pages, and the test, which goes through them (ADR 034).
+ * The items of the screen reader check of issue #30, each on a page of its own: what is on it, and
+ * what a screen reader has to say. The expected phrases are patterns, as NVDA and VoiceOver say the
+ * same with other words ("selected", "checked"; "dimmed", "unavailable"). Shared by the server,
+ * which renders the pages, and the test, which goes through them (ACC-checked-by-machines).
  */
 
-/** What a user does on the page, after the screen reader is on its first element, a button "Start". */
+/**
+ * What a user does on the page, after the screen reader is on its first element, a button "Start".
+ */
 export type Step =
   | { press: string }
   | { type: string }
-  /** The reading key of the screen reader (NVDA: Down arrow in browse mode, VoiceOver: VO+Right), as often as given. */
+  /**
+   * The reading key of the screen reader (NVDA: Down arrow in browse mode, VoiceOver: VO+Right), as
+   * often as given.
+   */
   | { next: number };
 
 /**
- * A phrase that has to be said, or one that must not. except: the projects of playwright.config.ts where a screen reader does not say it
- * although facet gives it, with the reason; the report shows it, the test does not fail on it.
+ * A phrase that has to be said, or one that must not. except: the projects of playwright.config.ts
+ * where a screen reader does not say it although facet gives it, with the reason; the report shows
+ * it, the test does not fail on it.
  */
 export type Expectation = ({ said: RegExp } | { notSaid: RegExp }) & { why: string; except?: Record<string, string> };
 
@@ -50,7 +57,8 @@ export const ITEMS: Item[] = [
   },
   {
     id: 3, title: 'Read-only field',
-    // A native read-only input after it, to compare with: what a screen reader says of it is what it says of read-only in that browser.
+    // A native read-only input after it, to compare with: what a screen reader says of it is what
+    // it says of read-only in that browser.
     body: `<h5-field-text label="Customer number" value="C-1042" readonly></h5-field-text>
       <label>Native field <input value="N-7" readonly></label>`,
     steps: [{ press: 'Tab' }, { press: 'Tab' }],
@@ -127,7 +135,9 @@ export const ITEMS: Item[] = [
 export const DESIGNS = ['material', 'compact', 'carbon'] as const;
 export type Design = (typeof DESIGNS)[number];
 
-/** The page of an item, in a design. The title tells the screen reader which window is the browser. */
+/**
+ * The page of an item, in a design. The title tells the screen reader which window is the browser.
+ */
 export const pageOf = (item: Item, design: Design) => `<!doctype html><html lang="en"><head><meta charset="utf-8">
 <title>facet ${design}: ${item.id}. ${item.title}</title>
 <link rel="stylesheet" href="/${design}/theme.css"><script type="module" src="/${design}/facet.js"></script>

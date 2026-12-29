@@ -1,4 +1,7 @@
-/** Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { TreeBehavior, type Reaction, type TreeConfig, type TreeItem, type TreeNode } from './behavior';
 import { reveal } from '../../shared/reveal';
@@ -7,12 +10,15 @@ import type { AriaTarget } from '../../shared/aria';
 
 export type { TreeItem };
 
-/** Icons of the design, in a box of 24 × 24. expand: on a collapsed node, collapse: on an expanded one, check: marks a selected node. */
+/**
+ * Icons of the design, in a box of 24 × 24. expand: on a collapsed node, collapse: on an expanded
+ * one, check: marks a selected node.
+ */
 export interface TreeIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; check: SVGTemplateResult }
 
 /**
- * A tree of nodes that is always visible, to select one or, with multiple, several. The application gives the nodes as items.
- * Nodes with children can be expanded and collapsed.
+ * A tree of nodes that is always visible, to select one or, with multiple, several. The application
+ * gives the nodes as items. Nodes with children can be expanded and collapsed.
  */
 export abstract class TreeElement extends ViewElement {
   static formAssociated = true;
@@ -131,7 +137,10 @@ export abstract class TreeElement extends ViewElement {
     </div>`;
   }
 
-  /** What a node shows. Subclasses can add their own, for example an icon per node. Its name for screen readers is this content. */
+  /**
+   * What a node shows. Subclasses can add their own, for example an icon per node. Its name for
+   * screen readers is this content.
+   */
   protected content(item: TreeItem): unknown { return item.label; }
 
   /** Runs an action with the current properties, even if they were set just before. */

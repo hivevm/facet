@@ -1,4 +1,6 @@
-/** State, actions and reactions. Without Lit, without DOM. Selecting and moving: shared/choice.ts. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Selecting and moving: shared/choice.ts.
+ */
 import { ChoiceBehavior, type Reaction } from '../../shared/choice';
 
 export class TabsBehavior extends ChoiceBehavior {

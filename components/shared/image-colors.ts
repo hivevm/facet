@@ -1,7 +1,8 @@
 /**
- * Colors of an image that suit as source color of a theme, the best first. Without Lit, without DOM: the binding reads the pixels.
- * As the score of Material, simplified: a color scores by the share of the image that has a hue close to its own,
- * and by a chroma close to 48. Colors of nearly the same hue are left out, so that the choice differs.
+ * Colors of an image that suit as source color of a theme, the best first. Without Lit, without
+ * DOM: the binding reads the pixels. As the score of Material, simplified: a color scores by the
+ * share of the image that has a hue close to its own, and by a chroma close to 48. Colors of nearly
+ * the same hue are left out, so that the choice differs.
  */
 import { lch } from './tones';
 
@@ -17,7 +18,10 @@ const hex = (r: number, g: number, b: number) =>
   `#${[r, g, b].map((c) => Math.round(c).toString(16).padStart(2, '0')).join('')}`;
 const distance = (a: number, b: number) => 180 - Math.abs(Math.abs(a - b) - 180);
 
-/** pixels: RGBA, 4 values per pixel, as in ImageData. Transparent pixels do not count. A gray image gives its most frequent gray. */
+/**
+ * pixels: RGBA, 4 values per pixel, as in ImageData. Transparent pixels do not count. A gray image
+ * gives its most frequent gray.
+ */
 export function imageColors(pixels: ArrayLike<number>, count = 4): string[] {
   const shift = 8 - BITS, buckets = new Map<number, [n: number, r: number, g: number, b: number]>();
   let total = 0;

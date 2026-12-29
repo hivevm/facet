@@ -6,7 +6,10 @@ interface SnackbarSize {
   minWidth: number; maxWidth: number; margin: number;
 }
 
-/** Live region, place in the window and arrangement of message and buttons. The same in every design, only the sizes differ. */
+/**
+ * Live region, place in the window and arrangement of message and buttons. The same in every
+ * design, only the sizes differ.
+ */
 export const snackbarFrame = (d: SnackbarSize) => css`
   :host { display: contents; }
   .live { position: fixed; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

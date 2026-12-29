@@ -1,4 +1,7 @@
-/** Common binding of segmented button, radio area and tabs: properties, events and keyboard. The form is in choice-field.ts. */
+/**
+ * Common binding of segmented button, radio area and tabs: properties, events and keyboard. The
+ * form is in choice-field.ts.
+ */
 import type { PropertyDeclarations } from 'lit';
 import type { ChoiceBehavior, ChoiceState, Reaction } from './choice';
 import { FacetElement } from './facet-element';
@@ -6,7 +9,8 @@ import { observeOptions, readOptions } from './options';
 
 /**
  * Reads its options from <option> children. Every option is a button with the role radio or tab.
- * Tabs organize content and are a container, segmented button and radio area are controls with the form of choice-field.ts.
+ * Tabs organize content and are a container, segmented button and radio area are controls with the
+ * form of choice-field.ts.
  */
 export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends FacetElement {
   static properties: PropertyDeclarations = {

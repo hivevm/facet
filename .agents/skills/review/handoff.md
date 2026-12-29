@@ -1,0 +1,36 @@
+docs(handoff): <the change, in a few words>
+
+## Summary
+
+What the change does, and why.
+
+## Related
+
+- Ticket: the file under docs/plan/ it deletes, or the request it answers
+- Implements: the ADR, by its identifier, or none
+- ADRs reviewed at: the commit of ADRs only the human reviewed, or none
+- ADR: new, revised, or none, and why
+- ARCHITECTURE.md: updated, or unchanged and why
+- Glossary: the terms settled, or none
+- Specification: the accepted ADRs a change to it moves, or untouched
+
+## Tests
+
+- Tests: the tests that decide the criteria, by name; each new one as seen to fail, or as a pin
+  with the edit to the code that makes it fail
+- Tests changed: each existing test changed or removed, with its reason, or none
+- Checks: the result of nuc gate and the sensors the toolchain ADR names
+- Demo: a command and its output, where a test cannot show it
+- Measures: review rounds <n> | repeats <n>, which `nuc branch handoff` completes
+
+## Doubts
+
+- Disagreed: what the implementer disagreed with, with its evidence
+- Unsure: what it chose or read without certainty
+- Could not confirm: what it could not confirm against a source
+- A derived project acts on: what a project does to take the change up, or none
+
+## Review
+
+Who reviewed, the findings on both axes, what was fixed, and each fix no further round read, by its
+commit and the reason.

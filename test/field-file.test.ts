@@ -18,6 +18,7 @@ test('one file: a new one replaces it, several at once are an error', () => {
   expect([b.file?.name, b.state.error]).toEqual(['b.pdf', { code: 'oneFile' }]);
 });
 
+// Verifies: CMP-fields-share-anatomy
 test('never several files, also when the configuration asks for them', () => {
   const { b } = create({ multiple: true } as never);
   expect(b.state.multiple).toBe(false);

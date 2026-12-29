@@ -1,0 +1,100 @@
+# The nuc the git hooks hand their work to (NUC-hooks-and-index-run-nuc §3): the minimum release,
+# at least the one the shims under .githooks/ come from, and the rules it runs: every hook/ rule of
+# it, none of which a project removes, and each rule of the list nuc carries for the template
+# release.
+minimum = "0.16.2"
+rules = [
+  "boundary/core",
+  "budget/list",
+  "budget/size",
+  "checks/declared",
+  "comments/proto",
+  "comments/python",
+  "comments/width",
+  "devcontainer/definition",
+  "devcontainer/git-settings",
+  "devcontainer/lock",
+  "devcontainer/mount-path",
+  "devcontainer/nuc",
+  "devcontainer/settings",
+  "devcontainer/socket",
+  "docs/adr-header",
+  "docs/adr-identifiers",
+  "docs/adr-index",
+  "docs/adr-link-targets",
+  "docs/adr-refs",
+  "docs/adr-supersessions",
+  "docs/base-blobs",
+  "docs/check-tables",
+  "docs/links",
+  "docs/opens-no-issue",
+  "docs/project-layout",
+  "docs/prose-width",
+  "docs/section-refs",
+  "docs/skill-pointers",
+  "docs/template-identity",
+  "docs/template-release",
+  "github/check-lists",
+  "github/opens-no-issue",
+  "github/template-identity",
+  "hook/commit-docs",
+  "hook/commit-on-main",
+  "hook/concluded-merge-on-feat",
+  "hook/main-moves",
+  "hook/merge-checks",
+  "hook/merge-docs",
+  "hook/merge-on-feat",
+  "hook/merge-on-main",
+  "hook/push-checks",
+  "hook/push-fixups",
+  "hook/push-to-main",
+  "hooks/pin",
+  "hooks/toml",
+  "shell/grep-q-pipefail",
+  "shell/mode",
+  "shell/sed-in-place",
+  "traceability/citations",
+  "traceability/coverage",
+  "traceability/criteria",
+  "traceability/sensor-tests",
+  "workflows/width",
+]
+
+# Workflows that are no gate: a release from a tag, and the screen readers every two months. They
+# run their own commands, each one the gate runs too (github/check-lists).
+not_gates = [".github/workflows/release.yml", ".github/workflows/screen-readers.yml"]
+
+# The lanes of a change by its paths (NUC-changes-take-three-lanes §1): a change of routine paths
+# alone gets no review, and one that touches a risky path gets a review of its design note first.
+# The template names no risky path, since its releases change its own files and a take-up is
+# normal; a project names its own risky paths.
+[lanes]
+routine = [".devcontainer/devcontainer-lock.json"]
+risky = []
+
+# The checks the list does not carry, which nuc gate runs beside it: the self-tests of the scripts
+# under .agents/ and .github/scripts/, and ShellCheck on those scripts. Each table whose label
+# starts with "Setup " goes with the setup-project skill, and the close of the setup removes it.
+
+[[check]]
+label = "Repository settings sensor self-test (adapter)"
+run = ["bash", ".github/scripts/test-sensor-repo-settings.sh"]
+
+[[check]]
+label = "ShellCheck"
+run = [
+  "shellcheck", "-x",
+  ".agents/lib/bash.sh", ".agents/lib/root.sh", ".agents/lib/selftest.sh",
+  ".github/scripts/sensor-repo-settings.sh", ".github/scripts/test-sensor-repo-settings.sh",
+]
+
+# facet's own checks: the typecheck, and bun test, which runs the tests in a browser where the
+# browsers are installed (OPS-tests-in-two-gate-jobs).
+
+[[check]]
+label = "Typecheck"
+run = ["bun", "run", "typecheck"]
+
+[[check]]
+label = "Tests"
+run = ["bun", "test"]

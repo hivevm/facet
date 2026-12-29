@@ -27,7 +27,10 @@ export abstract class ButtonElement extends ControlElement {
   declare type: ButtonType;
   /** Colors what the variant colors in the tone. A toggle takes none. */
   declare tone: ButtonTone | null;
-  /** The button is on or off: aria-pressed, and a click flips pressed and fires change (ADR 019, ADR 035). */
+  /**
+   * The button is on or off: aria-pressed, and a click flips pressed and fires change
+   * (CMP-buttons-and-toggles).
+   */
   declare toggle: boolean;
   /** On, when toggle is set. Without toggle it means nothing. */
   declare pressed: boolean;

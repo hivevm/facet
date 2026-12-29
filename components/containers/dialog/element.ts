@@ -1,4 +1,7 @@
-/** Binding of the dialog: properties, methods, events, focus, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the dialog: properties, methods, events, focus, ARIA and the markup that carries them.
+ * A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { DialogBehavior } from './behavior';
 import { isOutside } from '../../shared/outside';
@@ -12,16 +15,23 @@ export abstract class DialogElement extends FacetElement {
     hasActions: { state: true },
   };
   declare headline: string;
-  /** For decisions that must not be missed: announced as an alert, a press outside does not close it. */
+  /**
+   * For decisions that must not be missed: announced as an alert, a press outside does not close
+   * it.
+   */
   declare alert: boolean;
   declare hasActions: boolean;
 
-  /** Whether the current press started outside. Selecting text beyond the edge must not close the dialog. */
+  /**
+   * Whether the current press started outside. Selecting text beyond the edge must not close the
+   * dialog.
+   */
   private outside = false;
   protected behavior = new DialogBehavior((reaction) => {
     // At once: when closed is reported, the focus is back.
     this.sync();
-    // Does not bubble, like the native event close. Otherwise a dialog would also report those inside of it.
+    // Does not bubble, like the native event close. Otherwise a dialog would also report those
+    // inside of it.
     if (reaction) this.dispatchEvent(new Event(reaction));
   });
 

@@ -1,4 +1,7 @@
-/** Binding of the tooltip: pointer, focus, description and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the tooltip: pointer, focus, description and the markup that carries them. A renderer
+ * adds the look.
+ */
 import { html, type PropertyDeclarations } from 'lit';
 import { TooltipBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';

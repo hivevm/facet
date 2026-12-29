@@ -10,7 +10,10 @@ export class ChipBehavior extends ToggleBehavior<ChipState> {
     super({ checked: false, disabled: false, selectable: false, removable: false }, notify);
   }
 
-  /** A chip that only stands for something is no button: all that can be done with it is to remove it. */
+  /**
+   * A chip that only stands for something is no button: all that can be done with it is to remove
+   * it.
+   */
   get pressable(): boolean { return this.state.selectable || !this.state.removable; }
 
   /** false: disabled, the click must not be passed on. */

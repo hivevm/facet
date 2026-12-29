@@ -1,4 +1,7 @@
-/** Frame of the catalog pages: navigation in narrow windows, selection of design, theme and light/dark. */
+/**
+ * Frame of the catalog pages: navigation in narrow windows, selection of design, theme and
+ * light/dark.
+ */
 import type { SegmentedButtonElement } from '../components/values/segmented-button/element';
 import type { SnackbarElement } from '../components/others/snackbar/element';
 import type { SelectElement } from '../components/values/select/element';
@@ -29,7 +32,10 @@ document.addEventListener('keydown', (e) => {
 /** Tells people what just happened. */
 export const notify = (message: string) => document.querySelector<SnackbarElement>('#snackbar')!.show(message);
 
-/** Also read by the inline scripts in generate.ts: EARLY applies mode and css before the first paint, the start page uses design. */
+/**
+ * Also read by the inline scripts in generate.ts: EARLY applies mode and css before the first
+ * paint, the start page uses design.
+ */
 const KEY = 'h5-catalog';
 const MODES = ['light dark', 'light', 'dark'];
 interface State { mode: string; selected: string; saved: NamedTheme[] }
@@ -124,7 +130,10 @@ function currentSection(): string {
   const section = [...document.querySelectorAll('#content section')].filter((s) => s.getBoundingClientRect().top <= top).at(-1);
   return section ? `#${section.id}` : '';
 }
-/** Opens the same page, at the same section, in the other design. Pages that a design does not have lead to the page of their category. */
+/**
+ * Opens the same page, at the same section, in the other design. Pages that a design does not have
+ * lead to the page of their category.
+ */
 designs.addEventListener('change', () => {
   store({ design: designs.value });
   location.href = designs.dataset[designs.value] + currentSection();
@@ -140,8 +149,9 @@ addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) 
 render();
 
 /**
- * The name of a category in the navigation leads to its page, the button beside it shows and hides its pages.
- * Closed categories are stored for the next page, the script COLLAPSED in generate.ts applies them.
+ * The name of a category in the navigation leads to its page, the button beside it shows and hides
+ * its pages. Closed categories are stored for the next page, the script COLLAPSED in generate.ts
+ * applies them.
  */
 for (const group of document.querySelectorAll<HTMLElement>('#navigation .category')) {
   const button = group.querySelector<HTMLButtonElement>('.expand')!, list = group.querySelector('ul')!;

@@ -1,4 +1,7 @@
-/** Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ListBoxBehavior, type ListBoxConfig, type ListItem, type Reaction } from './behavior';
 import { reveal } from '../../shared/reveal';
@@ -10,8 +13,9 @@ import type { AriaTarget } from '../../shared/aria';
 export interface ListIcons { check: SVGTemplateResult }
 
 /**
- * A list of options that is always visible, to select one or, with multiple, several. Reads its options from <option> and <optgroup>
- * children, <option selected> are selected at first. The attribute data-supporting of an option is its second line.
+ * A list of options that is always visible, to select one or, with multiple, several. Reads its
+ * options from <option> and <optgroup> children, <option selected> are selected at first. The
+ * attribute data-supporting of an option is its second line.
  */
 export abstract class ListElement extends ViewElement {
   static formAssociated = true;
@@ -49,7 +53,8 @@ export abstract class ListElement extends ViewElement {
     const read = () => { this.push(); this.behavior.configure({ options: this.read() }); };
     this.observer = new MutationObserver(read);
     this.observer.observe(this, { childList: true, subtree: true, characterData: true, attributeFilter: ['value', 'label', 'disabled', 'data-supporting'] });
-    // As with a native select, <option selected> is the initial value, unless the application set one.
+    // As with a native select, <option selected> is the initial value, unless the application set
+    // one.
     if (!this.started && !this.value && !this.values.length) this.values = this.defaults();
     this.started = true;
     read();

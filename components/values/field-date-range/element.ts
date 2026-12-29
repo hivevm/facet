@@ -1,4 +1,7 @@
-/** Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that
+ * carries them. A renderer adds the look.
+ */
 import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { FieldDateRangeBehavior, type FieldDateRangeConfig, type Reaction } from './behavior';
 import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
@@ -10,7 +13,10 @@ import type { AriaTarget } from '../../shared/aria';
 /** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
 export interface FieldDateRangeIcons { open: SVGTemplateResult }
 
-/** Two dates, typed or chosen in one calendar with range (shared/pickers/calendar/view.ts): first the start, then the end. */
+/**
+ * Two dates, typed or chosen in one calendar with range (shared/pickers/calendar/view.ts): first
+ * the start, then the end.
+ */
 export abstract class FieldDateRangeElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
@@ -30,7 +36,10 @@ export abstract class FieldDateRangeElement extends FieldElement {
   declare max: string;
   /** Decides how dates are written. Without it: the language of the page. */
   declare locale: string;
-  /** Shown, focusable and sent, but not changed and not checked, as a native readonly input (ADR 028). No clear button, no calendar. */
+  /**
+   * Shown, focusable and sent, but not changed and not checked, as a native readonly input
+   * (CMP-read-only-and-hints). No clear button, no calendar.
+   */
   declare readOnly: boolean;
   /** Both dates are needed. */
   declare required: boolean;
@@ -61,7 +70,8 @@ export abstract class FieldDateRangeElement extends FieldElement {
     this.max = '';
     this.readOnly = false;
     this.locale = '';
-    // Only fires here when the focus leaves the whole component. An update may remove the element with the focus.
+    // Only fires here when the focus leaves the whole component. An update may remove the element
+    // with the focus.
     this.addEventListener('focusout', (e) => {
       // Browsers do not report a focus that stays in the component, other environments do.
       if (!this.rendering && !holds(this, e.relatedTarget as Node | null)) this.behavior.commit();

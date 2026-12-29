@@ -1,13 +1,17 @@
 /**
- * Name and description from the page in a real browser (ADR 027): aria-label, aria-labelledby, aria-describedby and aria-description on an element
- * reach the control in its shadow root, as the browser reports it to screen readers.
+ * Name and description from the page in a real browser (ACC-names-from-page): aria-label,
+ * aria-labelledby, aria-describedby and aria-description on an element reach the control in its
+ * shadow root, as the browser reports it to screen readers.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, browsers, open } from './browser/page';
 
 const OPTION = '<option value="a">A</option>';
-/** Each component, its content, and the control with its role, as the browser reports it. Its name may add to the name from the page. */
+/**
+ * Each component, its content, and the control with its role, as the browser reports it. Its name
+ * may add to the name from the page.
+ */
 const COMPONENTS: [tag: string, content: string, role: string, suffix?: string][] = [
   ['h5-field-text', '', 'textbox'], ['h5-area-text', '', 'textbox'], ['h5-field-number', '', 'spinbutton'], ['h5-field-date', '', 'textbox'],
   ['h5-field-time', '', 'textbox'], ['h5-field-color', '', 'textbox'], ['h5-field-date-range', '', 'textbox', ' Start date'],
@@ -17,7 +21,10 @@ const COMPONENTS: [tag: string, content: string, role: string, suffix?: string][
   ['h5-icon-button', 'x', 'button'], ['h5-breadcrumbs', OPTION + OPTION, 'navigation'], ['h5-entry-list', '<h5-entry>x</h5-entry>', 'list'], ['h5-checkbox', '', 'checkbox'], ['h5-switch', '', 'switch'], ['h5-list', OPTION, 'listbox'], ['h5-tree', '', 'tree'],
 ];
 
-/** The nodes of the accessibility tree that are not text or a generic container, such as the element itself. */
+/**
+ * The nodes of the accessibility tree that are not text or a generic container, such as the element
+ * itself.
+ */
 async function controls(page: Page) {
   const cdp = await page.context().newCDPSession(page);
   const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; role?: { value: string }; name?: { value: string }; description?: { value: string } }[] };
@@ -27,6 +34,7 @@ async function controls(page: Page) {
 }
 const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
 
+// Verifies: ACC-names-from-page
 test.skipIf(!browser)('aria-labelledby and aria-describedby of the page name and describe the control, in every design', async () => {
   const body = COMPONENTS.map(([tag, content], i) => `<span id="n${i}">Name${i}</span><span id="d${i}">Hint${i}</span>
     <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}>`).join('\n');
@@ -114,7 +122,8 @@ const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h8v8H3z"/>
 const SEGMENTS = `<button id="before">before</button><h5-segmented-button label="View" value="grid">
   <option value="list">${SVG}List</option><option value="grid" label="Grid">${SVG}</option></h5-segmented-button>`;
 
-test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (ADR 029, 031)', async () => {
+// Verifies: CMP-segment-icons
+test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (CMP-segment-icons and ARCH-views-render-into-host)', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, SEGMENTS);
     await page.focus('#before');
@@ -135,7 +144,8 @@ const tooltip = (page: Page) => page.evaluate(() => {
 });
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
-  test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ADR 031)`, async () => {
+  // Verifies: ARCH-views-render-into-host
+  test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ARCH-views-render-into-host)`, async () => {
     for (const design of DESIGNS) {
       const page = await open(design, SEGMENTS, engine);
       await page.focus('#before');
@@ -156,7 +166,8 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 60_000);
 
-  test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ADR 031)`, async () => {
+  // Verifies: ARCH-views-render-into-host
+  test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ARCH-views-render-into-host)`, async () => {
     for (const design of DESIGNS) {
       const page = await open(design, `<button id="before">before</button><h5-field-text id="t" label="Name" value="Ada"></h5-field-text>
         <h5-field-date id="d" label="Date"></h5-field-date><h5-chip id="c" removable>Apple</h5-chip>`, engine);
@@ -166,7 +177,8 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
       }, id);
       const seen: (string | null)[] = [];
       await page.focus('#before');
-      // The input of the text field, its clear button, the input of the date field, its button, the button that removes the chip.
+      // The input of the text field, its clear button, the input of the date field, its button, the
+      // button that removes the chip.
       for (const id of ['t', 't', 'd', 'd', 'c']) { await page.keyboard.press('Tab'); seen.push(await tip(id)); }
       await page.keyboard.press('Shift+Tab');
       await page.keyboard.press('Enter');
@@ -177,7 +189,10 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   }, 60_000);
 }
 
-/** The components whose control is in their shadow root: checkbox, switch and icon button are the control themselves. */
+/**
+ * The components whose control is in their shadow root: checkbox, switch and icon button are the
+ * control themselves.
+ */
 const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button', 'h5-entry-list'].includes(tag));
 
 for (const engine of ['firefox', 'webkit'] as const) {
@@ -186,7 +201,8 @@ for (const engine of ['firefox', 'webkit'] as const) {
       <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}><${tag} aria-label="Label${i}" aria-description="Text${i}">${content}</${tag}>`).join('\n');
     for (const design of DESIGNS) {
       const page = await open(design, body, engine);
-      // For each element: the texts of the elements that name and describe the first control that has them.
+      // For each element: the texts of the elements that name and describe the first control that
+      // has them.
       const found = await page.evaluate((tags) => tags.map((tag) => [...document.querySelectorAll(tag)].map((host) => {
         const control = [...host.shadowRoot!.querySelectorAll<HTMLElement>('*')].find((e) => e.ariaLabelledByElements?.length);
         const texts = (list?: readonly Element[] | null) => [...(list ?? [])].map((e) => e.textContent!.trim());

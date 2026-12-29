@@ -1,7 +1,8 @@
 /**
- * Binding of the file field: one file, shown as a chip in the field, chosen with the button after it or dropped onto the field.
- * The anatomy of every field (ADR 016): an optional icon before the value, the clear button and the button that chooses after it.
- * The native file input opens the choice of the system and stays hidden. A renderer adds the look.
+ * Binding of the file field: one file, shown as a chip in the field, chosen with the button after
+ * it or dropped onto the field. The anatomy of every field (CMP-fields-share-anatomy): an optional
+ * icon before the value, the clear button and the button that chooses after it. The native file
+ * input opens the choice of the system and stays hidden. A renderer adds the look.
  */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { FieldFileBehavior, formatSize, type FieldFileConfig, type Reaction } from './behavior';
@@ -9,7 +10,10 @@ import { FieldElement } from '../../shared/control-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Icons of the design, in a box of 24 × 24. choose: on the button, file: in the chip, clear: on the clear button. */
+/**
+ * Icons of the design, in a box of 24 × 24. choose: on the button, file: in the chip, clear: on the
+ * clear button.
+ */
 export interface FieldFileIcons { choose: SVGTemplateResult; file: SVGTemplateResult; clear: SVGTemplateResult }
 
 export abstract class FieldFileElement extends FieldElement {
@@ -32,7 +36,10 @@ export abstract class FieldFileElement extends FieldElement {
   protected abstract readonly icons: FieldFileIcons;
 
   protected behavior = new FieldFileBehavior<File>((reaction) => this.react(reaction));
-  /** Something is dragged over the field. Counts entering and leaving, which also fire for the elements inside. */
+  /**
+   * Something is dragged over the field. Counts entering and leaving, which also fire for the
+   * elements inside.
+   */
   private dragging = 0;
 
   constructor(variant: FieldFileElement['variant']) {
@@ -73,7 +80,10 @@ export abstract class FieldFileElement extends FieldElement {
 
   protected find(name: string) { return this.renderRoot.querySelector<HTMLElement>(`[part~="${name}"]`)!; }
 
-  /** Whether the field offers to remove its file: with a file, and when it is not required (ADR 016). */
+  /**
+   * Whether the field offers to remove its file: with a file, and when it is not required
+   * (CMP-fields-share-anatomy).
+   */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
   protected ariaTargets(): AriaTarget[] {

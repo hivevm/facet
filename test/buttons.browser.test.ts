@@ -1,6 +1,7 @@
 /**
- * Buttons in a real browser (ADR 035): a button with text that toggles, a tone for an action that destroys, and the filled icon button,
- * in every design. The colors are compared with the roles of the theme, as the browser resolves them.
+ * Buttons in a real browser (DSGN-tones-by-meaning, CMP-buttons-and-toggles): a button with text
+ * that toggles, a tone for an action that destroys, and the filled icon button, in every design.
+ * The colors are compared with the roles of the theme, as the browser resolves them.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -13,7 +14,9 @@ const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => requ
 const ROLE: Record<Design, (role: string) => string> = {
   material: (r) => `--md-sys-color-${r}`, compact: (r) => `--h5-compact-${r}`, carbon: (r) => `--h5-carbon-${r}`,
 };
-/** The error role of labels and icons, and the container and label of a filled button that destroys. */
+/**
+ * The error role of labels and icons, and the container and label of a filled button that destroys.
+ */
 const ERROR: Record<Design, { text: string; container: string; on: string }> = {
   material: { text: 'error', container: 'error', on: 'on-error' },
   compact: { text: 'error', container: 'error-strong', on: 'on-error' },
@@ -30,7 +33,9 @@ const FILLED: Record<Design, { container: string; icon: string }> = {
   carbon: { container: 'button-primary', icon: 'text-on-color' },
 };
 
-/** The color of a role as the browser computes it, for comparing with the computed colors of a part. */
+/**
+ * The color of a role as the browser computes it, for comparing with the computed colors of a part.
+ */
 const role = (page: Page, design: Design, name: string) => page.evaluate((property) => {
   const probe = document.body.appendChild(document.createElement('div'));
   probe.style.color = `var(${property})`;
@@ -39,13 +44,17 @@ const role = (page: Page, design: Design, name: string) => page.evaluate((proper
   return value;
 }, ROLE[design](name));
 
-/** Background and text color of the part that carries them: the inner button, or the container of an icon button. */
+/**
+ * Background and text color of the part that carries them: the inner button, or the container of an
+ * icon button.
+ */
 const look = (page: Page, selector: string) => page.evaluate((selector) => {
   const host = document.querySelector(selector)!, part = host.shadowRoot!.querySelector('button, [part="container"]')!;
   const style = getComputedStyle(part);
   return { background: style.backgroundColor, color: style.color };
 }, selector);
 
+// Verifies: CMP-buttons-and-toggles
 test.skipIf(!browser)('a button with toggle is read with its state, flips on a press and fires change, which can keep it, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-button id="b" toggle>Remote</h5-button><h5-button id="p">Plain</h5-button>`);
@@ -88,6 +97,7 @@ test.skipIf(!browser)('the toggle of a button reaches the accessibility tree as 
 }, 60_000);
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  // Verifies: DSGN-tones-by-meaning, CMP-buttons-and-toggles
   test.skipIf(!browsers[engine])(`${engine}: the tone, the toggle and the filled icon button take the roles of the theme, light and dark, in every design`, async () => {
     for (const design of DESIGNS) for (const mode of ['light', 'dark'] as const) {
       const page = await open(design, `
@@ -114,10 +124,12 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
         design, mode,
         filled: { background: await r(e.container), color: await r(e.on) },
         outlined: await r(e.text),
-        // An unknown tone is none; a toggle takes no tone; disabled, a tone looks as any disabled button, in Material and Carbon.
+        // An unknown tone is none; a toggle takes no tone; disabled, a tone looks as any disabled
+        // button, in Material and Carbon.
         unknown: await look(page, '#plain'),
         on: { background: await r(ON[design].container), color: await r(ON[design].label) },
-        // Compact shows disabled as the whole component at 45 % and keeps its colors, as a toggle that is on keeps its accent.
+        // Compact shows disabled as the whole component at 45 % and keeps its colors, as a toggle
+        // that is on keeps its accent.
         disabled: design === 'compact' ? found.filled : await look(page, '#disabled-plain'),
         icon: await r(e.text),
         iconFilled: { background: await r(FILLED[design].container), color: await r(FILLED[design].icon) },
@@ -128,6 +140,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   }, 60_000);
 }
 
+// Verifies: DSGN-tones-by-meaning
 test.skipIf(!browser)('an item of a menu with data-tone="error" has its label and icon in the error role, another tone is none, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, `<h5-menu><h5-button slot="trigger">Actions</h5-button>

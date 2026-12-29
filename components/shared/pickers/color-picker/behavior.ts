@@ -1,6 +1,6 @@
 /**
- * State, actions and reactions. Without Lit, without DOM. A color chosen in one of four models: HSV, RGB, HSL or CMYK.
- * The color is a draft until OK.
+ * State, actions and reactions. Without Lit, without DOM. A color chosen in one of four models:
+ * HSV, RGB, HSL or CMYK. The color is a draft until OK.
  */
 
 export type Model = 'hsv' | 'rgb' | 'hsl' | 'cmyk';
@@ -63,7 +63,10 @@ export function fromModel(model: Model, values: number[]): string {
   }
 }
 
-/** The values of a color in a model. What a color does not have (the hue of grey, the inks of black) comes from the fallback. */
+/**
+ * The values of a color in a model. What a color does not have (the hue of grey, the inks of black)
+ * comes from the fallback.
+ */
 export function toModel(model: Model, value: string, fallback: number[]): number[] {
   const rgb = rgbOf(value), max = Math.max(...rgb), min = Math.min(...rgb), range = max - min;
   const [fa = 0, fb = 0, fc = 0] = fallback;
@@ -94,7 +97,10 @@ export interface ColorPickerState {
   draft: string;
   /** In which model the sliders are. */
   model: Model;
-  /** What the sliders show, in the model. Stays when there is no color, so that they are where they were, at first at black. */
+  /**
+   * What the sliders show, in the model. Stays when there is no color, so that they are where they
+   * were, at first at black.
+   */
   values: number[];
   disabled: boolean;
 }
@@ -106,7 +112,10 @@ export class ColorPickerBehavior {
 
   constructor(private notify: (reaction?: Reaction) => void = () => {}) {}
 
-  /** A color from the field. The draft starts anew there, the sliders follow it: grey and black keep hue and saturation. */
+  /**
+   * A color from the field. The draft starts anew there, the sliders follow it: grey and black keep
+   * hue and saturation.
+   */
   configure({ value, disabled }: Partial<ColorPickerConfig>) {
     if (disabled !== undefined) this.state.disabled = disabled;
     if (value !== undefined) {

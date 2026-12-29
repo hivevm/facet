@@ -1,7 +1,10 @@
 /** State, actions and reactions. Without Lit, without DOM. */
 export interface TooltipState { text: string; open: boolean }
 
-/** Pause in ms before a resting pointer shows it, and before it disappears. In between, the pointer can move onto the tooltip. */
+/**
+ * Pause in ms before a resting pointer shows it, and before it disappears. In between, the pointer
+ * can move onto the tooltip.
+ */
 export const SHOW_DELAY = 500, HIDE_DELAY = 150;
 
 export class TooltipBehavior {

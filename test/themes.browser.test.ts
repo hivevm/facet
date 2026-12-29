@@ -1,10 +1,16 @@
-/** The presets of themes.css in a real browser (ADR 032): one attribute on the root switches every component at once, without reloading. */
+/**
+ * The presets of themes.css in a real browser (DSGN-themes-and-presets): one attribute on the root
+ * switches every component at once, without reloading.
+ */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, open } from './browser/page';
 import { THEME_SYSTEMS, presetsOf } from '../build/themes';
 
-/** Colors that components show: the container of a filled button, the track of a checked switch, the text and the container of a field. */
+/**
+ * Colors that components show: the container of a filled button, the track of a checked switch, the
+ * text and the container of a field.
+ */
 const shown = (page: Page) => page.evaluate(async () => {
   // After the transitions of the colors, which start once the styles are computed.
   const roots = [...document.querySelectorAll("h5-switch, h5-button, h5-field-text")].map((e) => e.shadowRoot!);
@@ -14,6 +20,7 @@ const shown = (page: Page) => page.evaluate(async () => {
   return [part('h5-button', 'button').backgroundColor, part('h5-switch', 'track').backgroundColor, part('h5-field-text', 'input').color, part('h5-field-text', 'field').backgroundColor].join(' ');
 });
 
+// Verifies: DSGN-themes-and-presets
 test.skipIf(!browser)('data-h5-theme on the root shows each preset as the theme page of the catalog does, and without it the baseline, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, '<h5-button variant="filled">Go</h5-button><h5-switch checked aria-label="On"></h5-switch><h5-field-text label="Name"></h5-field-text>');
@@ -35,6 +42,7 @@ test.skipIf(!browser)('data-h5-theme on the root shows each preset as the theme 
   }
 }, 60_000);
 
+// Verifies: DSGN-theme-editor
 test.skipIf(!browser)('the theme editor follows a preset chosen on the root, and its own colors stay over it, in every design', async () => {
   const other = { material: 'teal', compact: 'cobalt', carbon: 'purple' } as const;
   const first = { material: 'primary', compact: 'accent', carbon: 'accent' } as const;

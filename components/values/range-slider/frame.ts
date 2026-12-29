@@ -6,8 +6,9 @@ interface RangeSliderSize {
 }
 
 /**
- * Places tracks, handles and values at the positions --from and --to (0 to 1). The same in every design, only sizes and colors differ.
- * Parts: track start, active, track end; handle, input and value, each with start or end.
+ * Places tracks, handles and values at the positions --from and --to (0 to 1). The same in every
+ * design, only sizes and colors differ. Parts: track start, active, track end; handle, input and
+ * value, each with start or end.
  */
 export const rangeSliderFrame = (d: RangeSliderSize) => css`
   :host { display: inline-block; width: 260px; max-width: 100%; vertical-align: middle; }
@@ -34,8 +35,9 @@ export const rangeSliderFrame = (d: RangeSliderSize) => css`
   [part~="input"][part~="end"]:is(:active, :focus-visible) ~ [part~="value"][part~="end"] { display: block; }
 
   /*
-   * Above everything else, invisible, one above the other. Only their handles take the pointer, a press beside them goes to the track.
-   * Each handle is as wide as the drawn one, so that both are always in the same place.
+   * Above everything else, invisible, one above the other. Only their handles take the pointer, a
+   * press beside them goes to the track. Each handle is as wide as the drawn one, so that both are
+   * always in the same place.
    */
   [part~="input"] { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
   [part~="input"].top { z-index: 2; }

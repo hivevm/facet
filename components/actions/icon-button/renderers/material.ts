@@ -11,7 +11,10 @@ const sizeCss = Object.entries(design.sizes).map(([name, s]) => `
   }`).join('');
 
 type Look = { container?: string; icon: string; outline?: string };
-/** Colors of a variant. A look of a toggle replaces those of its variant completely: container and outline only where it has them. */
+/**
+ * Colors of a variant. A look of a toggle replaces those of its variant completely: container and
+ * outline only where it has them.
+ */
 const look = (host: string, v: Look, replace = false) => `
   :host(${host}) [part="container"] {
     color: ${color(v.icon)};
@@ -19,9 +22,11 @@ const look = (host: string, v: Look, replace = false) => `
     ${v.outline ? `box-shadow: inset 0 0 0 var(--h5-icon-button-outline) ${color(v.outline)};` : replace ? 'box-shadow: none;' : ''}
   }`;
 const variantCss = Object.entries<Look>(design.variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
-  // An action that destroys (ADR 035). A toggle takes no tone; disabled, it looks as the others.
+  // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone; disabled, it looks as
+  // the others.
   + Object.entries<Look>(design.tones.error).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v, true)).join('')
-  // A toggle, off and on (ADR 019). Disabled, it looks as the other disabled icon buttons.
+  // A toggle, off and on (CMP-buttons-and-toggles). Disabled, it looks as the other disabled icon
+  // buttons.
   + Object.entries<Look>(design.unpressed).map(([name, v]) => look(`[variant="${name}"][toggle]:not([pressed]):not([disabled])`, v, true)).join('')
   + Object.entries<Look>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v, true)).join('');
 
@@ -46,7 +51,10 @@ export class H5IconButton extends IconButtonElement {
     [part="icon"] { display: flex; width: var(--h5-icon-button-icon); height: var(--h5-icon-button-icon); }
     ::slotted(*) { width: 100%; height: 100%; fill: currentColor; }
   `, unsafeCSS(sizeCss + variantCss), css`
-    /* As the button: container in on-surface at 10 %, icon at 38 %. standard and outlined have no container, outlined keeps its outline. An outlined toggle that is on keeps its container. */
+    /*
+     * As the button: container in on-surface at 10 %, icon at 38 %. standard and outlined have no
+     * container, outlined keeps its outline. An outlined toggle that is on keeps its container.
+     */
     :host([disabled]) { cursor: default; }
     :host([disabled]) [part="container"] {
       background: color-mix(in srgb, var(--md-sys-color-on-surface) 10%, transparent);

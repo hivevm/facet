@@ -1,4 +1,7 @@
-/** Icons of the Carbon design, in a box of 24 × 24, for now with the shapes of Material. Renderers hand them to the bindings, which name them by their meaning. */
+/**
+ * Icons of the Carbon design, in a box of 24 × 24, for now with the shapes of Material. Renderers
+ * hand them to the bindings, which name them by their meaning.
+ */
 import { svg, type SVGTemplateResult } from 'lit';
 
 const icon = (path: string): SVGTemplateResult => svg`<path d=${path}></path>`;
@@ -8,7 +11,10 @@ export const icons = {
   arrowUp: icon('M7 14l5-5 5 5z'),
   previous: icon('M15.4 7.4 14 6l-6 6 6 6 1.4-1.4-4.6-4.6z'),
   next: icon('M8.6 16.6 10 18l6-6-6-6-1.4 1.4 4.6 4.6z'),
-  /** Three dots in a row: more of something that does not fit, such as the folded parts of breadcrumbs. */
+  /**
+   * Three dots in a row: more of something that does not fit, such as the folded parts of
+   * breadcrumbs.
+   */
   more: icon('M6 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm12 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4zm-6 0a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'),
   /** Expanded, for example a node of a tree. */
   chevronDown: icon('M16.6 8.6 12 13.2 7.4 8.6 6 10l6 6 6-6z'),

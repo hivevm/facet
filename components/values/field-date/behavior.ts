@@ -1,6 +1,7 @@
 /**
- * State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing: shared/picker.ts. The days to choose from:
- * shared/pickers/calendar/behavior.ts. Dates are calculated in UTC, so that no time zone shifts them.
+ * State, actions and reactions. Without Lit, without DOM. Typing, checks and choosing:
+ * shared/picker.ts. The days to choose from: shared/pickers/calendar/behavior.ts. Dates are
+ * calculated in UTC, so that no time zone shifts them.
  */
 import { EMPTY, DateTimeBehavior, dateFormat, type DateFields, type DateTimeState, type Reaction } from '../../shared/picker';
 import { isDate, today } from '../../shared/pickers/calendar/behavior';
@@ -24,7 +25,9 @@ export class FieldDateBehavior extends DateTimeBehavior<FieldDateState> {
   /** A day from the calendar: the value, and the calendar closes. */
   pick(date: string) { this.confirmChoice(date); }
 
-  /** For example MM/DD/YYYY: the order and separators of the locale, with the names of the fields. */
+  /**
+   * For example MM/DD/YYYY: the order and separators of the locale, with the names of the fields.
+   */
   hint(fields: DateFields): string {
     const names: Record<string, string> = { ...fields };
     return dateFormat(this.state.locale, FIELD).formatToParts(0).map((p) => names[p.type] ?? p.value).join('');
@@ -33,7 +36,10 @@ export class FieldDateBehavior extends DateTimeBehavior<FieldDateState> {
   protected valid(value: string) { return isDate(value); }
   protected format(value: string) { return isDate(value) ? dateFormat(this.state.locale, FIELD).format(time(value)) : value; }
 
-  /** Order of the locale with any separators, or yyyy-mm-dd. short: also years with two digits, or none for the current year. */
+  /**
+   * Order of the locale with any separators, or yyyy-mm-dd. short: also years with two digits, or
+   * none for the current year.
+   */
   protected parse(text: string, short: boolean): string | undefined {
     if (isDate(text.trim())) return text.trim();
     if (/\p{L}/u.test(text)) return undefined;

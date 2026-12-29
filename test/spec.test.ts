@@ -3,17 +3,22 @@ import Ajv from 'ajv';
 import behaviorSchema from '../spec-schema/behavior.schema.json';
 import designSchema from '../spec-schema/design.schema.json';
 
-/** The specifications of the components, and of the pickers, which are parts of the fields (ADR 012). */
+/**
+ * The specifications of the components, and of the pickers, which are parts of the fields
+ * (ARCH-views-render-into-host).
+ */
 const specs = (name: string) => [...new Bun.Glob(`components/*/*/spec/${name}`).scanSync(), ...new Bun.Glob(`components/shared/pickers/*/spec/${name}`).scanSync()];
 
 const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });
 for (const path of specs('*.json')) {
+  // Verifies: ARCH-spec-in-json, Q-4
   test(`${path} matches the schema`, async () => {
     ajv.validate(path.endsWith('behavior.json') ? behaviorSchema : designSchema, await Bun.file(path).json());
     expect(ajv.errors).toBeNull();
   });
 }
 
+// Verifies: ARCH-spec-in-json
 test('every measurement refers to a specified size', async () => {
   for (const path of specs('design*.json')) {
     const design = await Bun.file(path).json();
@@ -23,7 +28,8 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
-test('every target is at least 24 px, as WCAG 2.5.8 requires (ADR 007)', async () => {
+// Verifies: ACC-wcag-aa-everywhere
+test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everywhere)', async () => {
   for (const path of specs('design*.json')) {
     const design = await Bun.file(path).json();
     const targets = [design.minTouchTarget, ...Object.values<Record<string, number>>(design.sizes).map((s) => s.minTouchTarget)];
@@ -31,6 +37,7 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ADR 007)', async (
   }
 });
 
+// Verifies: DSGN-same-tags-every-design, CMP-field-and-area-names, G-1
 test('every design has all components, with the same tags and class names', async () => {
   const registered = async (design: string) => {
     const found: Record<string, string> = {};

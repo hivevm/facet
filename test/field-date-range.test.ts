@@ -62,7 +62,8 @@ test('disabled: does not open and does not react', () => {
   expect(events()).toEqual([]);
 });
 
-test('the clear button empties both inputs, completed with commit (ADR 016)', () => {
+// Verifies: CMP-fields-share-anatomy
+test('the clear button empties both inputs, completed with commit (CMP-fields-share-anatomy)', () => {
   const { b, events } = create();
   b.configure({ start: '2025-05-01', end: '2025-05-03' });
   expect(b.canClear).toBe(true);
@@ -74,7 +75,8 @@ test('the clear button empties both inputs, completed with commit (ADR 016)', ()
   expect(b.canClear).toBe(false);
 });
 
-test('read-only: keeps both dates, does not open, nothing to clear, no problem shown (ADR 028)', () => {
+// Verifies: CMP-read-only-and-hints
+test('read-only: keeps both dates, does not open, nothing to clear, no problem shown (CMP-read-only-and-hints)', () => {
   const { b, events } = create();
   b.configure({ start: '2025-05-03', end: '2025-05-01', readOnly: true });
   b.open(); b.input('start', '05/20/2025'); b.clear(); b.commit();

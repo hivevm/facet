@@ -1,8 +1,9 @@
 /**
- * Common part of every field, see ADR 011. Without Lit, without DOM.
- * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The file area builds on it.
- * FieldBehavior: a value that is typed as text. A field reads a text as a value and writes a value as text, in the format of its type.
- * The value is empty while the text is none.
+ * Common part of every field, see CMP-fields-share-anatomy. Without Lit, without DOM.
+ * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The
+ * file area builds on it. FieldBehavior: a value that is typed as text. A field reads a text as a
+ * value and writes a value as text, in the format of its type. The value is empty while the text is
+ * none.
  */
 import { custom, type Problem } from './problem';
 
@@ -10,7 +11,10 @@ import { custom, type Problem } from './problem';
 export interface CheckedState {
   required: boolean;
   disabled: boolean;
-  /** Shown, focusable and sent with the form, but not changed by the user, and not checked, as a native readonly input (ADR 028). */
+  /**
+   * Shown, focusable and sent with the form, but not changed by the user, and not checked, as a
+   * native readonly input (CMP-read-only-and-hints).
+   */
   readOnly?: boolean;
   /** Whether the field was left, or changed by a choice. From then on its problem is shown. */
   touched: boolean;
@@ -21,7 +25,9 @@ export interface CheckedState {
 }
 
 export interface FieldState extends CheckedState {
-  /** In the format of the type, regardless of the locale. Empty: none, or the text is not a value. */
+  /**
+   * In the format of the type, regardless of the locale. Empty: none, or the text is not a value.
+   */
   value: string;
   /** What is in the input, in the format of the locale. */
   text: string;
@@ -33,8 +39,9 @@ export type FieldConfig = Pick<FieldState, 'value' | 'locale' | 'required' | 'di
 const known = (locale: string) => { try { return !!Intl.getCanonicalLocales(locale)[0]; } catch { return false; } };
 
 /**
- * The checks of every field, in the same order: own error, then what is not a value (the format), required, then the checks of the type.
- * A problem is shown once the field was touched; an own error and one that is urgent at once.
+ * The checks of every field, in the same order: own error, then what is not a value (the format),
+ * required, then the checks of the type. A problem is shown once the field was touched; an own
+ * error and one that is urgent at once.
  */
 export abstract class CheckedBehavior<S extends CheckedState> {
   constructor(public state: S, protected notify: (reaction?: Reaction) => void = () => {}) {}
@@ -64,10 +71,15 @@ export abstract class CheckedBehavior<S extends CheckedState> {
 }
 
 export abstract class FieldBehavior<S extends FieldState = FieldState> extends CheckedBehavior<S> {
-  /** The value when the field was completed the last time. A different one is reported with change. */
+  /**
+   * The value when the field was completed the last time. A different one is reported with change.
+   */
   private committed = '';
 
-  /** Value of a text, or undefined. short: also accepts what may still be typed further, such as a year with two digits. */
+  /**
+   * Value of a text, or undefined. short: also accepts what may still be typed further, such as a
+   * year with two digits.
+   */
   protected abstract parse(text: string, short: boolean): string | undefined;
   /** Text of a value. */
   protected abstract format(value: string): string;
@@ -114,10 +126,16 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
     this.update({ touched: false } as Partial<S>);
   }
 
-  /** Whether there is something to clear. The field offers it only when it is not required (ADR 016). */
+  /**
+   * Whether there is something to clear. The field offers it only when it is not required
+   * (CMP-fields-share-anatomy).
+   */
   get canClear(): boolean { return !this.locked && this.state.text !== ''; }
 
-  /** Empties the field for the user: the clear button. Completed with commit(), like any other input. */
+  /**
+   * Empties the field for the user: the clear button. Completed with commit(), like any other
+   * input.
+   */
   clear() { if (this.canClear) this.change('', ''); }
 
   protected get empty() { return !this.state.value; }

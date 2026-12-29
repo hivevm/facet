@@ -17,8 +17,9 @@ export const entryListFrame = (gap: number) => css`
 export interface GroupSize { headingSize: number; headingLine: number; headingPadding: number; gap: number; radius: number; indicator: number; paddingBlock: number; chevron: number }
 
 /**
- * A group: its heading with the count at its end, then its entries. The heading of a group that folds is a button with a chevron, turned
- * to the side while folded; folded with the current entry in it, it is drawn as the current entry is (#52).
+ * A group: its heading with the count at its end, then its entries. The heading of a group that
+ * folds is a button with a chevron, turned to the side while folded; folded with the current entry
+ * in it, it is drawn as the current entry is (#52).
  */
 export const entryGroupFrame = (d: GroupSize, c: EntryColors & { heading: string }, color: Color) => css`
   :host { display: block; min-width: 0; }
@@ -53,8 +54,10 @@ export const entryGroupFrame = (d: GroupSize, c: EntryColors & { heading: string
 `;
 
 /**
- * An entry: the main part, a link or a button with title and tag in the first line, the second line and the figures below; the actions
- * at its end. The main part takes clicks on the whole entry but the actions, by a layer over it, and shows its focus around the entry. The current entry has the container of the design and an indicator at its start.
+ * An entry: the main part, a link or a button with title and tag in the first line, the second line
+ * and the figures below; the actions at its end. The main part takes clicks on the whole entry but
+ * the actions, by a layer over it, and shows its focus around the entry. The current entry has the
+ * container of the design and an indicator at its start.
  */
 export const entryFrame = (d: EntrySize, c: EntryColors, color: Color) => css`
   :host { display: block; min-width: 0; }
@@ -89,7 +92,10 @@ export const entryFrame = (d: EntrySize, c: EntryColors, color: Color) => css`
   [part="actions"] { position: relative; flex: none; display: flex; align-items: center; gap: ${px(d.actionsGap)}; padding-inline-end: ${px(d.paddingInline / 2)}; }
   [hidden] { display: none !important; }
   @media (forced-colors: active) {
-    /* The colors are forced, also those of the tags of the page; the current entry keeps its mark by an outline. */
+    /*
+     * The colors are forced, also those of the tags of the page; the current entry keeps its mark
+     * by an outline.
+     */
     [part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
     [part~="current"]::before { background: Highlight; }
     [part~="entry"]:has([part="main"]:focus-visible) { outline-color: Highlight; }

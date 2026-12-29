@@ -1,10 +1,13 @@
 ## Purpose
-A range slider chooses a range between two values, for example a price from and to. Each end has its own handle.
+A range slider chooses a range between two values, for example a price from and to. Each end has its
+own handle.
 
 ## Usage
-- Use it to filter by a range, when seeing the effect matters more than the exact numbers. For exact numbers, use two number fields.
+- Use it to filter by a range, when seeing the effect matters more than the exact numbers. For exact
+  numbers, use two number fields.
 - Show the effect at once, with the event `input`.
-- The `label` is only read. Each handle adds whether it is the minimum or the maximum, for example "Price, minimum".
+- The `label` is only read. Each handle adds whether it is the minimum or the maximum, for example
+  "Price, minimum".
 - `unit` is added to both values, for example `" €"`.
 - `step` decides which values are possible. With `0` it is every value.
 - The handles cannot pass each other. Both can stand on the same value.

@@ -1,6 +1,6 @@
 /**
- * Binding of the text field: adds the affixes to the common part with the text area. Icon, clear button and keyboard: shared/field-element.ts.
- * A renderer adds the look.
+ * Binding of the text field: adds the affixes to the common part with the text area. Icon, clear
+ * button and keyboard: shared/field-element.ts. A renderer adds the look.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { FieldTextBehavior } from './behavior';
@@ -16,7 +16,10 @@ export abstract class FieldTextElement extends TextElement {
   /** Fixed text before and after the value, such as a currency or a unit. Not part of the value. */
   declare prefixText: string;
   declare suffixText: string;
-  /** A format the whole value matches, as the native pattern. A value that does not is invalid; title explains the format in the message (ADR 028). */
+  /**
+   * A format the whole value matches, as the native pattern. A value that does not is invalid;
+   * title explains the format in the message (CMP-read-only-and-hints).
+   */
   declare pattern: string;
 
   protected behavior = new FieldTextBehavior((reaction) => this.react(reaction));

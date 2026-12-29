@@ -1,4 +1,7 @@
-/** Forms in a real browser (ADR 026): a value set by a script reaches the form at once, as with a native control. */
+/**
+ * Forms in a real browser (ARCH-form-value-at-once): a value set by a script reaches the form at
+ * once, as with a native control.
+ */
 import { expect, test } from 'bun:test';
 import { DESIGNS, engines, open } from './browser/page';
 
@@ -13,6 +16,7 @@ const FORM = `<form>
   <h5-field-date name="day" label="Day" required></h5-field-date>
 </form>`;
 
+// Verifies: ARCH-form-value-at-once, G-2, Q-3
 test.skipIf(!engines.length)('a value set by a script is valid and sent in the same task, in every design and browser', async () => {
   for (const engine of engines) for (const design of DESIGNS) {
     const page = await open(design, FORM, engine);
@@ -36,6 +40,7 @@ test.skipIf(!engines.length)('a value set by a script is valid and sent in the s
   }
 }, 60_000);
 
+// Verifies: ARCH-form-value-at-once
 test.skipIf(!engines.length)('an element made by a script, with its value set before it is added, is valid at once, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', '<form></form>', engine);
@@ -51,7 +56,8 @@ test.skipIf(!engines.length)('an element made by a script, with its value set be
   }
 }, 60_000);
 
-test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design and browser (ADR 028)', async () => {
+// Verifies: CMP-read-only-and-hints
+test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design and browser (CMP-read-only-and-hints)', async () => {
   for (const engine of engines) for (const design of DESIGNS) {
     const page = await open(design, `<form><h5-field-text name="key" label="Key" readonly value="k-1"></h5-field-text>
       <h5-field-text name="empty" label="Empty" readonly required></h5-field-text><h5-field-date name="day" label="Day" readonly value="2026-12-28"></h5-field-date>
@@ -74,7 +80,8 @@ test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers
   }
 }, 60_000);
 
-test.skipIf(!engines.length)('pattern: a value that does not match keeps the form from being sent, and the field says why, in every browser (ADR 028)', async () => {
+// Verifies: CMP-read-only-and-hints
+test.skipIf(!engines.length)('pattern: a value that does not match keeps the form from being sent, and the field says why, in every browser (CMP-read-only-and-hints)', async () => {
   for (const engine of engines) {
     const page = await open('compact', `<form><h5-field-text name="id" label="Id" pattern="[a-z0-9]+" title="lowercase letters and digits"
       spellcheck="false" autocapitalize="off" autocomplete="username" inputmode="email"></h5-field-text></form>`, engine);

@@ -10,8 +10,9 @@ interface FieldSize {
 interface FieldColors { input: string; label: string; supporting: string; container: string; outline: string; hover: string; focus: string; error: string }
 
 /**
- * Carbon frame of text field, select and color field: label above the field, a line at its bottom, helper text below. Same markup as the Material
- * frame, see field.ts. The label is part of the field, so it is placed outside of it here. Focus and error draw an outline inside the field.
+ * Carbon frame of text field, select and color field: label above the field, a line at its bottom,
+ * helper text below. Same markup as the Material frame, see field.ts. The label is part of the
+ * field, so it is placed outside of it here. Focus and error draw an outline inside the field.
  */
 export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :host { display: inline-block; width: 220px; font-family: ${font}; letter-spacing: .16px; }
@@ -42,7 +43,10 @@ export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
   [part="support"] { min-height: ${px(d.supportLineHeight)}; }
   [part="support"].empty { min-height: 0; padding: 0; }
   :is([part="support"], [part="counter"]).error { color: ${color('text-error')}; }
-  /* Read-only, as in Carbon (ADR 028): no fill, a subtle line, no hover; the text as it is, the focus stays visible. */
+  /*
+   * Read-only, as in Carbon (CMP-read-only-and-hints): no fill, a subtle line, no hover; the text
+   * as it is, the focus stays visible.
+   */
   :host([readonly]) [part="field"], :host([readonly]) [part="field"]:hover { --line: ${color('border-subtle')}; background: transparent; }
   /* Carbon shows disabled fields in the disabled text color, without the line. */
   :host([disabled]) [part="field"] { --line: transparent; pointer-events: none; }
@@ -61,9 +65,10 @@ export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 
 /**
- * Carbon look of the parts beside the input of every field (ADR 016, markup: shared/field-parts.ts): the icon before it, the clear button and the
- * button of a picker after it. The buttons are square, larger than the icon and extend beyond its place. --leading and --end: the room before and
- * after the input.
+ * Carbon look of the parts beside the input of every field (CMP-fields-share-anatomy, markup:
+ * shared/field-parts.ts): the icon before it, the clear button and the button of a picker after it.
+ * The buttons are square, larger than the icon and extend beyond its place. --leading and --end:
+ * the room before and after the input.
  */
 export const carbonSideStyles = (d: SideSize, c: { icon: string }) => {
   const inset = (d.iconTarget - d.icon) / 2;

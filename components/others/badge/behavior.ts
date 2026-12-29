@@ -1,4 +1,6 @@
-/** State. Without Lit, without DOM. A badge only shows something, so it has no actions or reactions. */
+/**
+ * State. Without Lit, without DOM. A badge only shows something, so it has no actions or reactions.
+ */
 export interface BadgeState {
   /** null: no badge. Empty: a dot. */
   value: string | null;

@@ -14,7 +14,10 @@ const DAYS = 7 * d.cell;
 interface BaseSize { header: number; icon: number; cell: number; weekdaySize: number; day: number; dayRadius: number; daySize: number }
 interface BaseColors { text: string; menu: string; weekday: string; today: string; selected: string; selectedText: string }
 
-/** What calendar and date range (shared/material/date-range.ts) have in common: buttons, weekdays and days. Sizes and colors: from the specification of the picker. */
+/**
+ * What calendar and date range (shared/material/date-range.ts) have in common: buttons, weekdays
+ * and days. Sizes and colors: from the specification of the picker.
+ */
 export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   [part="picker"] { box-sizing: border-box; color: ${color(c.text)}; font-weight: 400; text-align: start; }
   [part="picker"] button { position: relative; display: block; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
@@ -38,8 +41,12 @@ export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `;
 
-/** Material look of the calendar (shared/pickers/calendar/view.ts) in the date field: beside the field, in narrow windows a modal dialog.
- * A chosen day is a draft until OK, with menus for month and year. Only in the modal dialog: the top with the headline, the years in three columns. Sizes and colors: its specification. */
+/**
+ * Material look of the calendar (shared/pickers/calendar/view.ts) in the date field: beside the
+ * field, in narrow windows a modal dialog. A chosen day is a draft until OK, with menus for month
+ * and year. Only in the modal dialog: the top with the headline, the years in three columns. Sizes
+ * and colors: its specification.
+ */
 export const calendarStyles = [pickerDialogStyles(d, c), css`
   [part="panel"] {
     ${dropdown} width: ${px(d.panelWidth)}; padding: 0; border-radius: ${px(d.panelRadius)}; max-height: calc(100dvh - 16px);

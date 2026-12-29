@@ -180,14 +180,25 @@ interface Behavior {
 interface Design {
   variants: Record<string, Record<string, unknown>>;
   colors?: Record<string, string>;
-  /** Colors of a toggle, on and off, by variant (ADR 019). */
+  /** Colors of a toggle, on and off, by variant (CMP-buttons-and-toggles). */
   pressed?: Record<string, Record<string, unknown>>;
   unpressed?: Record<string, Record<string, unknown>>;
   anatomy: { name: string }[];
   states: Record<string, string>;
-  /** The picker of a field, see ADR 012. */
+  /** The picker of a field, see ARCH-views-render-into-host. */
   picker?: string;
 }
+/** The decisions on GitHub, where a link of a description to `docs/adr/` leads. */
+const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
+
+/**
+ * Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another
+ * page, `…/<page>.md` or `<page>.compact.md`, leads to that page of the catalog, `<page>.html`.
+ */
+const markdown = (text: string) =>
+  Bun.markdown.html(text)
+    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
 /** Pages of Material have no prefix, those of the other designs their name. */
@@ -196,8 +207,9 @@ const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${
 const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
 /**
- * Groups within a category, only for the catalog: the folders stay components/<category>/<name> (ADR 015).
- * Each one is described in components/<category>/<id>.md. Components of a category in no group stand beside its groups.
+ * Groups within a category, only for the catalog: the folders stay components/<category>/<name>
+ * (CMP-component-categories). Each one is described in components/<category>/<id>.md. Components of
+ * a category in no group stand beside its groups.
  */
 interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
@@ -804,7 +816,10 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 
-/** A picker is a part of the fields, not a component (ADR 012). Its page has no demo and no types: it is drawn in the fields that open it. */
+/**
+ * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page has no
+ * demo and no types: it is drawn in the fields that open it.
+ */
 interface PickerPage {
   file: string; picker: string; title: string; look: Look;
   design: Design; behavior: Behavior;
@@ -863,7 +878,9 @@ pickerPages.carbon = pickerPages.compact.map((p) => ({ ...p, file: `carbon-${p.p
 const usedBy = (look: Look, picker: string) => pages[look].filter((p) => p.design.picker === picker);
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html', carbon: 'carbon-theme.html' };
 
-/** Splits the description: the first section becomes the introduction, the others remain sections. */
+/**
+ * Splits the description: the first section becomes the introduction, the others remain sections.
+ */
 async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
   /** Without the variants that the design does not have. */
   const translate = (text: string) => (look === 'material' ? text : text.split('\n').filter((line) => {
@@ -876,17 +893,21 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
   return split(await own.exists() ? await own.text() : translate(await file(component).text()), look);
 }
 
-/** A description in Markdown: the first section becomes the introduction, the others remain sections. */
+/**
+ * A description in Markdown: the first section becomes the introduction, the others remain
+ * sections.
+ */
 function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
-  // A link to another page goes to that page in the same design.
-  if (look !== 'material') text = text.replace(/\]\(([a-z-]+)\.html\)/g, `](${look}-$1.html)`);
+  // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
+  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^)]*)?\)/g,
+    (_m, page: string, hash = '') => `](${look === 'material' ? '' : `${look}-`}${page}.html${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
     const id = title.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
-    return { id, title: title.trim(), html: Bun.markdown.html(body.join('\n')) };
+    return { id, title: title.trim(), html: markdown(body.join('\n')) };
   });
-  return { intro: Bun.markdown.html(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
+  return { intro: markdown(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
 }
 
 /** Every class of the components to the class it extends. */
@@ -895,7 +916,10 @@ for (const path of new Bun.Glob('components/**/*.ts').scanSync({ cwd: ROOT })) {
   for (const [, name, base] of (await Bun.file(`${ROOT}${path}`).text()).matchAll(/class (\w+)(?:<[^>{]*>)? extends (\w+)/g)) PARENTS.set(name!, base!);
 }
 
-/** What the binding of a component builds on, up to FacetElement. Read from the sources, so it is always right. */
+/**
+ * What the binding of a component builds on, up to FacetElement. Read from the sources, so it is
+ * always right.
+ */
 async function bases(component: string): Promise<string[]> {
   const [, name] = /export abstract class (\w+)/.exec(await Bun.file(`${ROOT}${folder(component)}/element.ts`).text()) ?? [];
   const chain: string[] = [];
@@ -907,7 +931,7 @@ async function bases(component: string): Promise<string[]> {
 async function purpose(component: string): Promise<string> {
   const text = await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text();
   const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
-  return Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, '');
+  return markdown(first).replace(/^<p>|<\/p>\s*$/g, '');
 }
 
 /** Table of components, with what they build on. */
@@ -918,7 +942,9 @@ const componentTable = async (list: Page[]) => table(['Component', 'Tag', 'Purpo
 /** Description of a group, components/<category>/<id>.md. */
 const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}components/${category}/${group.id}.md`).text();
 
-/** Page of a category: its description, and the components in it with what they build on, by group. */
+/**
+ * Page of a category: its description, and the components in it with what they build on, by group.
+ */
 async function overview(look: Look, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
   const groups = grouped(pages[look], category), named = groups.some((g) => g.group);
@@ -1041,7 +1067,9 @@ function pickerLink(look: Look, picker: string): string {
   return `<a href="${page.file}">${esc(page.title.toLowerCase())}</a>`;
 }
 
-/** Page of a picker: what a component page has, without demo and types, and the fields that open it. */
+/**
+ * Page of a picker: what a component page has, without demo and types, and the fields that open it.
+ */
 async function pickerPage(page: PickerPage): Promise<string> {
   const { behavior, design, look, picker } = page;
   const file = (name: string) => Bun.file(`${ROOT}${pickerFolder(picker)}/${name}.md`);
@@ -1097,7 +1125,7 @@ async function pickerOverview(look: Look): Promise<string> {
   const rows = await Promise.all(pickerPages[look].map(async (p) => {
     const text = await Bun.file(`${ROOT}${pickerFolder(p.picker)}/${p.picker}.md`).text();
     const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
-    return [`<a href="${p.file}">${esc(p.title)}</a>`, Bun.markdown.html(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
+    return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
     look, file: pickersFile(look), other: pickersFile, title: 'Pickers',
@@ -1117,7 +1145,10 @@ function textRole(role: string): string {
   return ROLES.includes(`on-${role}`) ? `on-${role}` : '';
 }
 
-/** Field of a color scheme. text: role of the text on it. theme-page.ts adds palette, tone and value. */
+/**
+ * Field of a color scheme. text: role of the text on it. theme-page.ts adds palette, tone and
+ * value.
+ */
 const colorCell = (look: Look, role: string, text: string, size = '') => `<button type="button" class="cell ${size}" data-role="${role}" data-name="${label(role)}"
   style="background:var(${COLORS[look]}${role});color:${text ? `var(${COLORS[look]}${text})` : '#fff'}"><span>${label(role)}</span><span class="origin"><code></code><small></small></span></button>`;
 
@@ -1230,7 +1261,10 @@ cards, dialogs and menus on it. In dark mode they get lighter in this order.</p>
   };
 }
 
-/** Carbon has fixed steps of the IBM palette for every role: the theme chooses the accent family and the pair of Carbon themes. */
+/**
+ * Carbon has fixed steps of the IBM palette for every role: the theme chooses the accent family and
+ * the pair of Carbon themes.
+ */
 function carbonTheme(): ThemePage {
   const row = (title: string, ...roles: [role: string, text: string][]) =>
     `<div><h4>${title}</h4><div class="row">${roles.map(([role, text]) => colorCell('carbon', role, text, 'tall')).join('')}</div></div>`;
@@ -1257,8 +1291,11 @@ White and Gray 100, or Gray 10 and Gray 90. Every color role is a fixed step of 
   };
 }
 
-/** Applies the stored theme before the first paint, so that changing pages does not flash. See shell.ts.
- * Runs in the body: only then is the theme placed after the bundled stylesheet and overrides it. */
+/**
+ * Applies the stored theme before the first paint, so that changing pages does not flash. See
+ * shell.ts. Runs in the body: only then is the theme placed after the bundled stylesheet and
+ * overrides it.
+ */
 const EARLY = `<script>try {
   const s = JSON.parse(localStorage.getItem('h5-catalog') || '{}'), root = document.documentElement;
   if (s.mode) root.style.colorScheme = s.mode;
@@ -1267,8 +1304,8 @@ const EARLY = `<script>try {
 } catch {}</script>`;
 
 /**
- * Closes the categories of the navigation that were closed on another page, before the first paint. Not the one of the current page.
- * shell.ts stores them.
+ * Closes the categories of the navigation that were closed on another page, before the first paint.
+ * Not the one of the current page. shell.ts stores them.
  */
 const COLLAPSED = `<script>try {
   const closed = JSON.parse(localStorage.getItem('h5-catalog') || '{}').collapsed || [];

@@ -1,7 +1,8 @@
 /**
- * A value that is typed or chosen from a picker beside the field (ADR 014). Without Lit, without DOM.
- * PickerBehavior: opening, closing and a choice that completes, for date, time and color field.
- * DateTimeBehavior: limits and the hint of the format, for date and time field.
+ * A value that is typed or chosen from a picker beside the field (CMP-fields-share-anatomy).
+ * Without Lit, without DOM. PickerBehavior: opening, closing and a choice that completes, for date,
+ * time and color field. DateTimeBehavior: limits and the hint of the format, for date and time
+ * field.
  */
 import type { Problem } from './problem';
 import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from './field';
@@ -12,7 +13,10 @@ export type { Reaction };
 export interface PickerFieldState extends FieldState { open: boolean }
 
 export interface DateTimeState extends PickerFieldState {
-  /** In the format of ISO 8601, so that values can be compared as text. Empty: none, or the text is not complete. */
+  /**
+   * In the format of ISO 8601, so that values can be compared as text. Empty: none, or the text is
+   * not complete.
+   */
   value: string;
   /** Limits, in the format of the value. Empty: none. */
   min: string;
@@ -27,7 +31,10 @@ export const EMPTY: DateTimeState = {
 };
 
 const formats = new Map<string, Intl.DateTimeFormat>();
-/** Always the Gregorian calendar, Latin digits and UTC, the rest comes from the locale. Kept, because creating one is slow. */
+/**
+ * Always the Gregorian calendar, Latin digits and UTC, the rest comes from the locale. Kept,
+ * because creating one is slow.
+ */
 export function dateFormat(locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat {
   const key = locale + JSON.stringify(options);
   let format = formats.get(key);
@@ -67,7 +74,10 @@ export abstract class PickerBehavior<S extends PickerFieldState = PickerFieldSta
 export abstract class DateTimeBehavior<S extends DateTimeState = DateTimeState> extends PickerBehavior<S> {
   /** Whether a text is a value. */
   protected abstract valid(value: string): boolean;
-  /** Expected format, as an example or pattern. fields: names of the parts of a date in the language of the reader. */
+  /**
+   * Expected format, as an example or pattern. fields: names of the parts of a date in the language
+   * of the reader.
+   */
   abstract hint(fields: DateFields): string;
 
   configure(patch: Partial<DateTimeConfig>) { super.configure(patch as Partial<FieldConfig> & Partial<S>); }

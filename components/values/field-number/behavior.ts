@@ -5,12 +5,18 @@ import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from 
 export type { Reaction };
 
 export interface FieldNumberState extends FieldState {
-  /** The number as JavaScript writes it, for example 1234.5, regardless of the locale. Empty: none, or the text is not a number. */
+  /**
+   * The number as JavaScript writes it, for example 1234.5, regardless of the locale. Empty: none,
+   * or the text is not a number.
+   */
   value: string;
   /** Limits, in the format of the value. Empty: none. */
   min: string;
   max: string;
-  /** Allowed numbers are min, or 0, plus a multiple of step. 0 or less: any number, the arrow keys move by 1. */
+  /**
+   * Allowed numbers are min, or 0, plus a multiple of step. 0 or less: any number, the arrow keys
+   * move by 1.
+   */
   step: number;
 }
 export type FieldNumberConfig = FieldConfig & Pick<FieldNumberState, 'min' | 'max' | 'step'>;
@@ -38,7 +44,10 @@ export class NumberFormat {
     return new Intl.NumberFormat(this.locale, { numberingSystem: 'latn', minimumFractionDigits: fraction, maximumFractionDigits: 20 }).format(value);
   }
 
-  /** The number of a text, or undefined. Group separators are optional, but only accepted between groups of three digits. */
+  /**
+   * The number of a text, or undefined. Group separators are optional, but only accepted between
+   * groups of three digits.
+   */
   parse(text: string): number | undefined {
     // Minus signs, and the spaces that locales use as group separator.
     const t = text.trim().replace(/[\u2212\u2012\u2013]/g, '-').replace(/[\s\u00a0\u202f]/g, ' ');
@@ -63,8 +72,8 @@ export class FieldNumberBehavior extends FieldBehavior<FieldNumberState> {
   configure(patch: Partial<FieldNumberConfig>) { super.configure(patch); }
 
   /**
-   * Moves by a number of steps, to the next allowed number, within the limits. Infinity: to the maximum, -Infinity: to the minimum.
-   * Without a number, it starts at the minimum, or at 0.
+   * Moves by a number of steps, to the next allowed number, within the limits. Infinity: to the
+   * maximum, -Infinity: to the minimum. Without a number, it starts at the minimum, or at 0.
    */
   stepBy(steps: number) {
     if (this.locked) return;
@@ -114,7 +123,10 @@ export class FieldNumberBehavior extends FieldBehavior<FieldNumberState> {
     return null;
   }
 
-  /** Digits after the decimal point that are always written: those of the step, for example 2 for amounts with a step of 0.01. */
+  /**
+   * Digits after the decimal point that are always written: those of the step, for example 2 for
+   * amounts with a step of 0.01.
+   */
   private get fraction(): number { return this.state.step > 0 && this.state.step < 1 ? decimals(this.state.step) : 0; }
 
   /** Without the errors of floating point numbers, such as 0.1 + 0.2. */

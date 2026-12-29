@@ -1,11 +1,17 @@
-/** What is wrong with a value, as a code with its details. The binding turns it into text, see messages.ts. Without Lit, without DOM. */
+/**
+ * What is wrong with a value, as a code with its details. The binding turns it into text, see
+ * messages.ts. Without Lit, without DOM.
+ */
 export type Problem =
   /** Set by the application. Shown as it is. */
   | { code: 'custom'; message: string }
   | { code: 'required' }
   /** More characters than allowed. */
   | { code: 'tooLong'; max: number }
-  /** The text does not match the pattern of the field. The binding adds what the title of the field says of it. */
+  /**
+   * The text does not match the pattern of the field. The binding adds what the title of the field
+   * says of it.
+   */
   | { code: 'pattern' }
   /** The text cannot be read as a value. The binding adds an example of the format. */
   | { code: 'format' }
@@ -19,7 +25,10 @@ export type Problem =
   /** limit: the smallest or largest allowed number, written for the reader. */
   | { code: 'tooSmall'; limit: string }
   | { code: 'tooLarge'; limit: string }
-  /** The number is not a multiple of the step, counted from the minimum. step: written for the reader. */
+  /**
+   * The number is not a multiple of the step, counted from the minimum. step: written for the
+   * reader.
+   */
   | { code: 'step'; step: string }
   /** A file that accept does not allow. name: of the file. */
   | { code: 'fileType'; name: string }

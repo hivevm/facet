@@ -12,7 +12,10 @@ const c = design.variants.calendar;
 interface BaseSize { padding: number; header: number; title: number; cell: number; icon: number; weekdaySize: number; day: number; dayRadius: number; daySize: number }
 interface BaseColors { text: string; weekday: string; today: string; selected: string; selectedText: string }
 
-/** What calendar and date range (shared/carbon/date-range.ts) have in common: header, weekdays and days. Sizes and colors: from the specification of the picker. */
+/**
+ * What calendar and date range (shared/carbon/date-range.ts) have in common: header, weekdays and
+ * days. Sizes and colors: from the specification of the picker.
+ */
 export const baseCarbonCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; color: ${color(c.text)}; }
   [part="header"] { display: flex; align-items: center; justify-content: space-between; height: ${px(d.header)}; }
@@ -37,7 +40,10 @@ export const baseCarbonCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `;
 
-/** Carbon look of the calendar (shared/pickers/calendar/view.ts) in the panel beside the date field. Sizes and colors: its specification. */
+/**
+ * Carbon look of the calendar (shared/pickers/calendar/view.ts) in the panel beside the date field.
+ * Sizes and colors: its specification.
+ */
 export const carbonCalendarStyles = [carbonPanelStyles(d.panelRadius, c), baseCarbonCalendarStyles(d, c)];
 
 /** Plain in this design: a day is taken over at once, without Cancel and OK. */

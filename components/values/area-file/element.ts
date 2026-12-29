@@ -1,6 +1,7 @@
 /**
- * Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that carries them. The chosen files are chips in the
- * area, above the button. A renderer adds the look and registers h5-chip of its design.
+ * Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that
+ * carries them. The chosen files are chips in the area, above the button. A renderer adds the look
+ * and registers h5-chip of its design.
  */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
@@ -9,10 +10,16 @@ import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Icons of the design, in a box of 24 × 24. upload: in the area for dropping while it is empty, file: in the chip of every chosen file. */
+/**
+ * Icons of the design, in a box of 24 × 24. upload: in the area for dropping while it is empty,
+ * file: in the chip of every chosen file.
+ */
 export interface AreaFileIcons { upload: SVGTemplateResult; file: SVGTemplateResult }
 
-/** Files chosen with a button or dropped onto the field. The native file input opens the choice of the system and stays hidden. */
+/**
+ * Files chosen with a button or dropped onto the field. The native file input opens the choice of
+ * the system and stays hidden.
+ */
 export abstract class AreaFileElement extends FieldElement {
   static properties: PropertyDeclarations = {
     accept: {},
@@ -32,7 +39,10 @@ export abstract class AreaFileElement extends FieldElement {
   protected abstract readonly icons: AreaFileIcons;
 
   protected behavior = new AreaFileBehavior<File>((reaction) => this.react(reaction));
-  /** Something is dragged over the field. Counts entering and leaving, which also fire for the elements inside. */
+  /**
+   * Something is dragged over the field. Counts entering and leaving, which also fire for the
+   * elements inside.
+   */
   private dragging = 0;
   /** Index of the removed file, whose place gets the focus after the next update. -1: none. */
   private follow = -1;
@@ -119,7 +129,10 @@ export abstract class AreaFileElement extends FieldElement {
     this.find('input').click();
   }
 
-  /** A press anywhere in the area chooses as well. The button itself chooses with its own click, a press on a file does nothing. */
+  /**
+   * A press anywhere in the area chooses as well. The button itself chooses with its own click, a
+   * press on a file does nothing.
+   */
   private onZone(e: Event) {
     if (!(e.target as Element).closest('button, h5-chip')) this.choose();
   }
@@ -133,7 +146,10 @@ export abstract class AreaFileElement extends FieldElement {
     input.value = '';
   }
 
-  /** The chip only asks to be removed, its event stays in the area. The focus goes to the next file, see updated(). */
+  /**
+   * The chip only asks to be removed, its event stays in the area. The focus goes to the next file,
+   * see updated().
+   */
   private removeFile(e: Event, index: number) {
     e.stopPropagation();
     this.push();

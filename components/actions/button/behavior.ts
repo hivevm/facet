@@ -1,9 +1,15 @@
 /** State, actions and reactions. Without Lit. See spec/behavior.json. */
 export type ButtonType = 'button' | 'submit' | 'reset';
 export type ButtonReaction = 'change' | 'submit' | 'reset';
-/** A meaning, never a color (ADR 035): error for an action that destroys or cannot be undone. Any other value is none. */
+/**
+ * A meaning, never a color (DSGN-tones-by-meaning): error for an action that destroys or cannot be
+ * undone. Any other value is none.
+ */
 export type ButtonTone = 'error';
-/** toggle: the button is on or off, pressed says which (ADR 019). Without toggle, pressed means nothing. */
+/**
+ * toggle: the button is on or off, pressed says which (CMP-buttons-and-toggles). Without toggle,
+ * pressed means nothing.
+ */
 export interface ButtonState { disabled: boolean; type: ButtonType; toggle: boolean; pressed: boolean }
 
 export class ButtonBehavior {
@@ -13,7 +19,10 @@ export class ButtonBehavior {
 
   configure(patch: Partial<ButtonState>) { Object.assign(this.state, patch); }
 
-  /** false: the click must not be passed on. A toggle flips first and reports change, then the form reacts. */
+  /**
+   * false: the click must not be passed on. A toggle flips first and reports change, then the form
+   * reacts.
+   */
   activate(): boolean {
     if (this.state.disabled) return false;
     if (this.state.toggle) {

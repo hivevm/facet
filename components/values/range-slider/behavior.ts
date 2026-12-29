@@ -1,4 +1,6 @@
-/** State, actions and reactions. Without Lit, without DOM. Limits and steps: fit() of the slider. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Limits and steps: fit() of the slider.
+ */
 import { fit } from '../slider/behavior';
 
 export interface RangeSliderState { start: number; end: number; min: number; max: number; step: number; disabled: boolean }

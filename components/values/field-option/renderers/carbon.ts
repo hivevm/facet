@@ -18,7 +18,10 @@ export class H5FieldOption extends FieldOptionElement {
     [part="field"] { anchor-name: --field; }
     .control { text-overflow: ellipsis; }
 
-    /* With multiple, the chosen values and the input share the lines of the field, which grows with them. Icon and buttons stay in the middle. */
+    /*
+     * With multiple, the chosen values and the input share the lines of the field, which grows with
+     * them. Icon and buttons stay in the middle.
+     */
     :host([multiple]) [part="field"] {
       flex-wrap: wrap; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto; min-height: ${px(d.height)};
       padding: ${px((d.height - d.chipHeight) / 2)} var(--end) ${px((d.height - d.chipHeight) / 2)} calc(${px((d.height - d.chipHeight) / 2)} + var(--leading));

@@ -1,7 +1,10 @@
 import { css } from 'lit';
 import { px } from '../../shared/css';
 
-/** Turns the frame of a text field into one that grows with the text. The padding above and below is up to the design. */
+/**
+ * Turns the frame of a text field into one that grows with the text. The padding above and below is
+ * up to the design.
+ */
 export const areaTextFrame = (d: { padding: number; lineHeight: number }) => css`
   [part="field"] { height: auto; cursor: text; }
   .control {

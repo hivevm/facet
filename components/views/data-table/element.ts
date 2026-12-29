@@ -1,4 +1,7 @@
-/** Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { DataTableBehavior, toColumn, type Column, type DataTableConfig, type Direction, type Reaction, type Row, type Selection } from './behavior';
 import { ViewElement, same } from '../../shared/view-element';
@@ -10,8 +13,9 @@ export type { Column, Row, Selection, Direction };
 export interface DataTableIcons { sortAscending: SVGTemplateResult; sortDescending: SVGTemplateResult; previous: SVGTemplateResult; next: SVGTemplateResult; check: SVGTemplateResult }
 
 /**
- * A table of rows and columns, as an ARIA grid: sorting, selection of one or several rows and pages.
- * columns and rows are properties, or JSON in the attributes. With manual, the application sorts and pages (events sort and page).
+ * A table of rows and columns, as an ARIA grid: sorting, selection of one or several rows and
+ * pages. columns and rows are properties, or JSON in the attributes. With manual, the application
+ * sorts and pages (events sort and page).
  */
 export abstract class DataTableElement extends ViewElement {
   static properties: PropertyDeclarations = {
@@ -26,7 +30,10 @@ export abstract class DataTableElement extends ViewElement {
     total: { type: Number },
     manual: { type: Boolean },
   };
-  /** Columns: key, and optionally label, sortable (default true), align ('start', 'end') and type ('text', 'number'). */
+  /**
+   * Columns: key, and optionally label, sortable (default true), align ('start', 'end') and type
+   * ('text', 'number').
+   */
   declare columns: (Partial<Column> & { key: string })[];
   declare rows: Row[];
   /** Name of the value that identifies a row, default id. value and values are such keys. */
@@ -47,7 +54,10 @@ export abstract class DataTableElement extends ViewElement {
 
   /** Icons of the design, see DataTableIcons. */
   protected abstract readonly icons: DataTableIcons;
-  /** Button of the design for the previous or next page, with part="previous" or "next", an aria-label and the icon. */
+  /**
+   * Button of the design for the previous or next page, with part="previous" or "next", an
+   * aria-label and the icon.
+   */
   protected abstract pageButton(direction: 'previous' | 'next', label: string, disabled: boolean): TemplateResult;
 
   protected behavior = new DataTableBehavior((reaction) => this.react(reaction));
@@ -111,8 +121,8 @@ export abstract class DataTableElement extends ViewElement {
   }
 
   /**
-   * Content of a cell. Extension point: subclasses override it for own content, such as links, chips or icons.
-   * Numbers are written in the language of the page.
+   * Content of a cell. Extension point: subclasses override it for own content, such as links,
+   * chips or icons. Numbers are written in the language of the page.
    */
   protected cell(row: Row, column: Column): unknown {
     const value = row[column.key];

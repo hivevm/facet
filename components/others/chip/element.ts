@@ -1,11 +1,17 @@
-/** Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A
+ * renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { ChipBehavior } from './behavior';
 import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import { TooltipView } from '../tooltip/view';
 
-/** Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected, remove: on the button that removes the chip. */
+/**
+ * Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected,
+ * remove: on the button that removes the chip.
+ */
 export interface ChipIcons { selected: SVGTemplateResult; remove: SVGTemplateResult }
 
 export abstract class ChipElement extends ControlElement {
@@ -32,7 +38,7 @@ export abstract class ChipElement extends ControlElement {
   protected abstract readonly icons: ChipIcons;
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
-  /** The tooltip of the button that removes the chip (ADR 031). */
+  /** The tooltip of the button that removes the chip (ARCH-views-render-into-host). */
   protected tooltip = new TooltipView(this);
   protected behavior = new ChipBehavior((reaction) => {
     this.selected = this.behavior.state.checked;
@@ -91,7 +97,10 @@ export abstract class ChipElement extends ControlElement {
     if (!this.behavior.press()) e.stopPropagation();
   }
 
-  /** Not a click on the chip. The focus goes on to the next chip, otherwise it would be lost with this one. */
+  /**
+   * Not a click on the chip. The focus goes on to the next chip, otherwise it would be lost with
+   * this one.
+   */
   private onRemove(e: Event) {
     e.stopPropagation();
     if (this.matches(':focus-within')) {

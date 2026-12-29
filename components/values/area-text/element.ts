@@ -1,6 +1,7 @@
 /**
- * Binding of the text area: the markup, everything else comes from the common part with the text field. As the only area it has the clear button
- * of the fields (ADR 016), beside its first line. A renderer adds the look.
+ * Binding of the text area: the markup, everything else comes from the common part with the text
+ * field. As the only area it has the clear button of the fields (CMP-fields-share-anatomy), beside
+ * its first line. A renderer adds the look.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { trailing } from '../../shared/field-parts';

@@ -1,9 +1,15 @@
-/** State, actions and reactions. Without Lit, without DOM. Moving and searching: shared/list.ts, the visible nodes are its options. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Moving and searching: shared/list.ts, the
+ * visible nodes are its options.
+ */
 import { ListBehavior, type ListState } from '../../shared/list';
 import { inOrder, toggled, type Option } from '../../shared/option';
 import { custom, type Problem } from '../../shared/problem';
 
-/** An entry of the tree, given by the application. A node with children, even an empty array, can be expanded. */
+/**
+ * An entry of the tree, given by the application. A node with children, even an empty array, can be
+ * expanded.
+ */
 export interface TreeItem { value: string; label: string; disabled?: boolean; children?: TreeItem[] }
 
 /** A visible node: an option with its place in the tree. */
@@ -29,7 +35,10 @@ export interface TreeState extends ListState {
   options: TreeNode[];
   /** Values of the expanded nodes. */
   expanded: string[];
-  /** Values of the selected nodes, in the order of the tree. Values without a node stay at the end. Without multiple: at most one. */
+  /**
+   * Values of the selected nodes, in the order of the tree. Values without a node stay at the end.
+   * Without multiple: at most one.
+   */
   values: string[];
   multiple: boolean;
   required: boolean;

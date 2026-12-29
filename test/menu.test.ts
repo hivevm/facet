@@ -48,7 +48,10 @@ test('disabled or without items: does not open, closes when it becomes so', () =
   expect(b.state.open).toBe(false);
 });
 
-/** Model, with a submenu Effort of three levels, the first disabled; then View with two items that keep the menu open. */
+/**
+ * Model, with a submenu Effort of three levels, the first disabled; then View with two items that
+ * keep the menu open.
+ */
 function nested() {
   const react = mock(), b = new MenuBehavior(react);
   const effort = [item('Low', true, { check: 'single' }), item('Medium', false, { check: 'single', checked: true }), item('High', false, { check: 'single' })];
@@ -56,6 +59,7 @@ function nested() {
   return { b, effort, actions: () => react.mock.calls.filter(([r]) => r) };
 }
 
+// Verifies: CMP-menu-nests-and-hovers
 test('a submenu opens at its first selectable item and closes back to its item', () => {
   const { b } = nested();
   b.open(); b.move(1);
@@ -131,7 +135,8 @@ test('a disabled submenu, or one without a selectable item, does not open', () =
   expect(b.state.submenus).toEqual([]);
 });
 
-test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (ADR 024)', () => {
+// Verifies: CMP-menu-nests-and-hovers
+test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (CMP-menu-nests-and-hovers)', () => {
   const { b, actions } = nested();
   b.open();
   b.point(0, 1);

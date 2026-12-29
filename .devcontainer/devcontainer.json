@@ -1,17 +1,63 @@
 {
-  "name": "h5-components",
+  "name": "Facet",
+
+  // The Bun image with git and ShellCheck (Dockerfile). No workspaceFolder or workspaceMount: the
+  // default, /workspaces/<directory name>, keeps each project under a path of its own, and an
+  // agent keys its memory by the path (NUC-container-hides-host-daemon §5).
   "build": { "dockerfile": "Dockerfile" },
+
   "remoteUser": "bun",
+  "containerEnv": {
+    "CLAUDE_CONFIG_DIR": "/home/bun/.claude"
+  },
   // The host's agent config directory. HOME is set on Linux and macOS, USERPROFILE on Windows;
   // exactly one of the two is non-empty, so concatenating both yields the home directory on every
-  // host (the pattern the Dev Containers documentation recommends).
+  // host (the pattern the Dev Containers documentation recommends). The label z lets a rootless
+  // Podman on a host with SELinux share it with the container.
   "mounts": [
     "source=${localEnv:HOME}${localEnv:USERPROFILE}/.claude,target=/home/bun/.claude,type=bind,z"
   ],
+
+  "shutdownAction": "stopContainer",
+
+  // Runs on the host before the container is created. Ensures the bind-mount source for the agent
+  // config exists, so the engine does not auto-create it as a root-owned directory. Written to
+  // work in both a POSIX shell and cmd.exe.
+  "initializeCommand": "mkdir \"${localEnv:HOME}${localEnv:USERPROFILE}/.claude\" || exit 0",
+
+  // Runs inside the container on every start, so the settings are set again should a session
+  // have changed them: the repository's git hooks under .githooks/ and the merge settings they
+  // rely on. What each refuses, and the same commands for a clone outside the container,
+  // are under "Git hooks" in CONTRIBUTING.md.
+  "postStartCommand": {
+    "hooks": "git config core.hooksPath .githooks",
+    "merge": "git config merge.ff false && git config pull.ff only",
+    "index": "git config merge.adr-index.driver 'nuc hook merge-adr-index %O %A %B %S %X %Y'"
+  },
+
+  // Runs inside the container once it is created: the dependencies of bun.lock.
   "postCreateCommand": "bun install --frozen-lockfile",
+
+  // DevContainer Features layered on top of the image. The container intentionally has NO
+  // access to the host's container engine (no socket mount), see
+  // NUC-container-hides-host-daemon §2.
+  "features": {
+    // GitHub CLI (`gh`) for GitHub operations and as the git credential helper. A push and every
+    // gh action wait for a human instruction (NUC-main-only-via-pr §2).
+    "ghcr.io/devcontainers/features/github-cli:1": {},
+    // nuc, the binary the git hooks under .githooks/ hand their work to
+    // (NUC-hooks-and-index-run-nuc §4, §7). The Feature verifies it against the checksums of its
+    // release.
+    "ghcr.io/hivevm/features/nuc:0": {}
+  },
+
+  // The catalog of `bun run dev`.
   "forwardPorts": [3001],
-  "portsAttributes": { "3001": { "label": "h5 catalog", "onAutoForward": "notify" } },
+  "portsAttributes": { "3001": { "label": "Facet catalog", "onAutoForward": "notify" } },
+
   "customizations": {
-    "vscode": { "extensions": ["oven.bun-vscode", "runem.lit-plugin", "anthropic.claude-code"] }
+    "vscode": {
+      "extensions": ["oven.bun-vscode", "runem.lit-plugin", "anthropic.claude-code"]
+    }
   }
 }

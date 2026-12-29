@@ -1,14 +1,22 @@
-/** Binding of the option field: the input that filters, the chips with multiple, its keyboard and ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look. */
+/**
+ * Binding of the option field: the input that filters, the chips with multiple, its keyboard and
+ * ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
 import { FieldOptionBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
 
-/** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on a chosen value with multiple. */
+/**
+ * Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on
+ * a chosen value with multiple.
+ */
 export interface FieldOptionIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
 
-/** An input that filters its options while typing. Reads them from <option> and <optgroup> children. */
+/**
+ * An input that filters its options while typing. Reads them from <option> and <optgroup> children.
+ */
 export abstract class FieldOptionElement extends OptionsFieldElement {
   static properties: PropertyDeclarations = {
     free: { type: Boolean },
@@ -32,7 +40,10 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
 
   protected get control() { return this.find('input'); }
 
-  /** Whether the clear button is there: with a text or a value, when the option field is not required (ADR 016). */
+  /**
+   * Whether the clear button is there: with a text or a value, when the option field is not
+   * required (CMP-fields-share-anatomy).
+   */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 
   protected ariaTargets(): AriaTarget[] {
@@ -65,8 +76,9 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
   }
 
   /**
-   * The chosen values with multiple. A press removes one, Backspace in the empty input the last one.
-   * Screen readers hear them as the description of the input, not as buttons of their own. The chip area shows chips with buttons.
+   * The chosen values with multiple. A press removes one, Backspace in the empty input the last
+   * one. Screen readers hear them as the description of the input, not as buttons of their own. The
+   * chip area shows chips with buttons.
    */
   protected chips() {
     const { values } = this.behavior.state, { labels } = this.behavior, m = this.texts.messages;
@@ -81,7 +93,10 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     this.act(() => this.behavior.input((e.target as HTMLInputElement).value));
   }
 
-  /** The button does not take the focus from the input, so that the input is not completed in between. */
+  /**
+   * The button does not take the focus from the input, so that the input is not completed in
+   * between.
+   */
   private onButton() {
     if (this.disabled) return;
     this.find('input').focus();

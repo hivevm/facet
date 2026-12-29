@@ -1,7 +1,19 @@
 # HiveVM Facet
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, option field, date field, date range field, time field, color field,
-file field, checkbox, checkbox area, file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in Material 3 and in a compact design. A third design shows them all in [Carbon](https://carbondesignsystem.com) ([ADR 018](docs/adr/018-carbon-design.md)).
+[![Checks](https://github.com/hivevm/facet/actions/workflows/checks.yml/badge.svg)](https://github.com/hivevm/facet/actions/workflows/checks.yml)
+[![Release](https://img.shields.io/github/v/release/hivevm/facet)](https://github.com/hivevm/facet/releases/latest)
+[![License](https://img.shields.io/github/license/hivevm/facet)](LICENSE)
+
+> For agent instructions, see [`AGENTS.md`](AGENTS.md), the single source of truth for all coding
+> agents.
+
+Button, icon button, segmented button, chip, text field, text area, number field, select, option
+field, date field, date range field, time field, color field, file field, checkbox, checkbox area,
+file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs,
+breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in
+Material 3 and in a compact design. A third design shows them all in
+[Carbon](https://carbondesignsystem.com)
+([DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md)).
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -16,11 +28,13 @@ Note: There are other projects named Facet, including a web component library by
 The name is therefore always used together with HiveVM. A trademark check is still pending.
 
 ## Using Facet
-The components are custom elements. They work in every framework and without one: import them once, set data as properties, listen to events.
+The components are custom elements. They work in every framework and without one: import them once,
+set data as properties, listen to events.
 
 ### Install
-There is one package per design. Choose the design by the package file you install, everything else in your project is the same.
-Facet is not on npm yet. Each [release](https://github.com/hivevm/facet/releases) has the package file of every design,
+There is one package per design. Choose the design by the package file you install, everything else
+in your project is the same. Facet is not on npm yet. Each
+[release](https://github.com/hivevm/facet/releases) has the package file of every design,
 `hivevm-facet-<design>-<version>.tgz`, which npm and Bun install from its address:
 
 ```sh
@@ -28,8 +42,9 @@ bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-co
 # or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
 ```
 
-Use the address of a version: the lock file of your project keeps the checksum of the file, and an address that later serves
-another file fails the next install. To update, install the address of the next version. Or build the files yourself:
+Use the address of a version: the lock file of your project keeps the checksum of the file, and an
+address that later serves another file fails the next install. To update, install the address of the
+next version. Or build the files yourself:
 
 ```sh
 # in this repository: creates one file per design
@@ -48,40 +63,49 @@ import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
 ```
 
-All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the design, install the other file:
-it replaces the first one, and your code stays as it is. A project has one design at a time.
+All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the
+design, install the other file: it replaces the first one, and your code stays as it is. A project
+has one design at a time.
 
 All designs accept the same values. Compact has fewer looks and shows the closest one:
 
 | Component | Value | In compact |
 |---|---|---|
-| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([ADR 021](docs/adr/021-compact-workspace-defaults.md)) |
+| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([DSGN-compact-for-workspaces](docs/adr/DSGN-compact-for-workspaces.md)) |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
 | text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |
 | chip | `variant="elevated"` | like `outlined` |
 | tabs | `variant="secondary"` | like `primary` |
 
-Carbon shows the values in its own way, see [ADR 018](docs/adr/018-carbon-design.md): the button variants are primary, secondary, tertiary and ghost,
-the fields have one look.
+Carbon shows the values in its own way, see
+[DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md): the button variants are
+primary, secondary, tertiary and ghost, the fields have one look.
 
-Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon and `outlined` in compact.
+Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon
+and `outlined` in compact.
 
-With the npm package, a bundler such as Vite or Bun resolves the imports; without one, use the browser bundle below. Current browsers only, see [ADR 004](docs/adr/004-browsers.md).
+With the npm package, a bundler such as Vite or Bun resolves the imports; without one, use the
+browser bundle below. Current browsers only, see
+[OPS-current-browsers](docs/adr/OPS-current-browsers.md).
 
 ### Typeface
-Each design brings its typeface: Roboto in Material, Inter in compact, IBM Plex Sans in Carbon, as variable fonts in woff2 with their licence,
-the SIL Open Font License 1.1 (`fonts/*-OFL.txt`). IBM Plex Sans comes unchanged from IBM, with the Reserved Font Name "Plex". `theme.css` imports `typeface.css`, which declares them, so nothing else is needed, and
-nothing is loaded from another host. A browser loads only the files of the scripts on a page, for example Latin.
-If you replace the `theme.css` of the package, keep its first line, `@import url("typeface.css");`.
+Each design brings its typeface: Roboto in Material, Inter in compact, IBM Plex Sans in Carbon, as
+variable fonts in woff2 with their licence, the SIL Open Font License 1.1 (`fonts/*-OFL.txt`). IBM
+Plex Sans comes unchanged from IBM, with the Reserved Font Name "Plex". `theme.css` imports
+`typeface.css`, which declares them, so nothing else is needed, and nothing is loaded from another
+host. A browser loads only the files of the scripts on a page, for example Latin. If you replace the
+`theme.css` of the package, keep its first line, `@import url("typeface.css");`.
 
-`--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface of your own, for example that of your brand.
-The files of the design are then not loaded. See [ADR 022](docs/adr/022-browser-bundle-and-typeface.md).
+`--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface
+of your own, for example that of your brand. The files of the design are then not loaded. See
+[OPS-package-per-design](docs/adr/OPS-package-per-design.md).
 
 ### Presets
-`theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle, adds the presets of the catalog, each
-in light and dark. A page loads it after `theme.css` and chooses a preset with an attribute on the root; it can change it at any time,
-and every component follows at once. Without the attribute, `theme.css` applies.
+`theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle,
+adds the presets of the catalog, each in light and dark. A page loads it after `theme.css` and
+chooses a preset with an attribute on the root; it can change it at any time, and every component
+follows at once. Without the attribute, `theme.css` applies.
 
 | Design | `data-h5-theme` |
 |---|---|
@@ -95,13 +119,16 @@ import '@hivevm/facet/themes.css';
 document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the baseline
 ```
 
-The names stay from release to release, so a page may store the choice of its user. The colors are those of the theme page of the catalog.
-See [ADR 032](docs/adr/032-presets-in-the-packages.md).
+The names stay from release to release, so a page may store the choice of its user. The colors are
+those of the theme page of the catalog. See
+[DSGN-themes-and-presets](docs/adr/DSGN-themes-and-presets.md).
 
 ### Without a bundler
-Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as they are, with Lit included.
-Download `facet-<design>-<version>.tar.gz` from the release, check it against the `SHA256SUMS` of the release, unpack it and serve it with your page.
-The files are served from your own server: GitHub serves release assets as downloads, which a browser does not run as scripts.
+Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as
+they are, with Lit included. Download `facet-<design>-<version>.tar.gz` from the release, check it
+against the `SHA256SUMS` of the release, unpack it and serve it with your page. The files are served
+from your own server: GitHub serves release assets as downloads, which a browser does not run as
+scripts.
 
 ```sh
 sha256sum -c --ignore-missing SHA256SUMS && tar -xzf facet-compact-0.2.0.tar.gz
@@ -116,22 +143,31 @@ cd facet-compact-0.2.0 && sha256sum -c SHA256SUMS   # every file of the bundle
 <script type="module" src="facet-compact-0.2.0/dialog.js"></script>
 ```
 
-Each release also has its files without the version, `facet-<design>.tar.gz` and `hivevm-facet-<design>.tgz`, so that a script can fetch
-the newest one from an address that stays, `https://github.com/hivevm/facet/releases/latest/download/facet-compact.tar.gz`. It points to the newest
-release that is not a pre-release (such as `v0.1.0-rc.1`): pre-releases only have the addresses of their version. Check what it fetched against the
-`SHA256SUMS` of the same address, and keep the files with your project.
+Each release also has its files without the version, `facet-<design>.tar.gz` and
+`hivevm-facet-<design>.tgz`, so that a script can fetch the newest one from an address that stays,
+`https://github.com/hivevm/facet/releases/latest/download/facet-compact.tar.gz`. It points to the
+newest release that is not a pre-release (such as `v0.1.0-rc.1`): pre-releases only have the
+addresses of their version. Check what it fetched against the `SHA256SUMS` of the same address, and
+keep the files with your project.
 
-`facet.js` registers every component, `<name>.js` one of them. What they share, Lit among it, lies in `chunks/`, so that a tag is registered and
-Lit loaded once, whichever entries a page loads. The files are not minified, so that a copy can be read. Licences of facet, Lit and the typeface are in the bundle.
-`bun build.ts browser` builds the bundles in `dist/browser` and the archives in `dist/release`; `bun build.ts release` all assets of a release, with the package files.
+`facet.js` registers every component, `<name>.js` one of them. What they share, Lit among it, lies
+in `chunks/`, so that a tag is registered and Lit loaded once, whichever entries a page loads. The
+files are not minified, so that a copy can be read. Licences of facet, Lit and the typeface are in
+the bundle. `bun build.ts browser` builds the bundles in `dist/browser` and the archives in
+`dist/release`; `bun build.ts release` all assets of a release, with the package files.
 
-Do not load the bundle and the npm package on the same page: both register the same tags, and there would be two copies of Lit.
-The bundle is also no way to extend a component with `css` from `lit`: that needs the npm package, which shares Lit with your project.
+Do not load the bundle and the npm package on the same page: both register the same tags, and there
+would be two copies of Lit. The bundle is also no way to extend a component with `css` from `lit`:
+that needs the npm package, which shares Lit with your project.
 
-Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and theme: keyboard, screen readers,
-contrast, target size and forced colors. Your page is up to you: give every field a `label` or `aria-label`, see [ADR 007](docs/adr/007-accessibility.md).
-`aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on a component reach the control in its shadow root, also with ids of your page:
-a field without `label` is named by them, and a text beside a control describes it, after its own supporting text. See [ADR 027](docs/adr/027-name-and-description-from-the-page.md).
+Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and
+theme: keyboard, screen readers, contrast, target size and forced colors. Your page is up to you:
+give every field a `label` or `aria-label`, see
+[ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md). `aria-label`, `aria-labelledby`,
+`aria-describedby` and `aria-description` on a component reach the control in its shadow root, also
+with ids of your page: a field without `label` is named by them, and a text beside a control
+describes it, after its own supporting text. See
+[ACC-names-from-page](docs/adr/ACC-names-from-page.md).
 
 ### Bind data
 | Component | Property | Events |
@@ -168,9 +204,10 @@ field.value = user.name;                                             // data to 
 field.addEventListener('change', () => { user.name = field.value; }); // field to data
 ```
 
-Setting a property does not trigger an event. The value of date and time fields always has the format `2025-05-14` or `14:30`,
-that of a number field `1234.5` and that of a color field `#6750a4`, regardless of how it is shown. It is empty while the input is not complete,
-or not a value of the field.
+Setting a property does not trigger an event. The value of date and time fields always has the
+format `2025-05-14` or `14:30`, that of a number field `1234.5` and that of a color field `#6750a4`,
+regardless of how it is shown. It is empty while the input is not complete, or not a value of the
+field.
 
 **Lists** are `<option>` children. They can change at any time:
 
@@ -178,7 +215,8 @@ or not a value of the field.
 select.replaceChildren(...countries.map(({ name, code }) => new Option(name, code)));
 ```
 
-**Forms** treat the fields like native ones, with `name`, `required`, validation, reset and `FormData`:
+**Forms** treat the fields like native ones, with `name`, `required`, validation, reset and
+`FormData`:
 
 ```html
 <form>
@@ -188,24 +226,30 @@ select.replaceChildren(...countries.map(({ name, code }) => new Option(name, cod
 </form>
 ```
 
-A reset of the form returns every field to its attribute `value` (for the date range field `start` and `end`), as a native `<input>` does,
-and empties a field without one. Text field and text area returned to empty before.
+A reset of the form returns every field to its attribute `value` (for the date range field `start`
+and `end`), as a native `<input>` does, and empties a field without one. Text field and text area
+returned to empty before.
 
-The form learns a value as soon as it is set, as with a native control: a script may set `value` (or `checked`, `values`, `start`, `end`,
-`files`, `file`) and call `form.requestSubmit()` or `checkValidity()` right after, without waiting for the component to update
-([ADR 026](docs/adr/026-form-value-at-once.md)).
+The form learns a value as soon as it is set, as with a native control: a script may set `value` (or
+`checked`, `values`, `start`, `end`, `files`, `file`) and call `form.requestSubmit()` or
+`checkValidity()` right after, without waiting for the component to update
+([ARCH-form-value-at-once](docs/adr/ARCH-form-value-at-once.md)).
 
-The fields that type text take `readonly`, as a native input: the value is shown, can be selected and is sent, but not changed, and the field
-stays in the tab order. The text field takes `pattern`, explained by `title` in its message, and every typed field passes `spellcheck`,
-`autocapitalize`, `autocomplete` and `inputmode` on to its input. There is no `placeholder`: an example belongs in the supporting text.
-See [ADR 028](docs/adr/028-read-only-pattern-and-input-hints.md) and the attributes on the page of each field.
+The fields that type text take `readonly`, as a native input: the value is shown, can be selected
+and is sent, but not changed, and the field stays in the tab order. The text field takes `pattern`,
+explained by `title` in its message, and every typed field passes `spellcheck`, `autocapitalize`,
+`autocomplete` and `inputmode` on to its input. There is no `placeholder`: an example belongs in the
+supporting text. See [CMP-read-only-and-hints](docs/adr/CMP-read-only-and-hints.md) and the
+attributes on the page of each field.
 
-**Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid until you set `error` to an empty string.
+**Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid
+until you set `error` to an empty string.
 
 ### Languages
-The components show their own texts, such as "Required field", "Cancel" or the names of buttons for screen readers, in the language
-of the page: the `lang` of the component or of the closest element around it, otherwise the language of the browser. English is built in.
-Add other languages once, before or after the components are shown:
+The components show their own texts, such as "Required field", "Cancel" or the names of buttons for
+screen readers, in the language of the page: the `lang` of the component or of the closest element
+around it, otherwise the language of the browser. English is built in. Add other languages once,
+before or after the components are shown:
 
 ```js
 import { defineMessages } from '@hivevm/facet/messages';
@@ -221,8 +265,9 @@ defineMessages('de', {
 defineMessages('de-CH', { /* only what differs from de */ });
 ```
 
-Missing texts come from the base language (`de` for `de-CH`), then from English, and `defineMessages('en', …)` changes the English ones.
-With TypeScript, `Messages` names every text. Dates, times and numbers are written by `Intl` in the format of the locale, that needs no table.
+Missing texts come from the base language (`de` for `de-CH`), then from English, and
+`defineMessages('en', …)` changes the English ones. With TypeScript, `Messages` names every text.
+Dates, times and numbers are written by `Intl` in the format of the locale, that needs no table.
 
 ### React
 From version 19 on. `onInput` and `onChange` work as usual:
@@ -235,7 +280,8 @@ From version 19 on. `onInput` and `onChange` work as usual:
 </h5-select>
 ```
 
-With TypeScript, add this file once, for example as `facet.d.ts`. It covers all components that you import:
+With TypeScript, add this file once, for example as `facet.d.ts`. It covers all components that you
+import:
 
 ```ts
 import type { DetailedHTMLProps, HTMLAttributes } from 'react';
@@ -251,7 +297,8 @@ declare module 'react' {
 ```
 
 ### Vue
-Tell the compiler that the tags are custom elements: `isCustomElement: (tag) => tag.startsWith('h5-')` in `compilerOptions`
+Tell the compiler that the tags are custom elements:
+`isCustomElement: (tag) => tag.startsWith('h5-')` in `compilerOptions`
 ([Vue documentation](https://vuejs.org/guide/extras/web-components.html)).
 
 ```html
@@ -270,7 +317,8 @@ Add `CUSTOM_ELEMENTS_SCHEMA` to the `schemas` of the component:
 ```
 
 ### Svelte
-From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the property and listen to the event:
+From version 5 on, no configuration is needed. `bind:value` is only for native fields, so set the
+property and listen to the event:
 
 ```svelte
 <h5-field-text label="Name" value={name} oninput={(e) => (name = e.currentTarget.value)}></h5-field-text>
@@ -291,10 +339,13 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its theme under "Themes" below. The pickers that fields open (calendar, date range, time picker, color picker, option list) have their own pages under "Pickers".
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its
+theme under "Themes" below. The pickers that fields open (calendar, date range, time picker, color
+picker, option list) have their own pages under "Pickers".
 
 ### Extend a component
-For other colors, override the variables of the theme in your CSS. For your own behavior or look, extend the class and register it with a tag of your own:
+For other colors, override the variables of the theme in your CSS. For your own behavior or look,
+extend the class and register it with a tag of your own:
 
 ```ts
 import { H5FieldText } from '@hivevm/facet/field-text';
@@ -316,7 +367,8 @@ declare global {
 }
 ```
 
-To change styles, add your own to those of the component. This needs Lit in your project (`bun add lit`):
+To change styles, add your own to those of the component. This needs Lit in your project
+(`bun add lit`):
 
 ```ts
 import { css } from 'lit';
@@ -328,7 +380,8 @@ export class SaveButton extends H5Button {
 customElements.define('my-save-button', SaveButton);
 ```
 
-A subclass can also use the behavior of the component, `this.behavior`: its `state` and its actions, for example `select(index)` of the select.
+A subclass can also use the behavior of the component, `this.behavior`: its `state` and its actions,
+for example `select(index)` of the select.
 
 ```ts
 import { H5Select } from '@hivevm/facet/select';
@@ -338,8 +391,9 @@ export class CountrySelect extends H5Select {
 }
 ```
 
-For a look of your own, which does not start from the design you installed, extend the binding `<name>/element`. It has the behavior,
-properties, events, form, keyboard, ARIA and markup, but no styles and no icons. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
+For a look of your own, which does not start from the design you installed, extend the binding
+`<name>/element`. It has the behavior, properties, events, form, keyboard, ARIA and markup, but no
+styles and no icons. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
 
 ```ts
 import { css, svg } from 'lit';
@@ -354,79 +408,133 @@ export class MySelect extends SelectElement {
 customElements.define('my-select', MySelect);
 ```
 
-The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for example `SelectBehavior` for your own element or for tests.
+The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for example
+`SelectBehavior` for your own element or for tests.
 
-- Rely on properties, events, public methods such as `show()`, on `behavior` and on `texts`. Everything else marked `protected` or `private` can change with any version.
-- Errors of a behavior are codes, for example `{ code: 'required' }`. `this.texts.problem(error)` writes them in the language of the page,
-  `this.texts.messages` has every other text.
-- Your own styles depend on the design, because the parts inside a component can differ. Check them again after changing the design.
+- Rely on properties, events, public methods such as `show()`, on `behavior` and on `texts`.
+  Everything else marked `protected` or `private` can change with any version.
+- Errors of a behavior are codes, for example `{ code: 'required' }`. `this.texts.problem(error)`
+  writes them in the language of the page, `this.texts.messages` has every other text.
+- Your own styles depend on the design, because the parts inside a component can differ. Check them
+  again after changing the design.
 
 ## Developing Facet
 Prerequisites: Docker or Podman and an editor with dev container support.
 
 1. Unpack the zip and open the folder in VS Code
 2. Choose "Reopen in Container"
-3. Press F5 to start the demo ("Demo" in "Run and Debug"); the browser opens by itself. Shift+F5 stops it.
-   Without VS Code: `bun run dev`, then open http://localhost:3001
+3. Press F5 to start the demo ("Demo" in "Run and Debug"); the browser opens by itself. Shift+F5
+   stops it. Without VS Code: `bun run dev`, then open http://localhost:3001
 
-## Commands
-    bun run dev          # Catalog with demo (restart after changes to .md files)
-    bun test             # Behavior and specification; with browsers also the tests in Chromium, Firefox and WebKit (*.browser.test.ts)
-    bunx playwright-core install chromium-headless-shell firefox webkit   # the browsers for those, once; each one missing is skipped
-    bun run typecheck    # Check TypeScript
-    bun run build:demo   # Standalone HTML files in catalog/dist
-    bun run build        # Packages of both designs in dist/
-    bun run pack         # The same, and their package files (.tgz) in this folder
-    bun build.ts browser # Browser bundles in dist/browser, release archives and SHA256SUMS in dist/release
-    bun build.ts release # All assets of a release in dist/release: bundles and package files, also without the version, and SHA256SUMS
+## Build, Test & Run
 
-On GitHub every push runs the typecheck and the tests without a browser; a pull request that is ready for review runs them in all three browsers
-(`.github/workflows/ci.yml`, [ADR 030](docs/adr/030-test-depth.md)). The screen reader check with NVDA and VoiceOver has a pipeline of its own:
-every two months, and by hand with Actions, "Screen readers", "Run workflow", or `gh workflow run screen-readers.yml` ([ADR 034](docs/adr/034-screen-readers-on-github.md)).
+- **Build:** `bun run build` (the packages in `dist/`), `bun build.ts release` (every asset of a
+  release)
+- **Test:** `bun test`
+- **Lint:** `bun run typecheck`
+- **Run:** `bun run dev`, then open http://localhost:3001
+
+In detail:
+
+```sh
+bun run dev          # catalog with demo (restart after changes to .md files)
+bun test             # behavior and specification; with browsers also the tests
+                     # in Chromium, Firefox and WebKit (*.browser.test.ts)
+bunx playwright-core install chromium-headless-shell firefox webkit
+                     # the browsers for those, once; each one missing is skipped
+bun run typecheck    # check TypeScript
+bun run build:demo   # standalone HTML files in catalog/dist
+bun run build        # the packages of the three designs in dist/
+bun run pack         # the same, and their package files (.tgz) in this folder
+bun build.ts browser # browser bundles in dist/browser, release archives and
+                     # SHA256SUMS in dist/release
+bun build.ts release # every asset of a release in dist/release: bundles and package
+                     # files, also without the version, and SHA256SUMS
+```
+
+On GitHub every pull request and every push to `main` runs `nuc gate` without a browser; for a
+pull request that is ready for review a second job runs the tests in all three browsers
+(`.github/workflows/checks.yml`,
+[OPS-tests-in-two-gate-jobs](docs/adr/OPS-tests-in-two-gate-jobs.md)). The screen reader check with
+NVDA and VoiceOver has a pipeline of its own: every two months, and by hand with Actions, "Screen
+readers", "Run workflow", or `gh workflow run screen-readers.yml`
+([ACC-checked-by-machines](docs/adr/ACC-checked-by-machines.md)).
 
 ## Structure
-How the parts work together, and how to add a design or a component: [docs/architecture.md](docs/architecture.md).
+How the parts work together, and how to add a design or a component:
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- components/<category>: the components by category, actions, values, views, containers and others, see [ADR 010](docs/adr/010-categories.md) and [ADR 015](docs/adr/015-actions-and-values.md); fields are named `field-<type>`, areas `area-<type>` ([ADR 017](docs/adr/017-field-and-area-names.md))
-- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states, measurements)
+- components/<category>: the components by category, actions, values, views, containers and others,
+  see [CMP-component-categories](docs/adr/CMP-component-categories.md) and
+  [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`,
+  areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
+- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states,
+  measurements)
 - components/<category>/<name>/behavior.ts: state, actions, reactions
-- components/<category>/<name>/element.ts: binding of the behavior to the element (properties, events, form, keyboard)
+- components/<category>/<name>/element.ts: binding of the behavior to the element (properties,
+  events, form, keyboard)
 - components/<category>/<name>/renderers/material.ts: rendering with Lit
-- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design; renderers/carbon.ts, spec/design.carbon.json: third design
-- components/shared: the base classes of the categories and common parts of similar components, for example of select and menu;
-  shared/material, shared/compact and shared/carbon: looks of one design
-- build.ts: builds one package per design, including its package.json; build/: the browser bundles and the typeface of each design
-- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values (Material 3 baseline, compact design, Carbon White and Gray 100)
+- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design;
+  renderers/carbon.ts, spec/design.carbon.json: third design
+- components/shared: the base classes of the categories and common parts of similar components, for
+  example of select and menu; shared/material, shared/compact and shared/carbon: looks of one design
+- build.ts: builds one package per design, including its package.json; build/: the browser bundles
+  and the typeface of each design
+- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values
+  (Material 3 baseline, compact design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
 ## Themes
-The switch in the app bar shows the whole catalog in the Material, the compact or the Carbon design: components, measurements, colors and themes.
-Every page also lets you select a theme and switch between light, dark and system.
+The switch in the app bar shows the whole catalog in the Material, the compact or the Carbon design:
+components, measurements, colors and themes. Every page also lets you select a theme and switch
+between light, dark and system.
 
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
 - Compact: accent color and tint of the grays
 - Carbon: accent family and the pair of Carbon themes, White and Gray 100 or Gray 10 and Gray 90
 
-Every color is a tone of a tonal palette, in Carbon a step of the IBM color palette. The theme page shows which one, and the CSS names it behind each color:
+Every color is a tone of a tonal palette, in Carbon a step of the IBM color palette. The theme page
+shows which one, and the CSS names it behind each color:
 
 ```css
 --md-sys-color-primary: light-dark(#6750a4, #d0bcff); /* primary 40, primary 80 */
 ```
 
-The presets are also in the packages and bundles, as `themes.css`, see Presets above. Saved themes stay in the browser. To ship one, replace
-`theme/material.css`, `theme/compact.css` or `theme/carbon.css` with the exported CSS.
+The presets are also in the packages and bundles, as `themes.css`, see Presets above. Saved themes
+stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or
+`theme/carbon.css` with the exported CSS.
 
-In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per palette of the design,
-eight in Material, five in compact and five in Carbon. It keeps the tones (in Carbon the steps) of the theme file, see [ADR 009](docs/adr/009-theme-editor.md).
+In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per
+palette of the design, eight in Material, five in compact and five in Carbon. It keeps the tones (in
+Carbon the steps) of the theme file, see [DSGN-theme-editor](docs/adr/DSGN-theme-editor.md).
 
 ## References
 - [Material Design 3](https://m3.material.io): design system
-- [Material Web on GitHub](https://github.com/material-components/material-web): Google's web components for Material 3
-- [Material Web catalog](https://material-web.dev): documentation and demos, model for the structure of our catalog
-- [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/): model for the theme page
-- [Material Color Utilities](https://github.com/material-foundation/material-color-utilities): computes the color roles
+- [Material Web on GitHub](https://github.com/material-components/material-web): Google's web
+  components for Material 3
+- [Material Web catalog](https://material-web.dev): documentation and demos, model for the structure
+  of our catalog
+- [Material Theme Builder](https://material-foundation.github.io/material-theme-builder/): model for
+  the theme page
+- [Material Color Utilities](https://github.com/material-foundation/material-color-utilities):
+  computes the color roles
+
+## Template
+
+- **Template release:** v0.18.0 — the release of [NUC](https://github.com/hivevm/nuc) this
+  repository carries; a project moves the line when it takes up a later one
+  ([NUC-releases-are-semver-tags §5](docs/adr/NUC-releases-are-semver-tags.md)).
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the workflow (specification- and ADR-driven, small
+reviewable changes), the project layout, the Dev Container, the coding agents, the git hooks, the
+integration branches, and the repository settings, and [`CODE_OF_CONDUCT.md`](CODE_OF_CONDUCT.md)
+for the community standards we expect of everyone taking part. Security issues: please follow
+[`SECURITY.md`](SECURITY.md) instead of opening a public issue.
 
 ## License
-Apache License 2.0, see LICENSE and NOTICE. Contributions: see CONTRIBUTING.md.
+
+Released under the Apache License 2.0. See [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE).

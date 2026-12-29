@@ -1,8 +1,11 @@
-/** The self-contained browser bundles and the typeface of each design (ADR 022). Builds every bundle into a temporary folder. */
+/**
+ * The self-contained browser bundles and the typeface of each design (OPS-package-per-design).
+ * Builds every bundle into a temporary folder.
+ */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { buildBrowser, files } from '../build/browser';
+import { buildBrowser, buildRelease, files } from '../build/browser';
 import { TYPEFACES, licenseFile } from '../build/typeface';
 import { presetsCss, presetsOf } from '../build/themes';
 import { version } from '../package.json';
@@ -26,6 +29,7 @@ const specifiers = (code: string) => [
   ...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
 ].map((m) => m[1]!);
 
+// Verifies: OPS-package-per-design, G-7
 test('no file of a bundle imports a bare specifier: only relative imports', async () => {
   for (const design of DESIGNS) for (const file of await js(design)) {
     const bare = specifiers(await text(design, file)).filter((s) => !s.startsWith('./') && !s.startsWith('../'));
@@ -54,21 +58,30 @@ test('a tag is registered in one file and Lit is in one file, whichever entries 
     expect(Object.keys(defined).length).toBeGreaterThan(30);
     expect(lit).toHaveLength(1);
     expect(await text(design, lit[0]!)).not.toContain('Lit is in dev mode');
-    // Entries only import, they define nothing themselves: select.js and dialog.js reach the same shared files.
+    // Entries only import, they define nothing themselves: select.js and dialog.js reach the same
+    // shared files.
     expect(Object.values(defined).flat().every((file) => file.startsWith('chunks/'))).toBe(true);
   }
 });
 
-/** Hosts whose URLs are only text: error messages of Lit and XML namespaces. A browser loads nothing from them. */
+/**
+ * Hosts whose URLs are only text: error messages of Lit and XML namespaces. A browser loads nothing
+ * from them.
+ */
 const TEXT_ONLY = ['lit.dev', 'github.com/lit/lit', 'www.w3.org'];
-/** Where a browser would load a URL: CSS url() and @import, imports, fetch, new URL, src and href. */
+/**
+ * Where a browser would load a URL: CSS url() and @import, imports, fetch, new URL, src and href.
+ */
 const LOADING = [
   /url\(\s*["']?\s*(?:https?:)?\/\//, /@import\s+(?:url\()?\s*["']?(?:https?:)?\/\//,
   /(?:from|import)\s*\(?\s*["'`](?:https?:)?\/\//, /fetch\(\s*["'`](?:https?:)?\/\//, /new URL\(\s*["'`](?:https?:)?\/\//,
   /\b(?:src|href)\s*=\s*["'`]?(?:https?:)?\/\//,
 ];
 
-/** Problems of a text: URLs from other hosts where a browser loads them, and URLs that are not known to be text only. */
+/**
+ * Problems of a text: URLs from other hosts where a browser loads them, and URLs that are not known
+ * to be text only.
+ */
 function remote(code: string): string[] {
   const loading = LOADING.flatMap((pattern) => code.match(new RegExp(pattern, 'g')) ?? []);
   const unknown = [...code.matchAll(/https?:\/\/([^\s"'`)<>]+)/g)].map((m) => m[1]!).filter((url) => !TEXT_ONLY.some((host) => url.startsWith(host)));
@@ -82,7 +95,8 @@ test('nothing of a bundle loads a file from another host', async () => {
 });
 
 test('nothing that goes into the npm packages loads a file from another host', async () => {
-  // The packages are the components and the themes; the comments of the sources may name where something comes from.
+  // The packages are the components and the themes; the comments of the sources may name where
+  // something comes from.
   const sources = [...new Bun.Glob('components/**/*.{ts,json}').scanSync({ cwd: root }), ...new Bun.Glob('theme/*.css').scanSync({ cwd: root })];
   for (const file of sources) {
     const code = (await Bun.file(`${root}/${file}`).text()).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
@@ -131,12 +145,14 @@ test('the checks find what they look for', () => {
   expect(remote(`const doc = "https://example.com/doc";`)).toEqual(['example.com/doc']);
 });
 
-test('no development dependency runs an install script: IBM Plex would send telemetry (ADR 022)', async () => {
+// Verifies: OPS-package-per-design
+test('no development dependency runs an install script: IBM Plex would send telemetry (OPS-package-per-design)', async () => {
   const pkg = await Bun.file(`${root}/package.json`).json();
   expect(pkg.trustedDependencies ?? []).toEqual([]);
 });
 
-test('each bundle has the presets of its design in themes.css, and its README says how to choose one (ADR 032)', async () => {
+// Verifies: DSGN-themes-and-presets
+test('each bundle has the presets of its design in themes.css, and its README says how to choose one (DSGN-themes-and-presets)', async () => {
   for (const design of DESIGNS) {
     expect(await text(design, 'themes.css')).toBe(presetsCss(design));
     const readme = await text(design, 'README.md');
@@ -144,3 +160,17 @@ test('each bundle has the presets of its design in themes.css, and its README sa
     expect(readme).toContain('data-h5-theme');
   }
 });
+
+// Verifies: OPS-release-assets, G-6
+test('a release has per design the archive and the package file, each also without the version, and SHA256SUMS of them all', async () => {
+  const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`;
+  await Bun.write(pkg, 'package of compact');
+  const assets = await buildRelease(['compact'], root, version, { compact: pkg }, dir, `${tmp}/staging`);
+  expect(assets.sort()).toEqual([`facet-compact-${version}.tar.gz`, 'facet-compact.tar.gz', `hivevm-facet-compact-${version}.tgz`, 'hivevm-facet-compact.tgz'].sort());
+  expect(await Bun.file(`${dir}/hivevm-facet-compact.tgz`).text()).toBe('package of compact');
+  const archive = await Bun.file(`${dir}/facet-compact-${version}.tar.gz`).bytes();
+  expect(await Bun.file(`${dir}/facet-compact.tar.gz`).bytes()).toEqual(archive);
+  const sums = (await Bun.file(`${dir}/SHA256SUMS`).text()).trim().split('\n').map((l) => l.split(/\s+\*?/));
+  expect(sums.map(([, name]) => name).sort()).toEqual(assets.sort());
+  for (const [sum, name] of sums) expect(new Bun.CryptoHasher('sha256').update(await Bun.file(`${dir}/${name}`).bytes()).digest('hex')).toBe(sum!);
+}, 60_000);

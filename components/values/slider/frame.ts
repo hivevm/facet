@@ -5,7 +5,10 @@ interface SliderSize {
   height: number; track: number; handle: number; handleWidth: number; gap: number; valueHeight: number; valuePadding: number; valueGap: number; fontSize: number;
 }
 
-/** Places track, handle and value at the position --at (0 to 1). The same in every design, only sizes and colors differ. */
+/**
+ * Places track, handle and value at the position --at (0 to 1). The same in every design, only
+ * sizes and colors differ.
+ */
 export const sliderFrame = (d: SliderSize) => css`
   :host { display: inline-block; width: 260px; max-width: 100%; vertical-align: middle; }
   [part="slider"] { --x: calc(var(--at) * (100% - ${px(d.handleWidth)})); position: relative; height: ${px(d.height)}; }
@@ -21,7 +24,10 @@ export const sliderFrame = (d: SliderSize) => css`
   }
   :is([part="input"]:active, [part="input"]:focus-visible) ~ [part="value"] { display: block; }
 
-  /* Above everything else, invisible. Its handle is as wide as the drawn one, so that both are always in the same place. */
+  /*
+   * Above everything else, invisible. Its handle is as wide as the drawn one, so that both are
+   * always in the same place.
+   */
   [part="input"] { appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   ${unsafeCSS(['-webkit-slider-thumb', '-moz-range-thumb'].map((thumb) =>
     `[part="input"]::${thumb} { appearance: none; box-sizing: border-box; width: ${d.handleWidth}px; height: ${d.height}px; border: 0; border-radius: 0; }`).join('\n'))}

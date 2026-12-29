@@ -1,6 +1,7 @@
 /**
- * Common binding of the views, components/views: components that show a set of data, such as list, tree and data table,
- * in which one or several entries are selected. value is the first selected entry, values all of them.
+ * Common binding of the views, components/views: components that show a set of data, such as list,
+ * tree and data table, in which one or several entries are selected. value is the first selected
+ * entry, values all of them.
  */
 import { LitElement, type PropertyDeclarations } from 'lit';
 import { FacetElement, same } from './facet-element';
@@ -44,7 +45,9 @@ export abstract class ViewElement extends FacetElement {
     this.value = this.given = value;
   }
 
-  /** Before the properties go to the behavior: a value that the application set replaces the values. */
+  /**
+   * Before the properties go to the behavior: a value that the application set replaces the values.
+   */
   protected takeValue() {
     if (this.value !== this.given) this.values = this.value ? [this.value] : [];
   }

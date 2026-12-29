@@ -10,7 +10,11 @@ import design from '../pickers/time-picker/spec/design.carbon.json';
 const d = design.sizes.default;
 const { dial, input } = design.variants;
 
-/** Carbon look of the time picker (shared/pickers/time-picker/view.ts) in the panel of the time field: a smaller dial, and inputs with the outline of the Carbon fields. Sizes and colors: its specification. */
+/**
+ * Carbon look of the time picker (shared/pickers/time-picker/view.ts) in the panel of the time
+ * field: a smaller dial, and inputs with the outline of the Carbon fields. Sizes and colors: its
+ * specification.
+ */
 export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { container: dial.container, outline: dial.panelOutline }), css`
   [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; background: ${color(dial.container)}; color: ${color(dial.unitText)}; font-family: ${font}; text-align: start; }
   [part="picker"] button { box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
@@ -28,7 +32,10 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
   [part="picker"] button[part~="unit"]:not(:disabled):hover { background: ${tint(color(dial.unit).toString(), 6)}; }
   [part="picker"] [part~="current"][part~="unit"] { background: ${color(dial.current)}; color: ${color(dial.currentText)}; }
   [part="separator"] { width: ${px(d.separator)}; font-size: ${px(d.unitSize)}; text-align: center; }
-  /* Two targets of at least 24 px above each other (WCAG 2.5.8), so the periods are higher than the units. */
+  /*
+   * Two targets of at least 24 px above each other (WCAG 2.5.8), so the periods are higher than the
+   * units.
+   */
   [part="periods"] { box-sizing: border-box; display: flex; flex-direction: column; width: ${px(d.periodWidth)}; height: ${px(d.periodHeight)}; border: 1px solid ${color(dial.outline)}; border-radius: ${px(d.unitRadius)}; overflow: hidden; }
   [part="picker"] [part~="period"] { flex: 1; min-height: 0; color: ${color(dial.period)}; font-size: ${px(d.periodSize)}; }
   [part="picker"] [part~="period"] + [part~="period"] { border-top: 1px solid ${color(dial.outline)}; }
@@ -64,7 +71,10 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
   }
 `];
 
-/** Cancel and OK, with the switch between dial and inputs in front of them. In a panel beside the field, not modal. */
+/**
+ * Cancel and OK, with the switch between dial and inputs in front of them. In a panel beside the
+ * field, not modal.
+ */
 export const carbonTimePicker: TimePickerLook = {
   modal: false,
   actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => carbonPickerActions(m, cancel, confirm, canConfirm,

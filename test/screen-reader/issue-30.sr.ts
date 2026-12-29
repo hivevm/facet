@@ -1,9 +1,11 @@
 /**
- * The screen reader check of issue #30, with the screen reader of the machine: VoiceOver on macOS, NVDA on Windows (ADR 034).
- * Each item of items.ts, in each design: the screen reader starts on the button "Start", the steps are done with its keys,
- * and what it said has to match the expectations of the item. What it said is written to test-results/screen-reader-phrases.md,
- * which the workflow shows as its summary: the wording is for a person to read, the patterns check only what matters.
- * FACET_DESIGNS=compact,carbon limits the designs.
+ * The screen reader check of issue #30, with the screen reader of the machine: VoiceOver on macOS,
+ * NVDA on Windows (ACC-checked-by-machines). Each item of items.ts, in each design: the screen
+ * reader starts on the button "Start", the steps are done with its keys, and what it said has to
+ * match the expectations of the item. What it said is written to
+ * test-results/screen-reader-phrases.md, which the workflow shows as its summary: the wording is
+ * for a person to read, the patterns check only what matters. FACET_DESIGNS=compact,carbon limits
+ * the designs.
  */
 import { appendFile, mkdir } from 'node:fs/promises';
 import { dirname } from 'node:path';
@@ -29,19 +31,24 @@ async function quiet(screenReader: { spokenPhraseLog(): Promise<string[]> }) {
   }
 }
 
-/** Whether the phrases meet an expectation: one phrase matches, or, for an order across phrases, all of them in a row. */
+/**
+ * Whether the phrases meet an expectation: one phrase matches, or, for an order across phrases, all
+ * of them in a row.
+ */
 function meets(phrases: string[], e: Item['expect'][number]) {
   const all = phrases.join('\n');
   return 'said' in e ? phrases.some((p) => e.said.test(p)) || e.said.test(all) : !phrases.some((p) => e.notSaid.test(p));
 }
 
 for (const design of designs) for (const item of ITEMS) {
+  // Verifies: ACC-checked-by-machines
   test(`${design}: ${item.id}. ${item.title}`, async ({ page, screenReader }, info) => {
     await page.goto(`/${design}/${item.id}.html`, { waitUntil: 'load' });
     await page.waitForFunction(() => customElements.get('h5-field-text'));
     await page.evaluate(() => Promise.all([...document.querySelectorAll('*')].map((e) => (e as Element & { updateComplete?: Promise<unknown> }).updateComplete)));
     await screenReader.navigateToWebContent();
-    // To the button "Start" with the screen reader's own Tab: a focus set by the page does not move NVDA in browse mode.
+    // To the button "Start" with the screen reader's own Tab: a focus set by the page does not move
+    // NVDA in browse mode.
     for (let i = 0; i < 5 && !/\bStart\b/.test(await screenReader.lastSpokenPhrase()); i++) {
       await screenReader.press('Tab');
       await quiet(screenReader);
@@ -54,14 +61,16 @@ for (const design of designs) for (const item of ITEMS) {
       if ('press' in step) await screenReader.press(step.press);
       else if ('type' in step) await screenReader.type(step.type);
       else for (let i = 0; i < step.next; i++) await screenReader.next();
-      // The next key only once the screen reader has said all: NVDA takes the keys of a field for its own while it is in browse mode.
+      // The next key only once the screen reader has said all: NVDA takes the keys of a field for
+      // its own while it is in browse mode.
       await quiet(screenReader);
     }
     // VoiceOver reads a description after a pause; NVDA a live region after the key.
     await pause(1500);
     await quiet(screenReader);
     const phrases = (await screenReader.spokenPhraseLog()).filter((p) => p.trim());
-    // What the screen reader took as the item under its cursor, when it tells: VoiceOver does, it shows what it could not name.
+    // What the screen reader took as the item under its cursor, when it tells: VoiceOver does, it
+    // shows what it could not name.
     const items = (await screenReader.itemTextLog().catch(() => [])).filter((t) => t.trim());
 
     const results = item.expect.map((e) => ({ e, ok: meets(phrases, e), except: e.except?.[info.project.name] }));

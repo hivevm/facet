@@ -6,7 +6,10 @@ interface DialogSize {
   headlineGap: number; fontSize: number; lineHeight: number; actionsGap: number; gap: number;
 }
 
-/** Place in the window and arrangement of headline, content and actions. The same in every design, only the sizes differ. */
+/**
+ * Place in the window and arrangement of headline, content and actions. The same in every design,
+ * only the sizes differ.
+ */
 export const dialogFrame = (d: DialogSize) => css`
   :host { display: contents; }
   [part="container"] {
@@ -18,7 +21,10 @@ export const dialogFrame = (d: DialogSize) => css`
   [part="container"]::backdrop { background: rgb(0 0 0 / .32); }
   [part="headline"] { flex: none; margin: 0 0 ${px(d.headlineGap)}; font-size: ${px(d.headlineSize)}; line-height: ${px(d.headlineLineHeight)}; overflow-wrap: anywhere; }
   [part="headline"]:empty { display: none; }
-  /* Long content scrolls, headline and actions stay. As wide as the container, so that focus rings are not cut off. */
+  /*
+   * Long content scrolls, headline and actions stay. As wide as the container, so that focus rings
+   * are not cut off.
+   */
   [part="content"] { flex: 0 1 auto; min-height: 0; margin: 0 ${px(-d.padding)}; padding: 0 ${px(d.padding)}; overflow-y: auto; overscroll-behavior: contain; }
   ::slotted(p:first-of-type) { margin-top: 0; }
   ::slotted(p:last-of-type) { margin-bottom: 0; }

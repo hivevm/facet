@@ -1,4 +1,7 @@
-/** Binding of the snackbar: properties, methods, events, focus, live region and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the snackbar: properties, methods, events, focus, live region and the markup that
+ * carries them. A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { DURATION, SnackbarBehavior } from './behavior';
 import { Texts } from '../../shared/texts';
@@ -30,7 +33,10 @@ export abstract class SnackbarElement extends FacetElement {
     this.duration = DURATION;
   }
 
-  /** Buttons of the same design. With part="action" and the label from the property action, and with part="close" and an aria-label. */
+  /**
+   * Buttons of the same design. With part="action" and the label from the property action, and with
+   * part="close" and an aria-label.
+   */
   protected abstract actionButton(): TemplateResult;
   protected abstract closeButton(): TemplateResult;
 

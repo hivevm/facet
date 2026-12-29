@@ -13,6 +13,6 @@
     "Without a color, the sliders are where they were, at first at black",
     "A new value of the field starts the draft anew there, without a reaction",
     "The focus goes to the first slider",
-    "Not an element: a part of the field, in its shadow root (ADR 012). Every opening starts anew at the color of the field"
+    "Not an element: a part of the field, in its shadow root (ARCH-views-render-into-host). Every opening starts anew at the color of the field"
   ]
 }

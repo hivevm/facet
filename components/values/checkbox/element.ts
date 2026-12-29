@@ -1,4 +1,7 @@
-/** Binding of the checkbox: adds indeterminate and required to the common part with the switch. A renderer adds the look. */
+/**
+ * Binding of the checkbox: adds indeterminate and required to the common part with the switch. A
+ * renderer adds the look.
+ */
 import type { PropertyDeclarations } from 'lit';
 import { CheckboxBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';

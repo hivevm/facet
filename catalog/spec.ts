@@ -1,4 +1,7 @@
-/** Draws anatomy, measurements and states of a component page on the real components, from its design.json. */
+/**
+ * Draws anatomy, measurements and states of a component page on the real components, from its
+ * design.json.
+ */
 import type { LitElement } from 'lit';
 
 interface Anatomy { name: string; part: string; side: Side; at?: number; ring?: boolean; variants?: string[] }
@@ -16,7 +19,10 @@ interface Design { minTouchTarget?: number; sizes: Record<string, Record<string,
 const NS = 'http://www.w3.org/2000/svg';
 const design: Design = JSON.parse(document.querySelector('#design')!.textContent!);
 
-/* ---- States: shows a state that otherwise needs a pointer or the keyboard. Its selectors always match, with the same specificity. */
+/*
+ * ---- States: shows a state that otherwise needs a pointer or the keyboard. Its selectors always
+ * match, with the same specificity.
+ */
 const FORCED: Record<string, RegExp> = { hovered: /:hover/g, focused: /:focus-visible|:focus-within/g, pressed: /:active/g };
 for (const figure of document.querySelectorAll<HTMLElement>('[data-state]')) {
   const selectors = FORCED[figure.dataset.state!];
@@ -113,7 +119,10 @@ function measure(c: Canvas): Measured[] {
   });
 }
 
-/** Dimension lines outside of the component, in lanes so that they do not overlap. Padding and gaps as areas. */
+/**
+ * Dimension lines outside of the component, in lanes so that they do not overlap. Padding and gaps
+ * as areas.
+ */
 function drawMeasurements(c: Canvas): Value[] {
   c.svg.replaceChildren();
   const all = measure(c), drawn = all.filter((m) => m.edges);
@@ -168,7 +177,10 @@ function drawMeasurements(c: Canvas): Value[] {
 
 const DISTANCE = 44, PILL = { width: 24, height: 32 };
 
-/** Numbered markers outside of the component. Parts are outlined, for a container the line ends with a ring on its edge. */
+/**
+ * Numbered markers outside of the component. Parts are outlined, for a container the line ends with
+ * a ring on its edge.
+ */
 function drawAnatomy(c: Canvas) {
   c.svg.replaceChildren();
   const entries = design.anatomy.map((a, i) => ({ ...a, number: i + 1, el: c.applies(a) ? c.find(a.part) : undefined }));

@@ -1,4 +1,7 @@
-/** State, actions and reactions. Without Lit, without DOM. Moving and searching: shared/list.ts, the list is always open. */
+/**
+ * State, actions and reactions. Without Lit, without DOM. Moving and searching: shared/list.ts, the
+ * list is always open.
+ */
 import { ListBehavior, type ListState } from '../../shared/list';
 import type { Option } from '../../shared/option';
 import { custom, type Problem } from '../../shared/problem';
@@ -7,7 +10,10 @@ import { custom, type Problem } from '../../shared/problem';
 export interface ListItem extends Option { supporting: string }
 export interface ListBoxState extends ListState {
   options: ListItem[];
-  /** Values of the selected options, in their order. Values without an option stay at the end. Without multiple: at most one. */
+  /**
+   * Values of the selected options, in their order. Values without an option stay at the end.
+   * Without multiple: at most one.
+   */
   values: string[];
   multiple: boolean;
   required: boolean;
@@ -48,7 +54,9 @@ export class ListBoxBehavior extends ListBehavior<ListBoxState> {
   /** Indices of the selected options. */
   get selected(): number[] { return this.state.options.flatMap((_, i) => (this.checked(i) ? [i] : [])); }
 
-  /** Selects an option, with multiple checks or unchecks it. Without an index: the active option. */
+  /**
+   * Selects an option, with multiple checks or unchecks it. Without an index: the active option.
+   */
   select(index = this.state.active) {
     const option = this.state.options[index];
     if (this.state.disabled || !option || option.disabled) return;

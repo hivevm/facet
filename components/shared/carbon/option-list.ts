@@ -8,13 +8,17 @@ const d = design.sizes.default;
 const c = design.variants.list;
 
 /**
- * Carbon look of the option list (shared/pickers/option-list/view.ts) of select, option field and time field. Sizes and colors: its specification.
- * fieldHeight: the height of the field, for the room the list leaves below or above it.
+ * Carbon look of the option list (shared/pickers/option-list/view.ts) of select, option field and
+ * time field. Sizes and colors: its specification. fieldHeight: the height of the field, for the
+ * room the list leaves below or above it.
  */
 export const carbonOptionListStyles = (fieldHeight: number) => [carbonMenuStyles({ ...d, menuPadding: d.padding, labelSize: d.groupSize }, c), css`
   /* The height limit leaves enough room either below or above the field. */
   [part="menu"] { min-width: anchor-size(width); max-height: min(${px(d.maxHeight)}, 50dvh - ${px(fieldHeight / 2 + 4)}); }
-  /* The text takes the free room and is shortened, so that the check mark after it is never covered. */
+  /*
+   * The text takes the free room and is shortened, so that the check mark after it is never
+   * covered.
+   */
   [part="text"] { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
   /* Check mark of a chosen option. The others keep its place free. */
   [part="option"]::after {

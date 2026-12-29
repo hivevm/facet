@@ -1,4 +1,7 @@
-/** Binding of the menu: trigger, items, events, focus, keyboard, ARIA and the markup that carries them. A renderer adds the look. */
+/**
+ * Binding of the menu: trigger, items, events, focus, keyboard, ARIA and the markup that carries
+ * them. A renderer adds the look.
+ */
 import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
 import { MenuBehavior, towards, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
@@ -7,7 +10,10 @@ import type { AriaTarget } from '../../shared/aria';
 export interface MenuActionDetail { value: string }
 export type { MenuItem };
 
-/** Icons of the design, in a box of 24 × 24. check: a checked item, submenu: an item that opens a submenu, pointing to the end of the line. */
+/**
+ * Icons of the design, in a box of 24 × 24. check: a checked item, submenu: an item that opens a
+ * submenu, pointing to the end of the line.
+ */
 export interface MenuIcons { check: SVGTemplateResult; submenu: SVGTemplateResult }
 
 /** Attributes that the items are read from, see readMenu. */
@@ -17,11 +23,12 @@ const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slo
 interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
 
 /**
- * Reads the items of a menu from its children (ADR 020): <option> is an item, <optgroup> a group of them, and an <h5-menu> in it
- * an item with a submenu, named by its label. data-check="single" or "multiple" on a group makes its items checkable,
- * <option selected> is checked, data-keep-open on a group leaves the menu open on a choice.
- * data-supporting of an option, supporting of a submenu, is a second line. data-tone="error" on an option marks an action that destroys
- * (ADR 035); any other tone is none.
+ * Reads the items of a menu from its children (CMP-menu-nests-and-hovers): <option> is an item,
+ * <optgroup> a group of them, and an <h5-menu> in it an item with a submenu, named by its label.
+ * data-check="single" or "multiple" on a group makes its items checkable, <option selected> is
+ * checked, data-keep-open on a group leaves the menu open on a choice. data-supporting of an
+ * option, supporting of a submenu, is a second line. data-tone="error" on an option marks an action
+ * that destroys (DSGN-tones-by-meaning); any other tone is none.
  */
 export function readMenu(host: Element): Read {
   const sources = new Map<MenuItem, Element>();
@@ -54,11 +61,17 @@ export function readMenu(host: Element): Read {
   return { items: walk(host, { label: '', check: '', keepOpen: false, disabled: false }), sources };
 }
 
-/** How long the pointer rests on an item before its submenu opens, and how long a way toward an open submenu is kept (ADR 024). */
+/**
+ * How long the pointer rests on an item before its submenu opens, and how long a way toward an open
+ * submenu is kept (CMP-menu-nests-and-hovers).
+ */
 export const HOVER_DELAY = 150;
 export const GRACE = 300;
 
-/** Reads its items from <option> and <optgroup> children, see readMenu. The button that opens it is in the slot "trigger". */
+/**
+ * Reads its items from <option> and <optgroup> children, see readMenu. The button that opens it is
+ * in the slot "trigger".
+ */
 export abstract class MenuElement extends FacetElement {
   static properties: PropertyDeclarations = {
     disabled: { type: Boolean, reflect: true },
@@ -70,19 +83,26 @@ export abstract class MenuElement extends FacetElement {
 
   protected behavior = new MenuBehavior((reaction, value) => {
     this.requestUpdate();
-    // At once: when the action is reported, the menu is closed and the focus is back. A dialog opened by it returns the focus there.
+    // At once: when the action is reported, the menu is closed and the focus is back. A dialog
+    // opened by it returns the focus there.
     this.sync();
     if (reaction) this.dispatchEvent(new CustomEvent<MenuActionDetail>(reaction, { detail: { value: value! }, bubbles: true, composed: true }));
   });
   private observer?: MutationObserver;
   private sources = new Map<MenuItem, Element>();
-  /** Copies of the icons, by the element they were read from, so that a render does not replace them. */
+  /**
+   * Copies of the icons, by the element they were read from, so that a render does not replace
+   * them.
+   */
   private copies = new WeakMap<Element, Node[]>();
   /** The submenu that opens when the pointer rests on its item. */
   private hoverTimer?: ReturnType<typeof setTimeout>;
   /** The id of the item under the pointer. */
   private pointed?: string;
-  /** The way from an item toward its open submenu: its level, the triangle, until when it counts, and the item that waits on it. */
+  /**
+   * The way from an item toward its open submenu: its level, the triangle, until when it counts,
+   * and the item that waits on it.
+   */
   private grace?: { depth: number; from: { x: number; y: number }; a: DOMPoint; b: DOMPoint; until: number; timer?: ReturnType<typeof setTimeout> };
 
   constructor() {
@@ -129,18 +149,27 @@ export abstract class MenuElement extends FacetElement {
   show() { this.act(() => this.behavior.open()); }
   close() { this.behavior.close(); }
 
-  /** A menu inside a menu is a submenu of it: it renders nothing, the menu around it reads its items. */
+  /**
+   * A menu inside a menu is a submenu of it: it renders nothing, the menu around it reads its
+   * items.
+   */
   protected get isSubmenu() { return !!this.parentElement?.closest(this.localName); }
 
   private get trigger() { return this.querySelector<HTMLElement>(':scope > [slot="trigger"]'); }
 
-  /** Paths of the items whose submenu is open, as in their ids: "2", "2-0", … The last one is the item with the keyboard. */
+  /**
+   * Paths of the items whose submenu is open, as in their ids: "2", "2-0", … The last one is the
+   * item with the keyboard.
+   */
   private get path(): number[] {
     const { open, active, submenus } = this.behavior.state;
     return open ? [active, ...submenus.map((s) => s.active)] : [];
   }
 
-  /** Path of the item with the keyboard: without a submenu that the pointer opened, which has no active item. */
+  /**
+   * Path of the item with the keyboard: without a submenu that the pointer opened, which has no
+   * active item.
+   */
   private get keyboardPath(): number[] {
     const path = this.path;
     return path.at(-1) === -1 ? path.slice(0, -1) : path;
@@ -156,7 +185,8 @@ export abstract class MenuElement extends FacetElement {
     trigger?.setAttribute('aria-expanded', String(open));
     const expanded = new Set(path.slice(0, -1).map((_, i) => path.slice(0, i + 1).join('-')));
     const focused = this.keyboardPath;
-    // Submenus before the menu: inner ones close first, and outer ones open first, so that they are below.
+    // Submenus before the menu: inner ones close first, and outer ones open first, so that they are
+    // below.
     const submenus = [...list.querySelectorAll<HTMLElement>('[part~="submenu"]')];
     for (const menu of submenus) if (!expanded.has(menu.dataset.path!) && menu.matches(':popover-open')) menu.hidePopover();
     if (open !== list.matches(':popover-open')) {
@@ -169,7 +199,7 @@ export abstract class MenuElement extends FacetElement {
     if (item && !item.matches(':focus')) item.focus();
   }
 
-  /** The menu has no name of its own: it takes the one of the element, see ADR 027. */
+  /** The menu has no name of its own: it takes the one of the element, see ACC-names-from-page. */
   protected ariaTargets(): AriaTarget[] {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="menu"]'), named: false }];
   }
@@ -185,7 +215,10 @@ export abstract class MenuElement extends FacetElement {
       </div>`;
   }
 
-  /** The items of the menu or of a submenu, in their groups. path: of the item that opens it, empty for the menu. */
+  /**
+   * The items of the menu or of a submenu, in their groups. path: of the item that opens it, empty
+   * for the menu.
+   */
   private level(items: MenuItem[], path: number[]): unknown[] {
     const out: unknown[] = [];
     for (let i = 0; i < items.length;) {
@@ -228,7 +261,9 @@ export abstract class MenuElement extends FacetElement {
       aria-label=${item.label} style="position-anchor: --item-${id}">${this.level(item.items, path)}</div></div>`;
   }
 
-  /** Copies of the elements in an <option>, or of those in the slot "icon" of a submenu: its icon. */
+  /**
+   * Copies of the elements in an <option>, or of those in the slot "icon" of a submenu: its icon.
+   */
   private icon(item: MenuItem): Node[] | null {
     const source = this.sources.get(item);
     if (!source) return null;
@@ -248,8 +283,9 @@ export abstract class MenuElement extends FacetElement {
   }
 
   /**
-   * The pointer is on an item (ADR 024): it becomes active, and its submenu opens when the pointer rests on it. Not on touch, where
-   * a tap opens it as a click. On the way to an open submenu, other items of its level wait until the way is left or the time is up.
+   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, and its submenu opens
+   * when the pointer rests on it. Not on touch, where a tap opens it as a click. On the way to an
+   * open submenu, other items of its level wait until the way is left or the time is up.
    */
   private onPointer(e: PointerEvent, depth: number, index: number, id: string) {
     if (e.pointerType === 'touch') return;
@@ -265,7 +301,10 @@ export abstract class MenuElement extends FacetElement {
     if (this.pointed !== id) this.enter(depth, index, id);
   }
 
-  /** The pointer came onto an item: it becomes active, its submenu opens unless the pointer leaves it first. */
+  /**
+   * The pointer came onto an item: it becomes active, its submenu opens unless the pointer leaves
+   * it first.
+   */
   private enter(depth: number, index: number, id: string) {
     this.stopHover();
     this.pointed = id;
@@ -299,7 +338,8 @@ export abstract class MenuElement extends FacetElement {
 
   private onKey(e: KeyboardEvent) {
     const b = this.behavior;
-    // The arrow to the end of the line opens a submenu, the one to its start closes it: right and left, or the other way in right-to-left.
+    // The arrow to the end of the line opens a submenu, the one to its start closes it: right and
+    // left, or the other way in right-to-left.
     const rtl = getComputedStyle(this).direction === 'rtl';
     const [inward, outward] = rtl ? ['ArrowLeft', 'ArrowRight'] : ['ArrowRight', 'ArrowLeft'];
     const keys: Record<string, () => void> = {

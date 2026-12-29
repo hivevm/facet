@@ -107,7 +107,8 @@ test('a disabled field does not accept input', () => {
   expect(b.state.value).toBe('');
 });
 
-test('the clear button empties the number, completed with commit (ADR 016)', () => {
+// Verifies: CMP-fields-share-anatomy
+test('the clear button empties the number, completed with commit (CMP-fields-share-anatomy)', () => {
   const { b, events } = create({ value: '12' });
   expect(b.canClear).toBe(true);
   b.clear();
@@ -118,7 +119,8 @@ test('the clear button empties the number, completed with commit (ADR 016)', () 
   expect(b.canClear).toBe(false);
 });
 
-test('a read-only field keeps its number: no typing, no steps (ADR 028)', () => {
+// Verifies: CMP-read-only-and-hints
+test('a read-only field keeps its number: no typing, no steps (CMP-read-only-and-hints)', () => {
   const { b } = create({ value: '7', readOnly: true });
   b.input('3'); b.stepBy(1); b.stepBy(Infinity);
   expect(b.state.value).toBe('7');

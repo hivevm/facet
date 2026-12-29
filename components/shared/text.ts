@@ -1,4 +1,7 @@
-/** Typed text: common part of text field and text area. Without Lit, without DOM. A field whose value is its text, see field.ts. */
+/**
+ * Typed text: common part of text field and text area. Without Lit, without DOM. A field whose
+ * value is its text, see field.ts.
+ */
 import type { Problem } from './problem';
 import { FieldBehavior, type FieldConfig, type FieldState, type Reaction } from './field';
 
@@ -7,7 +10,10 @@ export type { Reaction };
 export interface TextState extends FieldState {
   /** Largest number of characters. 0: no limit. */
   maxLength: number;
-  /** Text field only: a regular expression the whole text matches, as the native pattern, with the flag v. Empty, or not valid: none. */
+  /**
+   * Text field only: a regular expression the whole text matches, as the native pattern, with the
+   * flag v. Empty, or not valid: none.
+   */
   pattern?: string;
 }
 export type TextConfig = FieldConfig & Pick<TextState, 'maxLength' | 'pattern'>;

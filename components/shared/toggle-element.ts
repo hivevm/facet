@@ -3,8 +3,8 @@ import type { ToggleBehavior, ToggleReaction } from './toggle';
 import { ControlElement } from './control-element';
 
 /**
- * Common binding of checkbox and switch: properties, events, form and semantics. The element itself is the control:
- * it has the role and the focus, so that a surrounding label names and toggles it.
+ * Common binding of checkbox and switch: properties, events, form and semantics. The element itself
+ * is the control: it has the role and the focus, so that a surrounding label names and toggles it.
  */
 export abstract class ToggleElement extends ControlElement {
   static shadowRootOptions = LitElement.shadowRootOptions;

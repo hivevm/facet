@@ -1,4 +1,7 @@
-/** Binding of the segmented button: the markup, everything else comes from the common part with the radio area. A renderer adds the look. */
+/**
+ * Binding of the segmented button: the markup, everything else comes from the common part with the
+ * radio area. A renderer adds the look.
+ */
 import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
@@ -6,13 +9,18 @@ import type { AriaTarget } from '../../shared/aria';
 import { TooltipView } from '../../others/tooltip/view';
 
 /**
- * Reads its segments from <option> children. The label is the name for screen readers, it is not visible.
- * The elements inside an <option> are the icon of its segment, as in the menu (ADR 020). An <option> with an icon and no text of its own
- * shows the icon alone: its label attribute names it and is its tooltip, a tooltip of facet on pointing and on keyboard focus (ADR 029, ADR 031).
+ * Reads its segments from <option> children. The label is the name for screen readers, it is not
+ * visible. The elements inside an <option> are the icon of its segment, as in the menu
+ * (CMP-menu-nests-and-hovers). An <option> with an icon and no text of its own shows the icon
+ * alone: its label attribute names it and is its tooltip, a tooltip of facet on pointing and on
+ * keyboard focus (CMP-segment-icons and ARCH-views-render-into-host).
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));
-  /** Copies of the icons, by the <option> they were read from and its markup, so that a render does not replace them. */
+  /**
+   * Copies of the icons, by the <option> they were read from and its markup, so that a render does
+   * not replace them.
+   */
   private copies = new WeakMap<Element, { markup: string; nodes: Node[] }>();
   /** The tooltip of the segments with an icon alone. */
   protected tooltip = new TooltipView(this);
@@ -24,7 +32,10 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="group"]'), named: !!this.label }];
   }
 
-  /** The icon of a segment: copies of the elements in its <option>, and whether it stands alone, without a text of the option's own. */
+  /**
+   * The icon of a segment: copies of the elements in its <option>, and whether it stands alone,
+   * without a text of the option's own.
+   */
   private icon(source: HTMLOptionElement | undefined): { nodes: Node[]; alone: boolean } {
     if (!source) return { nodes: [], alone: false };
     let copy = this.copies.get(source);

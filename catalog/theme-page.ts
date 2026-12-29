@@ -1,4 +1,7 @@
-/** Theme page: configure, preview, save and export a theme. The settings differ per design, see EDITORS. */
+/**
+ * Theme page: configure, preview, save and export a theme. The settings differ per design, see
+ * EDITORS.
+ */
 import { deleteTheme, design, isSaved, notify, onThemeChange, saveTheme, selectedTheme, show, themes } from './shell';
 import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from './themes/common';
 import { CARBON_BASELINE, type Accent, type CarbonTheme, type Pairing } from './themes/carbon';

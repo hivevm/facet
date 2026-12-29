@@ -19,6 +19,7 @@ test('badge: none, dot, text and shortened numbers', () => {
   }
 });
 
+// Verifies: DSGN-tones-by-meaning
 test('tag: a dot for a known tone only, a pulse for an active dot only', () => {
   const b = new TagBehavior();
   for (const [tone, active, variant, dot, pulsing] of [

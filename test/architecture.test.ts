@@ -1,4 +1,7 @@
-/** Checks the layers and categories of docs/architecture.md: which file may import which, and what every binding builds on. */
+/**
+ * Checks the layers and categories of docs/ARCHITECTURE.md: which file may import which, and what
+ * every binding builds on.
+ */
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
@@ -21,7 +24,10 @@ function imports(file: string) {
 }
 const tsFile = (path: string) => (path.endsWith('.json') ? path : `${path}.ts`);
 
-/** Behaviors: every behavior.ts, every file that says it has no Lit and no DOM, and everything they import. */
+/**
+ * Behaviors: every behavior.ts, every file that says it has no Lit and no DOM, and everything they
+ * import.
+ */
 const behaviors = new Set<string>();
 const visit = (file: string) => {
   if (behaviors.has(file) || !(file in sources)) return;
@@ -32,7 +38,8 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
-  // components/shared/<file>, components/shared/pickers/<picker>/<file> (ADR 012) or components/<category>/<component>/<file>
+  // components/shared/<file>, components/shared/pickers/<picker>/<file>
+  // (ARCH-views-render-into-host) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
   const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
   const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
@@ -50,7 +57,10 @@ function layer(path: string): Layer {
   return 'binding';
 }
 
-/** What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a design. */
+/**
+ * What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a
+ * design.
+ */
 const allowed = (from: Layer): Layer[] => {
   if (from === 'behavior') return ['behavior'];
   if (from === 'binding') return ['behavior', 'binding'];
@@ -64,6 +74,7 @@ test('every design is known to this test', () => {
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
+// Verifies: ARCH-behavior-apart-from-looks, Q-2
 test('every import follows the direction of the layers', () => {
   const wrong: string[] = [];
   for (const file of files) {
@@ -76,6 +87,7 @@ test('every import follows the direction of the layers', () => {
   expect(wrong).toEqual([]);
 });
 
+// Verifies: OPS-bun-typescript-and-lit
 test('behaviors use no package, only bindings and looks use Lit', () => {
   const wrong: string[] = [];
   for (const file of files) {
@@ -91,13 +103,16 @@ test('only renderers register tags, so behaviors and bindings can be imported on
   expect(wrong).toEqual([]);
 });
 
+// Verifies: DSGN-same-tags-every-design
 test('icons and breakpoints belong to the designs', () => {
   const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);
 });
 
+// Verifies: ARCH-texts-and-languages
 test('texts are only in shared/messages.ts', () => {
-  // Names for screen readers, text in templates, messages that are returned, and texts in place of a missing label.
+  // Names for screen readers, text in templates, messages that are returned, and texts in place of
+  // a missing label.
   const text = /aria-(label|valuetext)="[A-Za-z]|>[A-Z][a-z]+( [a-z]+)*<|return [`'][A-Z][a-z]+ |\|\| '[A-Z]|\? '[A-Z][a-z]+[ ']/;
   const wrong = files.filter((f) => layer(f) !== 'catalog' && f !== 'components/shared/messages.ts').flatMap((f) => sources[f]!.split('\n')
     .filter((line) => !/^\s*(\/\*|\*|\/\/)/.test(line) && text.test(line)).map((line) => `${f}: ${line.trim()}`));
@@ -109,6 +124,7 @@ test('every binding gives subclasses access to its behavior', () => {
   expect(wrong).toEqual([]);
 });
 
+// Verifies: ARCH-behavior-apart-from-looks
 test('behaviors compile without the DOM', async () => {
   const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
   // Timers are not part of ECMAScript, but every runtime has them.
@@ -122,6 +138,7 @@ test('behaviors compile without the DOM', async () => {
   expect(run.exitCode).toBe(0);
 }, 60_000);
 
+// Verifies: CMP-component-categories
 test('every component is in a category', () => {
   const folders = new Set(files.map((f) => f.split('/')[1]!));
   expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
@@ -129,6 +146,7 @@ test('every component is in a category', () => {
   expect(wrong).toEqual([]);
 });
 
+// Verifies: CMP-component-categories
 test('every binding builds on FacetElement, every view on ViewElement', () => {
   // Class to the class it extends, from the declarations of all files.
   const parent = new Map<string, string>();
