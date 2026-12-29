@@ -194,11 +194,12 @@ const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
 
 /**
  * Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another
- * page, `…/<page>.md` or `<page>.compact.md`, leads to that page of the catalog, `<page>.html`.
+ * page, `…/<page>.md` beside a component or in a design, leads to that page of the catalog,
+ * `<page>.html`.
  */
 const markdown = (text: string) =>
   Bun.markdown.html(text)
-    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, 'href="$1.html$2"');
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
@@ -899,7 +900,7 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
  */
 function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
   // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
-  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^)]*)?\)/g,
+  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
     (_m, page: string, hash = '') => `](${look === 'material' ? '' : `${look}-`}${page}.html${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
@@ -1017,7 +1018,7 @@ async function component(page: Page): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}.
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
@@ -1084,7 +1085,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}, also for the panel or dialog around it.</p>` +
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
           ...colorRows(look, 'All variants', design.colors ?? {}),
@@ -1158,7 +1159,7 @@ interface ThemePage {
 }
 /** What the theme pages of all designs have in common. */
 async function theme(look: Look, { intro, fields, samples, scheme, palettes, about, scale = 'A tone is the lightness of a color, from 0 (black) to 100 (white).' }: ThemePage): Promise<string> {
-  const css = await Bun.file(`${ROOT}${themeFile(ROOT, look)}`).text();
+  const css = await Bun.file(`${ROOT}${themeFile(look)}`).text();
   return frame({
     look, file: THEME_FILES[look], other: (l) => THEME_FILES[l], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
@@ -1194,7 +1195,7 @@ ${
       },
       {
         id: 'css', title: 'CSS export',
-        html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
+        html: `<p>To make a theme available to everyone, replace ${code(themeFile(look))} with this file.</p>
 <div class="controls"><h5-menu id="export-menu"><h5-button slot="trigger" variant="outlined">Export</h5-button>
   <option value="copy">Copy CSS</option><option value="download">Download ${look}.css</option></h5-menu></div>
 <pre id="export" tabindex="0">${esc(css)}</pre>`,
@@ -1337,7 +1338,7 @@ function frame({ look, data = '', file, other, title, intro, sections, scripts }
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../${themeFile(ROOT, look)}">
+<link rel="stylesheet" href="../../${themeFile(look)}">
 <link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}

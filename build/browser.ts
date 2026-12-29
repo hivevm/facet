@@ -68,7 +68,7 @@ export async function buildBrowser(design: string, out: string, root: string, ve
     const tag = `components/${category}/${name}/tag.ts`;
     if (headless) return `export * from '${root}/${file}';\n`;
     return (await Bun.file(`${root}/${tag}`).exists())
-      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(root, design)}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
+      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(design)}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
       : `export * from '${root}/${file}';\n`;
   };
   for (const source of sources) await Bun.write(`${entries}/${source.name}.ts`, await entry(source));
@@ -87,7 +87,7 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
   if (headless) return;
 
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(root, design)}`).text()));
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(design)}`).text()));
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, root);
   await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;

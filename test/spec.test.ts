@@ -14,14 +14,14 @@ const designs = DESIGNS.flatMap((design) => designSpecs('.', design).map((p) => 
 
 const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });
 for (const path of [...behaviors, ...designs]) {
-  // Verifies: ARCH-spec-in-json, Q-4
+  // Verifies: ARCH-spec-in-json, ARCH-spec-beside-its-code, Q-4
   test(`${path} matches the schema`, async () => {
     ajv.validate(path.endsWith('behavior.json') ? behaviorSchema : designSchema, await Bun.file(path).json());
     expect(ajv.errors).toBeNull();
   });
 }
 
-// Verifies: ARCH-spec-in-json
+// Verifies: ARCH-spec-in-json, ARCH-spec-beside-its-code
 test('every measurement refers to a specified size', async () => {
   for (const path of designs) {
     const design = await Bun.file(path).json();
@@ -65,7 +65,7 @@ test('the catalog loads every component of a design', async () => {
     const source = await Bun.file(`catalog/${design}.ts`).text();
     for (const { file, category, name } of renderers('.', design)) {
       const moved = await Bun.file(`components/${category}/${name}/tag.ts`).exists();
-      expect(source).toContain(moved ? `${designDir('.', design)}/plugin` : file.replace('.ts', ''));
+      expect(source).toContain(moved ? `${designDir(design)}/plugin` : file.replace('.ts', ''));
     }
   }
 });

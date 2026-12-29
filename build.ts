@@ -51,7 +51,7 @@ async function buildPackage(design: string) {
   const out = `dist/${design}`, renderers = designRenderers(import.meta.dir, design), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
   // Components on the design plugin: the framework registers the tag, and the bridge of the design
   // installs it (ARCH-framework-and-designs), until the framework has a package of its own.
-  const tags = scan('components/*/*/tag.ts'), plugin = `${designDir(import.meta.dir, design)}/plugin.ts`;
+  const tags = scan('components/*/*/tag.ts'), plugin = `${designDir(design)}/plugin.ts`;
   const moved = new Set(tags.map((file) => file.split('/')[2]));
   const sources = [...renderers.filter((r) => !moved.has(r.name)).map((r) => r.file), ...tags, plugin, ...parts, ...library];
   const config = `dist/tsconfig.${design}.json`;
@@ -86,7 +86,7 @@ async function buildPackage(design: string) {
   }, null, 2)}\n`);
   // The theme imports the typeface of the design, whose files lie beside it
   // (OPS-package-per-design).
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(themeFile(import.meta.dir, design)).text()));
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(themeFile(design)).text()));
   // The presets of the catalog, chosen by data-h5-theme on the root (DSGN-themes-and-presets).
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, import.meta.dir);

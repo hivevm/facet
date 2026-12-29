@@ -7,7 +7,7 @@ import { ACCENTS, CARBON_BASELINE, CARBON_PALETTES, CARBON_PRESETS, CARBON_ROLES
 import { DESIGNS, specFile, specs, themeFile } from '../build/places';
 import { COMPACT_BASELINE, COMPACT_PALETTES, COMPACT_PRESETS, COMPACT_ROLES, NEUTRALS, compactColors, compactThemes, type Neutral } from '../catalog/themes/compact';
 
-const baseline = await Bun.file(themeFile('.', 'material')).text();
+const baseline = await Bun.file(themeFile('material')).text();
 const names = (css: string) => [...css.matchAll(/--md-sys-color-([a-z-]+):/g)].map((m) => m[1]!);
 const teal = PRESETS[0]!;
 const tone = (hex: string) => Hct.fromInt(argbFromHex(hex)).tone;
@@ -17,10 +17,10 @@ test('baseline and computed themes define the same roles', () => {
   expect(names(toCss(teal))).toEqual(ROLES);
 });
 
-const compact = await Bun.file(themeFile('.', 'compact')).text();
+const compact = await Bun.file(themeFile('compact')).text();
 
 const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!);
-const carbon = await Bun.file(themeFile('.', 'carbon')).text();
+const carbon = await Bun.file(themeFile('carbon')).text();
 const carbonRoles = [...carbon.matchAll(/--h5-carbon-([a-z-]+):/g)].map((m) => m[1]!);
 
 // Verifies: DSGN-themes-and-presets, G-5
@@ -214,7 +214,7 @@ test('icon button: the icon stands out from its container, off and on, in every 
   type Look = { container?: string; icon: string; on?: boolean };
   const looks = (design: { variants: Record<string, Look>; pressed?: Record<string, Look>; unpressed?: Record<string, Look> }) => [
     ...Object.values(design.variants), ...Object.values(design.unpressed ?? {}), ...Object.values(design.pressed ?? {}).map((l) => ({ ...l, on: true }))];
-  const spec = (name: string) => Bun.file(specFile('.', name, 'actions', 'icon-button')).json();
+  const spec = (name: string) => Bun.file(specFile(name, 'actions', 'icon-button')).json();
   const designs = [
     { looks: looks(await spec('material')), surface: 'surface',
       themes: PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast })))) },
@@ -251,7 +251,7 @@ test('tag: text and dot of every tone have enough contrast in every theme, light
   ];
   const low: string[] = [];
   for (const [design, themes] of designs) {
-    const { variants } = await Bun.file(specFile('.', design, 'others', 'tag')).json() as { variants: Record<string, Record<string, string>> };
+    const { variants } = await Bun.file(specFile(design, 'others', 'tag')).json() as { variants: Record<string, Record<string, string>> };
     for (const theme of themes) for (const [name, { container, text, dot }] of Object.entries(variants)) for (const mode of [0, 1]) {
       const on = tone(theme[container!]![mode]!);
       for (const [role, least] of [[text, 4.5], [dot, 3]] as const) if (role) {
@@ -270,7 +270,7 @@ test('tag: text and dot of every tone have enough contrast in every theme, light
 // Verifies: CMP-segment-icons
 test('segmented button: label and icon stand out from their segment in every design and theme, light and dark', async () => {
   type Spec = { variants: { selected: { container: string; label: string }; unselected: { label: string } }; colors?: { container?: string } };
-  const spec = (name: string): Promise<Spec> => Bun.file(specFile('.', name, 'values', 'segmented-button')).json();
+  const spec = (name: string): Promise<Spec> => Bun.file(specFile(name, 'values', 'segmented-button')).json();
   const designs: [Spec, string, Record<string, [string, string]>[]][] = [
     [await spec('material'), 'surface', PRESETS.flatMap((preset) => (Object.keys(STYLES) as Style[]).flatMap((style) => CONTRASTS.map(([, contrast]) => colors({ ...preset, style, contrast }))))],
     [await spec('compact'), 'surface', [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000']
@@ -293,9 +293,9 @@ test('pickers: the text on a filled state (current unit, period, the hand of the
   const low: string[] = [];
   for (const design of ['material', 'compact', 'carbon']) {
     const system = THEME_SYSTEMS[design]!;
-    const themes: [string, string][] = [['baseline', await Bun.file(themeFile('.', design)).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
+    const themes: [string, string][] = [['baseline', await Bun.file(themeFile(design)).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
     for (const picker of ['time-picker', 'calendar', 'date-range']) {
-      const spec = await Bun.file(specFile('.', design, 'pickers', picker)).text();
+      const spec = await Bun.file(specFile(design, 'pickers', picker)).text();
       const role = (key: string) => new RegExp(`"${key}": "([a-z-]+)"`).exec(spec)?.[1];
       for (const [bg, fg] of PAIRS.map(([a, b]) => [role(a!), role(b!)]).filter(([a, b]) => a && b)) for (const [name, css] of themes) {
         const colors = readCss(css);
@@ -318,10 +318,10 @@ test('buttons and menus: an action that destroys, a toggle that is on and a fill
   const low: string[] = [];
   for (const design of ['material', 'compact', 'carbon']) {
     const system = THEME_SYSTEMS[design]!;
-    const themes: [string, string][] = [['baseline', await Bun.file(themeFile('.', design)).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
-    const button = await Bun.file(specFile('.', design, 'actions', 'button')).json();
-    const icon = await Bun.file(specFile('.', design, 'actions', 'icon-button')).json();
-    const menu = (await Bun.file(specFile('.', design, 'others', 'menu')).json()).variants.menu;
+    const themes: [string, string][] = [['baseline', await Bun.file(themeFile(design)).text()], ...system.presets.map((p) => [p.name, system.toCss(p)] as [string, string])];
+    const button = await Bun.file(specFile(design, 'actions', 'button')).json();
+    const icon = await Bun.file(specFile(design, 'actions', 'icon-button')).json();
+    const menu = (await Bun.file(specFile(design, 'others', 'menu')).json()).variants.menu;
     /** [what, background, foreground, least]. */
     const pairs: [string, string, string, number][] = [];
     /**

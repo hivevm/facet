@@ -23,7 +23,7 @@ function create(scheme: ThemeScheme = schemes.material) {
 // Verifies: DSGN-theme-editor
 test('the scheme of every design names the palette and tone of every role, as its theme file', async () => {
   for (const [design, scheme] of Object.entries(schemes)) {
-    const file = readCss(await Bun.file(themeFile('.', design)).text());
+    const file = readCss(await Bun.file(themeFile(design)).text());
     expect(Object.keys(scheme.roles)).toEqual(Object.keys(file));
     for (const [role, [palette, light, dark]] of Object.entries(scheme.roles)) {
       expect([`${palette} ${light}`, `${palette} ${dark}`]).toEqual(file[role]!.references);

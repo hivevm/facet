@@ -50,16 +50,10 @@ function layer(path: string): Layer {
   // (ARCH-views-render-into-host) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
   const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
-  const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
+  const [, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
   const name = rest.join('/');
   if (top !== 'components' || name === 'demo.ts') return 'catalog';
-  if (name === 'spec/design.json') return 'spec:material';
-  const spec = /^spec\/design\.(\w+)\.json$/.exec(name);
-  if (spec) return `spec:${spec[1]}`;
   if (name === 'spec/behavior.json') return 'spec:behavior';
-  const renderer = /^renderers\/(\w+)\.ts$/.exec(name);
-  if (renderer) return `design:${renderer[1]}`;
-  if (component === 'shared' && DESIGNS.includes(rest[0]!)) return `design:${rest[0]}`;
   if (behaviors.has(path)) return 'behavior';
   if (name === 'frame.ts' || path === 'components/shared/css.ts') return 'look';
   return 'binding';
@@ -80,7 +74,7 @@ const allowed = (from: Layer): Layer[] => {
 };
 
 test('every design is known to this test', () => {
-  const found = new Set(files.map((f) => /\/renderers\/(\w+)\.ts$/.exec(f)?.[1] ?? /^designs\/(\w+)\//.exec(f)?.[1]).filter(Boolean));
+  const found = new Set(files.map((f) => /^designs\/(\w+)\//.exec(f)?.[1]).filter(Boolean));
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
@@ -95,6 +89,21 @@ test('every import follows the direction of the layers', () => {
     }
   }
   expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
+test('every file of a design is in its package, designs/<design>/, and the framework imports none', async () => {
+  const all = [...new Bun.Glob('{components,theme}/**/*').scanSync({ cwd: root })];
+  const outside = all.filter((f) => f.startsWith('theme/') || /\/renderers\/|\/spec\/design[^/]*\.json$/.test(f)
+    || DESIGNS.some((d) => f.startsWith(`components/shared/${d}/`) || f.endsWith(`.${d}.md`)));
+  expect(outside).toEqual([]);
+  const wrong = files.filter((f) => f.startsWith('components/')).flatMap((f) => imports(f).local.filter((path) => path.startsWith('designs/')).map((path) => `${f} imports ${path}`));
+  expect(wrong).toEqual([]);
+  for (const design of DESIGNS) {
+    for (const file of ['design.ts', 'plugin.ts', 'icons.ts', 'css.ts', 'theme.css', 'package.json']) expect(await Bun.file(`${root}/designs/${design}/${file}`).exists()).toBe(true);
+    const pkg = await Bun.file(`${root}/designs/${design}/package.json`).json();
+    expect(pkg.name).toBe(`@hivevm/facet-${design}`);
+  }
 });
 
 // Verifies: OPS-bun-typescript-and-lit
@@ -114,7 +123,7 @@ test('only the tag of the framework and the renderers not yet on the design plug
   const wrong = files.filter((f) => {
     if (!sources[f]!.includes('customElements.define')) return false;
     if (isTag(f)) return false;
-    const renderer = /^components\/\w+\/([\w-]+)\/renderers\/\w+\.ts$/.exec(f) ?? /^designs\/\w+\/\w+\/([\w-]+)\.ts$/.exec(f);
+    const renderer = /^designs\/\w+\/\w+\/([\w-]+)\.ts$/.exec(f);
     return !renderer || moved.has(renderer[1]!);
   });
   expect(wrong).toEqual([]);
@@ -128,7 +137,7 @@ test('the tag of a component on the design plugin registers it and nothing else,
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
     expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {
-      const at = designDir(root, design);
+      const at = designDir(design);
       const installed = (await import(`../${at}/design`))[design] as Record<string, { styles?: unknown }>;
       expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
       expect(sources[`${at}/plugin.ts`]).toContain(`'${relative(at, dir)}/tag'`);

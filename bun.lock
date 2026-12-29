@@ -25,14 +25,23 @@
     "designs/carbon": {
       "name": "@hivevm/facet-carbon",
       "version": "0.1.0",
+      "dependencies": {
+        "lit": "^3",
+      },
     },
     "designs/compact": {
       "name": "@hivevm/facet-compact",
       "version": "0.1.0",
+      "dependencies": {
+        "lit": "^3",
+      },
     },
     "designs/material": {
       "name": "@hivevm/facet-material",
       "version": "0.1.0",
+      "dependencies": {
+        "lit": "^3",
+      },
     },
   },
   "packages": {
