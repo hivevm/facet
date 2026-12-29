@@ -1,18 +1,17 @@
 import { css } from 'lit';
 import design from './tree.json';
-import { TreeElement } from '../../../components/views/tree/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color, font, tint } from '../css';
 
 const d = design.sizes.default;
-const { tree } = design.variants;
+const { tree: v } = design.variants;
 const c = design.colors;
 
-export class H5Tree extends TreeElement {
-  protected readonly icons = { expand: icons.next, collapse: icons.chevronDown, check: icons.check };
-
-  static styles = [css`
+export const tree: DesignEntry = {
+  icons: { expand: icons.next, collapse: icons.chevronDown, check: icons.check },
+  styles: [css`
     :host { display: inline-flex; flex-direction: column; width: 260px; vertical-align: top; font-family: ${font}; }
     [part="label"] {
       margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default;
@@ -20,7 +19,7 @@ export class H5Tree extends TreeElement {
     [part="label"]:empty { display: none; }
     [part="tree"] {
       position: relative; flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: ${px(d.treePadding)}; border-radius: ${px(d.radius)};
-      background: ${color(tree.container)}; color: ${color(tree.text)}; box-shadow: inset 0 0 0 1px ${color(tree.outline)}; outline: none;
+      background: ${color(v.container)}; color: ${color(v.text)}; box-shadow: inset 0 0 0 1px ${color(v.outline)}; outline: none;
       font-size: ${px(d.fontSize)};
     }
     [part="tree"]:focus-visible { box-shadow: inset 0 0 0 2px ${color(c.focus)}; }
@@ -32,14 +31,14 @@ export class H5Tree extends TreeElement {
       border-radius: ${px(d.itemRadius)}; cursor: pointer;
     }
     [part="item"]:hover { background: ${tint('transparent', 6)}; }
-    [part="tree"]:focus-visible [part="item"].active { background: ${color(tree.active)}; }
+    [part="tree"]:focus-visible [part="item"].active { background: ${color(v.active)}; }
     [aria-disabled="true"] > [part="item"] { cursor: default; opacity: .45; background: none; }
     [part="toggle"] { flex: none; display: flex; width: ${px(d.toggle)}; height: ${px(d.toggle)}; }
-    [part="toggle"] svg { width: 100%; height: 100%; fill: ${color(tree.toggle)}; }
+    [part="toggle"] svg { width: 100%; height: 100%; fill: ${color(v.toggle)}; }
     [part="headline"] { flex: 1; min-width: 0; line-height: ${px(d.lineHeight)}; }
     /* Check mark of the selected nodes. The others keep its place free. */
     [part="mark"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; }
-    [part="check"] { display: block; width: 100%; height: 100%; fill: ${color(tree.check)}; visibility: hidden; }
+    [part="check"] { display: block; width: 100%; height: 100%; fill: ${color(v.check)}; visibility: hidden; }
     [aria-selected="true"] > [part="item"] [part="check"] { visibility: visible; }
 
     [part="support"] { padding-top: ${px(d.supportGap)}; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
@@ -52,7 +51,5 @@ export class H5Tree extends TreeElement {
       [part="tree"]:focus-visible [part="item"].active { outline: 2px solid Highlight; outline-offset: -2px; }
       [part="toggle"] svg, [part="check"] { fill: CanvasText; }
     }
-  `];
-}
-
-customElements.define('h5-tree', H5Tree);
+  `],
+};

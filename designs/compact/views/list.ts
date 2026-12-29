@@ -1,18 +1,17 @@
 import { css } from 'lit';
 import design from './list.json';
-import { ListElement } from '../../../components/views/list/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color, font, tint } from '../css';
 
 const d = design.sizes.default;
-const { list } = design.variants;
+const { list: v } = design.variants;
 const c = design.colors;
 
-export class H5List extends ListElement {
-  protected readonly icons = { check: icons.check };
-
-  static styles = [css`
+export const list: DesignEntry = {
+  icons: { check: icons.check },
+  styles: [css`
     :host { display: inline-flex; flex-direction: column; width: 240px; vertical-align: top; font-family: ${font}; }
     [part="label"] {
       margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default;
@@ -20,7 +19,7 @@ export class H5List extends ListElement {
     [part="label"]:empty { display: none; }
     [part="list"] {
       flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: ${px(d.listPadding)}; border-radius: ${px(d.radius)};
-      background: ${color(list.container)}; color: ${color(list.text)}; box-shadow: inset 0 0 0 1px ${color(list.outline)}; outline: none;
+      background: ${color(v.container)}; color: ${color(v.text)}; box-shadow: inset 0 0 0 1px ${color(v.outline)}; outline: none;
       font-size: ${px(d.fontSize)};
     }
     [part="list"]:focus-visible { box-shadow: inset 0 0 0 2px ${color(c.focus)}; }
@@ -36,14 +35,14 @@ export class H5List extends ListElement {
     }
     [part="option"].two-line { min-height: ${px(d.twoLineHeight)}; }
     [part="option"]:hover { background: ${tint('transparent', 6)}; }
-    [part="list"]:focus-visible [part="option"].active { background: ${color(list.active)}; }
+    [part="list"]:focus-visible [part="option"].active { background: ${color(v.active)}; }
     [part="option"][aria-disabled="true"] { cursor: default; opacity: .45; background: none; }
     [part="text"] { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     [part="headline"] { line-height: ${px(d.lineHeight)}; }
-    [part="supporting"] { font-size: ${px(d.supportingSize)}; line-height: ${px(d.supportingLineHeight)}; color: ${color(list.supporting)}; }
+    [part="supporting"] { font-size: ${px(d.supportingSize)}; line-height: ${px(d.supportingLineHeight)}; color: ${color(v.supporting)}; }
     /* Check mark of the selected items. The others keep its place free. */
     [part="mark"] { flex: none; width: ${px(d.icon)}; height: ${px(d.icon)}; }
-    [part="check"] { display: block; width: 100%; height: 100%; fill: ${color(list.check)}; visibility: hidden; }
+    [part="check"] { display: block; width: 100%; height: 100%; fill: ${color(v.check)}; visibility: hidden; }
     [aria-selected="true"] [part="check"] { visibility: visible; }
 
     [part="support"] { padding-top: ${px(d.supportGap)}; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(c.supporting)}; }
@@ -56,7 +55,5 @@ export class H5List extends ListElement {
       [part="list"]:focus-visible [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; }
       [part="check"] { fill: CanvasText; }
     }
-  `];
-}
-
-customElements.define('h5-list', H5List);
+  `],
+};

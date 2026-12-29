@@ -1,25 +1,17 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import design from './data-table.json';
-import { DataTableElement } from '../../../components/views/data-table/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color, font, tint } from '../css';
-import '../plugin';
 
 const d = design.sizes.default;
 const { single, multiple } = design.variants;
 const c = design.colors;
 
-export class H5DataTable extends DataTableElement {
-  protected readonly icons = { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, check: icons.check };
-
-  protected pageButton(direction: 'previous' | 'next', label: string, disabled: boolean) {
-    return html`<h5-icon-button part=${direction} aria-label=${label} ?disabled=${disabled}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons[direction]}</svg>
-    </h5-icon-button>`;
-  }
-
-  static styles = [css`
+export const dataTable: DesignEntry = {
+  icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, check: icons.check },
+  styles: [css`
     :host { display: inline-flex; flex-direction: column; max-width: 100%; vertical-align: top; font-family: ${font}; }
     [part="label"] {
       margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 400; letter-spacing: .32px; color: ${color(c.label)};
@@ -82,7 +74,5 @@ export class H5DataTable extends DataTableElement {
       [part="mark"] { border: 1px solid CanvasText; }
       [part="check"], [part="sort"] { fill: CanvasText !important; }
     }
-  `];
-}
-
-customElements.define('h5-data-table', H5DataTable);
+  `],
+};

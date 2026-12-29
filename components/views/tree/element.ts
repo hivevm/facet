@@ -1,26 +1,26 @@
 /**
- * Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them. The
+ * entry of the installed design draws it; without one, it renders headless. Icons of the design by
+ * their meaning: expand on a collapsed node, collapse on an expanded one, check marks a selected
+ * node.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { TreeBehavior, type Reaction, type TreeConfig, type TreeItem, type TreeNode } from './behavior';
 import { reveal } from '../../shared/reveal';
 import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
+import { treeHeadless } from './frame';
 
 export type { TreeItem };
-
-/**
- * Icons of the design, in a box of 24 × 24. expand: on a collapsed node, collapse: on an expanded
- * one, check: marks a selected node.
- */
-export interface TreeIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; check: SVGTemplateResult }
 
 /**
  * A tree of nodes that is always visible, to select one or, with multiple, several. The application
  * gives the nodes as items. Nodes with children can be expanded and collapsed.
  */
 export abstract class TreeElement extends ViewElement {
+  protected static readonly component = 'tree';
+  /** Without a design: the headless tree. An entry of the installed design replaces it. */
+  static styles = treeHeadless;
   static formAssociated = true;
   static properties: PropertyDeclarations = {
     supporting: {},
@@ -41,9 +41,6 @@ export abstract class TreeElement extends ViewElement {
   declare multiple: boolean;
   /** At least one node has to be selected. */
   declare required: boolean;
-
-  /** Icons of the design, see TreeIcons. */
-  protected abstract readonly icons: TreeIcons;
 
   protected behavior = new TreeBehavior((reaction) => this.react(reaction));
   /** Initial selection, for a reset of the form. */
@@ -129,9 +126,9 @@ export abstract class TreeElement extends ViewElement {
         @mousedown=${(e: Event) => e.preventDefault()} @click=${() => this.act(() => { this.find('tree').focus(); this.behavior.select(index); })}>
         <span part="toggle" class=${node.branch ? '' : 'leaf'} aria-hidden="true"
           @click=${(e: Event) => { e.stopPropagation(); this.act(() => { this.find('tree').focus(); this.behavior.toggle(index); }); }}>
-          ${node.branch ? html`<svg viewBox="0 0 24 24">${node.expanded ? this.icons.collapse : this.icons.expand}</svg>` : nothing}</span>
+          ${node.branch ? html`<svg viewBox="0 0 24 24">${this.designIcon(node.expanded ? 'collapse' : 'expand')}</svg>` : nothing}</span>
         <span part="headline" id="headline-${index}">${this.content(node.item)}</span>
-        <span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.icons.check}</svg></span>
+        <span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.designIcon('check')}</svg></span>
       </div>
       ${inside.length ? html`<div part="group" role="group">${inside}</div>` : nothing}
     </div>`;

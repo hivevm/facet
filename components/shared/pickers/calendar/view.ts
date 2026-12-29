@@ -9,7 +9,8 @@ import { keyed } from 'lit/directives/keyed.js';
 import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View } from './behavior';
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
-import { iconOr, pickerActions, type PickerButtons } from '../actions';
+import { pickerActions, type PickerButtons } from '../actions';
+import { iconOr } from '../../icon';
 
 /**
  * Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and

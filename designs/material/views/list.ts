@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './list.json';
-import { ListElement } from '../../../components/views/list/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,10 +9,9 @@ const d = design.sizes.default;
 const { single, multiple } = design.variants;
 const c = design.colors;
 
-export class H5List extends ListElement {
-  protected readonly icons = { check: icons.check };
-
-  static styles = [css`
+export const list: DesignEntry = {
+  icons: { check: icons.check },
+  styles: [css`
     :host { display: inline-flex; flex-direction: column; width: 280px; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="label"] {
       margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; cursor: default;
@@ -69,7 +68,5 @@ export class H5List extends ListElement {
       :host([multiple]) [part="mark"] { border-color: CanvasText !important; }
       [part="check"] { fill: CanvasText !important; }
     }
-  `];
-}
-
-customElements.define('h5-list', H5List);
+  `],
+};

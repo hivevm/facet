@@ -90,3 +90,20 @@ export const panelHeadless = css`
   [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
   .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 `;
+
+/**
+ * The mark of a selected item in a list, tree or table without a design
+ * (ARCH-framework-and-designs §5): a check drawn by its shape, so that it names nothing; with
+ * multiple in a box of 16 px. `selected` is the selector of a selected item around the mark, `self`
+ * that of a mark that is checked itself, such as a checkbox; `multiple` that of the host that boxes
+ * its marks, none: always boxed.
+ */
+export const markHeadless = (selected: string, multiple: string, self = ':not(*)') => css`
+  [part~="mark"] { position: relative; flex: none; display: inline-block; box-sizing: border-box; width: 16px; height: 16px; vertical-align: middle; }
+  [part="check"] { display: none; }
+  ${unsafeCSS(selected)} [part~="mark"]::after, [part~="mark"]${unsafeCSS(self)}::after {
+    content: ""; position: absolute; left: 4px; top: 0; box-sizing: border-box; width: 6px; height: 11px;
+    border: solid; border-width: 0 2px 2px 0; transform: rotate(45deg);
+  }
+  ${unsafeCSS(multiple)} [part~="mark"] { border: 1px solid currentColor; }
+`;

@@ -31,5 +31,8 @@ export * from '../../components/values/select/tag';
 export * from '../../components/values/field-option/tag';
 export * from '../../components/values/area-chip/tag';
 export * from '../../components/others/menu/tag';
+export * from '../../components/views/list/tag';
+export * from '../../components/views/tree/tag';
+export * from '../../components/views/data-table/tag';
 
 install(material);

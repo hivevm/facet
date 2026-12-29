@@ -4,13 +4,10 @@
  */
 import '../designs/material/plugin';
 import '../designs/material/others/tag';
-import '../designs/material/views/data-table';
 import '../designs/material/containers/dialog';
-import '../designs/material/views/list';
 import '../designs/material/others/snackbar';
 import '../designs/material/containers/tabs';
 import '../designs/material/navigation/breadcrumbs';
 import '../designs/material/navigation/entry-list';
 import '../designs/material/others/theme-editor';
 import '../designs/material/others/tooltip';
-import '../designs/material/views/tree';

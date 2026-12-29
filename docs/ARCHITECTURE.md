@@ -106,10 +106,11 @@ The badge, the button, the icon button, and the toggles, choices, sliders and pr
 values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
 progress), the text, number and file fields and areas (text field, text area, number field, file
 field, file area), the chip, the fields with a picker (date field, date range field, time field,
-color field), and the choices of options (select, option field, chip area) and the menu are on the
-design plugin of [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others
-follow, see `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that
-is, such as a button, a chip or the menu of the breadcrumbs, imports the plugin of its design,
+color field), the choices of options (select, option field, chip area), the menu, and the views
+(list, tree, data table) are on the design plugin of
+[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
+`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
+a button, a chip or the menu of the breadcrumbs, imports the plugin of its design,
 `designs/<design>/plugin`, which registers it; the layer test checks it.
 
 | File | Contains |
@@ -135,7 +136,7 @@ icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
 chooses by its options; `test/options.browser.test.ts` select, option field, chip area and
-menu headless. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
+menu headless; `test/views.browser.test.ts` list, tree and data table headless. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
 entry of a component on the plugin.
 
 ## Categories

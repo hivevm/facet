@@ -9,7 +9,8 @@ import { keyed } from 'lit/directives/keyed.js';
 import { TimePickerBehavior, type Mode, type TimePickerConfig, type Unit } from './behavior';
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
-import { iconOr, pickerActions, type PickerButtons } from '../actions';
+import { pickerActions, type PickerButtons } from '../actions';
+import { iconOr } from '../../icon';
 
 /** Movement in px from which a press counts as dragging. */
 const DRAG = 4;
