@@ -6,7 +6,7 @@ import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
 import material from '../components/others/theme-editor/spec/design.json';
 import compact from '../designs/compact/others/theme-editor.json';
-import carbon from '../components/others/theme-editor/spec/design.carbon.json';
+import carbon from '../designs/carbon/others/theme-editor.json';
 import { themeFile } from '../build/places';
 
 const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme,

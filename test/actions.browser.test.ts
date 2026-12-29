@@ -9,14 +9,14 @@ import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
 import button from '../components/actions/button/spec/design.json';
 import buttonCompact from '../designs/compact/actions/button.json';
-import buttonCarbon from '../components/actions/button/spec/design.carbon.json';
+import buttonCarbon from '../designs/carbon/actions/button.json';
 import iconButton from '../components/actions/icon-button/spec/design.json';
 import iconButtonCompact from '../designs/compact/actions/icon-button.json';
-import iconButtonCarbon from '../components/actions/icon-button/spec/design.carbon.json';
+import iconButtonCarbon from '../designs/carbon/actions/icon-button.json';
 import badge from '../components/others/badge/spec/design.json';
 import { headlessSize } from '../components/others/badge/frame';
 import badgeCompact from '../designs/compact/others/badge.json';
-import badgeCarbon from '../components/others/badge/spec/design.carbon.json';
+import badgeCarbon from '../designs/carbon/others/badge.json';
 
 const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg>';
 /** The size a page gets without the attribute size: s in Material, the one size elsewhere. */

@@ -22,6 +22,10 @@
         "typescript": "^5",
       },
     },
+    "designs/carbon": {
+      "name": "@hivevm/facet-carbon",
+      "version": "0.1.0",
+    },
     "designs/compact": {
       "name": "@hivevm/facet-compact",
       "version": "0.1.0",
@@ -35,6 +39,8 @@
     "@guidepup/guidepup": ["@guidepup/guidepup@0.41.1", "", { "dependencies": { "dbus-native": "^0.15.1", "debug": "^4.4.3", "plist": "^4.0.0" } }, "sha512-PVDNHzKXhIuZAtNHdiCnMyq5wFywv5D8H5G4lYE1WGbUoZjkcyE4Er7IbiqZA29WZtsLnKpc4Y1oqUVR2TnUEA=="],
 
     "@guidepup/playwright": ["@guidepup/playwright@0.22.0", "", { "peerDependencies": { "@guidepup/guidepup": ">=0.40.0", "@playwright/test": ">=1.62.1" } }, "sha512-Hl9s5WIROeXoWc9dB/WfN/0JkpZaBEuTs3IP5EUDXSRoKik0DVxvcbuiGfrcYfmWzewPIpM6ApIalOfobjg4DQ=="],
+
+    "@hivevm/facet-carbon": ["@hivevm/facet-carbon@workspace:designs/carbon"],
 
     "@hivevm/facet-compact": ["@hivevm/facet-compact@workspace:designs/compact"],
 

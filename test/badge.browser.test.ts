@@ -8,7 +8,7 @@ import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
 import material from '../components/others/badge/spec/design.json';
 import compact from '../designs/compact/others/badge.json';
-import carbon from '../components/others/badge/spec/design.carbon.json';
+import carbon from '../designs/carbon/others/badge.json';
 
 const SPECS = { material, compact, carbon };
 /** The custom property of a role in a design. */
