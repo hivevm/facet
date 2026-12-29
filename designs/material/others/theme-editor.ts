@@ -6,7 +6,6 @@ import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
 import '../plugin';
-import '../values/field-color';
 
 const d = design.sizes.default;
 const { editor } = design.variants;

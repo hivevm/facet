@@ -27,6 +27,12 @@ function imports(file: string) {
   }
   return { local, packages };
 }
+/** The source of a file of the framework and of every file of the framework it imports. */
+function rendered(path: string, seen = new Set<string>()): string {
+  if (seen.has(path) || !sources[`${path}.ts`]) return '';
+  seen.add(path);
+  return sources[`${path}.ts`]! + imports(`${path}.ts`).local.filter((i) => i.startsWith('components/')).map((i) => rendered(i, seen)).join('');
+}
 const tsFile = (path: string) => (path.endsWith('.json') ? path : `${path}.ts`);
 
 /**
@@ -139,7 +145,7 @@ test('a file of a design that renders a component on the plugin, as a renderer n
     const [, design, category, name] = at;
     // The entry of a component on the plugin renders nothing; a renderer renders its element too.
     if (name && moved.has(name)) continue;
-    const markup = sources[f]! + (name ? sources[`components/${category}/${name}/element.ts`] ?? '' : '');
+    const markup = sources[f]! + (name ? rendered(`components/${category}/${name}/element`) : '');
     const shown = [...moved].filter((m) => m !== name && new RegExp(`<h5-${m}[\\s>]`).test(markup));
     if (shown.length && !imports(f).local.includes(`designs/${design}/plugin`)) wrong.push(`${f}: ${shown.join(', ')}`);
   }
@@ -150,8 +156,9 @@ test('a file of a design that renders a component on the plugin, as a renderer n
 test('the tag of a component on the design plugin registers it and the components it renders, nothing else, and every design has an entry', async () => {
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
-    // Besides its element, the tags of the components its element renders in its shadow root.
-    const element = sources[`${dir}/element.ts`]!;
+    // Besides its element, the tags of the components its element renders in its shadow root, also
+    // through the views it imports, such as the buttons of a picker.
+    const element = rendered(`${dir}/element`);
     expect(imports(tag).local.filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
       .toEqual([`${dir}/element`]);
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];

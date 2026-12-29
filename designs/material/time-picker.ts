@@ -1,10 +1,8 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color } from './css';
 import { icons } from './icons';
-import { pickerActions, pickerDialogStyles } from './picker-dialog';
-import type { TimePickerLook } from '../../components/shared/pickers/time-picker/view';
-import './plugin';
+import { pickerDialogStyles } from './picker-dialog';
 import design from './pickers/time-picker.json';
 
 const d = design.sizes.default;
@@ -79,10 +77,5 @@ export const timePickerStyles = [pickerDialogStyles(d, dial), css`
   }
 `];
 
-/** Cancel and OK, with the switch between dial and inputs in front of them. */
-export const timePicker: TimePickerLook = {
-  modal: true,
-  actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => pickerActions(m, cancel, confirm, canConfirm,
-    html`<h5-icon-button part="mode" aria-label=${mode === 'input' ? m.useClock : m.typeTime} ?disabled=${disabled} @click=${toggle}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${mode === 'input' ? icons.clock : icons.keyboard}</svg></h5-icon-button>`),
-};
+/** The icons of the button that switches between dial and inputs (shared/pickers/time-picker/view.ts). */
+export const timePickerIcons = { clock: icons.clock, keyboard: icons.keyboard };

@@ -1,19 +1,14 @@
 import design from './field-date.json';
-import { FieldDateElement } from '../../../components/values/field-date/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { icons } from '../icons';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 import { carbonPickerFieldStyles } from '../picker-field';
-import { carbonCalendar, carbonCalendarStyles } from '../calendar';
+import { carbonCalendarIcons, carbonCalendarStyles } from '../calendar';
 
 const d = design.sizes.default;
 
-export class H5FieldDate extends FieldDateElement {
-  protected readonly icons = { open: icons.calendar };
-  protected readonly clearIcon = icons.close;
-  protected readonly calendar = carbonCalendar;
-  constructor() { super('outlined'); }
+export const fieldDate: DesignEntry = {
+  icons: { open: icons.calendar, clear: icons.close, ...carbonCalendarIcons },
+  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), ...carbonCalendarStyles],
+};
 
-  static styles = [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), ...carbonCalendarStyles];
-}
-
-customElements.define('h5-field-date', H5FieldDate);

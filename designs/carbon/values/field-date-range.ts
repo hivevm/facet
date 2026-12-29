@@ -1,22 +1,19 @@
 import { css } from 'lit';
 import design from './field-date-range.json';
-import { FieldDateRangeElement } from '../../../components/values/field-date-range/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 import { carbonPickerFieldStyles } from '../picker-field';
-import { carbonDateRange, carbonDateRangeStyles } from '../date-range';
+import { carbonDateRangeStyles } from '../date-range';
+import { carbonCalendarIcons } from '../calendar';
 
 const d = design.sizes.default;
 
-export class H5FieldDateRange extends FieldDateRangeElement {
-  protected readonly icons = { open: icons.calendar };
-  protected readonly clearIcon = icons.close;
-  protected readonly calendar = carbonDateRange;
-  constructor() { super('outlined'); }
-
-  static styles = [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), css`
+export const fieldDateRange: DesignEntry = {
+  icons: { open: icons.calendar, clear: icons.close, ...carbonCalendarIcons },
+  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), css`
     :host { width: 260px; }
     .control { display: flex; align-items: center; }
     .control input {
@@ -25,7 +22,6 @@ export class H5FieldDateRange extends FieldDateRangeElement {
     }
     .control input::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
     [part="separator"] { flex: none; padding: 0 ${px(d.separatorGap)}; color: ${color(design.colors.supporting)}; }
-  `, ...carbonDateRangeStyles];
-}
+  `, ...carbonDateRangeStyles],
+};
 
-customElements.define('h5-field-date-range', H5FieldDateRange);

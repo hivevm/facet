@@ -2,8 +2,7 @@ import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
 import { color } from './css';
 import { icons } from './icons';
-import { pickerActions, pickerDialogStyles } from './picker-dialog';
-import type { CalendarLook } from '../../components/shared/pickers/calendar/view';
+import { pickerDialogStyles } from './picker-dialog';
 import design from './pickers/calendar.json';
 
 const d = design.sizes.default;
@@ -88,9 +87,5 @@ export const calendarStyles = [pickerDialogStyles(d, c), css`
 /** Media query of the windows in which the calendar opens as a modal dialog. */
 export const calendarModal = `(width < ${d.modalBelow}px)`;
 
-/** Icons, and Cancel and OK: a chosen day is a draft until OK. */
-export const calendar: CalendarLook = {
-  icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms: true,
-  actions: (m, cancel, confirm, canConfirm) => pickerActions(m, cancel, confirm, canConfirm),
-};
+/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+export const calendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

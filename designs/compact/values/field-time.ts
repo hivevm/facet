@@ -1,19 +1,16 @@
 import design from './field-time.json';
-import { FieldTimeElement } from '../../../components/values/field-time/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { icons } from '../icons';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactPickerFieldStyles } from '../picker-field';
-import { compactTimePicker, compactTimePickerStyles } from '../time-picker';
+import { compactTimePickerIcons, compactTimePickerStyles } from '../time-picker';
+import { compactPickerButtons } from '../panel';
 
 const d = design.sizes.default;
 
-export class H5FieldTime extends FieldTimeElement {
-  protected readonly icons = { open: icons.clock };
-  protected readonly clearIcon = icons.close;
-  protected readonly timePicker = compactTimePicker;
-  constructor() { super('outlined'); }
+export const fieldTime: DesignEntry = {
+  icons: { open: icons.clock, clear: icons.close, ...compactTimePickerIcons },
+  options: { buttons: compactPickerButtons },
+  styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), ...compactTimePickerStyles],
+};
 
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), ...compactTimePickerStyles];
-}
-
-customElements.define('h5-field-time', H5FieldTime);

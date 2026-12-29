@@ -1,6 +1,5 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
-import type { Messages } from '../../components/shared/messages';
-import './plugin';
+import { css } from 'lit';
+import type { PickerButtons } from '../../components/shared/pickers/actions';
 import { dropdown, px } from '../../components/shared/css';
 import { color } from './css';
 
@@ -19,8 +18,5 @@ export const compactPanelStyles = (radius: number, c: { container: string; outli
   @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
 `;
 
-/** Cancel and OK of a picker that confirms. extra: stands in front of them. */
-export const compactPickerActions = (m: Pick<Messages, 'cancel' | 'ok'>, cancel: () => void, confirm: () => void, canConfirm: boolean, extra: TemplateResult | typeof nothing = nothing) => html`
-  <div part="actions">${extra}
-    <h5-button variant="outlined" @click=${cancel}>${m.cancel}</h5-button>
-    <h5-button variant="filled" ?disabled=${!canConfirm} @click=${confirm}>${m.ok}</h5-button></div>`;
+/** The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts). */
+export const compactPickerButtons: PickerButtons = { cancel: { variant: 'outlined' }, ok: { variant: 'filled' } };

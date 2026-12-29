@@ -8,10 +8,11 @@ import { html, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { CHANNELS, ColorPickerBehavior, MODELS, fromModel, type ColorPickerConfig, type Model } from './behavior';
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
+import { pickerActions, type PickerButtons } from '../actions';
 
-/** What the design adds: Cancel and OK. */
+/** What the design adds: the look of Cancel and OK, which the framework renders (pickers/actions.ts). */
 export interface ColorPickerLook {
-  actions(m: Messages, cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
+  buttons: PickerButtons;
 }
 
 /** What the field gets: the confirmed color, or the end without one. */
@@ -54,7 +55,7 @@ export class ColorPickerView {
       <div part="footer">
         <span part="preview" class=${draft ? '' : 'empty'} style=${draft ? `background: ${draft}` : ''}></span>
         <span part="hex">${draft}</span>
-        ${look.actions(m, () => b.cancel(), () => b.accept(), b.canConfirm)}
+        ${pickerActions(m, look.buttons, () => b.cancel(), () => b.accept(), b.canConfirm)}
       </div>
     </div>`;
   }

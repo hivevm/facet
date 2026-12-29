@@ -1,10 +1,8 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color, focusRing, font, tint } from './css';
 import { icons } from './icons';
-import { compactPanelStyles, compactPickerActions } from './panel';
-import type { TimePickerLook } from '../../components/shared/pickers/time-picker/view';
-import './plugin';
+import { compactPanelStyles } from './panel';
 import design from './pickers/time-picker.json';
 
 const d = design.sizes.default;
@@ -71,13 +69,5 @@ export const compactTimePickerStyles = [compactPanelStyles(d.panelRadius, { cont
   }
 `];
 
-/**
- * Cancel and OK, with the switch between dial and inputs in front of them. In a panel beside the
- * field, not modal.
- */
-export const compactTimePicker: TimePickerLook = {
-  modal: false,
-  actions: (m, mode, disabled, cancel, confirm, canConfirm, toggle) => compactPickerActions(m, cancel, confirm, canConfirm,
-    html`<h5-icon-button part="mode" aria-label=${mode === 'input' ? m.useClock : m.typeTime} ?disabled=${disabled} @click=${toggle}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${mode === 'input' ? icons.clock : icons.keyboard}</svg></h5-icon-button>`),
-};
+/** The icons of the button that switches between dial and inputs (shared/pickers/time-picker/view.ts). */
+export const compactTimePickerIcons = { clock: icons.clock, keyboard: icons.keyboard };

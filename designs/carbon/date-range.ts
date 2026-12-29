@@ -1,10 +1,8 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color } from './css';
-import { icons } from './icons';
 import { carbonPanelStyles } from './panel';
 import { baseCarbonCalendarStyles } from './calendar';
-import type { CalendarLook } from '../../components/shared/pickers/calendar/view';
 import design from './pickers/date-range.json';
 
 const d = design.sizes.default;
@@ -21,10 +19,3 @@ export const carbonDateRangeStyles = [carbonPanelStyles(d.panelRadius, c), baseC
   [part~="cell"][part~="end"] { border-radius: 0 ${px(d.dayRadius)} ${px(d.dayRadius)} 0; }
   @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -3px; } }
 `];
-
-/** Plain in this design: a day is taken over at once, without Cancel and OK. */
-export const carbonDateRange: CalendarLook = {
-  icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms: false,
-  actions: () => html``,
-};

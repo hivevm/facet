@@ -1,8 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
 import { color } from './css';
-import { pickerActions } from './picker-dialog';
-import type { ColorPickerLook } from '../../components/shared/pickers/color-picker/view';
 import design from './pickers/color-picker.json';
 
 const d = design.sizes.default;
@@ -66,6 +64,3 @@ export const colorPickerStyles = (fieldHeight: number) => css`
   }
   [part="slider"]:focus-visible { outline: 3px solid var(--md-sys-color-secondary); border-radius: 4px; }
 `;
-
-/** Cancel and OK: the color is a draft until OK. */
-export const colorPicker: ColorPickerLook = { actions: pickerActions };

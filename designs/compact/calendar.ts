@@ -1,9 +1,8 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color, focusRing, tint } from './css';
 import { icons } from './icons';
 import { compactPanelStyles } from './panel';
-import type { CalendarLook } from '../../components/shared/pickers/calendar/view';
 import design from './pickers/calendar.json';
 
 const d = design.sizes.default;
@@ -43,9 +42,5 @@ export const baseCompactCalendarStyles = (d: BaseSize, c: BaseColors) => css`
  */
 export const compactCalendarStyles = [compactPanelStyles(d.panelRadius, c), baseCompactCalendarStyles(d, c)];
 
-/** Plain in this design: a day is taken over at once, without Cancel and OK. */
-export const compactCalendar: CalendarLook = {
-  icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms: false,
-  actions: () => html``,
-};
+/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+export const compactCalendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

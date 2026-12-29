@@ -1,22 +1,21 @@
 import { css } from 'lit';
 import design from './field-date-range.json';
-import { FieldDateRangeElement } from '../../../components/values/field-date-range/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
 import { pickerFieldStyles } from '../picker-field';
-import { dateRange, dateRangeStyles } from '../date-range';
+import { dateRangeStyles } from '../date-range';
+import { calendarIcons } from '../calendar';
 
 const d = design.sizes.default;
 
-export class H5FieldDateRange extends FieldDateRangeElement {
-  protected readonly icons = { open: icons.calendar };
-  protected readonly clearIcon = icons.cancel;
-  protected readonly calendar = dateRange;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), pickerFieldStyles(design.colors), css`
+export const fieldDateRange: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { open: icons.calendar, clear: icons.cancel, ...calendarIcons },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), pickerFieldStyles(design.colors), css`
     :host { width: 320px; }
     .control { display: flex; align-items: baseline; }
     .control input {
@@ -28,7 +27,6 @@ export class H5FieldDateRange extends FieldDateRangeElement {
     [part="separator"] { flex: none; padding: 0 ${px(d.separatorGap)}; visibility: hidden; }
     :is(.control:focus-within, .populated) [part="separator"] { visibility: visible; }
     .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  `, ...dateRangeStyles];
-}
+  `, ...dateRangeStyles],
+};
 
-customElements.define('h5-field-date-range', H5FieldDateRange);

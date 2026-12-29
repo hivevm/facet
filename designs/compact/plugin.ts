@@ -23,5 +23,9 @@ export * from '../../components/values/field-number/tag';
 export * from '../../components/values/field-file/tag';
 export * from '../../components/values/area-file/tag';
 export * from '../../components/others/chip/tag';
+export * from '../../components/values/field-date/tag';
+export * from '../../components/values/field-time/tag';
+export * from '../../components/values/field-color/tag';
+export * from '../../components/values/field-date-range/tag';
 
 install(compact);

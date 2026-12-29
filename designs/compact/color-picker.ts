@@ -1,8 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
 import { color, focusRing, tint } from './css';
-import { compactPickerActions } from './panel';
-import type { ColorPickerLook } from '../../components/shared/pickers/color-picker/view';
 import design from './pickers/color-picker.json';
 
 const d = design.sizes.default;
@@ -65,6 +63,3 @@ export const compactColorPickerStyles = (fieldHeight: number) => [css`
   }
   [part="slider"]::-webkit-slider-thumb { margin-top: ${px((d.track - d.handle) / 2)}; }
 `, unsafeCSS(parts)];
-
-/** Cancel and OK: the color is a draft until OK. */
-export const compactColorPicker: ColorPickerLook = { actions: (m, cancel, confirm, canConfirm) => compactPickerActions(m, cancel, confirm, canConfirm) };

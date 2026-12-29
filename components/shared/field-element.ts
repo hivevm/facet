@@ -5,7 +5,7 @@
  * input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens
  * beside the input (group B).
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { FieldBehavior, FieldState, Reaction } from './field';
 import type { PickerFieldState } from './picker';
@@ -57,19 +57,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
-  /**
-   * Icon of the clear button, from a renderer not yet on the design plugin. A field on it takes the
-   * icon `clear` of the installed design (ARCH-framework-and-designs).
-   */
-  protected readonly clearIcon?: SVGTemplateResult;
-
-  /**
-   * variant: from a renderer not yet on the design plugin. A field on it takes its variant from its
-   * defaults and those of the installed design.
-   */
-  constructor(variant?: TypedFieldElement['variant']) {
+  constructor() {
     super();
-    if (variant) this.variant = variant;
     this.value = '';
     this.readOnly = false;
   }
@@ -182,7 +171,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
    * field with a picker adds its button.
    */
   protected buttons(): TemplateResult[] {
-    return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon ?? this.designIcon('clear'), () => this.onClear())] : [];
+    return this.clearable ? [clearButton(this.texts.messages.clear, this.designIcon('clear'), () => this.onClear())] : [];
   }
   /** Whether the field offers to clear its value. */
   protected get clearable() { return !this.required && this.behavior.canClear; }
@@ -234,8 +223,8 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   /** Whether the current press started outside of the dialog. */
   private outside = false;
 
-  constructor(variant: PickerFieldElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     // Only fires here when the focus leaves the whole component.
     this.addEventListener('focusout', (e) => {
       // The page behind a modal dialog cannot get the focus, only another window.

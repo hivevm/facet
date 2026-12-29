@@ -69,3 +69,24 @@ export const fieldHeadless = css`
   [part="support"].empty { display: none; }
   [part="counter"] { flex: none; margin-top: 4px; margin-left: auto; font-size: .875em; }
 `;
+
+/**
+ * The button of a field that opens a picker, without a design: a glyph in place of the icon,
+ * which its aria-label keeps out of its name.
+ */
+export const pickerButtonHeadless = css`
+  [part="button"]::before { content: "▾"; }
+`;
+
+/**
+ * The panel of a picker without a design (ARCH-framework-and-designs §5): below its field, framed
+ * in the system colors; Cancel and OK at its end; the names only for screen readers hidden.
+ */
+export const panelHeadless = css`
+  [part="field"] { anchor-name: --field; }
+  [part="panel"] { ${dropdown} padding: 8px; border: 1px solid CanvasText; background: Canvas; color: CanvasText; max-height: calc(100dvh - 16px); }
+  /* The focus rings a control outside it, apart from what marks its state inside. */
+  [part="panel"] :is(button, input):focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; margin-top: 8px; }
+  .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+`;

@@ -1,19 +1,16 @@
 import design from './field-time.json';
-import { FieldTimeElement } from '../../../components/values/field-time/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { icons } from '../icons';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 import { carbonPickerFieldStyles } from '../picker-field';
-import { carbonTimePicker, carbonTimePickerStyles } from '../time-picker';
+import { carbonTimePickerIcons, carbonTimePickerStyles } from '../time-picker';
+import { carbonPickerButtons } from '../panel';
 
 const d = design.sizes.default;
 
-export class H5FieldTime extends FieldTimeElement {
-  protected readonly icons = { open: icons.clock };
-  protected readonly clearIcon = icons.close;
-  protected readonly timePicker = carbonTimePicker;
-  constructor() { super('outlined'); }
+export const fieldTime: DesignEntry = {
+  icons: { open: icons.clock, clear: icons.close, ...carbonTimePickerIcons },
+  options: { buttons: carbonPickerButtons },
+  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), ...carbonTimePickerStyles],
+};
 
-  static styles = [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), ...carbonTimePickerStyles];
-}
-
-customElements.define('h5-field-time', H5FieldTime);

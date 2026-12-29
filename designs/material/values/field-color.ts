@@ -1,20 +1,21 @@
 import { css } from 'lit';
 import design from './field-color.json';
-import { FieldColorElement } from '../../../components/values/field-color/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { icons } from '../icons';
 import { fieldStyles, sideStyles } from '../field';
-import { colorPicker, colorPickerStyles } from '../color-picker';
+import { colorPickerStyles } from '../color-picker';
+import { pickerButtons } from '../picker-dialog';
 
 const d = design.sizes.default;
 
-export class H5FieldColor extends FieldColorElement {
-  protected readonly colorPicker = colorPicker;
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
+export const fieldColor: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { clear: icons.cancel },
+  options: { buttons: pickerButtons },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
     /* The color button: the swatch instead of an icon, with the focus ring around it. */
     [part="button"] { padding: ${px((d.iconTarget - d.swatch) / 2)}; }
@@ -27,7 +28,6 @@ export class H5FieldColor extends FieldColorElement {
     /* No color: empty, struck through. */
     [part="swatch"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(design.colors.swatch)} 50%, transparent calc(50% + 1px)); }
     [part="support"].empty { display: none; }
-  `, colorPickerStyles(d.height)];
-}
+  `, colorPickerStyles(d.height)],
+};
 
-customElements.define('h5-field-color', H5FieldColor);

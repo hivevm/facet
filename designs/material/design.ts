@@ -20,5 +20,9 @@ import { fieldNumber } from './values/field-number';
 import { fieldFile } from './values/field-file';
 import { areaFile } from './values/area-file';
 import { chip } from './others/chip';
+import { fieldDate } from './values/field-date';
+import { fieldTime } from './values/field-time';
+import { fieldColor } from './values/field-color';
+import { fieldDateRange } from './values/field-date-range';
 
-export const material: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip };
+export const material: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip, 'field-date': fieldDate, 'field-time': fieldTime, 'field-color': fieldColor, 'field-date-range': fieldDateRange };

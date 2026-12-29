@@ -1,9 +1,7 @@
-import { css, html, unsafeCSS } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
 import { color } from './css';
-import { icons } from './icons';
 import { baseCalendarStyles } from './calendar';
-import type { CalendarLook } from '../../components/shared/pickers/calendar/view';
 import design from './pickers/date-range.json';
 
 const d = design.sizes.default;
@@ -39,10 +37,3 @@ export const dateRangeStyles = [css`
   [part~="cell"][part~="end"] { background: ${band('to left')}; }
   @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -4px; } }
 `];
-
-/** Icons, without Cancel and OK: a day is taken over at once. */
-export const dateRange: CalendarLook = {
-  icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms: false,
-  actions: () => html``,
-};

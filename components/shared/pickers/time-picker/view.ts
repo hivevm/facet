@@ -9,17 +9,20 @@ import { keyed } from 'lit/directives/keyed.js';
 import { TimePickerBehavior, type Mode, type TimePickerConfig, type Unit } from './behavior';
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
+import { iconOr, pickerActions, type PickerButtons } from '../actions';
 
 /** Movement in px from which a press counts as dragging. */
 const DRAG = 4;
 
 /**
- * What the design adds: the buttons to cancel and confirm, and to switch to the other mode. And
- * whether it opens in a modal dialog.
+ * What the design adds: the look of Cancel and OK, which the framework renders (pickers/actions.ts),
+ * the icons of the button that switches to the other mode, `clock` and `keyboard`, and whether it
+ * opens in a modal dialog.
  */
 export interface TimePickerLook {
   modal: boolean;
-  actions(m: Messages, mode: Mode, disabled: boolean, cancel: () => void, confirm: () => void, canConfirm: boolean, toggle: () => void): TemplateResult;
+  buttons: PickerButtons;
+  icons: { clock: unknown; keyboard: unknown };
 }
 
 export interface TimePickerHost extends ReactiveControllerHost {
@@ -102,7 +105,8 @@ export class TimePickerView implements ReactiveController {
             @click=${() => b.setPeriod(value)}>${label}</button>`)}</div>` : nothing}
       </div>
       ${input ? html`<div part="note" role="alert">${note}</div>` : this.dial(config.disabled)}
-      ${look.actions(m, this.mode, config.disabled, () => b.cancel(), () => b.accept(), b.canConfirm, toggle)}</div>`) as TemplateResult;
+      ${pickerActions(m, look.buttons, () => b.cancel(), () => b.accept(), b.canConfirm, html`<h5-icon-button part="mode" aria-label=${input ? m.useClock : m.typeTime} ?disabled=${config.disabled} @click=${toggle}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${input ? iconOr(look.icons.clock, '◷') : iconOr(look.icons.keyboard, '⌨')}</svg></h5-icon-button>`)}</div>`) as TemplateResult;
   }
 
   /** Hour or minute above the dial, or an input for it. */

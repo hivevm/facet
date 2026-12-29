@@ -1,9 +1,8 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color, focusRing, tint } from './css';
 import { icons } from './icons';
 import { carbonPanelStyles } from './panel';
-import type { CalendarLook } from '../../components/shared/pickers/calendar/view';
 import design from './pickers/calendar.json';
 
 const d = design.sizes.default;
@@ -46,9 +45,5 @@ export const baseCarbonCalendarStyles = (d: BaseSize, c: BaseColors) => css`
  */
 export const carbonCalendarStyles = [carbonPanelStyles(d.panelRadius, c), baseCarbonCalendarStyles(d, c)];
 
-/** Plain in this design: a day is taken over at once, without Cancel and OK. */
-export const carbonCalendar: CalendarLook = {
-  icons: { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check },
-  confirms: false,
-  actions: () => html``,
-};
+/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+export const carbonCalendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

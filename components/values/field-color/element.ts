@@ -1,19 +1,27 @@
 /**
  * Binding of the color field: adds the swatch and the color picker to the common part of the fields
- * with a picker. A renderer adds the look.
+ * with a picker. The entry of the installed design draws it, with the look of Cancel and OK, option
+ * `buttons`; without one, it renders headless.
  */
 import { html, nothing } from 'lit';
 import { FieldColorBehavior, type FieldColorState } from './behavior';
 import { ColorPickerView, type ColorPickerLook } from '../../shared/pickers/color-picker/view';
 import { PickerFieldElement, type InputAttributes } from '../../shared/field-element';
+import { headlessPickerButtons } from '../../shared/pickers/actions';
+import { fieldColorHeadless } from './frame';
 
 export abstract class FieldColorElement extends PickerFieldElement<FieldColorState> {
+  protected static readonly component = 'field-color';
+  /** Without a design: the headless color field. An entry of the installed design replaces it. */
+  static styles = fieldColorHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   /** Color as #rrggbb. Empty: no color, or the text is not a color. */
   declare value: string;
 
   protected behavior = new FieldColorBehavior((reaction) => this.react(reaction));
-  /** Cancel and OK of the color picker. From the design. */
-  protected abstract readonly colorPicker: ColorPickerLook;
+  /** The look of Cancel and OK, option `buttons` of the design; headless outlined and filled. */
+  protected get colorPicker(): ColorPickerLook { return { buttons: this.option('buttons', headlessPickerButtons) }; }
   private picker = new ColorPickerView(this, this.texts, {
     change: (value) => { this.behavior.confirm(value); this.find('button').focus(); },
     cancel: () => { this.behavior.close(); this.find('button').focus(); },

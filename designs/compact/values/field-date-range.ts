@@ -1,22 +1,19 @@
 import { css } from 'lit';
 import design from './field-date-range.json';
-import { FieldDateRangeElement } from '../../../components/values/field-date-range/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactPickerFieldStyles } from '../picker-field';
-import { compactDateRange, compactDateRangeStyles } from '../date-range';
+import { compactDateRangeStyles } from '../date-range';
+import { compactCalendarIcons } from '../calendar';
 
 const d = design.sizes.default;
 
-export class H5FieldDateRange extends FieldDateRangeElement {
-  protected readonly icons = { open: icons.calendar };
-  protected readonly clearIcon = icons.close;
-  protected readonly calendar = compactDateRange;
-  constructor() { super('outlined'); }
-
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), css`
+export const fieldDateRange: DesignEntry = {
+  icons: { open: icons.calendar, clear: icons.close, ...compactCalendarIcons },
+  styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), css`
     :host { width: 260px; }
     .control { display: flex; align-items: center; }
     .control input {
@@ -25,7 +22,6 @@ export class H5FieldDateRange extends FieldDateRangeElement {
     }
     .control input::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
     [part="separator"] { flex: none; padding: 0 ${px(d.separatorGap)}; color: ${color(design.colors.supporting)}; }
-  `, ...compactDateRangeStyles];
-}
+  `, ...compactDateRangeStyles],
+};
 
-customElements.define('h5-field-date-range', H5FieldDateRange);

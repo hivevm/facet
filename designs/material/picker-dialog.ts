@@ -1,8 +1,7 @@
-import { css, html, nothing, type TemplateResult } from 'lit';
+import { css } from 'lit';
 import { px } from '../../components/shared/css';
 import { color } from './css';
-import type { Messages } from '../../components/shared/messages';
-import './plugin';
+import type { PickerButtons } from '../../components/shared/pickers/actions';
 
 interface DialogSize { dialogRadius: number }
 interface DialogColors { container: string }
@@ -28,8 +27,5 @@ export const pickerDialogStyles = (d: DialogSize, c: DialogColors) => css`
   @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
 `;
 
-/** Cancel and OK. extra: stands in front of them. */
-export const pickerActions = (m: Pick<Messages, 'cancel' | 'ok'>, cancel: () => void, confirm: () => void, canConfirm: boolean, extra: TemplateResult | typeof nothing = nothing) => html`
-  <div part="actions">${extra}
-    <h5-button variant="text" size="s" @click=${cancel}>${m.cancel}</h5-button>
-    <h5-button variant="text" size="s" ?disabled=${!canConfirm} @click=${confirm}>${m.ok}</h5-button></div>`;
+/** The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts): text buttons. */
+export const pickerButtons: PickerButtons = { cancel: { variant: 'text' }, ok: { variant: 'text' } };

@@ -5,11 +5,8 @@
 import '../designs/material/plugin';
 import '../designs/material/others/tag';
 import '../designs/material/values/area-chip';
-import '../designs/material/values/field-color';
 import '../designs/material/values/field-option';
 import '../designs/material/views/data-table';
-import '../designs/material/values/field-date';
-import '../designs/material/values/field-date-range';
 import '../designs/material/containers/dialog';
 import '../designs/material/views/list';
 import '../designs/material/others/menu';
@@ -19,6 +16,5 @@ import '../designs/material/containers/tabs';
 import '../designs/material/navigation/breadcrumbs';
 import '../designs/material/navigation/entry-list';
 import '../designs/material/others/theme-editor';
-import '../designs/material/values/field-time';
 import '../designs/material/others/tooltip';
 import '../designs/material/views/tree';

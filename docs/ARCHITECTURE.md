@@ -105,7 +105,8 @@ its designs. `test/architecture.test.ts` checks every import:
 The badge, the button, the icon button, and the toggles, choices, sliders and progress of the
 values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
 progress), the text, number and file fields and areas (text field, text area, number field, file
-field, file area) and the chip are on the design plugin of
+field, file area), the chip, and the fields with a picker (date field, date range field, time
+field, color field) are on the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
 `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
 a button or a chip, imports the plugin of its design, `designs/<design>/plugin`, which registers
@@ -132,8 +133,9 @@ button in every design and headless, and the defaults of a design installed late
 `test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, the
 icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
-later. `test/architecture.test.ts` fails on a
-role, ARIA, an event or focus in the entry of a component on the plugin.
+later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
+chooses by its options. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
+entry of a component on the plugin.
 
 ## Categories
 
@@ -246,19 +248,25 @@ Components that behave alike share a base class:
 | `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, [CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |
 
-Where designs choose a value in different ways, the renderer tells the binding by the look of the
-picker. In Material, the date field confirms a day of the calendar with OK (`calendar.confirms`),
-and the time field opens the time picker in a modal dialog (`timePicker.modal`). The compact and the
-Carbon design take a day over at once, and open the time picker in a panel beside the field. The
-look also draws the panel or dialog around the picker, with the sizes and colors of its
-specification.
+Where designs choose a value in different ways, the framework holds each flow, and the entry of a
+design chooses one by its options ([ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md)
+§8). In Material, the date field confirms a day of the calendar with OK (option `confirms`), opens
+it as a modal dialog in narrow windows (`narrow`, a media query), and the time field opens the time
+picker in a modal dialog (`modal`). The compact and the Carbon design take a day over at once, and
+open the time picker in a panel beside the field. Cancel and OK are the framework's,
+`components/shared/pickers/actions.ts`; the option `buttons` gives only the variant of the two
+buttons. The icons of a picker come from the entry; headless, `iconOr()` draws a glyph in their
+place. The styles of the entry draw the panel or dialog around the picker, with the sizes and colors
+of its specification.
 
 Looks are shared within a design, in `designs/material/`, `designs/compact/` and `designs/carbon/`:
 `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts` and `menu.ts`, the looks of
 the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` and
 `option-list.ts`, for Material also `picker-dialog.ts` and `toggle.ts`, for compact and Carbon
-`panel.ts`. A look of a picker takes its sizes and colors from the specification of the picker, and
-gives the icons and buttons of its design. `components/shared/css.ts` has what every design uses,
+`panel.ts`. A look of a picker takes its sizes and colors from the specification of the picker;
+`calendar.ts` and `time-picker.ts` also give its icons, such as `calendarIcons` and
+`timePickerIcons`. `picker-dialog.ts` (Material) and `panel.ts` (compact, Carbon) give the look
+of Cancel and OK, such as `pickerButtons`. `components/shared/css.ts` has what every design uses,
 such as `px()`. Where only the sizes differ between designs, a component has a `frame.ts`, for
 example dialog, slider and chip. The date range field reuses the date field: two of its behaviors
 for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
