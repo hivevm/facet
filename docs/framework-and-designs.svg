@@ -42,7 +42,7 @@
   <rect class="app" x="20" y="16" width="960" height="70" rx="10"/>
   <text class="h" x="40" y="44">Application</text>
   <text class="s" x="960" y="44" text-anchor="end">the same tags, properties, events, keys, and form values with every design</text>
-  <text class="m" x="40" y="68">import '@hivevm/facet/select';  install(material);  html.dataset.h5Theme = 'teal';</text>
+  <text class="m" x="40" y="68">import '@hivevm/facet/select';  install(material);  document.documentElement.dataset.h5Theme = 'teal';</text>
 
   <!-- Framework -->
   <rect class="framework" x="20" y="132" width="820" height="326" rx="10"/>
@@ -72,7 +72,7 @@
     <rect class="column" x="430" y="250" width="118" height="180" rx="8"/>
     <text class="m" x="489" y="272" text-anchor="middle">h5-dialog</text>
     <rect class="column" x="560" y="250" width="118" height="180" rx="8"/>
-    <text class="c" x="619" y="272" text-anchor="middle">layouts</text>
+    <text class="c" x="619" y="272" text-anchor="middle">layouts (planned)</text>
     <rect class="column" x="690" y="250" width="130" height="180" rx="8"/>
     <text class="c" x="755" y="272" text-anchor="middle">…</text>
   </g>
