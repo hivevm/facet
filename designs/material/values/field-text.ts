@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-text.json';
-import { FieldTextElement } from '../../../components/values/field-text/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { icons } from '../icons';
@@ -8,11 +8,11 @@ import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export class H5FieldText extends FieldTextElement {
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
+export const fieldText: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     /* Without a value, the label is in their place. */
     .affix {
       flex: none; visibility: hidden; padding: ${px(d.height - d.paddingBlock - d.lineHeight)} 0 ${px(d.paddingBlock)}; white-space: pre; cursor: text;
@@ -33,7 +33,6 @@ export class H5FieldText extends FieldTextElement {
       font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(design.colors.supporting)};
     }
     [part="counter"].error { color: ${color(design.colors.error)}; }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-field-text', H5FieldText);

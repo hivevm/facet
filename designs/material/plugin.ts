@@ -17,5 +17,11 @@ export * from '../../components/values/area-radio/tag';
 export * from '../../components/values/slider/tag';
 export * from '../../components/values/range-slider/tag';
 export * from '../../components/values/progress/tag';
+export * from '../../components/values/field-text/tag';
+export * from '../../components/values/area-text/tag';
+export * from '../../components/values/field-number/tag';
+export * from '../../components/values/field-file/tag';
+export * from '../../components/values/area-file/tag';
+export * from '../../components/others/chip/tag';
 
 install(material);

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-file.json';
-import { FieldFileElement } from '../../../components/values/field-file/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,11 +9,11 @@ import { fieldStyles, sideStyles } from '../field';
 const d = design.sizes.default;
 const c = design.colors;
 
-export class H5FieldFile extends FieldFileElement {
-  protected readonly icons = { choose: icons.attach, file: icons.file, clear: icons.cancel };
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, c), sideStyles(d, c), css`
+export const fieldFile: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { choose: icons.attach, file: icons.file, clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, c), sideStyles(d, c), css`
     /* The chip takes the place of the input text, on its line. */
     .control { display: flex; align-items: center; padding-top: ${px(d.height - d.paddingBlock - d.lineHeight + (d.lineHeight - d.chipHeight) / 2)};
       padding-bottom: ${px(d.paddingBlock + (d.lineHeight - d.chipHeight) / 2)}; cursor: pointer; }
@@ -27,7 +27,6 @@ export class H5FieldFile extends FieldFileElement {
     [part="field"].dragging { --line: ${color(c.focus)}; --width: ${px(d.outlineFocus)}; --layer: 10%; }
     [part="support"].empty { display: none; }
     @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-field-file', H5FieldFile);

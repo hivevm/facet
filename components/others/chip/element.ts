@@ -1,20 +1,22 @@
 /**
- * Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the chip: properties, events, form, focus, ARIA and the markup that carries them. The
+ * entry of the installed design draws it, with its icons `selected`, instead of the own icon while
+ * selected, and `remove`, on the button that removes the chip, in a box of 24 × 24; without one, it
+ * renders headless.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { ChipBehavior } from './behavior';
 import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import { TooltipView } from '../tooltip/view';
-
-/**
- * Icons of the design, in a box of 24 × 24. selected: instead of the own icon while selected,
- * remove: on the button that removes the chip.
- */
-export interface ChipIcons { selected: SVGTemplateResult; remove: SVGTemplateResult }
+import { chipHeadless } from './frame';
 
 export abstract class ChipElement extends ControlElement {
+  protected static readonly component = 'chip';
+  /** Without a design: the headless chip. An entry of the installed design replaces it. */
+  static styles = chipHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     selectable: { type: Boolean },
@@ -34,8 +36,6 @@ export abstract class ChipElement extends ControlElement {
 
   /** Chip that gets the focus when this one is removed. */
   private heir?: HTMLElement | null;
-  /** Icons of the design, see ChipIcons. */
-  protected abstract readonly icons: ChipIcons;
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
   /** The tooltip of the button that removes the chip (ARCH-views-render-into-host). */
@@ -45,9 +45,8 @@ export abstract class ChipElement extends ControlElement {
     this.emit(reaction);
   });
 
-  constructor(variant: ChipElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.selectable = false;
     this.selected = false;
     this.removable = false;
@@ -81,14 +80,14 @@ export abstract class ChipElement extends ControlElement {
   render() {
     const { pressable } = this.behavior, selected = this.selectable && this.selected, remove = this.texts.messages.remove(this.textContent!.trim());
     const content = html`
-      ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.selected}</svg>` : nothing}
+      ${selected ? html`<svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('selected')}</svg>` : nothing}
       <span part="icon" ?hidden=${selected || !this.hasIcon}><slot name="icon" @slotchange=${this.onIcon}></slot></span>
       <span part="label"><slot @slotchange=${() => this.requestUpdate()}></slot></span>`;
     return html`<div part="container" class="${selected ? 'selected' : ''} ${selected || this.hasIcon ? 'with-icon' : ''} ${this.removable ? 'removable' : ''}">
       ${pressable ? html`<button part="action" type="button" ?disabled=${this.disabled} aria-pressed=${this.selectable ? String(selected) : nothing}
         @click=${this.onPress}>${content}</button>` : html`<span part="action">${content}</span>`}
       ${this.removable ? html`<button part="remove" type="button" ?disabled=${this.disabled} aria-label=${remove} data-tooltip=${remove} @click=${this.onRemove}>
-        <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.remove}</svg></button>` : nothing}
+        <svg viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('remove')}</svg></button>` : nothing}
     </div>${this.removable ? this.tooltip.render() : nothing}`;
   }
 

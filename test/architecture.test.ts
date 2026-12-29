@@ -130,10 +130,30 @@ test('only the tag of the framework and the renderers not yet on the design plug
 });
 
 // Verifies: ARCH-framework-and-designs
-test('the tag of a component on the design plugin registers it and nothing else, and every design has an entry', async () => {
+test('a file of a design that renders a component on the plugin, as a renderer not yet on it or a look it shares, imports the plugin of its design, which registers it', () => {
+  const moved = new Set(files.filter(isTag).map((f) => f.split('/')[2]!));
+  const wrong: string[] = [];
+  for (const f of files) {
+    const at = /^designs\/(\w+)\/(?:(\w+)\/([\w-]+)|[\w-]+)\.ts$/.exec(f);
+    if (!at || f.endsWith('/plugin.ts') || f.endsWith('/design.ts')) continue;
+    const [, design, category, name] = at;
+    // The entry of a component on the plugin renders nothing; a renderer renders its element too.
+    if (name && moved.has(name)) continue;
+    const markup = sources[f]! + (name ? sources[`components/${category}/${name}/element.ts`] ?? '' : '');
+    const shown = [...moved].filter((m) => m !== name && new RegExp(`<h5-${m}[\\s>]`).test(markup));
+    if (shown.length && !imports(f).local.includes(`designs/${design}/plugin`)) wrong.push(`${f}: ${shown.join(', ')}`);
+  }
+  expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs
+test('the tag of a component on the design plugin registers it and the components it renders, nothing else, and every design has an entry', async () => {
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
-    expect(imports(tag).local).toEqual([`${dir}/element`]);
+    // Besides its element, the tags of the components its element renders in its shadow root.
+    const element = sources[`${dir}/element.ts`]!;
+    expect(imports(tag).local.filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
+      .toEqual([`${dir}/element`]);
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
     expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {

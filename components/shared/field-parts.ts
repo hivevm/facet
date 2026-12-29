@@ -1,9 +1,10 @@
 /**
  * The parts beside the input that every field has (CMP-fields-share-anatomy): before it an optional
  * icon, slot leading-icon; after it the clear button, when the field has a value and is not
- * required, and the button of a picker. The looks: sideStyles in shared/<design>/field.ts.
+ * required, and the button of a picker. The looks: sideStyles in designs/<design>/field.ts;
+ * headless, fieldHeadless in shared/css.ts.
  */
-import { html, nothing, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import type { TooltipView } from '../others/tooltip/view';
 
@@ -18,7 +19,7 @@ export const leading = (host: Element, update: () => void) =>
  * The clear button. A press does not take the focus from the input, so that it is not completed in
  * between.
  */
-export const clearButton = (label: string, icon: SVGTemplateResult, clear: () => void) =>
+export const clearButton = (label: string, icon: unknown, clear: () => void) =>
   html`<button part="clear" type="button" aria-label=${label} data-tooltip=${label} @mousedown=${(e: Event) => e.preventDefault()} @click=${clear}><svg
     part="clear-icon" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
 

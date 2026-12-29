@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './chip.json';
-import { ChipElement } from '../../../components/others/chip/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { chipFrame } from '../../../components/others/chip/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
@@ -10,11 +10,9 @@ import { color } from '../css';
 const d = design.sizes.default;
 const { colors: c, variants: { outlined, elevated } } = design;
 
-export class H5Chip extends ChipElement {
-  protected readonly icons = { selected: icons.check, remove: icons.close };
-  constructor() { super('outlined'); }
-
-  static styles = [tooltipLook, chipFrame(d), css`
+export const chip: DesignEntry = {
+  icons: { selected: icons.check, remove: icons.close },
+  styles: [tooltipLook, chipFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="container"] { color: ${color(c.label)}; }
     :host([variant="outlined"]) [part="container"]:not(.selected) { box-shadow: inset 0 0 0 ${px(d.outline)} ${color(outlined.outline)}; }
@@ -31,7 +29,6 @@ export class H5Chip extends ChipElement {
     [part="remove"]:focus-visible { outline-offset: -3px; }
     button:disabled::after { display: none; }
     :host([disabled]) { opacity: .38; }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-chip', H5Chip);

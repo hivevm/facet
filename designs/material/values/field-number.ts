@@ -1,19 +1,18 @@
 import { css } from 'lit';
 import design from './field-number.json';
-import { FieldNumberElement } from '../../../components/values/field-number/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { icons } from '../icons';
 import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export class H5FieldNumber extends FieldNumberElement {
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
+export const fieldNumber: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     .control { font-variant-numeric: tabular-nums; }
     [part="support"].empty { display: none; }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-field-number', H5FieldNumber);

@@ -2,21 +2,23 @@
  * Binding of the file field: one file, shown as a chip in the field, chosen with the button after
  * it or dropped onto the field. The anatomy of every field (CMP-fields-share-anatomy): an optional
  * icon before the value, the clear button and the button that chooses after it. The native file
- * input opens the choice of the system and stays hidden. A renderer adds the look.
+ * input opens the choice of the system and stays hidden. The entry of the installed design draws
+ * it, with its icons `choose`, `file` and `clear` in a box of 24 × 24; without one, it renders
+ * headless.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { FieldFileBehavior, formatSize, type FieldFileConfig, type Reaction } from './behavior';
 import { FieldElement } from '../../shared/control-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
-
-/**
- * Icons of the design, in a box of 24 × 24. choose: on the button, file: in the chip, clear: on the
- * clear button.
- */
-export interface FieldFileIcons { choose: SVGTemplateResult; file: SVGTemplateResult; clear: SVGTemplateResult }
+import { fieldFileHeadless } from './frame';
 
 export abstract class FieldFileElement extends FieldElement {
+  protected static readonly component = 'field-file';
+  /** Without a design: the headless file field. An entry of the installed design replaces it. */
+  static styles = fieldFileHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     accept: {},
@@ -32,9 +34,6 @@ export abstract class FieldFileElement extends FieldElement {
   /** The chosen file. null: none. */
   declare file: File | null;
 
-  /** Icons of the design, see FieldFileIcons. */
-  protected abstract readonly icons: FieldFileIcons;
-
   protected behavior = new FieldFileBehavior<File>((reaction) => this.react(reaction));
   /**
    * Something is dragged over the field. Counts entering and leaving, which also fire for the
@@ -42,9 +41,8 @@ export abstract class FieldFileElement extends FieldElement {
    */
   private dragging = 0;
 
-  constructor(variant: FieldFileElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.accept = '';
     this.maxSize = 0;
     this.file = null;
@@ -93,10 +91,10 @@ export abstract class FieldFileElement extends FieldElement {
   render() {
     const { error, locale } = this.behavior.state, file = this.behavior.file, m = this.texts.messages;
     const buttons = [
-      ...(this.clearable ? [clearButton(m.clear, this.icons.clear, () => this.onClear())] : []),
+      ...(this.clearable ? [clearButton(m.clear, this.designIcon('clear'), () => this.onClear())] : []),
       // Announced as the label of the field and what the button does, described by the chosen file.
       html`<button part="button" id="button" type="button" aria-label=${m.chooseFile} data-tooltip=${m.chooseFile} aria-labelledby="label button" aria-describedby="value support"
-        ?disabled=${this.disabled} @click=${this.choose}><svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.choose}</svg></button>`,
+        ?disabled=${this.disabled} @click=${this.choose}><svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('choose')}</svg></button>`,
     ];
     const side = sides(this, buttons.length);
     return html`
@@ -104,7 +102,7 @@ export abstract class FieldFileElement extends FieldElement {
         @dragenter=${this.onDrag} @dragover=${this.onDrag} @dragleave=${this.onLeave} @drop=${this.onDrop}>
         ${leading(this, () => this.requestUpdate())}
         <span part="input" id="value" class="control" @click=${this.choose}>${file ? html`<span part="chip" title=${formatSize(file.size, locale)}><svg
-          part="file-icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.file}</svg><span part="chip-label">${file.name}</span></span>` : nothing}</span>
+          part="file-icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('file')}</svg><span part="chip-label">${file.name}</span></span>` : nothing}</span>
         ${trailing(buttons, this.tooltip)}
         <span part="label" id="label">${this.labelContent}</span>
       </div>

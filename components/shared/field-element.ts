@@ -57,12 +57,19 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
-  /** Icon of the clear button, from the design. Without it, the field has none. */
+  /**
+   * Icon of the clear button, from a renderer not yet on the design plugin. A field on it takes the
+   * icon `clear` of the installed design (ARCH-framework-and-designs).
+   */
   protected readonly clearIcon?: SVGTemplateResult;
 
-  constructor(variant: TypedFieldElement['variant']) {
+  /**
+   * variant: from a renderer not yet on the design plugin. A field on it takes its variant from its
+   * defaults and those of the installed design.
+   */
+  constructor(variant?: TypedFieldElement['variant']) {
     super();
-    this.variant = variant;
+    if (variant) this.variant = variant;
     this.value = '';
     this.readOnly = false;
   }
@@ -175,10 +182,10 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
    * field with a picker adds its button.
    */
   protected buttons(): TemplateResult[] {
-    return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon!, () => this.onClear())] : [];
+    return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon ?? this.designIcon('clear'), () => this.onClear())] : [];
   }
   /** Whether the field offers to clear its value. */
-  protected get clearable() { return !!this.clearIcon && !this.required && this.behavior.canClear; }
+  protected get clearable() { return !this.required && this.behavior.canClear; }
   /** The focus stays in the input. */
   protected onClear() {
     this.input.focus();

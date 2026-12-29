@@ -26,3 +26,46 @@ export const labelSupportHeadless = css`
   [part="support"].empty { display: none; }
   :host([disabled]) [part="label"], :host([disabled]) [part="support"] { color: GrayText; }
 `;
+
+/**
+ * The frame of every field without a design (ARCH-framework-and-designs §5), for the markup of
+ * shared/field-element.ts and shared/field-parts.ts: the label above a box in the color of the
+ * text, in it the icon before the input, the affixes, the input and the buttons after it; below the
+ * supporting text and the counter. The frame of each field adds the tooltip of its buttons. An error
+ * doubles the border, read-only dashes it, the focus rings it in Highlight; the buttons are 24 px
+ * and draw their icons as text, since there are no icons without a design.
+ */
+export const fieldHeadless = css`
+  :host { display: inline-block; vertical-align: top; }
+  [part="field"] { position: relative; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto; align-items: center; }
+  [part="field"]::before { content: ""; grid-area: 2 / 1 / 3 / -1; align-self: stretch; border: 1px solid currentColor; border-radius: 2px; pointer-events: none; }
+  [part="field"] > * { grid-row: 2; }
+  [part="label"] { grid-row: 1; grid-column: 1 / -1; margin-bottom: 4px; }
+  [part="label"]:empty { display: none; }
+  [part="leading"] { grid-column: 1; display: flex; width: 24px; height: 24px; margin-left: 4px; }
+  [part="leading"][hidden] { display: none; }
+  ::slotted([slot="leading-icon"]) { width: 100%; height: 100%; fill: currentColor; }
+  [part="prefix"] { grid-column: 2; padding-left: 4px; white-space: pre; }
+  .control {
+    grid-column: 3; box-sizing: border-box; width: 100%; min-width: 0; min-height: 28px; margin: 0; padding: 4px;
+    border: 0; outline: none; background: transparent; font: inherit; color: inherit;
+  }
+  [part="suffix"] { grid-column: 4; padding-right: 4px; white-space: pre; }
+  .trailing { grid-column: 5; display: flex; margin-right: 2px; }
+  .trailing > button {
+    display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; margin: 0; padding: 0;
+    border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer;
+  }
+  .trailing > button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  :is([part="clear-icon"], [part="icon"], [part="file-icon"]) { display: none; }
+  [part="clear"]::before { content: "×"; font-size: 1.25em; line-height: 1; }
+  [part="field"]:focus-within::before { outline: 2px solid Highlight; outline-offset: 1px; }
+  [part="field"].error::before { border-style: double; border-width: 3px; }
+  :host([readonly]) [part="field"]::before { border-style: dashed; }
+  :host([disabled]) { color: GrayText; }
+  :host([disabled]) [part="field"] { pointer-events: none; }
+  .below { display: flex; gap: 8px; }
+  [part="support"] { flex: 1; min-width: 0; margin-top: 4px; font-size: .875em; }
+  [part="support"].empty { display: none; }
+  [part="counter"] { flex: none; margin-top: 4px; margin-left: auto; font-size: .875em; }
+`;

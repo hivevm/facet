@@ -14,8 +14,8 @@ export abstract class TextElement extends TypedFieldElement<TextState> {
 
   protected abstract behavior: TextBehavior;
 
-  constructor(variant: TextElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.maxLength = 0;
   }
 

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-file.json';
-import { FieldFileElement } from '../../../components/values/field-file/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,11 +9,9 @@ import { compactFieldStyles, compactSideStyles } from '../field';
 const d = design.sizes.default;
 const c = design.colors;
 
-export class H5FieldFile extends FieldFileElement {
-  protected readonly icons = { choose: icons.attach, file: icons.file, clear: icons.close };
-  constructor() { super('outlined'); }
-
-  static styles = [compactFieldStyles(d, { ...c, ...design.variants.outlined }), compactSideStyles(d, c), css`
+export const fieldFile: DesignEntry = {
+  icons: { choose: icons.attach, file: icons.file, clear: icons.close },
+  styles: [compactFieldStyles(d, { ...c, ...design.variants.outlined }), compactSideStyles(d, c), css`
     /* The chip takes the place of the input text. */
     .control { display: flex; align-items: center; cursor: pointer; }
     [part="chip"] {
@@ -25,7 +23,6 @@ export class H5FieldFile extends FieldFileElement {
     [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="field"].dragging { --line: ${color(c.focus)}; --width: ${px(d.outlineFocus)}; }
     @media (forced-colors: active) { [part="chip"] { outline: 1px solid CanvasText; } }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-field-file', H5FieldFile);

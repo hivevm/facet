@@ -1,7 +1,8 @@
 /**
  * Binding of the chip area: an option field with multiple whose chosen values are chips in the
  * field, before the input, each with a button that removes it. Typing, the list, the keyboard and
- * the form: field-option/element.ts. A renderer adds the look and registers h5-chip of its design.
+ * the form: field-option/element.ts. A renderer adds the look and imports the plugin of its design,
+ * which registers h5-chip.
  */
 import { html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';

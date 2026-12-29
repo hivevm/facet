@@ -1,20 +1,17 @@
 import { css } from 'lit';
 import design from './area-file.json';
-import { AreaFileElement } from '../../../components/values/area-file/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
-// The chosen files are chips of this design.
-import '../others/chip';
 
 const d = design.sizes.default;
 const { zone, dragging, file } = design.variants;
 const c = design.colors;
 
-export class H5AreaFile extends AreaFileElement {
-  protected readonly icons = { upload: icons.upload, file: icons.file };
-
-  static styles = [css`
+export const areaFile: DesignEntry = {
+  icons: { upload: icons.upload, file: icons.file },
+  styles: [css`
     :host { display: inline-block; width: 360px; max-width: 100%; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="field"] { display: flex; flex-direction: column; }
     [part="label"] { margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 500; color: ${color(c.label)}; }
@@ -69,7 +66,6 @@ export class H5AreaFile extends AreaFileElement {
       [part="button"] { border: 1px solid ButtonText; }
       :is([part="icon"], [part="file-icon"]) { fill: CanvasText; }
     }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-area-file', H5AreaFile);

@@ -104,10 +104,12 @@ its designs. `test/architecture.test.ts` checks every import:
 
 The badge, the button, the icon button, and the toggles, choices, sliders and progress of the
 values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
-progress) are on the design plugin of
+progress), the text, number and file fields and areas (text field, text area, number field, file
+field, file area) and the chip are on the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
-`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a button imports the plugin
-of its design, `designs/<design>/plugin`, which registers the button.
+`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
+a button or a chip, imports the plugin of its design, `designs/<design>/plugin`, which registers
+it; the layer test checks it.
 
 | File | Contains |
 |---|---|
@@ -115,7 +117,7 @@ of its design, `designs/<design>/plugin`, which registers the button.
 | `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup: every part that any design draws, such as the touch target of the icon button and the state layer of the checkbox, which only Material draws, and the mark that only headless draws. A design hides the parts it does not draw. |
-| `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
+| `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area. Nothing else. |
 | `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
 | `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
 | `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
@@ -127,8 +129,10 @@ plugin is imported. `test/design.test.ts` checks the registry, `test/badge.brows
 badge in every design, headless, with a design installed after it rendered and composed of
 entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
 button in every design and headless, and the defaults of a design installed later;
-`test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, and
-the icons and options of a design installed later. `test/architecture.test.ts` fails on a
+`test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, the
+icons and options of a design installed later, and the variant of each design.
+`test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
+later. `test/architecture.test.ts` fails on a
 role, ARIA, an event or focus in the entry of a component on the plugin.
 
 ## Categories
@@ -338,10 +342,11 @@ each catalog page compares the rendered component with its specification.
 
 ## Limits
 
-- **Markup with a meaning belongs to the binding.** A design arranges its parts with CSS, but cannot
-  replace them. Where a design needs its own markup, the binding offers a method for it, for example
-  `clearButton()` of the text field, `mark()` of the segmented button or `circle()` of the radio
-  area. Icons are given by the renderer, see above.
+- **Markup belongs to the binding.** A design arranges its parts with CSS, but cannot replace them.
+  The binding renders every part that any design draws, for example the mark of the segmented button
+  or the dot of the radio area, and a design hides the parts it does not draw. Icons come from the
+  entry of the design, `designIcon()`, see above; a renderer not on the design plugin yet gives its
+  own.
 - **A page shows one design only.** Two designs cannot register the same tag.
 - **Components inside of components have the design of their renderer.** The Material snackbar
   contains Material buttons.

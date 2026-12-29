@@ -113,20 +113,24 @@ test.skipIf(!browser)('the icons and options of a design installed later take ef
   await page.close();
 }, 60_000);
 
-/** The variant of the areas without the attribute: Material fills them (DSGN-designs-share-one-interface §3). */
-const AREA_VARIANT = { headless: 'outlined', material: 'filled', compact: 'outlined', carbon: 'outlined' } as const;
+/**
+ * The variant without the attribute: Material fills its fields and areas
+ * (DSGN-designs-share-one-interface §3), the chip is outlined in every design.
+ */
+const FILLED = { headless: 'outlined', material: 'filled', compact: 'outlined', carbon: 'outlined' } as const;
+const VARIANT_OF = {
+  'h5-area-checkbox': FILLED, 'h5-area-radio': FILLED, 'h5-field-text': FILLED, 'h5-area-text': FILLED, 'h5-field-number': FILLED, 'h5-field-file': FILLED,
+  'h5-chip': { headless: 'outlined', material: 'outlined', compact: 'outlined', carbon: 'outlined' },
+} as const;
+const GIVEN = { 'h5-area-checkbox': 'outlined', 'h5-field-text': 'outlined', 'h5-chip': 'elevated' } as const;
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
-test.skipIf(!browser)('the areas take the variant of the installed design, or their own headless, and keep the one the page gives', async () => {
+test.skipIf(!browser)('the values take the variant of the installed design, or their own headless, and keep the one the page gives', async () => {
+  const tags = Object.keys(VARIANT_OF), given = Object.entries(GIVEN);
   for (const design of ['headless', ...DESIGNS] as const) {
-    const page = await open(design, `<h5-area-checkbox id="ac" label="A"><option>X</option></h5-area-checkbox><h5-area-radio id="ar" label="B"><option>Y</option></h5-area-radio>
-      <h5-area-checkbox id="given" variant="outlined" label="C"><option>Z</option></h5-area-checkbox>`);
-    const got = await page.evaluate(() => ['#ac', '#ar', '#given'].map((id) => {
-      const e = document.querySelector(id) as Element & { variant: string };
-      return [e.variant, e.getAttribute('variant')];
-    }));
-    const v = AREA_VARIANT[design];
-    expect({ design, got }).toEqual({ design, got: [[v, v], [v, v], ['outlined', 'outlined']] });
+    const page = await open(design, [...tags.map((t) => `<${t} class="plain" label="A"><option>X</option></${t}>`), ...given.map(([t, v]) => `<${t} class="given" variant="${v}" label="B"><option>Y</option></${t}>`)].join(''));
+    const got = await page.evaluate(() => [...document.querySelectorAll('.plain, .given')].map((e) => [(e as Element & { variant: string }).variant, e.getAttribute('variant')]));
+    expect({ design, got }).toEqual({ design, got: [...tags.map((t) => VARIANT_OF[t as keyof typeof VARIANT_OF][design]), ...given.map(([, v]) => v)].map((v) => [v, v]) });
     await page.close();
   }
 }, 60_000);

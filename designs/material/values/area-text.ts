@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './area-text.json';
-import { AreaTextElement } from '../../../components/values/area-text/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
@@ -9,11 +9,11 @@ import { areaTextFrame } from '../../../components/values/area-text/frame';
 
 const d = design.sizes.default;
 
-export class H5AreaText extends AreaTextElement {
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), areaTextFrame(d), sideStyles(d, design.colors), css`
+export const areaText: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, design.colors), areaTextFrame(d), sideStyles(d, design.colors), css`
     /* The clear button stands beside the first line. */
     [part="field"] { align-items: flex-start; }
     .trailing { margin-top: ${px((d.lineHeight - d.iconTarget) / 2)}; }
@@ -26,7 +26,6 @@ export class H5AreaText extends AreaTextElement {
       font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(design.colors.supporting)};
     }
     [part="counter"].error { color: ${color(design.colors.error)}; }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-area-text', H5AreaText);

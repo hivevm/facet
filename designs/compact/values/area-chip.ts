@@ -2,12 +2,12 @@ import { css } from 'lit';
 import design from './area-chip.json';
 import chipDesign from '../others/chip.json';
 import { AreaChipElement } from '../../../components/values/area-chip/element';
+// The chosen values are chips, which the plugin registers.
+import '../plugin';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactOptionListStyles } from '../option-list';
-// The chosen values are chips of this design.
-import '../others/chip';
 
 const d = design.sizes.default;
 /** Height of a chip of this design, and the room above and below the line of chips and input. */

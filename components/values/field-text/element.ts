@@ -1,13 +1,20 @@
 /**
  * Binding of the text field: adds the affixes to the common part with the text area. Icon, clear
- * button and keyboard: shared/field-element.ts. A renderer adds the look.
+ * button and keyboard: shared/field-element.ts. The entry of the installed design draws it; without
+ * one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { FieldTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 import type { InputAttributes } from '../../shared/field-element';
+import { fieldTextHeadless } from './frame';
 
 export abstract class FieldTextElement extends TextElement {
+  protected static readonly component = 'field-text';
+  /** Without a design: the headless text field. An entry of the installed design replaces it. */
+  static styles = fieldTextHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     prefixText: { attribute: 'prefix-text' },
     suffixText: { attribute: 'suffix-text' },
@@ -24,8 +31,8 @@ export abstract class FieldTextElement extends TextElement {
 
   protected behavior = new FieldTextBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: FieldTextElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.prefixText = '';
     this.suffixText = '';
     this.pattern = '';

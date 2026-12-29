@@ -14,5 +14,11 @@ import { areaRadio } from './values/area-radio';
 import { slider } from './values/slider';
 import { rangeSlider } from './values/range-slider';
 import { progress } from './values/progress';
+import { fieldText } from './values/field-text';
+import { areaText } from './values/area-text';
+import { fieldNumber } from './values/field-number';
+import { fieldFile } from './values/field-file';
+import { areaFile } from './values/area-file';
+import { chip } from './others/chip';
 
-export const compact: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress };
+export const compact: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip };

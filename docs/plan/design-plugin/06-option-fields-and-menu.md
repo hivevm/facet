@@ -1,11 +1,14 @@
-# Ticket: Select, option field, chip area, chip, and menu on the design plugin
+# Ticket: Select, option field, chip area, and menu on the design plugin
 
 ## What to build
 
-Select, option field, chip area, chip, and menu, with the look of the option list,
+Select, option field, chip area, and menu, with the look of the option list,
 move to the design plugin as the tracer bullet did it: the framework registers their tags, each
 design gives an entry, and each renders headless without a design. Structure that every design
 draws the same moves into the frame. Every look, key, form value, and ARIA name stays as it is.
+
+The chip moved already with the file area, which shows its files as chips (ticket 04). The chip area
+takes the chip of the framework: its tag imports the tag of the chip.
 
 ## Acceptance criteria
 
@@ -19,7 +22,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 ## Read first
 
 - Touches: `components/values/select/`, `components/values/field-option/`,
-  `components/values/area-chip/`, `components/others/chip/`, `components/others/menu/`,
+  `components/values/area-chip/`, `components/others/menu/`,
   `components/shared/pickers/option-list/`, `designs/<design>/option-list.ts`,
   `designs/<design>/menu.ts`,
   the entries of these components in `designs/<design>/`, the catalog's list of each design,
