@@ -169,6 +169,7 @@ import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material
 import { ACCENTS, CARBON_PALETTES, PAIRINGS, carbonThemes } from './themes/carbon';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
+import { drawingFile, themeFile } from '../build/places';
 
 interface Behavior {
   state: Record<string, string>;
@@ -887,10 +888,9 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
     const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
     return !variant || !(variant in page(component).design.variants) || variant in design.variants;
   }).join('\n'));
-  const file = (name: string) => Bun.file(new URL(`../${folder(component)}/${name}.md`, import.meta.url));
-  const own = file(`${component}.${look}`);
+  const own = drawingFile(ROOT, look, CATEGORY[component]!, component);
   // A design has its own description only where the usage differs.
-  return split(await own.exists() ? await own.text() : translate(await file(component).text()), look);
+  return split(own ? await Bun.file(`${ROOT}${own}`).text() : translate(await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text()), look);
 }
 
 /**
@@ -912,7 +912,7 @@ function split(text: string, look: Look = 'material'): { intro: string; sections
 
 /** Every class of the components to the class it extends. */
 const PARENTS = new Map<string, string>();
-for (const path of new Bun.Glob('components/**/*.ts').scanSync({ cwd: ROOT })) {
+for (const path of new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: ROOT })) {
   for (const [, name, base] of (await Bun.file(`${ROOT}${path}`).text()).matchAll(/class (\w+)(?:<[^>{]*>)? extends (\w+)/g)) PARENTS.set(name!, base!);
 }
 
@@ -1072,9 +1072,8 @@ function pickerLink(look: Look, picker: string): string {
  */
 async function pickerPage(page: PickerPage): Promise<string> {
   const { behavior, design, look, picker } = page;
-  const file = (name: string) => Bun.file(`${ROOT}${pickerFolder(picker)}/${name}.md`);
-  const own = file(`${picker}.${look}`);
-  const { intro, sections: usage } = split(await (await own.exists() ? own : file(picker)).text(), look);
+  const own = drawingFile(ROOT, look, 'pickers', picker) ?? `${pickerFolder(picker)}/${picker}.md`;
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${own}`).text(), look);
   const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
   const sections: Section[] = [
     ...usage,
@@ -1159,7 +1158,7 @@ interface ThemePage {
 }
 /** What the theme pages of all designs have in common. */
 async function theme(look: Look, { intro, fields, samples, scheme, palettes, about, scale = 'A tone is the lightness of a color, from 0 (black) to 100 (white).' }: ThemePage): Promise<string> {
-  const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
+  const css = await Bun.file(`${ROOT}${themeFile(ROOT, look)}`).text();
   return frame({
     look, file: THEME_FILES[look], other: (l) => THEME_FILES[l], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
@@ -1338,7 +1337,7 @@ function frame({ look, data = '', file, other, title, intro, sections, scripts }
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../theme/${look}.css">
+<link rel="stylesheet" href="../../${themeFile(ROOT, look)}">
 <link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}

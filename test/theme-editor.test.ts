@@ -7,6 +7,7 @@ import { readCss } from '../catalog/themes/common';
 import material from '../components/others/theme-editor/spec/design.json';
 import compact from '../components/others/theme-editor/spec/design.compact.json';
 import carbon from '../components/others/theme-editor/spec/design.carbon.json';
+import { themeFile } from '../build/places';
 
 const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme,
   carbon: carbon.scheme as unknown as ThemeScheme };
@@ -22,7 +23,7 @@ function create(scheme: ThemeScheme = schemes.material) {
 // Verifies: DSGN-theme-editor
 test('the scheme of every design names the palette and tone of every role, as its theme file', async () => {
   for (const [design, scheme] of Object.entries(schemes)) {
-    const file = readCss(await Bun.file(`theme/${design}.css`).text());
+    const file = readCss(await Bun.file(themeFile('.', design)).text());
     expect(Object.keys(scheme.roles)).toEqual(Object.keys(file));
     for (const [role, [palette, light, dark]] of Object.entries(scheme.roles)) {
       expect([`${palette} ${light}`, `${palette} ${dark}`]).toEqual(file[role]!.references);

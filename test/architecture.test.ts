@@ -5,12 +5,17 @@
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import { DESIGNS, designDir } from '../build/places';
 
 const root = resolve(import.meta.dir, '..');
-const DESIGNS = ['material', 'compact', 'carbon'];
 /** components/<category>/<name>, besides components/shared. */
 const CATEGORIES = ['actions', 'values', 'views', 'containers', 'navigation', 'others'];
-const files = [...new Bun.Glob('components/**/*.ts').scanSync({ cwd: root })].sort();
+const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: root })].sort();
+/**
+ * The tag of a component in the framework, components/<category>/<name>/tag.ts, not the entry of
+ * the component "tag" in a design, designs/<design>/others/tag.ts.
+ */
+const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
 
 /** Relative imports as paths from the root (without extension for .ts), and packages. */
@@ -38,6 +43,9 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
+  // designs/<design>/…: a specification is JSON, everything else draws (ARCH-framework-and-designs §9)
+  const design = /^designs\/(\w+)\//.exec(path)?.[1];
+  if (design) return path.endsWith('.json') ? `spec:${design}` : `design:${design}`;
   // components/shared/<file>, components/shared/pickers/<picker>/<file>
   // (ARCH-views-render-into-host) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
@@ -72,7 +80,7 @@ const allowed = (from: Layer): Layer[] => {
 };
 
 test('every design is known to this test', () => {
-  const found = new Set(files.map((f) => /\/renderers\/(\w+)\.ts$/.exec(f)?.[1]).filter(Boolean));
+  const found = new Set(files.map((f) => /\/renderers\/(\w+)\.ts$/.exec(f)?.[1] ?? /^designs\/(\w+)\//.exec(f)?.[1]).filter(Boolean));
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
@@ -102,11 +110,11 @@ test('behaviors use no package, only bindings and looks use Lit', () => {
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
 test('only the tag of the framework and the renderers not yet on the design plugin register tags', () => {
-  const moved = new Set(files.filter((f) => f.endsWith('/tag.ts')).map((f) => f.split('/')[2]));
+  const moved = new Set(files.filter(isTag).map((f) => f.split('/')[2]));
   const wrong = files.filter((f) => {
     if (!sources[f]!.includes('customElements.define')) return false;
-    if (f.endsWith('/tag.ts')) return false;
-    const renderer = /^components\/\w+\/([\w-]+)\/renderers\/\w+\.ts$/.exec(f);
+    if (isTag(f)) return false;
+    const renderer = /^components\/\w+\/([\w-]+)\/renderers\/\w+\.ts$/.exec(f) ?? /^designs\/\w+\/\w+\/([\w-]+)\.ts$/.exec(f);
     return !renderer || moved.has(renderer[1]!);
   });
   expect(wrong).toEqual([]);
@@ -114,15 +122,16 @@ test('only the tag of the framework and the renderers not yet on the design plug
 
 // Verifies: ARCH-framework-and-designs
 test('the tag of a component on the design plugin registers it and nothing else, and every design has an entry', async () => {
-  for (const tag of files.filter((f) => f.endsWith('/tag.ts'))) {
+  for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
     expect(imports(tag).local).toEqual([`${dir}/element`]);
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
     expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {
-      const installed = (await import(`../components/shared/${design}/design`))[design] as Record<string, { styles?: unknown }>;
+      const at = designDir(root, design);
+      const installed = (await import(`../${at}/design`))[design] as Record<string, { styles?: unknown }>;
       expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
-      expect(sources[`components/shared/${design}/plugin.ts`]).toContain(`${dir.replace('components/', '../../')}/tag'`);
+      expect(sources[`${at}/plugin.ts`]).toContain(`'${relative(at, dir)}/tag'`);
     }
   }
 });
@@ -165,7 +174,7 @@ test('behaviors compile without the DOM', async () => {
 
 // Verifies: CMP-component-categories
 test('every component is in a category', () => {
-  const folders = new Set(files.map((f) => f.split('/')[1]!));
+  const folders = new Set(files.filter((f) => f.startsWith('components/')).map((f) => f.split('/')[1]!));
   expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
   const wrong = files.filter((f) => f.endsWith('/element.ts') && !(f.split('/').length === 4 && CATEGORIES.includes(f.split('/')[1]!)));
   expect(wrong).toEqual([]);

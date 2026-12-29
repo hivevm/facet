@@ -12,9 +12,9 @@ import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';
 import { themeWithTypeface, writeTypeface } from './build/typeface';
 import { presetsCss } from './build/themes';
+import { DESIGNS, designDir, renderers as designRenderers, themeFile } from './build/places';
 import { name, version, license, author, dependencies } from './package.json';
 
-const DESIGNS = ['material', 'compact', 'carbon'];
 /**
  * Entry points of a component without a design, besides its renderer: <name>/behavior and
  * <name>/element. They register no tag, so other projects can build their own designs and
@@ -48,35 +48,35 @@ if (process.argv[2] === 'demo') {
 }
 
 async function buildPackage(design: string) {
-  const out = `dist/${design}`, renderers = scan(`components/*/*/renderers/${design}.ts`), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
+  const out = `dist/${design}`, renderers = designRenderers(import.meta.dir, design), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
   // Components on the design plugin: the framework registers the tag, and the bridge of the design
   // installs it (ARCH-framework-and-designs), until the framework has a package of its own.
-  const tags = scan('components/*/*/tag.ts'), plugin = `components/shared/${design}/plugin.ts`;
+  const tags = scan('components/*/*/tag.ts'), plugin = `${designDir(import.meta.dir, design)}/plugin.ts`;
   const moved = new Set(tags.map((file) => file.split('/')[2]));
-  const sources = [...renderers.filter((file) => !moved.has(file.split('/')[2])), ...tags, plugin, ...parts, ...library];
+  const sources = [...renderers.filter((r) => !moved.has(r.name)).map((r) => r.file), ...tags, plugin, ...parts, ...library];
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
     extends: '../tsconfig.json', include: sources.map((file) => `../${file}`),
-    compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../components', outDir: design, types: [] },
+    compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '..', outDir: design, types: [] },
   }));
   await Promise.all([
     // One build for all: parts used by several components become shared files, so that each is
-    // registered only once.
-    $`bun build ${sources} --outdir=${out} --root=components --splitting --external lit`,
+    // registered only once. The root holds the framework, components/, and the design, designs/.
+    $`bun build ${sources} --outdir=${out} --root=. --splitting --external lit`,
     $`bunx --bun tsc -p ${config}`,
   ]);
-  for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
+  for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.slice(`${out}/`.length).replace('.d.ts', '.ts')));
 
   // components/<category>/<name>/<part>.ts: the category orders the sources, the entry points stay
   // flat (@hivevm/facet/<name>/<part>).
-  const output = (file: string) => `./${file.slice('components/'.length, -'.ts'.length)}.js`;
+  const output = (file: string) => `./${file.slice(0, -'.ts'.length)}.js`;
   const flat = (file: string) => `./${file.split('/').slice(2).join('/').slice(0, -'.ts'.length)}`;
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
     name, version, license, author, type: 'module',
     exports: {
-      ...Object.fromEntries(renderers.map((file) => [`./${file.split('/')[2]}`, output(moved.has(file.split('/')[2]) ? plugin : file)])),
+      ...Object.fromEntries(renderers.map((r) => [`./${r.name}`, output(moved.has(r.name) ? plugin : r.file)])),
       ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
-      ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
+      ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, output(file)])),
       './theme.css': './theme.css',
       './themes.css': './themes.css',
       './typeface.css': './typeface.css',
@@ -86,7 +86,7 @@ async function buildPackage(design: string) {
   }, null, 2)}\n`);
   // The theme imports the typeface of the design, whose files lie beside it
   // (OPS-package-per-design).
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`theme/${design}.css`).text()));
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(themeFile(import.meta.dir, design)).text()));
   // The presets of the catalog, chosen by data-h5-theme on the root (DSGN-themes-and-presets).
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, import.meta.dir);

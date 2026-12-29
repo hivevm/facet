@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { buildBrowser, buildRelease, files } from '../build/browser';
 import { TYPEFACES, licenseFile } from '../build/typeface';
 import { presetsCss, presetsOf } from '../build/themes';
+import { designDir, renderers } from '../build/places';
 import { version } from '../package.json';
 
 const DESIGNS = ['material', 'compact', 'carbon'];
@@ -38,7 +39,7 @@ test('no file of a bundle imports a bare specifier: only relative imports', asyn
 });
 
 test('every component has an entry, and facet.js registers all of them', async () => {
-  const components = [...new Bun.Glob('components/*/*/renderers/compact.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]);
+  const components = renderers(root, 'compact').map((r) => r.name);
   for (const design of DESIGNS) {
     const entries = (await files(out(design))).filter((f) => f.endsWith('.js') && !f.includes('/')).map((f) => f.slice(0, -3)).sort();
     expect(entries).toEqual([...components, 'facet'].sort());
@@ -97,7 +98,7 @@ test('nothing of a bundle loads a file from another host', async () => {
 test('nothing that goes into the npm packages loads a file from another host', async () => {
   // The packages are the components and the themes; the comments of the sources may name where
   // something comes from.
-  const sources = [...new Bun.Glob('components/**/*.{ts,json}').scanSync({ cwd: root }), ...new Bun.Glob('theme/*.css').scanSync({ cwd: root })];
+  const sources = [...new Bun.Glob('{components,designs}/**/*.{ts,json}').scanSync({ cwd: root }), ...new Bun.Glob('{theme/*,designs/*/theme}.css').scanSync({ cwd: root })];
   for (const file of sources) {
     const code = (await Bun.file(`${root}/${file}`).text()).replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
     const loading = LOADING.flatMap((pattern) => code.match(new RegExp(pattern, 'g')) ?? []);
@@ -121,7 +122,7 @@ test('each design brings its typeface: the theme imports it, the fonts and their
 });
 
 test('the typeface is the one that the design asks for', async () => {
-  const asks = { material: 'components/actions/button/renderers/material.ts', compact: 'components/shared/compact/css.ts', carbon: 'components/shared/carbon/css.ts' };
+  const asks = { material: renderers(root, 'material').find((r) => r.name === 'button')!.file, compact: `${designDir(root, 'compact')}/css.ts`, carbon: `${designDir(root, 'carbon')}/css.ts` };
   for (const [design, file] of Object.entries(asks)) {
     const font = /typeface(?:-plain)?, '?([^',]+)'?,/.exec(await Bun.file(`${root}/${file}`).text())?.[1];
     expect(font).toBe(TYPEFACES[design]!.family);

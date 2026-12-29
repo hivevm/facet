@@ -5,12 +5,26 @@
  * so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
  */
 import { $, Glob } from 'bun';
+import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { writeTypeface, themeWithTypeface } from './typeface';
 import { presetsCss, presetsOf } from './themes';
+import { designDir, renderers, themeFile } from './places';
 
 /** Licences of the packages that the bundle contains, besides facet's own. */
 const BUNDLED = ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'];
+
+/**
+ * The folder of a package that the bundle contains, as Lit resolves it: Lit's own packages need not
+ * lie flat in node_modules.
+ */
+async function packageDir(root: string, name: string): Promise<string> {
+  const lit = dirname(realpathSync(Bun.resolveSync('lit/package.json', root)));
+  let dir = dirname(realpathSync(Bun.resolveSync(name, lit)));
+  while (dir !== dirname(dir) && (!existsSync(`${dir}/package.json`) || (await Bun.file(`${dir}/package.json`).json()).name !== name)) dir = dirname(dir);
+  return dir;
+}
 
 const scan = (root: string, pattern: string) => [...new Glob(pattern).scanSync({ cwd: root })].sort();
 
@@ -38,24 +52,26 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   // Headless: the components on the design plugin, registered by the framework, with no design
   // installed, and the call that installs one (ARCH-framework-and-designs §5).
   const headless = design === 'headless';
-  const sources = scan(root, headless ? 'components/*/*/tag.ts' : `components/*/*/renderers/${design}.ts`);
+  const sources = headless
+    ? scan(root, 'components/*/*/tag.ts').map((file) => ({ file, category: file.split('/')[1]!, name: file.split('/')[2]! }))
+    : renderers(root, design);
   // A small module per component as entry point, so that the files are named after the components,
   // not after the design.
   const entries = `${out}.entries`;
   await rm(out, { recursive: true, force: true });
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
-  const names = sources.map((file) => file.split('/')[2]!);
+  const names = sources.map((source) => source.name);
   // A component on the design plugin registers its own tag in the framework, after the design is
   // installed; installing the same design again does nothing, so each entry installs it.
-  const entry = async (file: string) => {
-    const tag = file.replace(/renderers\/\w+\.ts$/, 'tag.ts');
+  const entry = async ({ file, category, name }: { file: string; category: string; name: string }) => {
+    const tag = `components/${category}/${name}/tag.ts`;
     if (headless) return `export * from '${root}/${file}';\n`;
     return (await Bun.file(`${root}/${tag}`).exists())
-      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/components/shared/${design}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
+      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(root, design)}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
       : `export * from '${root}/${file}';\n`;
   };
-  for (const [i, file] of sources.entries()) await Bun.write(`${entries}/${names[i]}.ts`, await entry(file));
+  for (const source of sources) await Bun.write(`${entries}/${source.name}.ts`, await entry(source));
   await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n${headless ? `export * from '${root}/components/shared/design';\n` : ''}`);
   const result = await Bun.build({
     entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),
@@ -71,11 +87,11 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
   if (headless) return;
 
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/theme/${design}.css`).text()));
+  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(root, design)}`).text()));
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, root);
   await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;
-  for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${root}/node_modules/${name}/LICENSE`));
+  for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${await packageDir(root, name)}/LICENSE`));
   await Bun.write(`${out}/README.md`, `# facet ${version}, ${design} design, for the browser
 
 ES modules that a browser loads as they are, with Lit included. See "Without a bundler" in the README of facet.
