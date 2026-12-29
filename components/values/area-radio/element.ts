@@ -1,18 +1,24 @@
 /**
  * Binding of the radio area: adds label, required and errors to the common part with the segmented
- * button. A renderer adds the look.
+ * button. The entry of the installed design draws it; without one, it renders headless.
  */
-import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { AreaRadioBehavior, type AreaRadioState } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import { Texts } from '../../shared/texts';
 import type { AriaTarget } from '../../shared/aria';
+import { areaRadioHeadless } from './frame';
 
 /**
  * Reads its radio buttons from <option> children. They are in an area like the field of the other
  * areas.
  */
 export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState> {
+  protected static readonly component = 'area-radio';
+  /** Without a design: the headless radio area. An entry of the installed design replaces it. */
+  static styles = areaRadioHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     supporting: {},
@@ -30,9 +36,8 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
 
-  constructor(variant: AreaRadioElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.supporting = '';
     this.error = '';
     this.required = false;
@@ -40,8 +45,11 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
     this.addEventListener('focusout', () => this.behavior.commit());
   }
 
-  /** The circle of a radio button. Its button has the attribute aria-checked. */
-  protected abstract circle(): TemplateResult;
+  /**
+   * The circle of a radio button: the state layer and the dot; a design hides what it does not draw.
+   * Its button has the attribute aria-checked.
+   */
+  protected circle() { return html`<span part="container"><span part="state"></span><span part="dot"></span></span>`; }
 
   protected config() { return { ...super.config(), required: this.required, customError: this.error }; }
 

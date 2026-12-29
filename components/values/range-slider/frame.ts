@@ -1,5 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import { px } from '../../shared/css';
+import { headlessSliderSize, sliderColorsHeadless } from '../slider/frame';
 
 interface RangeSliderSize {
   height: number; track: number; handle: number; handleWidth: number; gap: number; valueHeight: number; valuePadding: number; valueGap: number; fontSize: number;
@@ -54,3 +55,6 @@ export const rangeSliderFrame = (d: RangeSliderSize) => css`
     :host([disabled]) [part~="track"] { border-color: GrayText; }
   }
 `;
+
+/** The range slider without a design (ARCH-framework-and-designs §5). */
+export const rangeSliderHeadless = [rangeSliderFrame(headlessSliderSize), sliderColorsHeadless];

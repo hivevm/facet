@@ -9,5 +9,13 @@ import { compact } from './design';
 export * from '../../components/actions/button/tag';
 export * from '../../components/actions/icon-button/tag';
 export * from '../../components/others/badge/tag';
+export * from '../../components/values/checkbox/tag';
+export * from '../../components/values/switch/tag';
+export * from '../../components/values/segmented-button/tag';
+export * from '../../components/values/area-checkbox/tag';
+export * from '../../components/values/area-radio/tag';
+export * from '../../components/values/slider/tag';
+export * from '../../components/values/range-slider/tag';
+export * from '../../components/values/progress/tag';
 
 install(compact);

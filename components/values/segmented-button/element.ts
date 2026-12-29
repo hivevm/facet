@@ -1,12 +1,13 @@
 /**
  * Binding of the segmented button: the markup, everything else comes from the common part with the
- * radio area. A renderer adds the look.
+ * radio area. The entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing } from 'lit';
 import { SegmentedButtonBehavior } from './behavior';
 import { ChoiceFieldElement } from '../../shared/choice-field';
 import type { AriaTarget } from '../../shared/aria';
 import { TooltipView } from '../../others/tooltip/view';
+import { segmentedButtonHeadless } from './frame';
 
 /**
  * Reads its segments from <option> children. The label is the name for screen readers, it is not
@@ -16,6 +17,9 @@ import { TooltipView } from '../../others/tooltip/view';
  * keyboard focus (CMP-segment-icons and ARCH-views-render-into-host).
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
+  protected static readonly component = 'segmented-button';
+  /** Without a design: the headless segmented button. An entry of the installed design replaces it. */
+  static styles = segmentedButtonHeadless;
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));
   /**
    * Copies of the icons, by the <option> they were read from and its markup, so that a render does
@@ -25,8 +29,11 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   /** The tooltip of the segments with an icon alone. */
   protected tooltip = new TooltipView(this);
 
-  /** What a renderer adds in front of the label of the selected segment. */
-  protected mark(): unknown { return nothing; }
+  /**
+   * In front of the label of the selected segment: the icon `check` of the design, which a design
+   * without a check mark hides. Empty headless.
+   */
+  protected mark() { return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('check')}</svg>`; }
 
   protected ariaTargets(): AriaTarget[] {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('[part="group"]'), named: !!this.label }];

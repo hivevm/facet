@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
-import { SegmentedButtonElement } from '../../../components/values/segmented-button/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font, tint } from '../css';
@@ -8,8 +8,10 @@ import { color, focusRing, font, tint } from '../css';
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
-export class H5SegmentedButton extends SegmentedButtonElement {
-  static styles = [tooltipLook, css`
+export const segmentedButton: DesignEntry = {
+  styles: [tooltipLook, css`
+    /* No check mark in front of the selected label. */
+    [part="check"] { display: none; }
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
       border-radius: ${px(d.radius)}; background: ${color(design.colors.container)}; }
@@ -32,7 +34,6 @@ export class H5SegmentedButton extends SegmentedButtonElement {
       [part="group"] { outline: 1px solid; outline-offset: -1px; }
       button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
     }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-segmented-button', H5SegmentedButton);

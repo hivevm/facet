@@ -1,17 +1,21 @@
 /**
- * Binding of the slider: properties, events, form, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the slider: properties, events, form, ARIA and the markup that carries them. The entry of the
+ * installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { SliderBehavior } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
+import { sliderHeadless } from './frame';
 
 /**
  * The native slider brings pointer, touch and keyboard. It is invisible and lies above the drawn
  * one.
  */
 export abstract class SliderElement extends ControlElement {
+  protected static readonly component = 'slider';
+  /** Without a design: the headless slider. An entry of the installed design replaces it. */
+  static styles = sliderHeadless;
   static properties: PropertyDeclarations = {
     label: {},
     value: { type: Number },

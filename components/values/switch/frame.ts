@@ -1,0 +1,18 @@
+import { css } from 'lit';
+
+/**
+ * The switch without a design (ARCH-framework-and-designs §5): a track in the color of the text
+ * around it, whose handle stands at its start when off and at its end, filled, when on, so that the
+ * state shows by shape and place (ACC-wcag-in-the-framework §6), and a target of 24 px.
+ */
+export const switchHeadless = css`
+  :host { position: relative; display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; }
+  :host([disabled]) { cursor: default; color: GrayText; }
+  [part="track"] { position: relative; box-sizing: border-box; width: 40px; height: 24px; border: 2px solid currentColor; border-radius: 12px; }
+  [part="target"] { position: absolute; inset: -2px; }
+  [part="position"] { display: contents; }
+  [part="state"] { display: none; }
+  [part="handle"] { position: absolute; top: 2px; left: 2px; box-sizing: border-box; width: 16px; height: 16px; border: 2px solid currentColor; border-radius: 50%; pointer-events: none; }
+  .on [part="handle"] { left: 18px; background: currentColor; }
+  :host(:focus-visible) [part="track"] { outline: 2px solid Highlight; outline-offset: 2px; }
+`;

@@ -1,19 +1,25 @@
 /**
  * Binding of the checkbox area: properties, events, form, keyboard, ARIA and the markup that
- * carries them. A renderer adds the look.
+ * carries them. The entry of the installed design draws it; without one, it renders headless.
  */
-import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { AreaCheckboxBehavior, type AreaCheckboxConfig, type Reaction } from './behavior';
 import { observeOptions, readOptions } from '../../shared/options';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
+import { areaCheckboxHeadless } from './frame';
 
 /**
  * Several choices out of a few options, all visible, in an area like the field of the other areas.
  * Reads its checkboxes from <option> children, <option selected> are checked at first.
  */
 export abstract class AreaCheckboxElement extends FieldElement {
+  protected static readonly component = 'area-checkbox';
+  /** Without a design: the headless checkbox area. An entry of the installed design replaces it. */
+  static styles = areaCheckboxHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     name: { reflect: true },
@@ -33,17 +39,19 @@ export abstract class AreaCheckboxElement extends FieldElement {
   private observer?: MutationObserver;
   private started = false;
 
-  constructor(variant: AreaCheckboxElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.name = '';
     this.value = [];
     // Only fires here when the focus leaves the whole group.
     this.addEventListener('focusout', () => this.behavior.commit());
   }
 
-  /** The box of a checkbox, with its check mark. Its button has the attribute aria-checked. */
-  protected abstract box(): TemplateResult;
+  /**
+   * The box of a checkbox: the state layer, the icon `check` of the design and the mark drawn
+   * headless; a design hides what it does not draw. Its button has the attribute aria-checked.
+   */
+  protected box() { return html`<span part="container"><span part="state"></span><svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('check')}</svg><span part="mark"></span></span>`; }
 
   connectedCallback() {
     super.connectedCallback();

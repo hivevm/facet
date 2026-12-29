@@ -6,5 +6,13 @@ import type { Design } from '../../components/shared/design';
 import { button } from './actions/button';
 import { iconButton } from './actions/icon-button';
 import { badge } from './others/badge';
+import { checkbox } from './values/checkbox';
+import { toggleSwitch } from './values/switch';
+import { segmentedButton } from './values/segmented-button';
+import { areaCheckbox } from './values/area-checkbox';
+import { areaRadio } from './values/area-radio';
+import { slider } from './values/slider';
+import { rangeSlider } from './values/range-slider';
+import { progress } from './values/progress';
 
-export const material: Design = { button, 'icon-button': iconButton, badge };
+export const material: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress };

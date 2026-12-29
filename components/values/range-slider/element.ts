@@ -1,6 +1,6 @@
 /**
- * Binding of the range slider: properties, events, form, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the range slider: properties, events, form, ARIA and the markup that carries them. The entry of the
+ * installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { live } from 'lit/directives/live.js';
@@ -8,12 +8,16 @@ import { RangeSliderBehavior, type Handle } from './behavior';
 import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
+import { rangeSliderHeadless } from './frame';
 
 /**
  * Two native sliders bring touch and keyboard, one for each handle. They are invisible and lie
  * above the drawn ones.
  */
 export abstract class RangeSliderElement extends ControlElement {
+  protected static readonly component = 'range-slider';
+  /** Without a design: the headless range slider. An entry of the installed design replaces it. */
+  static styles = rangeSliderHeadless;
   static properties: PropertyDeclarations = {
     label: {},
     start: { type: Number },

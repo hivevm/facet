@@ -145,6 +145,21 @@ test('the tag of a component on the design plugin registers it and nothing else,
   }
 });
 
+// Verifies: ARCH-framework-and-designs
+test('the entry of a component on the design plugin holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
+  // A selector may read a state, [aria-checked="true"]; markup must not set one.
+  const logic = /\bhtml`|(?<!\[)\baria-[a-z]+=|(?<!\[)\brole=|\s@[a-z]+=|\btabindex=|\.focus\(|customElements\.define|addEventListener|\bclass \w+ extends/;
+  const wrong: string[] = [];
+  for (const tag of files.filter(isTag)) {
+    const [, category, name] = tag.split('/');
+    for (const design of DESIGNS) {
+      const entry = `designs/${design}/${category}/${name}.ts`;
+      for (const line of sources[entry]?.split('\n') ?? []) if (logic.test(line)) wrong.push(`${entry}: ${line.trim()}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
 // Verifies: ARCH-framework-and-designs
 test('icons and breakpoints belong to the designs', () => {

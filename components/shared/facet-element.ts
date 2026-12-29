@@ -3,7 +3,7 @@
  * components in a form, gives the form their value and validity. The categories add to it:
  * control-element.ts for controls, view-element.ts for views.
  */
-import { LitElement, adoptStyles, type CSSResultOrNative, type PropertyDeclaration, type PropertyValues } from 'lit';
+import { LitElement, adoptStyles, nothing, type CSSResultOrNative, type PropertyDeclaration, type PropertyValues } from 'lit';
 import { type AriaTarget, HOST_ARIA, applyHostAria, clearHostAria } from './aria';
 import { designs, type DesignEntry } from './design';
 
@@ -50,7 +50,8 @@ export abstract class FacetElement extends LitElement {
   protected static readonly defaults?: Readonly<Record<string, unknown>>;
   /** Stops waiting for a design, while the element waits for one. */
   private stopWaiting?: () => void;
-  private designAdopted = false;
+  /** The entry the element draws with, once it has adopted it. */
+  private adopted?: DesignEntry;
   /** The properties with a default that the page or a subclass has set, which a default keeps. */
   private setByPage = new Set<string>();
   private takingDefaults = false;
@@ -83,8 +84,10 @@ export abstract class FacetElement extends LitElement {
     const entry = designs.entry(name);
     if (!entry) return false;
     adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...extra]);
-    this.designAdopted = true;
+    this.adopted = entry;
     this.takeDefaults(entry);
+    // The icons and options of the entry take effect, also when the design comes later.
+    this.requestUpdate();
     return true;
   }
 
@@ -116,7 +119,7 @@ export abstract class FacetElement extends LitElement {
    */
   private takeDesign() {
     const ctor = this.constructor as typeof FacetElement, name = ctor.component, root = this.renderRoot;
-    if (name === undefined || this.designAdopted || !(root instanceof ShadowRoot)) return;
+    if (name === undefined || this.adopted || !(root instanceof ShadowRoot)) return;
     const extra = added(ctor);
     if (!extra || this.adoptDesign(root, name, extra)) return;
     this.stopWaiting ??= designs.onInstall(() => {
@@ -124,6 +127,18 @@ export abstract class FacetElement extends LitElement {
       this.stopWaiting = undefined;
       this.adoptDesign(root, name, extra);
     });
+  }
+
+  /** An icon of the installed design by its meaning, or nothing headless and where it has none. */
+  protected designIcon(name: string): unknown {
+    const icons = this.adopted?.icons;
+    return icons && Object.hasOwn(icons, name) ? icons[name] : nothing;
+  }
+
+  /** A choice of the installed design, or the binding's own where it makes none. */
+  protected option<T>(name: string, own: T): T {
+    const options = this.adopted?.options;
+    return options && Object.hasOwn(options, name) ? options[name] as T : own;
   }
 
   disconnectedCallback() {

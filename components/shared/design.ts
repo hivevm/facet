@@ -16,6 +16,17 @@ export interface DesignEntry {
    * take one; the entry cannot set any other, such as a state.
    */
   readonly defaults?: Readonly<Record<string, unknown>>;
+  /**
+   * The icons of the design that the binding names by their meaning, such as `check` of the
+   * checkbox: the content of an `<svg>` with the box 24 × 24 that the binding renders. Without
+   * one, the binding draws no icon (ARCH-framework-and-designs §5).
+   */
+  readonly icons?: Readonly<Record<string, unknown>>;
+  /**
+   * The choices of the design that the binding asks for by name, such as the sizes of the circle of
+   * the progress. Without one, the binding takes its own.
+   */
+  readonly options?: Readonly<Record<string, unknown>>;
 }
 
 /**

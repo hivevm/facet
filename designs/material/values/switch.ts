@@ -1,6 +1,6 @@
-import { css, html, unsafeCSS } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import design from './switch.json';
-import { SwitchElement } from '../../../components/values/switch/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { toggleStyles } from '../toggle';
 
 const d = design.sizes.default;
@@ -8,16 +8,8 @@ const { off, on } = design.variants;
 const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
 const px = (n: number) => unsafeCSS(`${n}px`);
 
-export class H5Switch extends SwitchElement {
-  render() {
-    return html`
-      <div part="track" class=${this.checked ? 'on' : ''}>
-        <span part="target"></span>
-        <span class="position"><span part="state"></span><span part="handle"></span></span>
-      </div>`;
-  }
-
-  static styles = [toggleStyles(d.stateLayer, design.minTouchTarget), css`
+export const toggleSwitch: DesignEntry = {
+  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), css`
     [part="track"] {
       position: relative; box-sizing: border-box; width: ${px(d.width)}; height: ${px(d.height)};
       border-radius: ${px(d.height / 2)}; background: ${color(off.track)};
@@ -27,11 +19,11 @@ export class H5Switch extends SwitchElement {
     :host(:focus-visible) [part="track"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 
     /* Square at the end of the track, the handle is centered in it. */
-    .position {
+    [part="position"] {
       position: absolute; top: 0; left: 0; display: flex; align-items: center; justify-content: center;
       width: ${px(d.height)}; height: ${px(d.height)}; pointer-events: none; transition: left .15s;
     }
-    .on .position { left: ${px(d.width - d.height)}; }
+    .on [part="position"] { left: ${px(d.width - d.height)}; }
     [part="handle"] {
       position: relative; width: ${px(d.handle)}; height: ${px(d.handle)}; border-radius: 50%;
       background: ${color(off.handle)}; transition: width .15s, height .15s, background .15s;
@@ -65,8 +57,7 @@ export class H5Switch extends SwitchElement {
       :host([disabled]) .on [part="handle"] { background: Canvas !important; }
       [part="state"] { display: none; }
     }
-    @media (prefers-reduced-motion: reduce) { [part="track"], .position, [part="handle"] { transition: none; } }
-  `];
-}
+    @media (prefers-reduced-motion: reduce) { [part="track"], [part="position"], [part="handle"] { transition: none; } }
+  `],
+};
 
-customElements.define('h5-switch', H5Switch);

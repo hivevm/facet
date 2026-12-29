@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import design from './area-radio.json';
-import { AreaRadioElement } from '../../../components/values/area-radio/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 
@@ -8,12 +8,10 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export class H5AreaRadio extends AreaRadioElement {
-  constructor() { super('filled'); }
-
-  protected circle() { return html`<span part="container"><span part="state"></span><span part="dot"></span></span>`; }
-
-  static styles = [css`
+export const areaRadio: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  styles: [css`
     :host { display: inline-block; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     /*
      * The group is the area, as the field of a text field: the label at its top, the radio buttons
@@ -69,7 +67,6 @@ export class H5AreaRadio extends AreaRadioElement {
       [part="group"] { outline: 1px solid CanvasText; outline-offset: -1px; }
       [part="group"]:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
     }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-area-radio', H5AreaRadio);

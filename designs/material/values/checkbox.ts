@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css, svg } from 'lit';
 import design from './checkbox.json';
-import { CheckboxElement } from '../../../components/values/checkbox/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { toggleStyles } from '../toggle';
@@ -8,23 +8,10 @@ import { toggleStyles } from '../toggle';
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 
-export class H5Checkbox extends CheckboxElement {
-  render() {
-    const on = this.checked || this.indeterminate;
-    return html`
-      <div class="root ${on ? 'on' : ''} ${this.behavior.state.error ? 'error' : ''}">
-        <span part="target"></span>
-        <span part="state"></span>
-        <span part="container">
-          <svg part="icon" viewBox="0 0 18 18" aria-hidden="true">
-            <path d=${this.indeterminate ? 'M4 8h10v2H4z' : 'M7 14 2 9l1.4-1.4L7 11.2l7.6-7.6L16 5z'}></path>
-          </svg>
-        </span>
-      </div>`;
-  }
-
-  static styles = [toggleStyles(d.stateLayer, design.minTouchTarget), css`
-    .root { position: relative; display: flex; padding: ${px(d.padding)}; }
+export const checkbox: DesignEntry = {
+  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), css`
+    [part="root"] { position: relative; display: flex; padding: ${px(d.padding)}; }
+    [part="mark"] { display: none; }
     [part="container"] {
       box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; border-radius: ${px(d.radius)};
       border: ${px(d.outline)} solid ${color(unselected.outline)}; pointer-events: none;
@@ -54,7 +41,11 @@ export class H5Checkbox extends CheckboxElement {
       :host([disabled]) .on [part="container"] { background: GrayText; }
       :host([disabled]) [part="icon"] { fill: Canvas; }
     }
-  `];
-}
+  `],
+  // In the box of the design, 18 × 18, within the 24 × 24 of the binding.
+  icons: {
+    check: svg`<svg viewBox="0 0 18 18"><path d="M7 14 2 9l1.4-1.4L7 11.2l7.6-7.6L16 5z"></path></svg>`,
+    indeterminate: svg`<svg viewBox="0 0 18 18"><path d="M4 8h10v2H4z"></path></svg>`,
+  },
+};
 
-customElements.define('h5-checkbox', H5Checkbox);

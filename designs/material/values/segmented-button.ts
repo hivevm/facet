@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import design from './segmented-button.json';
-import { SegmentedButtonElement } from '../../../components/values/segmented-button/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,12 +9,8 @@ import { icons } from '../icons';
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
-export class H5SegmentedButton extends SegmentedButtonElement {
-  protected mark() {
-    return html`<svg part="check" viewBox="0 0 24 24" aria-hidden="true">${icons.check}</svg>`;
-  }
-
-  static styles = [tooltipLook, css`
+export const segmentedButton: DesignEntry = {
+  styles: [tooltipLook, css`
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
     button {
@@ -50,7 +46,7 @@ export class H5SegmentedButton extends SegmentedButtonElement {
       button { outline: ${px(d.outline)} solid ButtonText; outline-offset: ${px(-d.outline)}; }
       button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
     }
-  `];
-}
+  `],
+  icons: { check: icons.check },
+};
 
-customElements.define('h5-segmented-button', H5SegmentedButton);

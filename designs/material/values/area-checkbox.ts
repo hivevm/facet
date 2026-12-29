@@ -1,6 +1,6 @@
-import { css, html } from 'lit';
+import { css, svg } from 'lit';
 import design from './area-checkbox.json';
-import { AreaCheckboxElement } from '../../../components/values/area-checkbox/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 
@@ -8,15 +8,10 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export class H5AreaCheckbox extends AreaCheckboxElement {
-  constructor() { super('filled'); }
-
-  protected box() {
-    return html`<span part="container"><span part="state"></span>
-      <svg part="icon" viewBox="0 0 18 18" aria-hidden="true"><path d="M7 14 2 9l1.4-1.4L7 11.2l7.6-7.6L16 5z"></path></svg></span>`;
-  }
-
-  static styles = [css`
+export const areaCheckbox: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  styles: [css`
     :host { display: inline-block; vertical-align: top; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     /*
      * The group is the area, as the field of a text field: the label at its top, the checkboxes
@@ -45,6 +40,7 @@ export class H5AreaCheckbox extends AreaCheckboxElement {
     }
     [part="option"][aria-checked="true"] { --layer: ${color(selected.container)}; }
     .error [part="option"] { --layer: ${color(error.outline)}; }
+    [part="mark"] { display: none; }
     [part="container"] {
       position: relative; flex: none; box-sizing: border-box; width: ${px(d.container)}; height: ${px(d.container)};
       border: ${px(d.outline)} solid ${color(unselected.outline)}; border-radius: ${px(d.radius)};
@@ -76,7 +72,8 @@ export class H5AreaCheckbox extends AreaCheckboxElement {
       [part="container"] { border-color: CanvasText !important; }
       [part="icon"] { fill: CanvasText !important; }
     }
-  `];
-}
+  `],
+  // In the box of the design, 18 × 18, within the 24 × 24 of the binding.
+  icons: { check: svg`<svg viewBox="0 0 18 18"><path d="M7 14 2 9l1.4-1.4L7 11.2l7.6-7.6L16 5z"></path></svg>` },
+};
 
-customElements.define('h5-area-checkbox', H5AreaCheckbox);

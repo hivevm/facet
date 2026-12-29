@@ -1,16 +1,20 @@
 /**
- * Binding of the progress indicator: properties, semantics and the markup for bar and circle. A
- * renderer adds the look.
+ * Binding of the progress indicator: properties, semantics and the markup for bar and circle. The entry of the
+ * installed design draws it; without one, it renders headless.
  */
 import { html, svg, nothing, type PropertyDeclarations } from 'lit';
 import { ProgressBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import { progressHeadless, headlessProgressSize } from './frame';
 
 /** Measurements the circle is drawn with. */
 export interface Circle { diameter: number; circleThickness: number; gap: number }
 
 /** The element itself has the role, so that aria-label on it is its name. */
 export abstract class ProgressElement extends FacetElement {
+  protected static readonly component = 'progress';
+  /** Without a design: the headless progress. An entry of the installed design replaces it. */
+  static styles = progressHeadless;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     value: { type: Number },
@@ -23,7 +27,7 @@ export abstract class ProgressElement extends FacetElement {
 
   protected behavior = new ProgressBehavior();
 
-  constructor(private circle: Circle) {
+  constructor() {
     super();
     this.variant = 'linear';
     this.value = null;
@@ -50,7 +54,8 @@ export abstract class ProgressElement extends FacetElement {
   }
 
   private round(fraction: number | null, state: string) {
-    const { diameter, circleThickness: width, gap } = this.circle;
+    // The measurements of the circle are a choice of the design, its option `circle`.
+    const { diameter, circleThickness: width, gap } = this.option<Circle>('circle', headlessProgressSize);
     const center = diameter / 2, r = (diameter - width) / 2;
     // In percent of the circumference. The round ends extend beyond a line by half of its width.
     const space = gap ? ((gap + width) / (2 * Math.PI * r)) * 100 : 0;

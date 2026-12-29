@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './range-slider.json';
-import { RangeSliderElement } from '../../../components/values/range-slider/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { rangeSliderFrame } from '../../../components/values/range-slider/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -10,8 +10,8 @@ const { slider } = design.variants;
 /** Corners next to the handles. */
 const inner = px(2);
 
-export class H5RangeSlider extends RangeSliderElement {
-  static styles = [rangeSliderFrame(d), css`
+export const rangeSlider: DesignEntry = {
+  styles: [rangeSliderFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="active"] { background: ${color(slider.active)}; border-radius: ${inner}; }
     [part~="track"] { background: ${color(slider.inactive)}; overflow: hidden; }
@@ -30,7 +30,6 @@ export class H5RangeSlider extends RangeSliderElement {
     [part~="input"][part~="end"]:focus-visible ~ [part~="handle"][part~="end"] { clip-path: none; outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
     [part~="value"] { background: ${color(slider.value)}; color: ${color(slider.valueText)}; }
     :host([disabled]) { opacity: .38; }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-range-slider', H5RangeSlider);

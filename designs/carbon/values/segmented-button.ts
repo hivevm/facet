@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
-import { SegmentedButtonElement } from '../../../components/values/segmented-button/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font, tint } from '../css';
@@ -10,8 +10,10 @@ const { selected, unselected } = design.variants;
 const c = design.colors;
 
 /** The content switcher of Carbon: segments in a frame, divided by lines, the selected one dark. */
-export class H5SegmentedButton extends SegmentedButtonElement {
-  static styles = [tooltipLook, css`
+export const segmentedButton: DesignEntry = {
+  styles: [tooltipLook, css`
+    /* No check mark in front of the selected label. */
+    [part="check"] { display: none; }
     :host { display: inline-block; vertical-align: middle; }
     [part="group"] { display: inline-flex; box-sizing: border-box; height: ${px(d.height)}; padding: ${px(d.inset)};
       border-radius: ${px(d.radius)}; background: ${color(c.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(c.outline)}; }
@@ -42,7 +44,6 @@ export class H5SegmentedButton extends SegmentedButtonElement {
       button:disabled { color: GrayText; }
       button[aria-checked="true"]:disabled { outline-color: GrayText; }
     }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-segmented-button', H5SegmentedButton);

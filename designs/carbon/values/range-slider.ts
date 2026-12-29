@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './range-slider.json';
-import { RangeSliderElement } from '../../../components/values/range-slider/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { rangeSliderFrame } from '../../../components/values/range-slider/frame';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
@@ -8,8 +8,8 @@ import { color, font } from '../css';
 const d = design.sizes.default;
 const { slider } = design.variants;
 
-export class H5RangeSlider extends RangeSliderElement {
-  static styles = [rangeSliderFrame(d), css`
+export const rangeSlider: DesignEntry = {
+  styles: [rangeSliderFrame(d), css`
     :host { width: 220px; font-family: ${font}; }
     [part="active"] { background: ${color(slider.active)}; border-radius: 0; }
     [part~="track"] { background: ${color(slider.inactive)}; }
@@ -22,7 +22,6 @@ export class H5RangeSlider extends RangeSliderElement {
     [part~="value"] { border-radius: ${px(2)}; background: ${color(slider.value)}; color: ${color(slider.valueText)}; }
     :host([disabled]) :is([part="active"], [part~="handle"]) { background: ${color('text-disabled')}; }
     @media (prefers-reduced-motion: reduce) { [part~="handle"] { transition: none; } }
-  `];
-}
+  `],
+};
 
-customElements.define('h5-range-slider', H5RangeSlider);

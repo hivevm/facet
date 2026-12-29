@@ -102,20 +102,22 @@ its designs. `test/architecture.test.ts` checks every import:
 
 ## Design plugin
 
-The badge, the button and the icon button are on the design plugin of
+The badge, the button, the icon button, and the toggles, choices, sliders and progress of the
+values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
+progress) are on the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
 `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a button imports the plugin
 of its design, `designs/<design>/plugin`, which registers the button.
 
 | File | Contains |
 |---|---|
-| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component, and the `defaults` of its properties where the design's differ), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
-| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. |
+| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component; the `defaults` of its properties where the design's differ; `icons`, the icons the binding names by their meaning, such as `check` of the checkbox, as the content of an `<svg>` of 24 × 24 that the binding renders; `options`, choices the binding asks for by name, such as `circle` of the progress), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
-| `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup. The touch target of the icon button, which only Material draws, is markup of the binding too; the other designs and headless hide it. |
+| `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup: every part that any design draws, such as the touch target of the icon button and the state layer of the checkbox, which only Material draws, and the mark that only headless draws. A design hides the parts it does not draw. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
-| `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, and its colors. No class, no tag. |
-| `designs/<design>/design.ts` | the design, all its entries: `export const material: Design = { button, 'icon-button': iconButton, badge }`. |
+| `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
+| `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
 | `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
@@ -124,7 +126,10 @@ browser bundle exports `install`: a design's package installs its design when a 
 plugin is imported. `test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
 badge in every design, headless, with a design installed after it rendered and composed of
 entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
-button in every design and headless, and the defaults of a design installed later.
+button in every design and headless, and the defaults of a design installed later;
+`test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, and
+the icons and options of a design installed later. `test/architecture.test.ts` fails on a
+role, ARIA, an event or focus in the entry of a component on the plugin.
 
 ## Categories
 
