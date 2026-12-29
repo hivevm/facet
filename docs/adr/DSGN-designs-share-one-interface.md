@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `designs/`, `catalog/`, `components/*/*/renderers/`, `components/*/*/spec/design*.json`, `components/shared/<design>/`, and `theme/` until the files of the designs move to `designs/`, adding a design or a component's look
+- **Applies to:** `designs/`, `catalog/`, adding a design or a component's look
 - **Supersedes:** [DSGN-same-tags-every-design](DSGN-same-tags-every-design.md)
 
 ## Context

@@ -68,7 +68,7 @@ None.
   specification fails before a component draws it. A design's specifications ship in its package.
 - Negative / trade-offs: JSON has no comments; the schema has to grow with every new kind of
   measurement. The specification of a component is spread over the framework and each design.
-- Follow-ups: the move of the design specifications, docs/plan/design-plugin/ ticket 13.
+- Follow-ups: none.
 
 ## Enforcement
 

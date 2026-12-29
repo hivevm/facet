@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `components/*/*/tag.ts`, `components/*/*/renderers/` and `theme/` until the files of the designs move to `designs/`, `components/shared/`, `designs/`, every new component, every new design
+- **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `components/*/*/tag.ts`, `components/shared/`, `designs/`, every new component, every new design
 - **Supersedes:** [ARCH-behavior-apart-from-looks](ARCH-behavior-apart-from-looks.md)
 
 ## Context
