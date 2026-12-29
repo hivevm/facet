@@ -46,13 +46,13 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
   const names = sources.map((file) => file.split('/')[2]!);
-  // A component on the design plugin registers its tag in the framework, after the bridge of the
-  // design has installed it.
+  // A component on the design plugin registers its own tag in the framework, after the design is
+  // installed; installing the same design again does nothing, so each entry installs it.
   const entry = async (file: string) => {
     const tag = file.replace(/renderers\/\w+\.ts$/, 'tag.ts');
     if (headless) return `export * from '${root}/${file}';\n`;
     return (await Bun.file(`${root}/${tag}`).exists())
-      ? `import '${root}/components/shared/${design}/plugin';\nexport * from '${root}/${tag}';\n`
+      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/components/shared/${design}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
       : `export * from '${root}/${file}';\n`;
   };
   for (const [i, file] of sources.entries()) await Bun.write(`${entries}/${names[i]}.ts`, await entry(file));
