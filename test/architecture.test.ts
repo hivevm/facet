@@ -104,6 +104,7 @@ test('only renderers register tags, so behaviors and bindings can be imported on
 });
 
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
+// Verifies: ARCH-framework-and-designs
 test('icons and breakpoints belong to the designs', () => {
   const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);
