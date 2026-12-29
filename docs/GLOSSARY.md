@@ -22,11 +22,11 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin of the
   framework with a renderer per component, its looks, its specification, and its theme.
   _Avoid:_ skin.
+- **Design entry** — what a design gives one component: its template, styles, icons, and options.
 - **Field** — a value control with an input, a label and supporting text; its tag starts
   with `h5-field-`.
 - **Frame** — the neutral presentation of a component in `frame.ts`: the shape, placement and
   arrangement of its parts, the same in every design, with the sizes of a design as parameters.
-  Some ADRs also call the outlined box of a field its frame.
 - **Framework** — the part of Facet that defines what every component does, the same in every
   design: behaviors, bindings, frames, views, internal components, texts and the specification of
   the behavior. An application framework, such as React or Vue, is another thing.

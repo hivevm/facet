@@ -24,7 +24,11 @@ holds behavior, binding, frames and internal parts. One design, Material 3, Comp
 derived one or one of your own, plugs in across all components. Without a design the components
 render headless.](docs/framework-and-designs.svg)
 
-So you can:
+> **Status:** this is the architecture Facet is moving to. Today each design is still a package
+> of its own with the framework inside, and its renderers register the tags. The sections below
+> describe today's packages. Parts of the code do not yet follow the split fully.
+
+Once the code has moved, you can:
 
 - use one of the three designs: Material 3, a compact design for workspaces, or
   [Carbon](https://carbondesignsystem.com);
@@ -40,10 +44,6 @@ field, date range field, time field, color field, file field, checkbox, checkbox
 chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
 entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor. To change the
 design, you install another one. The rest of your code stays the same.
-
-> **Status:** this is the architecture Facet is moving to. Today each design is still a package
-> of its own with the framework inside, and its renderers register the tags. The sections below
-> describe today's packages. Parts of the code do not yet follow the split fully.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).

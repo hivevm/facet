@@ -33,12 +33,9 @@ Where the code stands apart from the target today:
 - There are no layout components yet.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
-all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md), succeeded by
-[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md), and
-[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md), succeeded by
-[DSGN-designs-share-one-interface](adr/DSGN-designs-share-one-interface.md). Every component meets
-WCAG 2.2 AA in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md), succeeded
-by [ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md).
+all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and
+[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA
+in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
 
 ## Layers
 
