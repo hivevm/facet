@@ -22,7 +22,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
   the catalog's list of each design, `docs/ARCHITECTURE.md`
 - ADR ARCH-framework-and-designs; the form of an entry as the tracer bullet settled it in the
   overview.
-- Golden path: the badge after docs/plan/design-plugin/01-tracer-badge.md.
+- Golden path: the badge, as docs/ARCHITECTURE.md "Design plugin" describes it.
 
 ## Blocked by
 
