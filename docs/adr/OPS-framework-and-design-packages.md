@@ -37,6 +37,8 @@ plugs into it, and build per design a self-contained browser bundle with the fra
    - It has one entry point per component, `@hivevm/facet/<name>`, which registers the tag.
    - It has the entry points that a design needs: the bindings, the frames, the views, the base
      classes, the texts (`@hivevm/facet/messages`), and the call that installs a design.
+   - The behaviors and the bindings are entry points of their own, which register no tag, so that
+     a project can subclass a binding and register its own tag.
    - An application without a design needs this package only.
 2. **A package per design.** Each design is the package `@hivevm/facet-<design>`, such as
    `@hivevm/facet-compact`.

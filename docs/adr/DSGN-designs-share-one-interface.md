@@ -36,7 +36,8 @@ its icons, and its sizes.
    | Layer | File | Per design |
    |---|---|---|
    | Behavior: state, actions, reactions | `behavior.ts`, `spec/behavior.json` | no |
-   | Binding: properties, events, form, keyboard, ARIA, the markup that carries them, registration | `element.ts` | no |
+   | Binding: properties, events, form, keyboard, ARIA, the markup that carries them | `element.ts` | no |
+   | Registration of the tag | the entry point of the component in the framework | no |
    | Frame: shape, placement, and arrangement of the parts | `frame.ts` | no |
    | Drawing: styles, purely visual parts, icons, options | the entry of the component in its design, `renderers/<design>.ts` | yes |
    | Sizes, variants, anatomy, states | `spec/design.json` (Material 3), `spec/design.<design>.json` | yes |

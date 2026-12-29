@@ -66,19 +66,20 @@ component, with how the components look.
    - the texts and the specification of the behavior.
 2. **Tags.** The framework must register the tag of every component that an application imports.
    A design must not register a tag.
-3. **Design.** A design holds only how the components look:
+3. **Design.** A design must hold only how the components look:
    - per component: its template of purely visual markup, its styles, its icons, and its options;
    - its looks, the styles that several of its components share;
    - its design specification: sizes, variants, anatomy, states, and color roles;
    - its theme, a stylesheet that sets every color role of the design.
-4. **A design is a plugin.** An application must install one design once, before its first
-   component renders. The design then draws every component of the application.
+4. **A design is a plugin.** An application must install one design once. The design then draws
+   every component of the application.
    - A design is a plain object with an entry per component.
    - An application may install no design, or a design that lacks entries.
    - An application must not install a second design.
 5. **Headless.** The framework must render every component without a design. It renders then the
-   markup of the binding and the frame, with a `part` on every part, and with neither colors nor
-   icons. A component without an entry in the installed design renders the same way.
+   markup of the binding and the frame, with a `part` on every part. It uses no colors but
+   `currentColor` and the system colors, and no icons of a design. A component without an entry in
+   the installed design renders the same way.
 6. **One look, changed.** An application may replace the entry of one component in a design, or
    extend its styles, by composing a new object. It needs no subclass for this.
 7. **Derived designs.** A project may build a design from an existing one. It takes the entries
@@ -207,7 +208,10 @@ tags (clause 2), with the first component that moves. The same change adds a tes
 the component without a design (clause 5). The decision on the packages adds a test that a design
 imports the framework only through its public entry points (clause 10).
 
-**Not mechanically decidable:** that a design holds no logic and no structure that every design
-draws the same (clause 8), that shared behavior is not copied (clause 13), and that the framework
-offers what a design from outside needs (clause 11). The layer test sees only imports. The review
-reads each design entry and each frame.
+**Not mechanically decidable:**
+
+- that a design holds no logic and no structure that every design draws the same (clause 8);
+- that shared behavior is not copied (clause 13);
+- that the framework offers what a design from outside needs (clause 11).
+
+The layer test sees only imports. The review reads each design entry and each frame.

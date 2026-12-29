@@ -53,7 +53,7 @@ colors and the look of what the framework holds.
    |---|---|
    | Behavior | 2.2.1 Timing adjustable: a snackbar with an action stays open, one that is pointed at or focused waits. 1.4.13 Content on hover or focus: a tooltip stays while the pointer is on it. |
    | Binding | 4.1.2 Name, role, value. 2.1.1 Keyboard and 2.1.2 No keyboard trap. 2.4.3 Focus order. 1.3.1 Info and relationships: label, supporting text, and error belong to their field. 3.3.1 Error identification and 3.3.2 Labels or instructions. 4.1.3 Status messages: the snackbar is a `status`. Escape closes what opened. |
-   | Frame | 1.4.4 Resize text, 1.4.10 Reflow, and 1.4.12 Text spacing: no fixed heights that cut off text. 2.4.11 Focus not obscured: the place of a popup or a dialog. 2.5.8 Target size: at least 24 by 24 px, whatever size a design gives. 2.4.7 Focus visible: a visible focus indicator in every component, also without a design. 1.4.1 Use of color: every state has a sign besides its color, such as a check mark, a line, or a shape. |
+   | Frame | 1.4.4 Resize text, 1.4.10 Reflow, and 1.4.12 Text spacing: no fixed heights that cut off text. 2.4.11 Focus not obscured: the place of a popup or a dialog. 2.5.8 Target size: at least 24 by 24 px, whatever size a design gives; the design specification names it as `minTouchTarget`. 2.4.7 Focus visible: a visible focus indicator in every component, also without a design. 1.4.1 Use of color: every state has a sign besides its color, such as a line or a shape that the frame draws. |
    | Design entry, design specification | the look of the focus indicator and of the signs of the states. |
    | Theme | 1.4.3 Contrast: 4.5:1 for text. 1.4.11 Non-text contrast: 3:1 for controls, their states, and focus indicators. |
 
