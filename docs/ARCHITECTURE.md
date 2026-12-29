@@ -18,9 +18,10 @@ uses the framework directly, the framework registers the tags, and one design pl
 components. Without a design the components render headless.
 
 ![An application imports its components from the Facet framework, which registers the tags and
-holds behavior, binding, frames and internal parts. One design, Material 3, Compact, Carbon, a
-derived one or one of your own, plugs in across all components. Without a design the components
-render headless.](framework-and-designs.svg)
+holds behavior, binding, frames and internal parts. Apart from it, the application loads one
+design, Material 3, Compact, Carbon, a derived one or one of its own, which plugs into every
+component. The application switches the theme of the design at run time. Without a design the
+components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 

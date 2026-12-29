@@ -15,14 +15,17 @@ component its look ([ARCH-framework-and-designs](docs/adr/ARCH-framework-and-des
   and the presentation that is the same in every design: the shape and arrangement of the parts,
   containers and layouts among them. Parts that several components need, such as the pickers,
   are built once and reused, also where no application uses them on their own.
-- **A design defines how it looks.** It is a plugin that the application installs once, across
-  all components: per component a template and styles, the design's specification of sizes and
-  states, and its theme, a stylesheet of its color roles. A design holds no logic.
+- **A design defines how it looks.** It is a plugin that the application loads apart from the
+  framework and installs once, across all components: per component a template and styles, the
+  design's specification of sizes and
+  states, and its theme, a stylesheet of its color roles. The application switches the presets
+  of the theme at any time at run time. A design holds no logic.
 
 ![An application imports its components from the Facet framework, which registers the tags and
-holds behavior, binding, frames and internal parts. One design, Material 3, Compact, Carbon, a
-derived one or one of your own, plugs in across all components. Without a design the components
-render headless.](docs/framework-and-designs.svg)
+holds behavior, binding, frames and internal parts. Apart from it, the application loads one
+design, Material 3, Compact, Carbon, a derived one or one of its own, which plugs into every
+component. The application switches the theme of the design at run time. Without a design the
+components render headless.](docs/framework-and-designs.svg)
 
 > **Status:** this is the architecture Facet is moving to. Today each design is still a package
 > of its own with the framework inside, and its renderers register the tags. The sections below
