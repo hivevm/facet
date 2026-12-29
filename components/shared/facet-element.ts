@@ -3,8 +3,9 @@
  * components in a form, gives the form their value and validity. The categories add to it:
  * control-element.ts for controls, view-element.ts for views.
  */
-import { LitElement, type PropertyDeclaration, type PropertyValues } from 'lit';
+import { LitElement, adoptStyles, type CSSResultOrNative, type PropertyDeclaration, type PropertyValues } from 'lit';
 import { type AriaTarget, HOST_ARIA, applyHostAria, clearHostAria } from './aria';
+import { designs } from './design';
 
 /** Whether two lists of values are equal, in the same order. */
 export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -24,6 +25,23 @@ export abstract class FacetElement extends LitElement {
    */
   private ariaObserver = new MutationObserver(() => this.requestUpdate());
   private pageObserver?: MutationObserver;
+  /**
+   * The name of the component in a design, such as `badge`, for a component that has moved to the
+   * design plugin (ARCH-framework-and-designs). Its styles are then those of its entry in the
+   * installed design; without one, the static styles of the binding, its headless rendering.
+   */
+  protected static readonly component?: string;
+  /** Stops waiting for a design, while the element waits for one. */
+  private stopWaiting?: () => void;
+
+  /** Takes the styles of the entry in the installed design instead of its own, if there is one. */
+  private adoptDesign(root: ShadowRoot): boolean {
+    const name = (this.constructor as typeof FacetElement).component;
+    const entry = name === undefined ? undefined : designs.entry(name);
+    if (!entry) return false;
+    adoptStyles(root, [entry.styles].flat(Infinity as 1) as CSSResultOrNative[]);
+    return true;
+  }
 
   /**
    * A component in a form gives the form its value and validity as soon as a property is set, as a
@@ -41,12 +59,25 @@ export abstract class FacetElement extends LitElement {
     this.ready = true;
     this.ariaObserver.observe(this, { attributes: true, attributeFilter: HOST_ARIA });
     this.syncForm();
+    // Lit has created the shadow root, but not rendered into it yet. A design installed after the
+    // element renders headless until then.
+    const root = this.renderRoot;
+    if ((this.constructor as typeof FacetElement).component !== undefined && root instanceof ShadowRoot && !this.adoptDesign(root)) {
+      this.stopWaiting ??= designs.onInstall(() => {
+        this.stopWaiting?.();
+        this.stopWaiting = undefined;
+        this.adoptDesign(root);
+        this.requestUpdate();
+      });
+    }
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.ariaObserver.disconnect();
     this.watchPage(false);
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
   }
 
   /**

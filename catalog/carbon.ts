@@ -1,7 +1,7 @@
 /**
  * All components in the Carbon design. A page loads one design only, because the tags are the same.
  */
-import '../components/others/badge/renderers/carbon';
+import '../components/shared/carbon/plugin';
 import '../components/others/tag/renderers/carbon';
 import '../components/actions/button/renderers/carbon';
 import '../components/values/checkbox/renderers/carbon';
