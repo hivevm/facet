@@ -74,7 +74,7 @@ test('every design is known to this test', () => {
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
-// Verifies: ARCH-behavior-apart-from-looks, Q-2
+// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs, Q-2
 test('every import follows the direction of the layers', () => {
   const wrong: string[] = [];
   for (const file of files) {
@@ -103,7 +103,7 @@ test('only renderers register tags, so behaviors and bindings can be imported on
   expect(wrong).toEqual([]);
 });
 
-// Verifies: DSGN-same-tags-every-design
+// Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
 test('icons and breakpoints belong to the designs', () => {
   const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);
@@ -124,7 +124,7 @@ test('every binding gives subclasses access to its behavior', () => {
   expect(wrong).toEqual([]);
 });
 
-// Verifies: ARCH-behavior-apart-from-looks
+// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs
 test('behaviors compile without the DOM', async () => {
   const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
   // Timers are not part of ECMAScript, but every runtime has them.

@@ -28,7 +28,7 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
-// Verifies: ACC-wcag-aa-everywhere
+// Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
 test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everywhere)', async () => {
   for (const path of specs('design*.json')) {
     const design = await Bun.file(path).json();
@@ -37,7 +37,8 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everyw
   }
 });
 
-// Verifies: DSGN-same-tags-every-design, CMP-field-and-area-names, G-1
+// Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface, G-1
+// Verifies: CMP-field-and-area-names
 test('every design has all components, with the same tags and class names', async () => {
   const registered = async (design: string) => {
     const found: Record<string, string> = {};
