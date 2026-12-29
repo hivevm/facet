@@ -3,7 +3,6 @@
  */
 import '../components/shared/carbon/plugin';
 import '../components/others/tag/renderers/carbon';
-import '../components/actions/button/renderers/carbon';
 import '../components/values/checkbox/renderers/carbon';
 import '../components/values/area-checkbox/renderers/carbon';
 import '../components/values/area-chip/renderers/carbon';
@@ -16,7 +15,6 @@ import '../components/values/field-date-range/renderers/carbon';
 import '../components/containers/dialog/renderers/carbon';
 import '../components/values/area-file/renderers/carbon';
 import '../components/values/field-file/renderers/carbon';
-import '../components/actions/icon-button/renderers/carbon';
 import '../components/views/list/renderers/carbon';
 import '../components/others/menu/renderers/carbon';
 import '../components/values/field-number/renderers/carbon';

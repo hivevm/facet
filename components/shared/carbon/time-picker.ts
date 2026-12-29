@@ -4,7 +4,7 @@ import { color, focusRing, font, tint } from './css';
 import { icons } from './icons';
 import { carbonPanelStyles, carbonPickerActions } from './panel';
 import type { TimePickerLook } from '../pickers/time-picker/view';
-import '../../actions/icon-button/renderers/carbon';
+import './plugin';
 import design from '../pickers/time-picker/spec/design.carbon.json';
 
 const d = design.sizes.default;

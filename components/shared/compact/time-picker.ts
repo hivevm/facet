@@ -4,7 +4,7 @@ import { color, focusRing, font, tint } from './css';
 import { icons } from './icons';
 import { compactPanelStyles, compactPickerActions } from './panel';
 import type { TimePickerLook } from '../pickers/time-picker/view';
-import '../../actions/icon-button/renderers/compact';
+import './plugin';
 import design from '../pickers/time-picker/spec/design.compact.json';
 
 const d = design.sizes.default;

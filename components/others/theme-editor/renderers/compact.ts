@@ -5,9 +5,8 @@ import type { ThemeScheme } from '../behavior';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/compact/icons';
 import { color, focusRing, font } from '../../../shared/compact/css';
-import '../../../actions/button/renderers/compact';
+import '../../../shared/compact/plugin';
 import '../../../values/field-color/renderers/compact';
-import '../../../actions/icon-button/renderers/compact';
 
 const d = design.sizes.default;
 const { editor } = design.variants;

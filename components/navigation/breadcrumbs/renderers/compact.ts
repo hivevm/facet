@@ -4,7 +4,7 @@ import { BreadcrumbsElement } from '../element';
 import { breadcrumbsFrame } from '../frame';
 import { icons } from '../../../shared/compact/icons';
 import { color, focusRing, font } from '../../../shared/compact/css';
-import '../../../actions/icon-button/renderers/compact';
+import '../../../shared/compact/plugin';
 import '../../../others/menu/renderers/compact';
 
 const { breadcrumbs: b } = design.variants;

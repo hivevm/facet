@@ -1,12 +1,19 @@
-/** Binding of the button: properties, events, form and semantics. A renderer adds the look. */
+/**
+ * Binding of the button: properties, events, form and semantics. The installed design adds the
+ * look; without one, the button renders headless.
+ */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { ButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
+import { buttonHeadless } from './frame';
 import type { AriaTarget } from '../../shared/aria';
 
 export type ButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined' | 'text';
 
 export abstract class ButtonElement extends ControlElement {
+  protected static readonly component = 'button';
+  protected static readonly defaults = { variant: 'filled' };
+  static styles = buttonHeadless;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     size: { reflect: true },
@@ -49,9 +56,8 @@ export abstract class ButtonElement extends ControlElement {
     else if (reaction === 'reset') this.internals.form?.reset();
   });
 
-  constructor(variant: ButtonElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.size = 's';
     this.type = 'button';
     this.tone = null;

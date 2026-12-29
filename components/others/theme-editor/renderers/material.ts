@@ -5,9 +5,8 @@ import type { ThemeScheme } from '../behavior';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/material/icons';
 import { color } from '../../../shared/material/css';
-import '../../../actions/button/renderers/material';
+import '../../../shared/material/plugin';
 import '../../../values/field-color/renderers/material';
-import '../../../actions/icon-button/renderers/material';
 
 const d = design.sizes.default;
 const { editor } = design.variants;

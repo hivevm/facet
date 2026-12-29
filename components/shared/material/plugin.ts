@@ -6,6 +6,8 @@
 import { install } from '../design';
 import { material } from './design';
 
+export * from '../../actions/button/tag';
+export * from '../../actions/icon-button/tag';
 export * from '../../others/badge/tag';
 
 install(material);

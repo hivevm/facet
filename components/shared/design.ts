@@ -9,6 +9,12 @@ import type { CSSResultGroup } from 'lit';
 export interface DesignEntry {
   /** The styles of the component in the design, its frame with the sizes of the design included. */
   readonly styles: CSSResultGroup;
+  /**
+   * Values of properties that the component takes where the page sets none, such as the variant
+   * of the button, where the design's differ from the binding's
+   * (DSGN-designs-share-one-interface §3).
+   */
+  readonly defaults?: Readonly<Record<string, unknown>>;
 }
 
 /**

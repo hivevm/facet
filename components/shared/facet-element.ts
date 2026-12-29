@@ -5,7 +5,7 @@
  */
 import { LitElement, adoptStyles, type CSSResultOrNative, type PropertyDeclaration, type PropertyValues } from 'lit';
 import { type AriaTarget, HOST_ARIA, applyHostAria, clearHostAria } from './aria';
-import { designs } from './design';
+import { designs, type DesignEntry } from './design';
 
 /** Whether two lists of values are equal, in the same order. */
 export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -43,19 +43,45 @@ export abstract class FacetElement extends LitElement {
    * installed design; without one, the static styles of the binding, its headless rendering.
    */
   protected static readonly component?: string;
+  /**
+   * Values of properties that the component takes where the page sets none, headless. The entry of
+   * a design may give others, which replace them.
+   */
+  protected static readonly defaults?: Readonly<Record<string, unknown>>;
   /** Stops waiting for a design, while the element waits for one. */
   private stopWaiting?: () => void;
   private designAdopted = false;
+  /** The properties the page or a subclass has set, which a default does not replace. */
+  private setByPage = new Set<PropertyKey>();
+  private takingDefaults = false;
+
+  constructor() {
+    super();
+    const ctor = this.constructor as typeof FacetElement, name = ctor.component;
+    this.takeDefaults(name !== undefined && added(ctor) ? designs.entry(name) : undefined);
+  }
+
+  /** Sets each default, those of the entry over those of the binding, that nothing has set. */
+  private takeDefaults(entry?: DesignEntry) {
+    const values = { ...(this.constructor as typeof FacetElement).defaults, ...entry?.defaults };
+    this.takingDefaults = true;
+    try {
+      for (const [key, value] of Object.entries(values)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = value;
+    } finally {
+      this.takingDefaults = false;
+    }
+  }
 
   /**
    * Takes the entry of the installed design instead of the styles of the binding, and after it what
-   * a subclass adds, if there is an entry.
+   * a subclass adds, if there is an entry; and the defaults of the entry.
    */
   private adoptDesign(root: ShadowRoot, name: string, extra: CSSResultOrNative[]): boolean {
     const entry = designs.entry(name);
     if (!entry) return false;
     adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...extra]);
     this.designAdopted = true;
+    this.takeDefaults(entry);
     return true;
   }
 
@@ -67,6 +93,8 @@ export abstract class FacetElement extends LitElement {
   requestUpdate(name?: PropertyKey, oldValue?: unknown, options?: PropertyDeclaration, ...rest: unknown[]) {
     // @ts-expect-error: further arguments of newer Lit versions are passed on as they are.
     super.requestUpdate(name, oldValue, options, ...rest);
+    // Before the fields of FacetElement exist, Lit asks for its first update without a name.
+    if (name !== undefined && !this.takingDefaults) this.setByPage?.add(name);
     if (name !== undefined && !options?.state) this.syncForm();
   }
 

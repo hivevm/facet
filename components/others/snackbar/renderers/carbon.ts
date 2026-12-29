@@ -4,8 +4,7 @@ import { SnackbarElement } from '../element';
 import { snackbarFrame } from '../frame';
 import { color, font } from '../../../shared/carbon/css';
 import { icons } from '../../../shared/carbon/icons';
-import '../../../actions/button/renderers/carbon';
-import '../../../actions/icon-button/renderers/carbon';
+import '../../../shared/carbon/plugin';
 
 const { container, outline, text } = design.variants.message;
 

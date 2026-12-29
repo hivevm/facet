@@ -2,7 +2,7 @@ import { css, html, nothing, type TemplateResult } from 'lit';
 import { px } from '../css';
 import { color } from './css';
 import type { Messages } from '../messages';
-import '../../actions/button/renderers/material';
+import './plugin';
 
 interface DialogSize { dialogRadius: number }
 interface DialogColors { container: string }

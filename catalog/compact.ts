@@ -4,7 +4,6 @@
  */
 import '../components/shared/compact/plugin';
 import '../components/others/tag/renderers/compact';
-import '../components/actions/button/renderers/compact';
 import '../components/values/checkbox/renderers/compact';
 import '../components/values/area-checkbox/renderers/compact';
 import '../components/values/area-chip/renderers/compact';
@@ -17,7 +16,6 @@ import '../components/values/field-date-range/renderers/compact';
 import '../components/containers/dialog/renderers/compact';
 import '../components/values/area-file/renderers/compact';
 import '../components/values/field-file/renderers/compact';
-import '../components/actions/icon-button/renderers/compact';
 import '../components/views/list/renderers/compact';
 import '../components/others/menu/renderers/compact';
 import '../components/values/field-number/renderers/compact';

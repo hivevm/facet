@@ -6,6 +6,8 @@
 import { install } from '../design';
 import { carbon } from './design';
 
+export * from '../../actions/button/tag';
+export * from '../../actions/icon-button/tag';
 export * from '../../others/badge/tag';
 
 install(carbon);

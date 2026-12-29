@@ -4,7 +4,7 @@ import { BreadcrumbsElement } from '../element';
 import { breadcrumbsFrame } from '../frame';
 import { icons } from '../../../shared/carbon/icons';
 import { color, font } from '../../../shared/carbon/css';
-import '../../../actions/icon-button/renderers/carbon';
+import '../../../shared/carbon/plugin';
 import '../../../others/menu/renderers/carbon';
 
 const { breadcrumbs: b } = design.variants;

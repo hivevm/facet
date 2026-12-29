@@ -4,7 +4,7 @@ import { DataTableElement } from '../element';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/carbon/icons';
 import { color, font, tint } from '../../../shared/carbon/css';
-import '../../../actions/icon-button/renderers/carbon';
+import '../../../shared/carbon/plugin';
 
 const d = design.sizes.default;
 const { single, multiple } = design.variants;

@@ -1,6 +1,6 @@
 import { css, html, nothing, type TemplateResult } from 'lit';
 import type { Messages } from '../messages';
-import '../../actions/button/renderers/compact';
+import './plugin';
 import { dropdown, px } from '../css';
 import { color } from './css';
 

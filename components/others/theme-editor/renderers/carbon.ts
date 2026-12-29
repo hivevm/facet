@@ -5,9 +5,8 @@ import type { ThemeScheme } from '../behavior';
 import { px } from '../../../shared/css';
 import { icons } from '../../../shared/carbon/icons';
 import { color, focusRing, font } from '../../../shared/carbon/css';
-import '../../../actions/button/renderers/carbon';
+import '../../../shared/carbon/plugin';
 import '../../../values/field-color/renderers/carbon';
-import '../../../actions/icon-button/renderers/carbon';
 
 const d = design.sizes.default;
 const { editor } = design.variants;

@@ -1,6 +1,7 @@
-import { css, html, unsafeCSS } from 'lit';
+import { css, unsafeCSS } from 'lit';
 import design from '../spec/design.carbon.json';
-import { IconButtonElement } from '../element';
+import type { DesignEntry } from '../../../shared/design';
+import { iconButtonFrame } from '../frame';
 import { px } from '../../../shared/css';
 import { color, focusRing, tint } from '../../../shared/carbon/css';
 
@@ -17,26 +18,21 @@ const solid = (host: string, v: { container: string; icon: string }) => `
   :host(${host}:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 10)}; }
   :host(${host}:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 18)}; }`;
 
-export class H5IconButton extends IconButtonElement {
-  constructor() { super('standard'); }
-
-  render() { return html`<span part="container"><span part="icon">${this.icon()}</span></span>`; }
-
-  static styles = [unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
+export const iconButton: DesignEntry = {
+  styles: [iconButtonFrame, unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
     // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
     + solid('[variant="filled"][tone="error"]:not([toggle])', error.filled)
     + `:host(:not([variant="filled"])[tone="error"]:not([toggle]):not([disabled])) [part="container"] { color: ${color(error.standard.icon)}; }`
     // Disabled, as the disabled primary button.
     + `:host([variant="filled"][disabled]:not([toggle])) [part="container"] { background: ${color('text-disabled')}; color: ${color('border-strong')}; }`), css`
-    :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
-    [part="container"] { display: flex; box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; padding: ${px(d.padding)};
+    [part="target"] { display: none; }
+    [part="container"] { width: ${px(d.height)}; height: ${px(d.height)}; padding: ${px(d.padding)};
       border-radius: ${px(d.radius)}; color: ${color(design.variants.standard.icon)}; }
     :host(:hover) [part="container"] { background: ${tint('transparent', 10)}; }
     :host(:active) [part="container"] { background: ${tint('transparent', 18)}; }
     :host(:focus-visible) [part="container"] { ${focusRing} }
-    [part="icon"] { display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; }
-    ::slotted(*) { width: 100%; height: 100%; fill: currentColor; pointer-events: none; }
-    :host([disabled]) { cursor: default; }
+    [part="icon"] { width: ${px(d.icon)}; height: ${px(d.icon)}; }
+    ::slotted(*) { pointer-events: none; }
     :host([disabled]) [part="container"] { color: ${color('text-disabled')}; }
     :host([disabled]) [part="container"] { background: none; }
     /*
@@ -54,7 +50,5 @@ export class H5IconButton extends IconButtonElement {
       :host([disabled]) [part="container"] { color: GrayText; }
       :host([toggle][pressed][disabled]) [part="container"] { outline-color: GrayText; }
     }
-  `];
-}
-
-customElements.define('h5-icon-button', H5IconButton);
+  `],
+};

@@ -4,7 +4,6 @@
  */
 import '../components/shared/material/plugin';
 import '../components/others/tag/renderers/material';
-import '../components/actions/button/renderers/material';
 import '../components/values/checkbox/renderers/material';
 import '../components/values/area-checkbox/renderers/material';
 import '../components/values/area-chip/renderers/material';
@@ -17,7 +16,6 @@ import '../components/values/field-date-range/renderers/material';
 import '../components/containers/dialog/renderers/material';
 import '../components/values/area-file/renderers/material';
 import '../components/values/field-file/renderers/material';
-import '../components/actions/icon-button/renderers/material';
 import '../components/views/list/renderers/material';
 import '../components/others/menu/renderers/material';
 import '../components/values/field-number/renderers/material';

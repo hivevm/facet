@@ -6,6 +6,8 @@
 import { install } from '../design';
 import { compact } from './design';
 
+export * from '../../actions/button/tag';
+export * from '../../actions/icon-button/tag';
 export * from '../../others/badge/tag';
 
 install(compact);

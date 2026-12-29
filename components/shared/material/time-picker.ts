@@ -4,7 +4,7 @@ import { color } from './css';
 import { icons } from './icons';
 import { pickerActions, pickerDialogStyles } from './picker-dialog';
 import type { TimePickerLook } from '../pickers/time-picker/view';
-import '../../actions/icon-button/renderers/material';
+import './plugin';
 import design from '../pickers/time-picker/spec/design.json';
 
 const d = design.sizes.default;
