@@ -25,8 +25,9 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The design is on top: each renderer subclasses the binding and registers the tag (see
-  "Layers"). There is no headless rendering.
+- The design is on top for every component but the badge: its renderer subclasses the binding and
+  registers the tag (see "Layers"). The badge is on the design plugin already, see "Design
+  plugin", and renders headless without a design.
 - The framework has no package of its own. It ships inside each design's package, and a design
   reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
 - Only some components have a `frame.ts`. Others repeat their structure in each renderer.
@@ -71,7 +72,7 @@ its designs. `test/architecture.test.ts` checks every import:
 | A file of the layer | may import |
 |---|---|
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
-| Binding: `element.ts`, the bindings in `components/shared` | behaviors, bindings, Lit |
+| Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
 | Neutral look: `frame.ts`, `shared/css.ts` | neutral looks, Lit |
 | Design: `renderers/<design>.ts`, `shared/<design>/` | all of the above, and only its own design and specification |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
@@ -81,6 +82,30 @@ its designs. `test/architecture.test.ts` checks every import:
 2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
 3. The binding updates its properties, dispatches the reaction as an event and renders again.
 4. The styles of the renderer show the new state.
+
+## Design plugin
+
+The badge is the first component on the design plugin of
+[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
+`docs/plan/design-plugin/`.
+
+| File | Contains |
+|---|---|
+| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not start from the binding's keeps its own look. |
+| `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
+| `<name>/element.ts` | the binding, with the headless look as `static styles`. |
+| `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
+| `<name>/renderers/<design>.ts` | the entry of the design: the frame with the sizes of its specification, and its colors. No class, no tag. |
+| `shared/<design>/design.ts` | the design, all its entries: `export const material: Design = { badge }`. |
+| `shared/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
+
+An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
+derived by spreading another one. Until the framework has a package of its own, only the headless
+browser bundle exports `install`: a design's package installs its design when the badge is
+imported. `test/design.test.ts` checks the registry,
+`test/badge.browser.test.ts` the badge in every design, headless, with a design installed after it
+rendered and composed of entries, and under subclasses.
 
 ## Categories
 
@@ -147,7 +172,12 @@ code does not depend on it. See [OPS-package-per-design](adr/OPS-package-per-des
 Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design:
 `<name>/behavior`, `<name>/element` and, for date field and time field, `<name>/dialog`. They
 register no tag. Other projects build their own designs or components on them, in the same way as a
-renderer here. `test/architecture.test.ts` checks that only renderers register tags.
+renderer here. `test/architecture.test.ts` checks that only renderers and the `tag.ts` of a
+component on the design plugin register tags. For such a component the package exports
+`shared/<design>/plugin.js` under its name, `@hivevm/facet/badge`, which installs the design and
+registers the tag. `buildBrowser('headless', …)` makes a browser bundle with only the components
+on the design plugin and `install`, no theme and no font. The browser tests use it; the release does
+not ship it yet.
 
 Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its
 actions, see "Extend a component" in the README.
