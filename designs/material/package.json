@@ -1,0 +1,7 @@
+{
+  "name": "@hivevm/facet-material",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Material design of facet: its looks, entries, specifications, and theme."
+}

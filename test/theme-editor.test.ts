@@ -4,7 +4,7 @@ import { ThemeEditorBehavior, type ThemeScheme } from '../components/others/them
 import { colorOf, derive, lch, tonalPalette, tone } from '../components/shared/tones';
 import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
-import material from '../components/others/theme-editor/spec/design.json';
+import material from '../designs/material/others/theme-editor.json';
 import compact from '../designs/compact/others/theme-editor.json';
 import carbon from '../designs/carbon/others/theme-editor.json';
 import { themeFile } from '../build/places';

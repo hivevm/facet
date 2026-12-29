@@ -30,6 +30,10 @@
       "name": "@hivevm/facet-compact",
       "version": "0.1.0",
     },
+    "designs/material": {
+      "name": "@hivevm/facet-material",
+      "version": "0.1.0",
+    },
   },
   "packages": {
     "@fontsource-variable/inter": ["@fontsource-variable/inter@6.0.1", "", {}, "sha512-VFakf7imBMTVCdtuReS2pq/Bg7oD+aN6iEl50LgA9Xtw8+IiI94JDRfTNhzbtSrOB5a30GddSB0xLOxqvaa8Hw=="],
@@ -43,6 +47,8 @@
     "@hivevm/facet-carbon": ["@hivevm/facet-carbon@workspace:designs/carbon"],
 
     "@hivevm/facet-compact": ["@hivevm/facet-compact@workspace:designs/compact"],
+
+    "@hivevm/facet-material": ["@hivevm/facet-material@workspace:designs/material"],
 
     "@ibm/plex-sans-variable": ["@ibm/plex-sans-variable@1.0.0", "", { "dependencies": { "@ibm/telemetry-js": "^1.6.1" }, "hasInstallScript": true }, "sha512-+BiIcXBdHsJ7cO/sBw9xba70239q7nSdfIXjrs3yuRm67CZG4wIbbeVd4Gvtf41KivXXGBI8Fdw61cDRWwB67g=="],
 

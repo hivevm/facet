@@ -7,13 +7,13 @@
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
-import button from '../components/actions/button/spec/design.json';
+import button from '../designs/material/actions/button.json';
 import buttonCompact from '../designs/compact/actions/button.json';
 import buttonCarbon from '../designs/carbon/actions/button.json';
-import iconButton from '../components/actions/icon-button/spec/design.json';
+import iconButton from '../designs/material/actions/icon-button.json';
 import iconButtonCompact from '../designs/compact/actions/icon-button.json';
 import iconButtonCarbon from '../designs/carbon/actions/icon-button.json';
-import badge from '../components/others/badge/spec/design.json';
+import badge from '../designs/material/others/badge.json';
 import { headlessSize } from '../components/others/badge/frame';
 import badgeCompact from '../designs/compact/others/badge.json';
 import badgeCarbon from '../designs/carbon/others/badge.json';
