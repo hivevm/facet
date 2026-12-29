@@ -19,8 +19,9 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   by `catalog/generate.ts`.
 - **Category** — the group of components a component belongs to by what it does: actions, values,
   views, containers, navigation, others.
-- **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin of the
-  framework with a renderer per component, its looks, its specification, and its theme.
+- **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin that the
+  application loads apart from the framework and installs once: an entry per component, its looks,
+  its specification, and its theme.
   _Avoid:_ skin.
 - **Design entry** — what a design gives one component: its template, styles, icons, and options.
 - **Field** — a value control with an input, a label and supporting text; its tag starts
@@ -32,7 +33,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   the behavior. An application framework, such as React or Vue, is another thing.
   _Avoid:_ core.
 - **Headless** — how a component renders without a design: the markup of its binding and frame,
-  every part named, without colors and icons.
+  every part named, with no colors but `currentColor` and the system colors, and no icons of a
+  design.
 - **Internal component** — a component that only other components use: it has no tag and no
   entry point for applications.
 - **Layout component** — a component of the framework that arranges other components, the same
