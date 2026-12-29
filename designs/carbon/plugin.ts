@@ -27,5 +27,9 @@ export * from '../../components/values/field-date/tag';
 export * from '../../components/values/field-time/tag';
 export * from '../../components/values/field-color/tag';
 export * from '../../components/values/field-date-range/tag';
+export * from '../../components/values/select/tag';
+export * from '../../components/values/field-option/tag';
+export * from '../../components/values/area-chip/tag';
+export * from '../../components/others/menu/tag';
 
 install(carbon);

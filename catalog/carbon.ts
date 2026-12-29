@@ -3,13 +3,9 @@
  */
 import '../designs/carbon/plugin';
 import '../designs/carbon/others/tag';
-import '../designs/carbon/values/area-chip';
-import '../designs/carbon/values/field-option';
 import '../designs/carbon/views/data-table';
 import '../designs/carbon/containers/dialog';
 import '../designs/carbon/views/list';
-import '../designs/carbon/others/menu';
-import '../designs/carbon/values/select';
 import '../designs/carbon/others/snackbar';
 import '../designs/carbon/containers/tabs';
 import '../designs/carbon/navigation/breadcrumbs';

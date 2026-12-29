@@ -24,5 +24,9 @@ import { fieldDate } from './values/field-date';
 import { fieldTime } from './values/field-time';
 import { fieldColor } from './values/field-color';
 import { fieldDateRange } from './values/field-date-range';
+import { select } from './values/select';
+import { fieldOption } from './values/field-option';
+import { areaChip } from './values/area-chip';
+import { menu } from './others/menu';
 
-export const compact: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip, 'field-date': fieldDate, 'field-time': fieldTime, 'field-color': fieldColor, 'field-date-range': fieldDateRange };
+export const compact: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip, 'field-date': fieldDate, 'field-time': fieldTime, 'field-color': fieldColor, 'field-date-range': fieldDateRange, select, 'field-option': fieldOption, 'area-chip': areaChip, menu };

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './select.json';
-import { SelectElement } from '../../../components/values/select/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,11 +9,11 @@ import { optionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export class H5Select extends SelectElement {
-  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp };
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), css`
+export const select: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { expand: icons.arrowDown, collapse: icons.arrowUp },
+  styles: [fieldStyles(d, design.variants, design.colors), css`
     [part="field"] { anchor-name: --field; cursor: pointer; }
     /* No caret shows the focus here. */
     :host([variant="filled"]) .control:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
@@ -26,7 +26,5 @@ export class H5Select extends SelectElement {
     }
     .error [part="icon"] { fill: ${color(design.colors.error)}; }
     [part="support"].empty { display: none; }
-  `, optionListStyles(d.height)];
-}
-
-customElements.define('h5-select', H5Select);
+  `, optionListStyles(d.height)],
+};

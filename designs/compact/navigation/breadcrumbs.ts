@@ -5,7 +5,6 @@ import { breadcrumbsFrame } from '../../../components/navigation/breadcrumbs/fra
 import { icons } from '../icons';
 import { color, focusRing, font } from '../css';
 import '../plugin';
-import '../others/menu';
 
 const { breadcrumbs: b } = design.variants;
 

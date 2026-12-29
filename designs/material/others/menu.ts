@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './menu.json';
-import { MenuElement } from '../../../components/others/menu/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { menuFrame } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
 import { px } from '../../../components/shared/css';
@@ -9,12 +9,9 @@ import { menuStyles } from '../menu';
 
 const d = design.sizes.default;
 
-export type { MenuActionDetail } from '../../../components/others/menu/element';
-
-export class H5Menu extends MenuElement {
-  protected readonly icons = { check: icons.check, submenu: icons.next };
-
-  static styles = [menuStyles(d, design.variants.menu), menuFrame(d), css`
+export const menu: DesignEntry = {
+  icons: { check: icons.check, submenu: icons.next },
+  styles: [menuStyles(d, design.variants.menu), menuFrame(d), css`
     :host { display: inline-block; vertical-align: middle; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="trigger"] { display: inline-flex; anchor-name: --field; }
     /* The height limit leaves enough room either below or above the trigger. */
@@ -27,7 +24,5 @@ export class H5Menu extends MenuElement {
     [part="option"][data-tone="error"] { color: ${color(design.variants.menu.error)}; }
     /* An item whose submenu is open keeps the state layer of the focus. */
     [part="option"][aria-expanded="true"]::after { opacity: .1; }
-  `];
-}
-
-customElements.define('h5-menu', H5Menu);
+  `],
+};

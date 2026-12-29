@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-option.json';
-import { FieldOptionElement } from '../../../components/values/field-option/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,12 +9,9 @@ import { compactOptionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export class H5FieldOption extends FieldOptionElement {
-  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
-  protected readonly clearIcon = icons.close;
-  constructor() { super('outlined'); }
-
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
+export const fieldOption: DesignEntry = {
+  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.close },
+  styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
     .control { text-overflow: ellipsis; }
 
@@ -40,7 +37,5 @@ export class H5FieldOption extends FieldOptionElement {
     [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="remove"] { flex: none; width: ${px(d.chipIcon)}; height: ${px(d.chipIcon)}; fill: currentColor; }
     @media (forced-colors: active) { [part="chip"] { outline: 1px solid CanvasText; } }
-  `, compactOptionListStyles(d.height)];
-}
-
-customElements.define('h5-field-option', H5FieldOption);
+  `, compactOptionListStyles(d.height)],
+};

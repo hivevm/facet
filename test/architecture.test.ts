@@ -159,9 +159,11 @@ test('the tag of a component on the design plugin registers it and the component
     // Besides its element, the tags of the components its element renders in its shadow root, also
     // through the views it imports, such as the buttons of a picker.
     const element = rendered(`${dir}/element`);
-    expect(imports(tag).local.filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
+    expect([...new Set(imports(tag).local)].filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
       .toEqual([`${dir}/element`]);
-    const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
+    // Of its element it exports only types, for its package entry.
+    expect({ tag, values: /^export \{/m.test(sources[tag]!) }).toEqual({ tag, values: false });
+    const name = sources[`${dir}/element.ts`]!.match(/static readonly component(?:: string)? = '([\w-]+)'/)?.[1];
     expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {
       const at = designDir(design);

@@ -1,9 +1,9 @@
 /**
  * Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the
- * sizes differ. Colors are up to the renderer.
+ * sizes differ. Colors are up to the entry of the design; menuHeadless below takes the system colors.
  */
 import { css } from 'lit';
-import { px } from '../../shared/css';
+import { dropdown, px } from '../../shared/css';
 
 interface ItemSize { itemHeight: number; iconSize: number; gap: number; supportingSize: number; menuPadding: number }
 
@@ -26,3 +26,27 @@ export const menuFrame = (d: ItemSize) => css`
     position-try-fallbacks: flip-inline, flip-block, flip-block flip-inline;
   }
 `;
+
+/**
+ * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the system
+ * colors; items of 24 px at least, the focused one ringed in Highlight, the one whose submenu is
+ * open dashed; "✓" and "▸" drawn in place of the icons, the heading of a group bold.
+ */
+export const menuHeadless = [css`
+  :host { display: inline-block; vertical-align: middle; }
+  [part="trigger"] { display: inline-flex; anchor-name: --field; }
+  [part~="menu"] {
+    ${dropdown} min-width: 112px; max-height: min(320px, 50dvh - 24px); padding: 4px 0;
+    border: 1px solid CanvasText; background: Canvas; color: CanvasText;
+  }
+  [part="option"], [part="group"] { display: flex; align-items: center; box-sizing: border-box; min-height: 24px; padding: 2px 8px; white-space: nowrap; }
+  [part="option"] { cursor: pointer; outline: none; }
+  [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+  [part="option"][aria-expanded="true"]:not(:focus-visible) { outline: 1px dashed currentColor; outline-offset: -2px; }
+  [part="option"][aria-disabled="true"] { color: GrayText; cursor: default; }
+  [part="group"] { font-weight: bold; }
+  :is([part="check"], [part="arrow"]) { align-items: center; justify-content: center; }
+  :is([part="check"], [part="arrow"]) svg { display: none; }
+  [part="option"][aria-checked="true"] [part="check"]::before { content: "✓"; }
+  [part="arrow"]::before { content: "▸"; }
+`, menuFrame({ itemHeight: 24, iconSize: 24, gap: 8, supportingSize: 12, menuPadding: 4 })];

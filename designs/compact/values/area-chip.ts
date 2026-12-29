@@ -1,9 +1,7 @@
 import { css } from 'lit';
 import design from './area-chip.json';
 import chipDesign from '../others/chip.json';
-import { AreaChipElement } from '../../../components/values/area-chip/element';
-// The chosen values are chips, which the plugin registers.
-import '../plugin';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { compactFieldStyles, compactSideStyles } from '../field';
@@ -13,12 +11,9 @@ const d = design.sizes.default;
 /** Height of a chip of this design, and the room above and below the line of chips and input. */
 const chip = chipDesign.sizes.default.height, top = (d.height - chip) / 2, bottom = (d.height - chip) / 2;
 
-export class H5AreaChip extends AreaChipElement {
-  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
-  protected readonly clearIcon = icons.close;
-  constructor() { super('outlined'); }
-
-  static styles = [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
+export const areaChip: DesignEntry = {
+  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.close },
+  styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), css`
     :host { width: 360px; max-width: 100%; vertical-align: top; }
     .control { text-overflow: ellipsis; }
     /*
@@ -36,7 +31,5 @@ export class H5AreaChip extends AreaChipElement {
     :host [part="field"] > .control { flex: 1 1 64px; width: auto; min-width: 64px; height: ${px(chip)}; padding: 0 0 0 ${px(d.padding - (d.height - chip) / 2)}; }
     [part="chips"] { display: contents; }
     [part="chip"] { max-width: 100%; }
-  `, compactOptionListStyles(d.height)];
-}
-
-customElements.define('h5-area-chip', H5AreaChip);
+  `, compactOptionListStyles(d.height)],
+};

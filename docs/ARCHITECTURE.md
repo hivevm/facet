@@ -25,9 +25,9 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The design is on top for every component but the badge, the button and the icon button: its
-  renderer subclasses the binding and registers the tag (see "Layers"). Those three are on the
-  design plugin already, see "Design plugin", and render headless without a design.
+- The design is on top for every component that is not on the design plugin yet: its renderer
+  subclasses the binding and registers the tag (see "Layers"). Those listed in "Design plugin" are
+  on it already and render headless without a design.
 - The framework has no package of its own. It ships inside each design's package, and a design
   reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
 - Only some components have a `frame.ts`. Others repeat their structure in each renderer.
@@ -45,16 +45,16 @@ in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
 flowchart BT
   behavior["Behavior<br>behavior.ts<br>state, actions, reactions"]
   element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA"]
-  material["Material renderer<br>&lt;h5-select&gt;"]
-  compact["Compact renderer<br>&lt;h5-select&gt;"]
-  carbon["Carbon renderer<br>&lt;h5-select&gt;"]
+  material["Material renderer<br>&lt;h5-dialog&gt;"]
+  compact["Compact renderer<br>&lt;h5-dialog&gt;"]
+  carbon["Carbon renderer<br>&lt;h5-dialog&gt;"]
   element -->|uses| behavior
   material -->|extends| element
   compact -->|extends| element
   carbon -->|extends| element
-  materialSpec["designs/material/values/select.json<br>+ designs/material/theme.css"] -.-> material
-  compactSpec["designs/compact/values/select.json<br>+ designs/compact/theme.css"] -.-> compact
-  carbonSpec["designs/carbon/values/select.json<br>+ designs/carbon/theme.css"] -.-> carbon
+  materialSpec["designs/material/containers/dialog.json<br>+ designs/material/theme.css"] -.-> material
+  compactSpec["designs/compact/containers/dialog.json<br>+ designs/compact/theme.css"] -.-> compact
+  carbonSpec["designs/carbon/containers/dialog.json<br>+ designs/carbon/theme.css"] -.-> carbon
 ```
 
 | Layer | File | Knows | Shared by all designs |
@@ -105,12 +105,12 @@ its designs. `test/architecture.test.ts` checks every import:
 The badge, the button, the icon button, and the toggles, choices, sliders and progress of the
 values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
 progress), the text, number and file fields and areas (text field, text area, number field, file
-field, file area), the chip, and the fields with a picker (date field, date range field, time
-field, color field) are on the design plugin of
-[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
-`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
-a button or a chip, imports the plugin of its design, `designs/<design>/plugin`, which registers
-it; the layer test checks it.
+field, file area), the chip, the fields with a picker (date field, date range field, time field,
+color field), and the choices of options (select, option field, chip area) and the menu are on the
+design plugin of [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others
+follow, see `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that
+is, such as a button, a chip or the menu of the breadcrumbs, imports the plugin of its design,
+`designs/<design>/plugin`, which registers it; the layer test checks it.
 
 | File | Contains |
 |---|---|
@@ -118,7 +118,7 @@ it; the layer test checks it.
 | `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup: every part that any design draws, such as the touch target of the icon button and the state layer of the checkbox, which only Material draws, and the mark that only headless draws. A design hides the parts it does not draw. |
-| `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area. Nothing else. |
+| `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area, and the types its package entry exports, such as `MenuActionDetail` of the menu. Nothing else. |
 | `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
 | `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
 | `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
@@ -134,7 +134,8 @@ button in every design and headless, and the defaults of a design installed late
 icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
-chooses by its options. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
+chooses by its options; `test/options.browser.test.ts` select, option field, chip area and
+menu headless. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
 entry of a component on the plugin.
 
 ## Categories
@@ -272,8 +273,8 @@ example dialog, slider and chip. The date range field reuses the date field: two
 for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
-example `SelectIcons` with `expand` and `collapse`, and the renderer gives them from `icons.ts` of
-its design: `protected readonly icons = { expand: icons.arrowDown, … }`. Icons are drawn in a box of
+example `expand` and `collapse` of the select with `designIcon(name)`, and the entry gives them from
+`icons.ts` of its design: `icons: { expand: icons.arrowDown, … }`. Icons are drawn in a box of
 24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the
 windows in which the calendar opens as a modal dialog, from `modalBelow` in its specification.
 `test/architecture.test.ts` checks that behaviors, bindings and neutral looks contain no icons and
@@ -304,9 +305,10 @@ renderer shows the closest one.
    ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
 2. For every component, add `designs/<design>/<category>/<name>.json` and
    `designs/<design>/<category>/<name>.ts`, shared looks in `designs/<design>/`, the icons in
-   `designs/<design>/icons.ts`. The renderer
-   extends the class from `element.ts`, gives the binding its `icons`, and registers the same tag
-   and class name as the other designs.
+   `designs/<design>/icons.ts`. For a
+   component on the design plugin, the file is its entry and the design adds it to its `design.ts`;
+   for one not on it yet, the renderer extends the class from `element.ts`, gives the binding its
+   `icons`, and registers the same tag and class name as the other designs.
 3. Add the design to `DESIGNS` in `build/places.ts`, from which the build creates its package and
    the tests check it, and in `test/browser/page.ts` and `test/screen-reader/items.ts`, and a list
    of its components, `catalog/<design>.ts`.
@@ -316,13 +318,13 @@ renderer shows the closest one.
    their category, and the test of its components names the missing ones
    ([DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md)).
 
-A renderer can be as small as this. The behavior, keyboard, form and ARIA are inherited:
+An entry can be as small as this. The behavior, keyboard, form and ARIA are the binding's:
 
 ```ts
-export class H5Menu extends MenuElement {
-  static styles = [compactMenuStyles(sizes, colors), css`…`];
-}
-customElements.define('h5-menu', H5Menu);
+export const menu: DesignEntry = {
+  icons: { check: icons.check, submenu: icons.next },
+  styles: [compactMenuStyles(sizes, colors), menuFrame(sizes), css`…`],
+};
 ```
 
 ### Add a component

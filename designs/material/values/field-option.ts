@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-option.json';
-import { FieldOptionElement } from '../../../components/values/field-option/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -9,12 +9,11 @@ import { optionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export class H5FieldOption extends FieldOptionElement {
-  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
+export const fieldOption: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     [part="field"] { anchor-name: --field; }
     .control { text-overflow: ellipsis; }
     [part="support"].empty { display: none; }
@@ -41,7 +40,5 @@ export class H5FieldOption extends FieldOptionElement {
     [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="remove"] { flex: none; width: ${px(d.chipIcon)}; height: ${px(d.chipIcon)}; fill: currentColor; }
     @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
-  `, optionListStyles(d.height)];
-}
-
-customElements.define('h5-field-option', H5FieldOption);
+  `, optionListStyles(d.height)],
+};

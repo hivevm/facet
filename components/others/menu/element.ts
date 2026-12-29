@@ -1,20 +1,17 @@
 /**
  * Binding of the menu: trigger, items, events, focus, keyboard, ARIA and the markup that carries
- * them. A renderer adds the look.
+ * them. The entry of the installed design draws it; without one, it renders headless. Icons of the
+ * design by their meaning: check on a checked item, submenu on an item that opens one, pointing to
+ * the end of the line.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { MenuBehavior, towards, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
+import { menuHeadless } from './frame';
 
 export interface MenuActionDetail { value: string }
 export type { MenuItem };
-
-/**
- * Icons of the design, in a box of 24 × 24. check: a checked item, submenu: an item that opens a
- * submenu, pointing to the end of the line.
- */
-export interface MenuIcons { check: SVGTemplateResult; submenu: SVGTemplateResult }
 
 /** Attributes that the items are read from, see readMenu. */
 const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'slot', 'data-supporting', 'data-tone', 'data-check', 'data-keep-open'];
@@ -78,8 +75,9 @@ export abstract class MenuElement extends FacetElement {
   };
   declare disabled: boolean;
 
-  /** Icons of the design, see MenuIcons. */
-  protected abstract readonly icons: MenuIcons;
+  protected static readonly component = 'menu';
+  /** Without a design: the headless menu. An entry of the installed design replaces it. */
+  static styles = menuHeadless;
 
   protected behavior = new MenuBehavior((reaction, value) => {
     this.requestUpdate();
@@ -250,11 +248,11 @@ export abstract class MenuElement extends FacetElement {
       style=${submenu ? `anchor-name: --item-${id}` : nothing}
       @click=${() => this.behavior.choose(index, depth)}
       @pointermove=${(e: PointerEvent) => this.onPointer(e, depth, index, id)} @pointerleave=${(e: PointerEvent) => this.onLeave(e, depth, id)}>
-      ${item.check ? html`<span part="check" aria-hidden="true">${item.checked ? html`<svg viewBox="0 0 24 24">${this.icons.check}</svg>` : nothing}</span>` : nothing}
+      ${item.check ? html`<span part="check" aria-hidden="true">${item.checked ? html`<svg viewBox="0 0 24 24">${this.designIcon('check')}</svg>` : nothing}</span>` : nothing}
       ${icon ? html`<span part="icon" aria-hidden="true">${icon}</span>` : nothing}
       <span part="text"><span part="label" id="label-${id}">${item.label}</span>${item.supporting
         ? html`<span part="supporting" id="supporting-${id}">${item.supporting}</span>` : nothing}</span>
-      ${submenu ? html`<span part="arrow" aria-hidden="true"><svg viewBox="0 0 24 24">${this.icons.submenu}</svg></span>` : nothing}
+      ${submenu ? html`<span part="arrow" aria-hidden="true"><svg viewBox="0 0 24 24">${this.designIcon('submenu')}</svg></span>` : nothing}
     </div>`;
     if (!item.items) return entry;
     return html`<div role="none">${entry}<div part="menu submenu" role="menu" popover="manual" data-path=${id}

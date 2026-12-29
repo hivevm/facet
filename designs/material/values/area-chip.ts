@@ -1,9 +1,7 @@
 import { css } from 'lit';
 import design from './area-chip.json';
 import chipDesign from '../others/chip.json';
-import { AreaChipElement } from '../../../components/values/area-chip/element';
-// The chosen values are chips, which the plugin registers.
-import '../plugin';
+import type { DesignEntry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { fieldStyles, sideStyles } from '../field';
@@ -13,12 +11,11 @@ const d = design.sizes.default;
 /** Height of a chip of this design, and the room above and below the line of chips and input. */
 const chip = chipDesign.sizes.default.height, top = d.height - d.paddingBlock - d.lineHeight, bottom = d.paddingBlock;
 
-export class H5AreaChip extends AreaChipElement {
-  protected readonly icons = { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close };
-  protected readonly clearIcon = icons.cancel;
-  constructor() { super('filled'); }
-
-  static styles = [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
+export const areaChip: DesignEntry = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.cancel },
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), css`
     :host { width: 360px; max-width: 100%; vertical-align: top; }
     .control { text-overflow: ellipsis; }
     /*
@@ -39,7 +36,5 @@ export class H5AreaChip extends AreaChipElement {
     [part="chips"] { display: contents; }
     [part="chip"] { max-width: 100%; }
     [part="support"].empty { display: none; }
-  `, optionListStyles(d.height)];
-}
-
-customElements.define('h5-area-chip', H5AreaChip);
+  `, optionListStyles(d.height)],
+};

@@ -120,9 +120,10 @@ test.skipIf(!browser)('the icons and options of a design installed later take ef
 const FILLED = { headless: 'outlined', material: 'filled', compact: 'outlined', carbon: 'outlined' } as const;
 const VARIANT_OF = {
   'h5-area-checkbox': FILLED, 'h5-area-radio': FILLED, 'h5-field-text': FILLED, 'h5-area-text': FILLED, 'h5-field-number': FILLED, 'h5-field-file': FILLED,
+  'h5-select': FILLED, 'h5-field-option': FILLED, 'h5-area-chip': FILLED,
   'h5-chip': { headless: 'outlined', material: 'outlined', compact: 'outlined', carbon: 'outlined' },
 } as const;
-const GIVEN = { 'h5-area-checkbox': 'outlined', 'h5-field-text': 'outlined', 'h5-chip': 'elevated' } as const;
+const GIVEN = { 'h5-area-checkbox': 'outlined', 'h5-field-text': 'outlined', 'h5-select': 'outlined', 'h5-chip': 'elevated' } as const;
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
 test.skipIf(!browser)('the values take the variant of the installed design, or their own headless, and keep the one the page gives', async () => {

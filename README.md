@@ -424,8 +424,9 @@ export class CountrySelect extends H5Select {
 ```
 
 For a look of your own, which does not start from the design you installed, extend the binding
-`<name>/element`. It has the behavior, properties, events, form, keyboard, ARIA and markup, but no
-styles and no icons. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
+`<name>/element`. It has the behavior, properties, events, form, keyboard, ARIA and markup, and its
+headless look as its styles, but no icons. Unlike `@hivevm/facet/select`, it does not register
+`h5-select`:
 
 ```ts
 import { css, svg } from 'lit';
@@ -433,9 +434,10 @@ import { SelectElement } from '@hivevm/facet/select/element';
 
 export class MySelect extends SelectElement {
   static styles = [css`[part="field"] { border: 1px solid; }`];
-  // Drawn in a box of 24 × 24. The type names the icons a binding needs, here SelectIcons.
-  protected readonly icons = { expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` };
-  constructor() { super('outlined'); } // the default variant
+  // The icons the binding names by their meaning, drawn in a box of 24 × 24.
+  protected designIcon(name: string): unknown {
+    return ({ expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` } as Record<string, unknown>)[name];
+  }
 }
 customElements.define('my-select', MySelect);
 ```
