@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/`, `theme/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, every component, frame, design entry, design specification, and theme
+- **Applies to:** `components/`, `designs/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, every component, frame, design entry, design specification, and theme
 - **Supersedes:** [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md)
 
 ## Context

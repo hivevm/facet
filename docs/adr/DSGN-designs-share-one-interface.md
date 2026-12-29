@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/*/*/renderers/`, `components/*/*/spec/design*.json`, `components/shared/<design>/`, `theme/`, `catalog/`, adding a design or a component's look
+- **Applies to:** `designs/`, `catalog/`, `components/*/*/renderers/`, `components/*/*/spec/design*.json`, `components/shared/<design>/`, and `theme/` until the files of the designs move to `designs/`, adding a design or a component's look
 - **Supersedes:** [DSGN-same-tags-every-design](DSGN-same-tags-every-design.md)
 
 ## Context
@@ -39,11 +39,13 @@ its icons, and its sizes.
    | Binding: properties, events, form, keyboard, ARIA, the markup that carries them | `element.ts` | no |
    | Registration of the tag | the entry point of the component in the framework | no |
    | Frame: shape, placement, and arrangement of the parts | `frame.ts` | no |
-   | Drawing: styles, purely visual parts, icons, options | the entry of the component in its design, `renderers/<design>.ts` | yes |
-   | Sizes, variants, anatomy, states | `spec/design.json` (Material 3), `spec/design.<design>.json` | yes |
-   | Colors | `theme/<design>.css` | yes |
+   | Drawing: styles, purely visual parts, icons, options | the entry of the component in its design, `designs/<design>/<category>/<name>.ts` | yes |
+   | Sizes, variants, anatomy, states | `designs/<design>/<category>/<name>.json` ([ARCH-spec-beside-its-code](ARCH-spec-beside-its-code.md)) | yes |
+   | Description of the drawing | `designs/<design>/<category>/<name>.md`, where it differs | yes |
+   | Colors | `designs/<design>/theme.css` | yes |
 
-   Looks that several components of a design share live in `components/shared/<design>/`.
+   Looks that several components of a design share, its icons, and the design itself live in
+   `designs/<design>/` too. A picker, which has no category, uses `pickers` as its category.
    Every component has an `element.ts`.
 2. **Same tags.** The framework registers the tags `h5-<name>` with the same class names,
    whichever design an application installs
@@ -73,14 +75,13 @@ its icons, and its sizes.
    inside the container in Material 3 and above it in Compact. Where markup is only visual, as in
    the checkbox and the switch, each renderer has its own.
 6. **Icons and sizes of windows.** A binding names the icons it needs by their meaning; the
-   renderer gives them from `components/shared/<design>/icons.ts`. The same holds for a
+   design gives them from `designs/<design>/icons.ts`. The same holds for a
    breakpoint, such as the width at which the date field opens as a modal dialog.
 7. **Catalog.** The catalog shows one design at a time, its frame included. Every page exists once
    per design; the switch in the app bar has a segment per design and opens the counterpart. The
    pages of Carbon start with `carbon-`. A page that a design lacks leads to its category.
-8. **Carbon.** Carbon follows clauses 1 to 7 with `renderers/carbon.ts`, `spec/design.carbon.json`,
-   `components/shared/carbon/`, `theme/carbon.css`, and its package `dist/carbon`, and has every
-   component, as the other designs.
+8. **Carbon.** Carbon follows clauses 1 to 7 in `designs/carbon/`, with its package `dist/carbon`,
+   and has every component, as the other designs.
    - Size: medium. Fields, buttons, menu items, days of the calendar, and segments are 40 px high,
      icon buttons 40 × 40 px.
    - Themes: the theme file pairs the Carbon themes White (light) and Gray 100 (dark), with blue
@@ -97,7 +98,7 @@ its icons, and its sizes.
      square ends; a slider with a thin dark track whose handle grows in the accent color with the
      focus; data table rows of 40 px on the layer color, with a header of 48 px; the line tabs.
    - Icons: the shapes of Material for now, as in Compact, in
-     `components/shared/carbon/icons.ts`.
+     `designs/carbon/icons.ts`.
    - Typeface: IBM Plex Sans, then Helvetica Neue and Arial. The package brings the files of
      Plex, as each design brings its typeface, and loads none from another host
      ([OPS-framework-and-design-packages](OPS-framework-and-design-packages.md)).

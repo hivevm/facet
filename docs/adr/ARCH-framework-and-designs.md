@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `components/*/*/renderers/`, `components/shared/`, `theme/`, every new component, every new design
+- **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `components/*/*/tag.ts`, `components/*/*/renderers/` and `theme/` until the files of the designs move to `designs/`, `components/shared/`, `designs/`, every new component, every new design
 - **Supersedes:** [ARCH-behavior-apart-from-looks](ARCH-behavior-apart-from-looks.md)
 
 ## Context
@@ -96,6 +96,8 @@ component, with how the components look.
      dialog.
 9. **Dependencies.** The framework must not import a design. A design may import the framework
    and its own parts only.
+   - Every file of a design must live in the package of the design, `designs/<design>/`.
+   - A file of a design must not live under a component of the framework.
 10. **Public interface.** A design must reach the framework only through its public entry points.
     Facet's own designs follow the same rule as a design from outside.
 11. **Designs from outside.** A project may build a design of its own without a change to Facet.
@@ -209,7 +211,8 @@ None.
 
 - every import follows the direction of the layers (behavior, binding, frames, design);
 - behaviors compile without the DOM;
-- behaviors, bindings, and frames hold no icons and no sizes of windows.
+- behaviors, bindings, and frames hold no icons and no sizes of windows;
+- once the files of the designs have moved, no file of a design is under `components/`.
 
 Its test that only renderers register tags turns into a test that only the framework registers
 tags (clause 2), with the first component that moves. The same change adds a test that renders
