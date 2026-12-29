@@ -1,0 +1,49 @@
+/**
+ * The design plugin (ARCH-framework-and-designs): an application installs one design once, and every
+ * component that has moved to the plugin takes its entry from that design. Without a design, or
+ * without an entry, a component renders headless, with the styles of its binding.
+ */
+import type { CSSResultGroup } from 'lit';
+
+/** What a design gives one component. */
+export interface DesignEntry {
+  /** The styles of the component in the design, its frame with the sizes of the design included. */
+  readonly styles: CSSResultGroup;
+}
+
+/**
+ * A design: an entry per component, by the name of its folder, such as `badge`. An application
+ * replaces an entry by composing a new object, as `{ ...material, badge: myBadge }`.
+ */
+export type Design = Readonly<Record<string, DesignEntry>>;
+
+/** Holds the design of an application. The framework has one, `designs`. */
+export class DesignRegistry {
+  private installed?: Design;
+  private readonly listeners = new Set<() => void>();
+
+  /**
+   * Installs the design. The same design again does nothing, so that every entry point of a design
+   * may install it. Another design fails: an application has one.
+   */
+  install(design: Design) {
+    if (this.installed === design) return;
+    if (this.installed) throw new Error('facet: another design is installed; an application installs one design once');
+    this.installed = design;
+    for (const listener of [...this.listeners]) listener();
+  }
+
+  /** The entry of a component in the installed design, if there is one. */
+  entry(component: string): DesignEntry | undefined { return this.installed?.[component]; }
+
+  /** Calls back once a design is installed. Returns the function that stops it. */
+  onInstall(listener: () => void): () => void {
+    this.listeners.add(listener);
+    return () => { this.listeners.delete(listener); };
+  }
+}
+
+export const designs = new DesignRegistry();
+
+/** Installs the design of the application, once. */
+export const install = (design: Design) => designs.install(design);

@@ -49,15 +49,20 @@ if (process.argv[2] === 'demo') {
 
 async function buildPackage(design: string) {
   const out = `dist/${design}`, renderers = scan(`components/*/*/renderers/${design}.ts`), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
+  // Components on the design plugin: the framework registers the tag, and the bridge of the design
+  // installs it (ARCH-framework-and-designs), until the framework has a package of its own.
+  const tags = scan('components/*/*/tag.ts'), plugin = `components/shared/${design}/plugin.ts`;
+  const moved = new Set(tags.map((file) => file.split('/')[2]));
+  const sources = [...renderers.filter((file) => !moved.has(file.split('/')[2])), ...tags, plugin, ...parts, ...library];
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
-    extends: '../tsconfig.json', include: [...renderers, ...parts, ...library].map((file) => `../${file}`),
+    extends: '../tsconfig.json', include: sources.map((file) => `../${file}`),
     compilerOptions: { noEmit: false, declaration: true, emitDeclarationOnly: true, rootDir: '../components', outDir: design, types: [] },
   }));
   await Promise.all([
     // One build for all: parts used by several components become shared files, so that each is
     // registered only once.
-    $`bun build ${renderers} ${parts} ${library} --outdir=${out} --root=components --splitting --external lit`,
+    $`bun build ${sources} --outdir=${out} --root=components --splitting --external lit`,
     $`bunx --bun tsc -p ${config}`,
   ]);
   for (const file of scan(`${out}/**/*.d.ts`)) await Bun.write(file, await finishTypes(file, file.replace(out, 'components').replace('.d.ts', '.ts')));
@@ -69,7 +74,7 @@ async function buildPackage(design: string) {
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
     name, version, license, author, type: 'module',
     exports: {
-      ...Object.fromEntries(renderers.map((file) => [`./${file.split('/')[2]}`, output(file)])),
+      ...Object.fromEntries(renderers.map((file) => [`./${file.split('/')[2]}`, output(moved.has(file.split('/')[2]) ? plugin : file)])),
       ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
       ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, `./${file.slice('components/'.length, -'.ts'.length)}.js`])),
       './theme.css': './theme.css',

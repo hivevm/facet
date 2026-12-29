@@ -40,10 +40,14 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everyw
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface, G-1
 // Verifies: CMP-field-and-area-names
 test('every design has all components, with the same tags and class names', async () => {
+  // A component on the design plugin is registered by the framework, the same for every design
+  // (ARCH-framework-and-designs).
   const registered = async (design: string) => {
     const found: Record<string, string> = {};
     for (const path of new Bun.Glob(`components/*/*/renderers/${design}.ts`).scanSync()) {
-      found[path.split('/')[2]!] = /customElements\.define\((.*?)\)/.exec(await Bun.file(path).text())![1]!;
+      const tag = path.replace(/renderers\/\w+\.ts$/, 'tag.ts');
+      const source = await Bun.file((await Bun.file(tag).exists()) ? tag : path).text();
+      found[path.split('/')[2]!] = /customElements\.define\((.*?)\)/.exec(source)![1]!;
     }
     return found;
   };
@@ -56,10 +60,16 @@ test('every design has all components, with the same tags and class names', asyn
 test('the catalog loads every component of a design', async () => {
   for (const design of ['material', 'compact', 'carbon']) {
     const source = await Bun.file(`catalog/${design}.ts`).text();
-    for (const path of new Bun.Glob(`components/*/*/renderers/${design}.ts`).scanSync()) expect(source).toContain(path.replace('.ts', ''));
+    for (const path of new Bun.Glob(`components/*/*/renderers/${design}.ts`).scanSync()) {
+      const moved = await Bun.file(path.replace(/renderers\/\w+\.ts$/, 'tag.ts')).exists();
+      expect(source).toContain(moved ? `components/shared/${design}/plugin` : path.replace('.ts', ''));
+    }
   }
 });
 
-test('styles are a list in every renderer, so that projects can add their own', async () => {
-  for (const path of new Bun.Glob('components/*/*/renderers/*.ts').scanSync()) expect(await Bun.file(path).text()).toContain('static styles = [');
+test('styles are a list in every renderer and design entry, so that projects can add their own', async () => {
+  for (const path of new Bun.Glob('components/*/*/renderers/*.ts').scanSync()) {
+    const moved = await Bun.file(path.replace(/renderers\/\w+\.ts$/, 'tag.ts')).exists();
+    expect({ path, list: (moved ? /styles: \[/ : /static styles = \[/).test(await Bun.file(path).text()) }).toEqual({ path, list: true });
+  }
 });

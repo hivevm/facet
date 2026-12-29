@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import { px } from '../../shared/css';
 
-interface BadgeSize { small: number; height: number; padding: number; fontSize: number; overlapX: number; overlapY: number }
+export interface BadgeSize { small: number; height: number; padding: number; fontSize: number; overlapX: number; overlapY: number }
 
 /**
  * Shape and place at the upper corner of an icon. The same in every design, only sizes and colors
@@ -24,3 +24,17 @@ export const badgeFrame = (d: BadgeSize) => css`
     [part~="large"] { outline: 1px solid CanvasText; }
   }
 `;
+
+/**
+ * The sizes without a design, those of Material 3, so that a headless badge has the same proportions.
+ */
+const headlessSize: BadgeSize = { small: 6, height: 16, padding: 4, fontSize: 11, overlapX: 12, overlapY: 14 };
+
+/**
+ * The badge without a design (ARCH-framework-and-designs §5): the frame, in the colors of the text
+ * around it, and no font of a design.
+ */
+export const badgeHeadless = [badgeFrame(headlessSize), css`
+  [part~="small"] { background: currentColor; }
+  [part~="large"] { background: CanvasText; color: Canvas; font-family: inherit; }
+`];

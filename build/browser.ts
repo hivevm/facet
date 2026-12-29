@@ -35,16 +35,28 @@ export async function checksums(dir: string, names: string[]): Promise<string> {
 
 /** Builds the bundle of a design into out, which is emptied first. root: the repository. */
 export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
-  const renderers = scan(root, `components/*/*/renderers/${design}.ts`);
+  // Headless: the components on the design plugin, registered by the framework, with no design
+  // installed, and the call that installs one (ARCH-framework-and-designs §5).
+  const headless = design === 'headless';
+  const sources = scan(root, headless ? 'components/*/*/tag.ts' : `components/*/*/renderers/${design}.ts`);
   // A small module per component as entry point, so that the files are named after the components,
   // not after the design.
   const entries = `${out}.entries`;
   await rm(out, { recursive: true, force: true });
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
-  const names = renderers.map((file) => file.split('/')[2]!);
-  for (const [i, file] of renderers.entries()) await Bun.write(`${entries}/${names[i]}.ts`, `export * from '${root}/${file}';\n`);
-  await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n`);
+  const names = sources.map((file) => file.split('/')[2]!);
+  // A component on the design plugin registers its tag in the framework, after the bridge of the
+  // design has installed it.
+  const entry = async (file: string) => {
+    const tag = file.replace(/renderers\/\w+\.ts$/, 'tag.ts');
+    if (headless) return `export * from '${root}/${file}';\n`;
+    return (await Bun.file(`${root}/${tag}`).exists())
+      ? `import '${root}/components/shared/${design}/plugin';\nexport * from '${root}/${tag}';\n`
+      : `export * from '${root}/${file}';\n`;
+  };
+  for (const [i, file] of sources.entries()) await Bun.write(`${entries}/${names[i]}.ts`, await entry(file));
+  await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n${headless ? `export * from '${root}/components/shared/design';\n` : ''}`);
   const result = await Bun.build({
     entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),
     root: entries, outdir: out, target: 'browser', format: 'esm', splitting: true,
@@ -57,6 +69,7 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   });
   await rm(entries, { recursive: true, force: true });
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
+  if (headless) return;
 
   await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/theme/${design}.css`).text()));
   await Bun.write(`${out}/themes.css`, presetsCss(design));

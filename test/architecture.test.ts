@@ -63,7 +63,9 @@ function layer(path: string): Layer {
  */
 const allowed = (from: Layer): Layer[] => {
   if (from === 'behavior') return ['behavior'];
-  if (from === 'binding') return ['behavior', 'binding'];
+  // Frames are part of the framework: a binding takes its headless rendering from them
+  // (ARCH-framework-and-designs §5).
+  if (from === 'binding') return ['behavior', 'binding', 'look'];
   if (from === 'look') return ['look'];
   if (from.startsWith('design:')) { const d = from.slice(7); return ['behavior', 'binding', 'look', `design:${d}`, `spec:${d}`]; }
   return ['behavior', 'binding', 'look', 'catalog', ...DESIGNS.flatMap((d) => [`design:${d}`, `spec:${d}`] as Layer[]), 'spec:behavior'];
@@ -98,9 +100,31 @@ test('behaviors use no package, only bindings and looks use Lit', () => {
   expect(wrong).toEqual([]);
 });
 
-test('only renderers register tags, so behaviors and bindings can be imported on their own', () => {
-  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && sources[f]!.includes('customElements.define'));
+// Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
+test('only the tag of the framework and the renderers not yet on the design plugin register tags', () => {
+  const moved = new Set(files.filter((f) => f.endsWith('/tag.ts')).map((f) => f.split('/')[2]));
+  const wrong = files.filter((f) => {
+    if (!sources[f]!.includes('customElements.define')) return false;
+    if (f.endsWith('/tag.ts')) return false;
+    const renderer = /^components\/\w+\/([\w-]+)\/renderers\/\w+\.ts$/.exec(f);
+    return !renderer || moved.has(renderer[1]!);
+  });
   expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs
+test('the tag of a component on the design plugin registers it and nothing else, and every design has an entry', async () => {
+  for (const tag of files.filter((f) => f.endsWith('/tag.ts'))) {
+    const dir = tag.slice(0, -'/tag.ts'.length);
+    expect(imports(tag).local).toEqual([`${dir}/element`]);
+    const name = sources[`${dir}/element.ts`]!.match(/static readonly component = '([\w-]+)'/)?.[1];
+    expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
+    for (const design of DESIGNS) {
+      const installed = (await import(`../components/shared/${design}/design`))[design] as Record<string, { styles?: unknown }>;
+      expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
+      expect(sources[`components/shared/${design}/plugin.ts`]).toContain(`${dir.replace('components/', '../../')}/tag'`);
+    }
+  }
 });
 
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface

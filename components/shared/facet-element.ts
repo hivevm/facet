@@ -3,8 +3,9 @@
  * components in a form, gives the form their value and validity. The categories add to it:
  * control-element.ts for controls, view-element.ts for views.
  */
-import { LitElement, type PropertyDeclaration, type PropertyValues } from 'lit';
+import { LitElement, adoptStyles, type CSSResultOrNative, type PropertyDeclaration, type PropertyValues } from 'lit';
 import { type AriaTarget, HOST_ARIA, applyHostAria, clearHostAria } from './aria';
+import { designs } from './design';
 
 /** Whether two lists of values are equal, in the same order. */
 export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
@@ -24,6 +25,38 @@ export abstract class FacetElement extends LitElement {
    */
   private ariaObserver = new MutationObserver(() => this.requestUpdate());
   private pageObserver?: MutationObserver;
+  /**
+   * The name of the component in a design, such as `badge`, for a component that has moved to the
+   * design plugin (ARCH-framework-and-designs). Its styles are then those of its entry in the
+   * installed design; without one, the static styles of the binding, its headless rendering.
+   */
+  protected static readonly component?: string;
+  /** Stops waiting for a design, while the element waits for one. */
+  private stopWaiting?: () => void;
+  private designAdopted = false;
+
+  /**
+   * The styles a subclass adds to those of the binding, the class that names the component, or
+   * undefined for a look of its own, whose styles do not start from those of the binding.
+   */
+  private static added(): CSSResultOrNative[] | undefined {
+    let binding: typeof FacetElement = this;
+    while (!Object.hasOwn(binding, 'component')) binding = Object.getPrototypeOf(binding);
+    const own = this.elementStyles, base = binding.elementStyles;
+    return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
+  }
+
+  /**
+   * Takes the entry of the installed design instead of the styles of the binding, and after it what
+   * a subclass adds, if there is an entry.
+   */
+  private adoptDesign(root: ShadowRoot, name: string, added: CSSResultOrNative[]): boolean {
+    const entry = designs.entry(name);
+    if (!entry) return false;
+    adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...added]);
+    this.designAdopted = true;
+    return true;
+  }
 
   /**
    * A component in a form gives the form its value and validity as soon as a property is set, as a
@@ -41,12 +74,31 @@ export abstract class FacetElement extends LitElement {
     this.ready = true;
     this.ariaObserver.observe(this, { attributes: true, attributeFilter: HOST_ARIA });
     this.syncForm();
+    this.takeDesign();
+  }
+
+  /**
+   * Lit has created the shadow root, but not rendered into it yet. A design installed after the
+   * element renders headless until then; a subclass with a look of its own takes no design.
+   */
+  private takeDesign() {
+    const ctor = this.constructor as typeof FacetElement, name = ctor.component, root = this.renderRoot;
+    if (name === undefined || this.designAdopted || !(root instanceof ShadowRoot)) return;
+    const added = ctor.added();
+    if (!added || this.adoptDesign(root, name, added)) return;
+    this.stopWaiting ??= designs.onInstall(() => {
+      this.stopWaiting?.();
+      this.stopWaiting = undefined;
+      this.adoptDesign(root, name, added);
+    });
   }
 
   disconnectedCallback() {
     super.disconnectedCallback();
     this.ariaObserver.disconnect();
     this.watchPage(false);
+    this.stopWaiting?.();
+    this.stopWaiting = undefined;
   }
 
   /**
