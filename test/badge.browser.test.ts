@@ -92,7 +92,7 @@ test.skipIf(!browser)('a design installed after the badge rendered, composed of 
     const text = document.querySelector('#text')!;
     text.remove();
     document.body.append(text, Object.assign(document.createElement('h5-badge'), { id: 'late', value: '1' }));
-    await new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve)));
+    await Promise.all([...document.querySelectorAll('h5-badge, x-other, x-added, x-own')].map((e) => (e as Element & { updateComplete: Promise<unknown> }).updateComplete));
     const large = (id: string) => getComputedStyle(document.querySelector(id)!.shadowRoot!.querySelector('[part~="large"]')!);
     return {
       text: [large('#text').backgroundColor, large('#text').color, large('#text').height],

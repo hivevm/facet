@@ -10,6 +10,18 @@ import { designs } from './design';
 /** Whether two lists of values are equal, in the same order. */
 export const same = <T>(a: readonly T[], b: readonly T[]) => a.length === b.length && a.every((v, i) => v === b[i]);
 
+/**
+ * The styles a subclass adds to those of its binding, the class that names the component, or
+ * undefined for a look of its own, whose styles do not include all of the binding's. A function
+ * and not a static method, so that no static of a subclass can shadow it.
+ */
+function added(element: { readonly elementStyles: CSSResultOrNative[] }): CSSResultOrNative[] | undefined {
+  let binding = element;
+  while (!Object.hasOwn(binding, 'component')) binding = Object.getPrototypeOf(binding);
+  const own = element.elementStyles, base = binding.elementStyles;
+  return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
+}
+
 export abstract class FacetElement extends LitElement {
   /** Role and states for screen readers and, for components with formAssociated, the form. */
   protected internals = this.attachInternals();
@@ -36,24 +48,13 @@ export abstract class FacetElement extends LitElement {
   private designAdopted = false;
 
   /**
-   * The styles a subclass adds to those of the binding, the class that names the component, or
-   * undefined for a look of its own, whose styles do not start from those of the binding.
-   */
-  private static added(): CSSResultOrNative[] | undefined {
-    let binding: typeof FacetElement = this;
-    while (!Object.hasOwn(binding, 'component')) binding = Object.getPrototypeOf(binding);
-    const own = this.elementStyles, base = binding.elementStyles;
-    return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
-  }
-
-  /**
    * Takes the entry of the installed design instead of the styles of the binding, and after it what
    * a subclass adds, if there is an entry.
    */
-  private adoptDesign(root: ShadowRoot, name: string, added: CSSResultOrNative[]): boolean {
+  private adoptDesign(root: ShadowRoot, name: string, extra: CSSResultOrNative[]): boolean {
     const entry = designs.entry(name);
     if (!entry) return false;
-    adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...added]);
+    adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...extra]);
     this.designAdopted = true;
     return true;
   }
@@ -84,12 +85,12 @@ export abstract class FacetElement extends LitElement {
   private takeDesign() {
     const ctor = this.constructor as typeof FacetElement, name = ctor.component, root = this.renderRoot;
     if (name === undefined || this.designAdopted || !(root instanceof ShadowRoot)) return;
-    const added = ctor.added();
-    if (!added || this.adoptDesign(root, name, added)) return;
+    const extra = added(ctor);
+    if (!extra || this.adoptDesign(root, name, extra)) return;
     this.stopWaiting ??= designs.onInstall(() => {
       this.stopWaiting?.();
       this.stopWaiting = undefined;
-      this.adoptDesign(root, name, added);
+      this.adoptDesign(root, name, extra);
     });
   }
 

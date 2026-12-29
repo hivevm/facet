@@ -92,7 +92,7 @@ The badge is the first component on the design plugin of
 | File | Contains |
 |---|---|
 | `components/shared/design.ts` | `DesignEntry` (the `styles` of one component), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
-| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not start from the binding's keeps its own look. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, and `customElements.define`. Nothing else. |
