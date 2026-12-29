@@ -28,7 +28,7 @@ export const badgeFrame = (d: BadgeSize) => css`
 /**
  * The sizes without a design, those of Material 3, so that a headless badge has the same proportions.
  */
-const headlessSize: BadgeSize = { small: 6, height: 16, padding: 4, fontSize: 11, overlapX: 12, overlapY: 14 };
+export const headlessSize: BadgeSize = { small: 6, height: 16, padding: 4, fontSize: 11, overlapX: 12, overlapY: 14 };
 
 /**
  * The badge without a design (ARCH-framework-and-designs §5): the frame, in the colors of the text

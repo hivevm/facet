@@ -69,7 +69,7 @@ export abstract class FacetElement extends LitElement {
     const own = (this.constructor as typeof FacetElement).defaults ?? {}, given = entry?.defaults ?? {};
     this.takingDefaults = true;
     try {
-      for (const key of Object.keys(own)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = key in given ? given[key] : own[key];
+      for (const key of Object.keys(own)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = Object.hasOwn(given, key) ? given[key] : own[key];
     } finally {
       this.takingDefaults = false;
     }
@@ -98,7 +98,7 @@ export abstract class FacetElement extends LitElement {
     super.requestUpdate(name, oldValue, options, ...rest);
     // Before the fields of FacetElement exist, Lit asks for its first update without a name.
     const own = (this.constructor as typeof FacetElement).defaults;
-    if (typeof name === 'string' && own && name in own && !this.takingDefaults) this.setByPage?.add(name);
+    if (typeof name === 'string' && own && Object.hasOwn(own, name) && !this.takingDefaults) this.setByPage?.add(name);
     if (name !== undefined && !options?.state) this.syncForm();
   }
 

@@ -14,6 +14,7 @@ import iconButton from '../components/actions/icon-button/spec/design.json';
 import iconButtonCompact from '../components/actions/icon-button/spec/design.compact.json';
 import iconButtonCarbon from '../components/actions/icon-button/spec/design.carbon.json';
 import badge from '../components/others/badge/spec/design.json';
+import { headlessSize } from '../components/others/badge/frame';
 import badgeCompact from '../components/others/badge/spec/design.compact.json';
 import badgeCarbon from '../components/others/badge/spec/design.carbon.json';
 
@@ -91,8 +92,8 @@ test.skipIf(!browser)('without a design the buttons render headless, in the syst
     expect({ engine, ...got }).toEqual({
       engine, parts: [['button', 'icon', 'label'], ['target', 'container', 'icon']],
       button: { height: true, background: true, color: true }, icon: { size: 40, color: 'rgb(10, 20, 30)' }, on: highlight,
-      // The badge on the headless icon button, in the headless sizes of the badge, Material's.
-      badge: { overlapX: badge.sizes.default.overlapX, overlapY: badge.sizes.default.overlapY },
+      // The badge on the headless icon button, in the badge's headless sizes.
+      badge: { overlapX: headlessSize.overlapX, overlapY: headlessSize.overlapY },
     });
     expect(await page.getByRole('button', { name: 'Send' }).count()).toBe(1);
     if (engine === 'chromium') {
