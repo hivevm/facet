@@ -20,9 +20,10 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 
 - Touches: `components/values/select/`, `components/values/field-option/`,
   `components/values/area-chip/`, `components/others/chip/`, `components/others/menu/`,
-  `components/shared/pickers/option-list/`, `components/shared/<design>/option-list.ts`,
-  `components/shared/<design>/menu.ts`,
-  the catalog's list of each design, `docs/ARCHITECTURE.md`
+  `components/shared/pickers/option-list/`, `designs/<design>/option-list.ts`,
+  `designs/<design>/menu.ts`,
+  the entries of these components in `designs/<design>/`, the catalog's list of each design,
+  `docs/ARCHITECTURE.md`
 - ADR ARCH-framework-and-designs; the form of an entry as the tracer bullet settled it in the
   overview.
 - Golden path: the badge, as docs/ARCHITECTURE.md "Design plugin" describes it.
@@ -30,6 +31,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 ## Blocked by
 
 - docs/plan/design-plugin/01-tracer-badge.md
+- docs/plan/design-plugin/13-designs-into-their-packages.md
 
 ## Mode
 

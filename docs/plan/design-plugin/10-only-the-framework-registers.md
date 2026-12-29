@@ -19,7 +19,7 @@ behavior, keys, forms, ARIA, axe-core, and forced colors also runs on a page wit
 
 ## Read first
 
-- Touches: `components/*/*/renderers/`, `test/architecture.test.ts`, `test/*.browser.test.ts`,
+- Touches: `designs/*/`, `test/architecture.test.ts`, `test/*.browser.test.ts`,
   `test/browser/`, `docs/ARCHITECTURE.md`, `docs/GLOSSARY.md`
 - ADRs ARCH-framework-and-designs (Enforcement), ACC-wcag-in-the-framework §7 and §10,
   DSGN-designs-share-one-interface (Enforcement).

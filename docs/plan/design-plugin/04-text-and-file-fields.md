@@ -21,8 +21,9 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 - Touches: `components/values/field-text/`, `components/values/area-text/`,
   `components/values/field-number/`, `components/values/field-file/`,
   `components/values/area-file/`, `components/shared/field-parts.ts`,
-  `components/shared/<design>/field.ts`,
-  the catalog's list of each design, `docs/ARCHITECTURE.md`
+  `designs/<design>/field.ts`,
+  the entries of these components in `designs/<design>/`, the catalog's list of each design,
+  `docs/ARCHITECTURE.md`
 - ADR ARCH-framework-and-designs; the form of an entry as the tracer bullet settled it in the
   overview.
 - Golden path: the badge, as docs/ARCHITECTURE.md "Design plugin" describes it.
@@ -30,6 +31,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 ## Blocked by
 
 - docs/plan/design-plugin/01-tracer-badge.md
+- docs/plan/design-plugin/13-designs-into-their-packages.md
 
 ## Mode
 

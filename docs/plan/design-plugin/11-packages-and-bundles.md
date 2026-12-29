@@ -24,8 +24,8 @@ and installs its design in one line.
 
 ## Read first
 
-- Touches: `build.ts`, `build/`, `package.json`, `test/browser-bundle.test.ts`,
-  `.github/workflows/release.yml`, `docs/adr/`
+- Touches: `build.ts`, `build/`, `package.json`, `designs/*/package.json`,
+  `test/browser-bundle.test.ts`, `.github/workflows/release.yml`, `docs/adr/`
 - ADRs OPS-framework-and-design-packages, OPS-release-assets.
 
 ## Blocked by

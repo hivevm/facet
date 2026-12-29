@@ -23,10 +23,11 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 
 - Touches: `components/values/field-date/`, `components/values/field-date-range/`,
   `components/values/field-time/`, `components/values/field-color/`, `components/shared/pickers/`,
-  `components/shared/<design>/calendar.ts`, `components/shared/<design>/time-picker.ts`,
-  `components/shared/<design>/color-picker.ts`, `components/shared/<design>/date-range.ts`,
-  `components/shared/<design>/picker-field.ts`,
-  the catalog's list of each design, `docs/ARCHITECTURE.md`
+  `designs/<design>/calendar.ts`, `designs/<design>/time-picker.ts`,
+  `designs/<design>/color-picker.ts`, `designs/<design>/date-range.ts`,
+  `designs/<design>/picker-field.ts`,
+  the entries of these components in `designs/<design>/`, the catalog's list of each design,
+  `docs/ARCHITECTURE.md`
 - ADR ARCH-framework-and-designs; the form of an entry as the tracer bullet settled it in the
   overview.
 - Golden path: the badge, as docs/ARCHITECTURE.md "Design plugin" describes it.
@@ -34,6 +35,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 ## Blocked by
 
 - docs/plan/design-plugin/01-tracer-badge.md
+- docs/plan/design-plugin/13-designs-into-their-packages.md
 
 ## Mode
 

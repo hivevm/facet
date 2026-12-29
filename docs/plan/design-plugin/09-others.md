@@ -20,8 +20,9 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 
 - Touches: `components/others/tooltip/`, `components/others/snackbar/`,
   `components/others/tag/`, `components/others/theme-editor/`,
-  `components/shared/<design>/tooltip.ts`,
-  the catalog's list of each design, `docs/ARCHITECTURE.md`
+  `designs/<design>/tooltip.ts`,
+  the entries of these components in `designs/<design>/`, the catalog's list of each design,
+  `docs/ARCHITECTURE.md`
 - ADR ARCH-framework-and-designs; the form of an entry as the tracer bullet settled it in the
   overview.
 - Golden path: the badge, as docs/ARCHITECTURE.md "Design plugin" describes it.
@@ -29,6 +30,7 @@ draws the same moves into the frame. Every look, key, form value, and ARIA name 
 ## Blocked by
 
 - docs/plan/design-plugin/01-tracer-badge.md
+- docs/plan/design-plugin/13-designs-into-their-packages.md
 
 ## Mode
 

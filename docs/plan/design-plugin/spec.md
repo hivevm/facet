@@ -75,6 +75,9 @@ its own. The theme of a design and its presets switch at run time, as today.
   as ARCH-framework-and-designs leaves it to the first component that moves. Later tickets copy it.
 - Renderers that hold structure that every design draws the same move it into the component's
   frame while they move.
+- Every file of a design lives in its package, a workspace of the repository
+  (ARCH-framework-and-designs §9). Ticket 13 moves them after the actions, so that the other
+  categories move in the new layout; until then they stay under the components.
 - The catalog installs the design of its page instead of importing renderers. Each page keeps one
   design, so the catalog switches the design by loading another page, as today.
 
