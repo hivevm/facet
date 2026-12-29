@@ -1,0 +1,7 @@
+{
+  "name": "@hivevm/facet-compact",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Compact design of facet: its looks, entries, specifications, and theme."
+}

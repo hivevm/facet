@@ -7,7 +7,7 @@ import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
 import material from '../components/others/badge/spec/design.json';
-import compact from '../components/others/badge/spec/design.compact.json';
+import compact from '../designs/compact/others/badge.json';
 import carbon from '../components/others/badge/spec/design.carbon.json';
 
 const SPECS = { material, compact, carbon };

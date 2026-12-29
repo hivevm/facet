@@ -5,7 +5,7 @@ import { colorOf, derive, lch, tonalPalette, tone } from '../components/shared/t
 import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
 import material from '../components/others/theme-editor/spec/design.json';
-import compact from '../components/others/theme-editor/spec/design.compact.json';
+import compact from '../designs/compact/others/theme-editor.json';
 import carbon from '../components/others/theme-editor/spec/design.carbon.json';
 import { themeFile } from '../build/places';
 
