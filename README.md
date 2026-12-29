@@ -7,13 +7,43 @@
 > For agent instructions, see [`AGENTS.md`](AGENTS.md), the single source of truth for all coding
 > agents.
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, option
-field, date field, date range field, time field, color field, file field, checkbox, checkbox area,
-file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs,
-breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in
-Material 3 and in a compact design. A third design shows them all in
-[Carbon](https://carbondesignsystem.com)
-([DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md)).
+Facet is a framework of accessible web components. A design plugs into it and gives every
+component its look ([ARCH-framework-and-designs](docs/adr/ARCH-framework-and-designs.md)):
+
+- **The framework defines what a component does.** It registers the tags `h5-*` and holds the
+  behavior and state, the binding to properties, events, the form, the keyboard, focus and ARIA,
+  and the presentation that is the same in every design: the shape and arrangement of the parts,
+  containers and layouts among them. Parts that several components need, such as the pickers,
+  are built once and reused, also where no application uses them on their own.
+- **A design defines how it looks.** It is a plugin that the application installs once, across
+  all components: per component a template and styles, the design's specification of sizes and
+  states, and its theme, a stylesheet of its color roles. A design holds no logic.
+
+![An application imports its components from the Facet framework, which registers the tags and
+holds behavior, binding, frames and internal parts. One design, Material 3, Compact, Carbon, a
+derived one or one of your own, plugs in across all components. Without a design the components
+render headless.](docs/framework-and-designs.svg)
+
+So you can:
+
+- use one of the three designs: Material 3, a compact design for workspaces, or
+  [Carbon](https://carbondesignsystem.com);
+- give a single component a look of its own, or derive a design from one of them;
+- build a design of your own outside Facet;
+- use no design at all: the components then render headless, with every part named for
+  `::part()`, and you bring the styles and colors.
+
+Every design has the same components, with the same tags, properties and events
+([DSGN-designs-share-one-interface](docs/adr/DSGN-designs-share-one-interface.md)): button, icon
+button, segmented button, chip, text field, text area, number field, select, option field, date
+field, date range field, time field, color field, file field, checkbox, checkbox area, file area,
+chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
+entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor. To change the
+design, you install another one. The rest of your code stays the same.
+
+> **Status:** this is the architecture Facet is moving to. Today each design is still a package
+> of its own with the framework inside, and its renderers register the tags. The sections below
+> describe today's packages. Parts of the code do not yet follow the split fully.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -28,8 +58,8 @@ Note: There are other projects named Facet, including a web component library by
 The name is therefore always used together with HiveVM. A trademark check is still pending.
 
 ## Using Facet
-The components are custom elements. They work in every framework and without one: import them once,
-set data as properties, listen to events.
+The components are custom elements. They work in every application framework and without one:
+import them once, set data as properties, listen to events.
 
 ### Install
 There is one package per design. Choose the design by the package file you install, everything else

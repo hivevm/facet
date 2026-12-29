@@ -10,12 +10,35 @@
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 Facet separates what a component does from how it looks. Every component has one implementation of
-its behavior. Each design (Material 3, compact, Carbon) only adds a renderer on top.
+its behavior and binding. Each design (Material 3, compact, Carbon) adds a renderer on top, which
+extends the binding and registers the tag. An application installs the package of one design.
+
+[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) states the target: the application
+uses the framework directly, the framework registers the tags, and one design plugs in across all
+components. Without a design the components render headless.
+
+![An application imports its components from the Facet framework, which registers the tags and
+holds behavior, binding, frames and internal parts. One design, Material 3, Compact, Carbon, a
+derived one or one of your own, plugs in across all components. Without a design the components
+render headless.](framework-and-designs.svg)
+
+Where the code stands apart from the target today:
+
+- The design is on top: each renderer subclasses the binding and registers the tag (see
+  "Layers"). There is no headless rendering.
+- The framework has no package of its own. It ships inside each design's package, and a design
+  reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
+- Only some components have a `frame.ts`. Others repeat their structure in each renderer.
+- The looks of a design are not entry points, so a design cannot be derived from another.
+- There are no layout components yet.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
-all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and
-[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA
-in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
+all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md), succeeded by
+[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md), and
+[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md), succeeded by
+[DSGN-designs-share-one-interface](adr/DSGN-designs-share-one-interface.md). Every component meets
+WCAG 2.2 AA in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md), succeeded
+by [ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md).
 
 ## Layers
 

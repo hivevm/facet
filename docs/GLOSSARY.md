@@ -19,18 +19,31 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   by `catalog/generate.ts`.
 - **Category** — the group of components a component belongs to by what it does: actions, values,
   views, containers, navigation, others.
-- **Design** — one face of the components, Material 3, Compact or Carbon: a renderer per component,
-  its specification, a theme file, and a package of its own.
+- **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin of the
+  framework with a renderer per component, its looks, its specification, and its theme.
   _Avoid:_ skin.
-- **Field** — a value control with an input in a frame, label and supporting text; its tag starts
+- **Field** — a value control with an input, a label and supporting text; its tag starts
   with `h5-field-`.
+- **Frame** — the neutral presentation of a component in `frame.ts`: the shape, placement and
+  arrangement of its parts, the same in every design, with the sizes of a design as parameters.
+  Some ADRs also call the outlined box of a field its frame.
+- **Framework** — the part of Facet that defines what every component does, the same in every
+  design: behaviors, bindings, frames, views, internal components, texts and the specification of
+  the behavior. An application framework, such as React or Vue, is another thing.
+  _Avoid:_ core.
+- **Headless** — how a component renders without a design: the markup of its binding and frame,
+  every part named, without colors and icons.
+- **Internal component** — a component that only other components use: it has no tag and no
+  entry point for applications.
+- **Layout component** — a component of the framework that arranges other components, the same
+  in every design.
 - **Look** — the styles of a design that several components share, under
   `components/shared/<design>/`.
 - **Picker** — the popup of a field that chooses a value, such as the calendar: a view in the
   field's shadow root, not an element of its own.
 - **Preset** — a further theme of a design, chosen by `data-h5-theme` on the root.
-- **Renderer** — `renderers/<design>.ts`: it draws the state of the binding in one design and
-  registers the tag; it holds no logic.
+- **Renderer** — `renderers/<design>.ts`: it draws the state of the binding in one design, as the
+  entry of the component in that design; it holds no logic.
 - **Specification** — the JSON of a component (`spec/behavior.json`, `spec/design*.json`):
   anatomy, states, measurements and colors, from which the catalog and tests read.
 - **Theme** — the colors of a design, as roles in `theme/<design>.css`; the only place with
