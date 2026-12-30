@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `build.ts`, `build/browser.ts`, `build/typeface.ts`, `package.json`, `designs/*/package.json`, the npm packages and browser bundles of the framework and of every design
+- **Applies to:** `build.ts`, `build/browser.ts`, `build/packages.ts`, `build/typeface.ts`, `package.json`, `designs/*/package.json`, the npm packages and browser bundles of the framework and of every design
 - **Supersedes:** [OPS-package-per-design](OPS-package-per-design.md)
 
 ## Context
@@ -106,8 +106,8 @@ plugs into it, and build per design a self-contained browser bundle with the fra
     files of the design are then not loaded, since no text uses them.
 
 **Out of scope:** the assets of a release and how they are published, which
-[OPS-release-assets](OPS-release-assets.md) decides; it gains the framework's package file and
-the headless bundle with the first release that ships them. The presets in `themes.css`, which
+[OPS-release-carries-framework-and-designs](OPS-release-carries-framework-and-designs.md) decides,
+with the framework's package file and the headless bundle. The presets in `themes.css`, which
 [DSGN-themes-and-presets](DSGN-themes-and-presets.md) decides. The form of a design and of the
 call that installs it, which [ARCH-framework-and-designs](ARCH-framework-and-designs.md) leaves to
 the first component that moves.

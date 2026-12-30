@@ -96,10 +96,11 @@ is the table a session reads.
 | [OPS-bun-typescript-and-lit](OPS-bun-typescript-and-lit.md) | Bun builds and tests Facet, written in TypeScript with Lit | `package.json`, `bun.lock`, `tsconfig.json`, `build.ts`, `build/`, `test/`, `nuc.toml`, `.github/workflows/` | 🟢 |
 | [OPS-current-browsers](OPS-current-browsers.md) | Facet supports the current browsers only | `components/`, `theme/`, every use of a feature of the web platform | 🟢 |
 | [OPS-dev-container-on-bun](OPS-dev-container-on-bun.md) | The Dev Container builds on the Bun image and reaches no container engine | `.devcontainer/` | 🟢 |
-| [OPS-framework-and-design-packages](OPS-framework-and-design-packages.md) | One package for the framework, one per design, and a browser bundle per design | `build.ts`, `build/browser.ts`, `build/typeface.ts`, `package.json`, `designs/*/package.json`, the npm packages and browser bundles of the framework and of every design | 🟡 |
+| [OPS-framework-and-design-packages](OPS-framework-and-design-packages.md) | One package for the framework, one per design, and a browser bundle per design | `build.ts`, `build/browser.ts`, `build/packages.ts`, `build/typeface.ts`, `package.json`, `designs/*/package.json`, the npm packages and browser bundles of the framework and of every design | 🟡 |
 | [OPS-one-agent-and-a-review](OPS-one-agent-and-a-review.md) | One agent implements, a fresh session reviews, and the maintainer merges | every change, every session of an agent, `docs/adr/`, `docs/SPECIFICATION.md` | 🟢 |
 | [OPS-package-per-design](OPS-package-per-design.md) | One package and one browser bundle per design, each with its typeface | `build.ts`, `build/browser.ts`, `build/typeface.ts`, `package.json`, the npm packages and browser bundles of every design | 🟢 |
 | [OPS-release-assets](OPS-release-assets.md) | A release carries the archives and package files, also under a name that stays | `.github/workflows/release.yml`, `build.ts`, `build/browser.ts`, `README.md`, every release | 🟢 |
+| [OPS-release-carries-framework-and-designs](OPS-release-carries-framework-and-designs.md) | A release carries the framework and every design, also under a name that stays | `.github/workflows/release.yml`, `build.ts`, `build/browser.ts`, `build/packages.ts`, `README.md`, every release | 🟡 |
 | [OPS-tests-in-two-gate-jobs](OPS-tests-in-two-gate-jobs.md) | The gate runs the tests twice, without and with the browsers | `.github/workflows/`, `nuc.toml`, `test/*.browser.test.ts` | 🟢 |
 
 ### Superseded and rejected
