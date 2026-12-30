@@ -265,6 +265,28 @@ test('an entry has the name of a tag without h5-, the component declares what a 
 });
 
 // Verifies: ARCH-design-entry-shape
+test('every binding types its hooks for its component: designIcon always, option where the component has options', () => {
+  const wrong: string[] = [];
+  let bindings = 0;
+  for (const f of files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f))) {
+    const source = sources[f]!;
+    const declared = source.match(/interface Components \{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
+    for (const [, name] of source.matchAll(/static readonly component(?:: string)? = '([\w-]+)'/g)) {
+      // The hooks right after the name, in the same class.
+      bindings++;
+      const after = source.slice(source.search(new RegExp(`component(?:: string)? = '${name}'`))).split('\n').slice(1, 3).join('\n');
+      if (!after.includes(`designIcon: DesignIcon<'${name}'>`)) wrong.push(`${f}: designIcon of ${name}`);
+      const options = new RegExp(`^ {4}'?${name}'?: \\{.*\\boptions:`, 'm').test(declared);
+      if (options !== after.includes(`option: DesignOption<'${name}'>`)) wrong.push(`${f}: option of ${name}`);
+    }
+  }
+  // Every component was found, one per tag and the entry and entry group, which have no folder:
+  // a changed form of the name fails here.
+  expect(bindings).toBe(files.filter(isTag).length + 2);
+  expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-design-entry-shape
 test('a binding reads its entry of the design only through the hooks of FacetElement', () => {
   const readers = files.filter((f) => f.startsWith('components/') && f !== 'components/shared/facet-element.ts' && f !== 'components/shared/design.ts')
     .filter((f) => /\bdesigns\s*\.\s*(?:entry|onInstall)\b|\bDesignRegistry\b/.test(sources[f]!));

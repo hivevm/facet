@@ -9,9 +9,12 @@ import { ColorPickerView, type ColorPickerLook } from '../../shared/pickers/colo
 import { PickerFieldElement, type InputAttributes } from '../../shared/field-element';
 import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { fieldColorHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 export abstract class FieldColorElement extends PickerFieldElement<FieldColorState> {
   protected static readonly component = 'field-color';
+  declare protected readonly designIcon: DesignIcon<'field-color'>;
+  declare protected readonly option: DesignOption<'field-color'>;
   /** Without a design: the headless color field. An entry of the installed design replaces it. */
   static styles = fieldColorHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */

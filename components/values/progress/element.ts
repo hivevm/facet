@@ -6,6 +6,7 @@ import { html, svg, nothing, type PropertyDeclarations } from 'lit';
 import { ProgressBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { progressHeadless, headlessProgressSize } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 /** Measurements the circle is drawn with. */
 export interface Circle { diameter: number; circleThickness: number; gap: number }
@@ -13,6 +14,8 @@ export interface Circle { diameter: number; circleThickness: number; gap: number
 /** The element itself has the role, so that aria-label on it is its name. */
 export abstract class ProgressElement extends FacetElement {
   protected static readonly component = 'progress';
+  declare protected readonly designIcon: DesignIcon<'progress'>;
+  declare protected readonly option: DesignOption<'progress'>;
   /** Without a design: the headless progress. An entry of the installed design replaces it. */
   static styles = progressHeadless;
   static properties: PropertyDeclarations = {
@@ -55,7 +58,7 @@ export abstract class ProgressElement extends FacetElement {
 
   private round(fraction: number | null, state: string) {
     // The measurements of the circle are a choice of the design, its option `circle`.
-    const { diameter, circleThickness: width, gap } = this.option<Circle>('circle', headlessProgressSize);
+    const { diameter, circleThickness: width, gap } = this.option('circle', headlessProgressSize);
     const center = diameter / 2, r = (diameter - width) / 2;
     // In percent of the circumference. The round ends extend beyond a line by half of its width.
     const space = gap ? ((gap + width) / (2 * Math.PI * r)) * 100 : 0;

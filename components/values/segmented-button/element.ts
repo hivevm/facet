@@ -8,6 +8,7 @@ import { ChoiceFieldElement } from '../../shared/choice-field';
 import type { AriaTarget } from '../../shared/aria';
 import { TooltipView } from '../../others/tooltip/view';
 import { segmentedButtonHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Reads its segments from <option> children. The label is the name for screen readers, it is not
@@ -18,6 +19,7 @@ import { segmentedButtonHeadless } from './frame';
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected static readonly component = 'segmented-button';
+  declare protected readonly designIcon: DesignIcon<'segmented-button'>;
   /**
    * Without a design: the headless segmented button. An entry of the installed design replaces it.
    */

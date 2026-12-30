@@ -7,6 +7,8 @@ import type { DateTimeBehavior, DateTimeConfig, DateTimeState } from './picker';
 import { PickerFieldElement, type InputAttributes } from './field-element';
 
 export abstract class DateTimeElement<S extends DateTimeState = DateTimeState> extends PickerFieldElement<S> {
+  /** The icons this class and the fields it extends read; each subclass's component has them. */
+  declare protected readonly designIcon: (name: 'clear' | 'open') => unknown;
   static properties: PropertyDeclarations = {
     min: {},
     max: {},

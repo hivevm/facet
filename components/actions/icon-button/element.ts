@@ -6,11 +6,13 @@ import { html, LitElement, type PropertyDeclarations } from 'lit';
 import { IconButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import { iconButtonHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /** The element itself is the button, so that aria attributes on it can refer to the page. */
 export abstract class IconButtonElement extends ControlElement {
   static shadowRootOptions = LitElement.shadowRootOptions;
   protected static readonly component = 'icon-button';
+  declare protected readonly designIcon: DesignIcon<'icon-button'>;
   protected static readonly defaults = { variant: 'standard' };
   static styles = iconButtonHeadless;
   static properties: PropertyDeclarations = {

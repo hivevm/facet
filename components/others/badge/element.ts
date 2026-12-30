@@ -6,10 +6,12 @@ import { html, nothing, type PropertyDeclarations } from 'lit';
 import { BadgeBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { badgeHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /** Surrounds the element it belongs to, usually an icon. Without one, it stands in the text. */
 export abstract class BadgeElement extends FacetElement {
   protected static readonly component = 'badge';
+  declare protected readonly designIcon: DesignIcon<'badge'>;
   /** Without a design: the headless badge. An entry of the installed design replaces it. */
   static styles = badgeHeadless;
 

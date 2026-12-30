@@ -9,6 +9,7 @@ import { EntryListBehavior, STEPS, depth, readCurrent, type CurrentToken } from 
 import { FacetElement } from '../../shared/facet-element';
 import { iconOr } from '../../shared/icon';
 import { entryGroupHeadless, entryHeadless, entryListHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export interface EntryActionDetail { value: string }
 export type { CurrentToken };
@@ -27,6 +28,7 @@ const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean 
  */
 export abstract class EntryListElement extends FacetElement {
   protected static readonly component = 'entry-list';
+  declare protected readonly designIcon: DesignIcon<'entry-list'>;
   /** Without a design: the headless list. An entry of the installed design replaces it. */
   static styles = entryListHeadless;
   static properties: PropertyDeclarations = { label: {} };
@@ -123,6 +125,7 @@ export abstract class EntryListElement extends FacetElement {
  */
 export abstract class EntryElement extends FacetElement {
   protected static readonly component = 'entry';
+  declare protected readonly designIcon: DesignIcon<'entry'>;
   /** Without a design: the headless entry. An entry of the installed design replaces it. */
   static styles = entryHeadless;
   /** The focus of the element goes to its main part, also by a click beside it. */
@@ -210,6 +213,7 @@ export abstract class EntryElement extends FacetElement {
  */
 export abstract class EntryGroupElement extends FacetElement {
   protected static readonly component = 'entry-group';
+  declare protected readonly designIcon: DesignIcon<'entry-group'>;
   /** Without a design: the headless group. An entry of the installed design replaces it. */
   static styles = entryGroupHeadless;
   static properties: PropertyDeclarations = {

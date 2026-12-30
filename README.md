@@ -536,14 +536,14 @@ headless look as its styles, but no icons. Unlike `@hivevm/facet/select`, it doe
 
 ```ts
 import { css, svg } from 'lit';
+import type { DesignIcon } from '@hivevm/facet/design';
 import { SelectElement } from '@hivevm/facet/select/element';
 
 export class MySelect extends SelectElement {
   static styles = [css`[part="field"] { border: 1px solid; }`];
-  // The icons the binding names by their meaning, drawn in a box of 24 × 24.
-  protected designIcon(name: string): unknown {
-    return ({ expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` } as Record<string, unknown>)[name];
-  }
+  // The icons of the select by their meaning, drawn in a box of 24 × 24.
+  protected override readonly designIcon: DesignIcon<'select'> = (name) =>
+    ({ expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` })[name];
 }
 customElements.define('my-select', MySelect);
 ```

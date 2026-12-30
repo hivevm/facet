@@ -100,6 +100,29 @@ export interface DesignEntryOf<in out K> {
 export type Entry<C extends keyof Components> = DesignEntryOf<Components[C]>;
 
 /**
+ * The hook designIcon of the binding of C: it takes only the names of the icons that C declares
+ * (ARCH-design-entry-shape §8). A binding declares it on its class, `declare protected readonly
+ * designIcon: DesignIcon<'checkbox'>`. A class that it extends and that reads icons itself takes
+ * the names it reads, such as `(name: 'clear') => unknown`, so that a component that lacks one
+ * does not compile. The wrapping keeps the comparison of two hooks to their names.
+ */
+export type DesignIcon<C extends keyof Components> =
+  [C] extends [unknown] ? (name: Kind<Components[C], 'icons'>) => unknown : never;
+
+/** The options of the component C. */
+type Options<C extends keyof Components> = Kind<Components[C], 'options'>;
+
+/**
+ * The hook option of the binding of C: it takes only the names of the options that C declares,
+ * and the binding's own value of the type of that option, which it returns where the design gives
+ * none. A component without options has none to read. Unlike DesignIcon, a narrower hook is not
+ * checked against the options a class it extends reads; today no such class reads one.
+ */
+export type DesignOption<C extends keyof Components> = [Options<C>] extends [never]
+  ? (name: never, own: never) => never
+  : <N extends keyof Options<C>>(name: N, own: Options<C>[N]) => Options<C>[N];
+
+/**
  * An entry of any component, as the framework reads it. Every Entry is one, so that a function over
  * entries can take it; it names no component, so a design cannot give it in place of an Entry. Its
  * fields are of no type it could stand in for: a record or an object would stand in for any names.

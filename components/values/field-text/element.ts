@@ -8,9 +8,11 @@ import { FieldTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 import type { InputAttributes } from '../../shared/field-element';
 import { fieldTextHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class FieldTextElement extends TextElement {
   protected static readonly component = 'field-text';
+  declare protected readonly designIcon: DesignIcon<'field-text'>;
   /** Without a design: the headless text field. An entry of the installed design replaces it. */
   static styles = fieldTextHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */

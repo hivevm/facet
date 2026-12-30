@@ -10,9 +10,11 @@ import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import { TooltipView } from '../tooltip/view';
 import { chipHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class ChipElement extends ControlElement {
   protected static readonly component = 'chip';
+  declare protected readonly designIcon: DesignIcon<'chip'>;
   /** Without a design: the headless chip. An entry of the installed design replaces it. */
   static styles = chipHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */

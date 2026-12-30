@@ -9,9 +9,11 @@ import { repeat } from 'lit/directives/repeat.js';
 import { AreaChipBehavior } from './behavior';
 import { FieldOptionElement } from '../field-option/element';
 import { areaChipHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class AreaChipElement extends FieldOptionElement {
   protected static readonly component = 'area-chip';
+  declare protected readonly designIcon: DesignIcon<'area-chip'>;
   /** Without a design: the headless chip area. An entry of the installed design replaces it. */
   static styles = areaChipHeadless;
   protected behavior = new AreaChipBehavior((reaction) => this.react(reaction));

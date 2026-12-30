@@ -9,6 +9,7 @@ import { Texts } from '../../shared/texts';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
 import { rangeSliderHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Two native sliders bring touch and keyboard, one for each handle. They are invisible and lie
@@ -16,6 +17,7 @@ import { rangeSliderHeadless } from './frame';
  */
 export abstract class RangeSliderElement extends ControlElement {
   protected static readonly component = 'range-slider';
+  declare protected readonly designIcon: DesignIcon<'range-slider'>;
   /** Without a design: the headless range slider. An entry of the installed design replaces it. */
   static styles = rangeSliderHeadless;
   static properties: PropertyDeclarations = {

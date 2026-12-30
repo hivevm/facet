@@ -11,9 +11,12 @@ import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/v
 import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { fieldDateHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 export abstract class FieldDateElement extends DateTimeElement<FieldDateState> {
   protected static readonly component = 'field-date';
+  declare protected readonly designIcon: DesignIcon<'field-date'>;
+  declare protected readonly option: DesignOption<'field-date'>;
   /** Without a design: the headless date field. An entry of the installed design replaces it. */
   static styles = fieldDateHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -25,9 +28,8 @@ export abstract class FieldDateElement extends DateTimeElement<FieldDateState> {
    * and year. From the design; headless, a day is taken at once.
    */
   protected get calendar(): CalendarLook {
-    const icon = (name: string) => this.designIcon(name);
     return {
-      icons: { previous: icon('previous'), next: icon('next'), menu: icon('menu'), chosen: icon('chosen') },
+      icons: { previous: this.designIcon('previous'), next: this.designIcon('next'), menu: this.designIcon('menu'), chosen: this.designIcon('chosen') },
       confirms: this.option('confirms', false), buttons: this.option('buttons', headlessPickerButtons),
     };
   }

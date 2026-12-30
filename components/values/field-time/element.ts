@@ -10,9 +10,12 @@ import { TimePickerView, type TimePickerLook } from '../../shared/pickers/time-p
 import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { fieldTimeHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 export abstract class FieldTimeElement extends DateTimeElement<FieldTimeState> {
   protected static readonly component = 'field-time';
+  declare protected readonly designIcon: DesignIcon<'field-time'>;
+  declare protected readonly option: DesignOption<'field-time'>;
   /** Without a design: the headless time field. An entry of the installed design replaces it. */
   static styles = fieldTimeHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */

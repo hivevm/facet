@@ -6,9 +6,11 @@ import { html } from 'lit';
 import { SwitchBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';
 import { switchHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class SwitchElement extends ToggleElement {
   protected static readonly component = 'switch';
+  declare protected readonly designIcon: DesignIcon<'switch'>;
   /** Without a design: the headless switch. An entry of the installed design replaces it. */
   static styles = switchHeadless;
   protected behavior = new SwitchBehavior((reaction) => this.react(reaction));

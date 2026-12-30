@@ -7,6 +7,7 @@ import { SliderBehavior } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import type { AriaTarget } from '../../shared/aria';
 import { sliderHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * The native slider brings pointer, touch and keyboard. It is invisible and lies above the drawn
@@ -14,6 +15,7 @@ import { sliderHeadless } from './frame';
  */
 export abstract class SliderElement extends ControlElement {
   protected static readonly component = 'slider';
+  declare protected readonly designIcon: DesignIcon<'slider'>;
   /** Without a design: the headless slider. An entry of the installed design replaces it. */
   static styles = sliderHeadless;
   static properties: PropertyDeclarations = {

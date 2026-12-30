@@ -10,6 +10,7 @@ import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
 import { iconOr } from '../../shared/icon';
 import { dataTableHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export type { Column, Row, Selection, Direction };
 
@@ -20,6 +21,7 @@ export type { Column, Row, Selection, Direction };
  */
 export abstract class DataTableElement extends ViewElement {
   protected static readonly component = 'data-table';
+  declare protected readonly designIcon: DesignIcon<'data-table'>;
   /** Without a design: the headless data table. An entry of the installed design replaces it. */
   static styles = dataTableHeadless;
   static properties: PropertyDeclarations = {

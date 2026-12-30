@@ -10,6 +10,7 @@ import { Texts } from '../../shared/texts';
 import { FacetElement } from '../../shared/facet-element';
 import { iconOr } from '../../shared/icon';
 import { snackbarHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 /** The look of a button of the snackbar: the variant and size of h5-button, its own where none. */
 export interface SnackbarButton { variant?: string; size?: string }
@@ -18,6 +19,8 @@ export interface SnackbarButtons { action?: SnackbarButton }
 
 export abstract class SnackbarElement extends FacetElement {
   protected static readonly component = 'snackbar';
+  declare protected readonly designIcon: DesignIcon<'snackbar'>;
+  declare protected readonly option: DesignOption<'snackbar'>;
   /** Without a design: the headless snackbar. An entry of the installed design replaces it. */
   static styles = snackbarHeadless;
   static properties: PropertyDeclarations = {
@@ -47,7 +50,7 @@ export abstract class SnackbarElement extends FacetElement {
 
   /** The button of the action, with the label from the property action. */
   private actionButton() {
-    const { variant, size } = this.option<SnackbarButtons>('buttons', {}).action ?? {};
+    const { variant, size } = this.option('buttons', {}).action ?? {};
     return html`<h5-button part="action" variant=${variant ?? nothing} size=${size ?? nothing}>${this.action}</h5-button>`;
   }
 

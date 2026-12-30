@@ -6,10 +6,12 @@ import { html, type PropertyDeclarations } from 'lit';
 import { TooltipBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { tooltipElementHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /** Surrounds the element it explains. */
 export abstract class TooltipElement extends FacetElement {
   protected static readonly component = 'tooltip';
+  declare protected readonly designIcon: DesignIcon<'tooltip'>;
   /** Without a design: the headless tooltip. An entry of the installed design replaces it. */
   static styles = tooltipElementHeadless;
   static properties: PropertyDeclarations = { text: {} };

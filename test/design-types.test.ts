@@ -2,7 +2,8 @@
  * The shape of a design entry, as the compiler holds it (ARCH-design-entry-shape): a design that
  * names a component, an option, an icon or a default the component does not have fails to
  * compile, and a design composed from another keeps its type. Outside the framework, a design sees
- * the declarations only through the design file, which imports them.
+ * the declarations only through the design file, which imports them. A binding reads only the
+ * options and icons its component declares, through hooks typed for it (§8).
  */
 import { expect, test } from 'bun:test';
 import { resolve } from 'node:path';
@@ -10,7 +11,7 @@ import * as ts from 'typescript';
 
 const root = resolve(import.meta.dir, '..');
 const imports = `import { css } from 'lit';
-import type { Design, DesignEntry, Entry } from '../components/shared/design';
+import type { Design, DesignEntry, DesignIcon, Entry } from '../components/shared/design';
 import { material } from '../designs/material/design';
 `;
 /** Each case: a file of a design, and whether it compiles. */
@@ -26,11 +27,19 @@ const CASES: Record<string, [source: string, compiles: boolean]> = {
   'an entry of another component kept in a variable': ['const fd: Entry<\'field-date\'> = { styles: [], options: { confirms: true } };\nexport const d: Design = { ...material, badge: fd };', false],
   'an entry of any component kept in a variable': ['const any: DesignEntry = { styles: [], icons: { chek: \'\' } };\nexport const d: Design = { ...material, \'field-date\': any };', false],
   'an entry of a component, taken as an entry of any': ['export const e: DesignEntry = material.button!;', true],
+  'a binding that reads the options and icons of its component': ['import { FieldDateElement } from \'../components/values/field-date/element\';\nexport abstract class X extends FieldDateElement { f() { return [this.option(\'confirms\', true), this.designIcon(\'next\')]; } }', true],
+  'a binding that reads an option its component lacks': ['import { FieldDateElement } from \'../components/values/field-date/element\';\nexport abstract class X extends FieldDateElement { f() { return this.option(\'confirm\', false); } }', false],
+  'a binding that reads an option as another type': ['import { FieldDateElement } from \'../components/values/field-date/element\';\nexport abstract class X extends FieldDateElement { f() { return this.option(\'confirms\', \'no\'); } }', false],
+  'a binding that reads an icon its component lacks': ['import { CheckboxElement } from \'../components/values/checkbox/element\';\nexport abstract class X extends CheckboxElement { f() { return this.designIcon(\'chek\'); } }', false],
+  'a binding whose component lacks an icon the class it extends reads': ['import { FieldTextElement } from \'../components/values/field-text/element\';\ndeclare module \'../components/shared/design\' { interface Components { \'test-only-field\': { icons: \'z\' } } }\nexport abstract class X extends FieldTextElement { declare protected readonly designIcon: DesignIcon<\'test-only-field\'>; }', false],
   'a field no entry has': ['export const e: Entry<\'badge\'> = { styles: [], sizes: {} };', false],
 };
 
-/** The errors of a value that does not fit its type: not assignable, unknown, or misspelt. */
-const FITS = [2322, 2353, 2561];
+/**
+ * The errors of a value that does not fit its type: not assignable, unknown, or misspelt; an
+ * argument that does not fit; a hook of a class that does not fit the one it extends.
+ */
+const FITS = [2322, 2353, 2561, 2345, 2416];
 
 // Verifies: ARCH-design-entry-shape
 test('a design that names a component, option, icon or default its component lacks fails to compile; a composed design keeps its type', () => {

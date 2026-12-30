@@ -7,10 +7,12 @@ import { DialogBehavior } from './behavior';
 import { isOutside } from '../../shared/outside';
 import { FacetElement } from '../../shared/facet-element';
 import { dialogHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /** The native <dialog> keeps the focus inside, blocks the page behind it and returns the focus. */
 export abstract class DialogElement extends FacetElement {
   protected static readonly component = 'dialog';
+  declare protected readonly designIcon: DesignIcon<'dialog'>;
   /** Without a design: the headless dialog. An entry of the installed design replaces it. */
   static styles = dialogHeadless;
   static properties: PropertyDeclarations = {

@@ -7,9 +7,11 @@ import { CheckboxBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';
 import { Texts } from '../../shared/texts';
 import { checkboxHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class CheckboxElement extends ToggleElement {
   protected static readonly component = 'checkbox';
+  declare protected readonly designIcon: DesignIcon<'checkbox'>;
   /** Without a design: the headless checkbox. An entry of the installed design replaces it. */
   static styles = checkboxHeadless;
   static properties: PropertyDeclarations = {

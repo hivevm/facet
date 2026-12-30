@@ -6,12 +6,14 @@ import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TagBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { tagHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * A short label, fully rounded, with a dot of color for a state. Not a control: no focus, no role.
  */
 export abstract class TagElement extends FacetElement {
   protected static readonly component = 'tag';
+  declare protected readonly designIcon: DesignIcon<'tag'>;
   /** Without a design: the headless tag. An entry of the installed design replaces it. */
   static styles = tagHeadless;
   static properties: PropertyDeclarations = {

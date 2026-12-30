@@ -7,11 +7,13 @@ import { ButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import { buttonHeadless } from './frame';
 import type { AriaTarget } from '../../shared/aria';
+import type { DesignIcon } from '../../shared/design';
 
 export type ButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined' | 'text';
 
 export abstract class ButtonElement extends ControlElement {
   protected static readonly component = 'button';
+  declare protected readonly designIcon: DesignIcon<'button'>;
   protected static readonly defaults = { variant: 'filled' };
   static styles = buttonHeadless;
   static properties: PropertyDeclarations = {

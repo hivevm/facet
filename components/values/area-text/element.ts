@@ -9,9 +9,11 @@ import { AreaTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 import type { AriaTarget } from '../../shared/aria';
 import { areaTextHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class AreaTextElement extends TextElement {
   protected static readonly component = 'area-text';
+  declare protected readonly designIcon: DesignIcon<'area-text'>;
   /** Without a design: the headless text area. An entry of the installed design replaces it. */
   static styles = areaTextHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */

@@ -11,6 +11,7 @@ import { Texts } from '../../shared/texts';
 import type { AriaTarget } from '../../shared/aria';
 import { iconOr } from '../../shared/icon';
 import { breadcrumbsHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 export interface BreadcrumbsActionDetail { value: string; index: number }
 export type { Part };
@@ -35,6 +36,8 @@ export function readParts(host: Element): Part[] {
  */
 export abstract class BreadcrumbsElement extends FacetElement {
   protected static readonly component = 'breadcrumbs';
+  declare protected readonly designIcon: DesignIcon<'breadcrumbs'>;
+  declare protected readonly option: DesignOption<'breadcrumbs'>;
   /** Without a design: the headless breadcrumbs. An entry of the installed design replaces it. */
   static styles = breadcrumbsHeadless;
   static properties: PropertyDeclarations = { label: {} };
@@ -143,7 +146,7 @@ export abstract class BreadcrumbsElement extends FacetElement {
       ${parts.map((part, i) => {
         if (i === first || (this.measuring && i === 1)) {
           const more = html`<li part="item more">${this.separate(1)}<h5-menu @action=${this.onMenu}>
-            <h5-icon-button slot="trigger" size=${this.option<string | null>('moreSize', null) ?? nothing} aria-label=${m.morePath}><svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('more'), '…')}</svg></h5-icon-button>
+            <h5-icon-button slot="trigger" size=${this.option('moreSize', '') || nothing} aria-label=${m.morePath}><svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('more'), '…')}</svg></h5-icon-button>
             ${folded.map((f) => html`<option value=${f}>${parts[f]!.label}</option>`)}</h5-menu></li>`;
           if (i === first) return more;
           return html`${more}<li part=${i === parts.length - 1 ? 'item last' : 'item'}>${this.separate(i)}${this.link(part, i)}</li>`;
