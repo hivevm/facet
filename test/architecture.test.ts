@@ -246,6 +246,25 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
   }
 });
 
+// Verifies: ARCH-design-entry-shape
+test('a binding reads its entry of the design only through the hooks of FacetElement', () => {
+  const readers = files.filter((f) => f.startsWith('components/') && f !== 'components/shared/facet-element.ts' && f !== 'components/shared/design.ts')
+    .filter((f) => /\bdesigns\s*\.\s*(?:entry|onInstall)\b|\bDesignRegistry\b/.test(sources[f]!));
+  expect(readers).toEqual([]);
+});
+
+// Verifies: ARCH-design-entry-shape
+test('a frame exports the headless styles of its component, and frames named after the tags of its folder', () => {
+  const camel = (name: string) => name.replace(/-(.)/g, (_, c: string) => c.toUpperCase());
+  for (const frame of files.filter((f) => /^components\/\w+\/[\w-]+\/frame\.ts$/.test(f))) {
+    const dir = frame.slice(0, -'/frame.ts'.length), folder = dir.split('/')[2]!;
+    const tags = [...(sources[`${dir}/tag.ts`] ?? '').matchAll(/customElements\.define\('h5-([\w-]+)'/g)].map((m) => camel(m[1]!));
+    const exported = [...sources[frame]!.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]!);
+    expect({ frame, headless: exported.includes(`${camel(folder)}Headless`) }).toEqual({ frame, headless: true });
+    expect({ frame, frames: exported.filter((e) => e.endsWith('Frame') && !tags.includes(e.slice(0, -'Frame'.length))) }).toEqual({ frame, frames: [] });
+  }
+});
+
 // Verifies: ARCH-framework-and-designs
 test('the entry of a component holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
   // A selector may read a state, [aria-checked="true"]; markup must not set one.
