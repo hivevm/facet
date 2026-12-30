@@ -10,9 +10,9 @@ interface TreeSize {
  * Lays out the label, the tree that scrolls, its nodes with their toggle and headline, and the
  * support below. The same in every design: a node is at least as high as the design asks, its
  * toggle beside the headline; a disabled node shows no pointer, and the nodes of a disabled tree
- * take none. The width, sizes, type, colors, the padding of the tree, the padding, indent and corner
- * of a node, the hover, the mark of a selected node, the focus, the dimming and forced colors are
- * the design's.
+ * take none. The width, sizes, type, colors, the padding of the tree, the padding, indent and
+ * corner of a node, the hover, the mark of a selected node, the focus, the dimming and forced
+ * colors are the design's.
  * The indent stays with the padding of the entry, which would reset it.
  */
 export const treeFrame = (d: TreeSize) => css`
