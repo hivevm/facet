@@ -33,8 +33,8 @@ arrangement of its parts, containers and layouts among them. A part that several
 need is built once in the framework, also where no application uses it on its own.
 
 An application imports its components from the framework, which registers their tags, and
-installs one design once. The design runs across every component as a plugin: per component a
-template and styles, its design specification, and its theme. Every control behaves the same
+installs one design once. The design runs across every component as a plugin: per component its
+styles, icons and options, its design specification, and its theme. Every control behaves the same
 with every design: the same tags, properties, events, keys, and form values. Changing the design
 changes the one line that installs it, not the rest of the code. A project gives one component a
 look of its own, derives a design from one of Facet's, builds its own outside Facet, or installs
@@ -69,8 +69,9 @@ none and styles the headless components itself.
    project has defined it, and in English otherwise.
 5. **G-5** — When a project replaces a design's theme file, every component of that design takes
    the new colors, without a change to a component.
-6. **G-6** — When a release is tagged, it carries per design the package file, the browser bundle,
-   both also under a name without the version, and `SHA256SUMS`.
+6. **G-6** — When a release is tagged, it carries the framework's package file, per design the
+   package file and the browser bundle, the browser bundle without a design, each also under a name
+   without the version, and `SHA256SUMS`.
 7. **G-7** — When a project uses no bundler, the browser bundle of a design runs from plain
    `<script type="module">` imports.
 8. **G-8** — When a project builds a design of its own on the framework's package alone, without a
