@@ -305,6 +305,33 @@ test('a frame exports the headless styles of its component, and frames named aft
   }
 });
 
+// Verifies: ARCH-design-entry-shape
+test('a frame takes sizes only, no color and no function of a color role', () => {
+  const frames = files.filter((f) => /^components\/.*\/frame\.ts$/.test(f)).map((f) => `${root}/${f}`);
+  const program = ts.createProgram(frames, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, resolveJsonModule: true, strict: true, noEmit: true });
+  const checker = program.getTypeChecker();
+  // A size is a number, or an object whose fields are sizes.
+  const size = (type: ts.Type): boolean => (type.flags & ts.TypeFlags.NumberLike) !== 0
+    || (type.getCallSignatures().length === 0 && (type.flags & ts.TypeFlags.Object) !== 0
+      && type.getProperties().every((p) => size(checker.getNonNullableType(checker.getTypeOfSymbol(p))))
+      && checker.getIndexInfosOfType(type).every((info) => size(info.type)));
+  const wrong: string[] = [];
+  let seen = 0;
+  for (const file of frames) {
+    const module = checker.getSymbolAtLocation(program.getSourceFile(file)!)!;
+    for (const exported of checker.getExportsOfModule(module).filter((e) => e.name.endsWith('Frame'))) {
+      for (const signature of checker.getTypeOfSymbol(exported).getCallSignatures()) {
+        seen++;
+        for (const parameter of signature.getParameters()) {
+          if (!size(checker.getTypeOfSymbol(parameter))) wrong.push(`${relative(root, file)}: ${exported.name}(${parameter.name})`);
+        }
+      }
+    }
+  }
+  expect(seen).toBeGreaterThan(30);
+  expect(wrong).toEqual([]);
+}, 60_000);
+
 // Verifies: ARCH-framework-and-designs
 test('the entry of a component holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
   // A selector may read a state, [aria-checked="true"]; markup must not set one.
