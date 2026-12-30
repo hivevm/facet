@@ -117,3 +117,10 @@ export abstract class RangeSliderElement extends ControlElement {
     e.preventDefault();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'range-slider': { };
+  }
+}

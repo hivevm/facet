@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './area-radio.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaRadioForced, areaRadioFrame } from '../../../components/values/area-radio/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font } from '../css';
@@ -9,7 +9,7 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export const areaRadio: DesignEntry = {
+export const areaRadio: Entry<'area-radio'> = {
   styles: [areaRadioFrame(d), css`
     :host { font-family: ${font}; }
     /* The radio buttons are in an area like the field of the other areas, the label above it. */

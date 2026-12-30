@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './list.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { listForced, listFrame } from '../../../components/views/list/frame';
 import { px } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
@@ -10,7 +10,7 @@ const d = design.sizes.default;
 const { list: v } = design.variants;
 const c = design.colors;
 
-export const list: DesignEntry = {
+export const list: Entry<'list'> = {
   icons: iconRoles('check'),
   styles: [listFrame(d), css`
     :host { width: 240px; font-family: ${font}; }

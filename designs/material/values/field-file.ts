@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-file.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldFileFrame } from '../../../components/values/field-file/frame';
 import { px, valueChipForced } from '../../../components/shared/css';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ import { fieldStyles, sideStyles } from '../field';
 const d = design.sizes.default;
 const c = design.colors;
 
-export const fieldFile: DesignEntry = {
+export const fieldFile: Entry<'field-file'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: { choose: icons.attach, ...iconRoles('file', 'clear') },

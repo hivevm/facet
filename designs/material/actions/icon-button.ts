@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import design from './icon-button.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { iconButtonForced, iconButtonFrame } from '../../../components/actions/icon-button/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -32,7 +32,7 @@ const variantCss = Object.entries<Look>(design.variants).map(([name, v]) => look
   + Object.entries<Look>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v, true)).join('');
 
 /** The icon button in Material 3: its sizes and colors on the frame, and its touch target. */
-export const iconButton: DesignEntry = {
+export const iconButton: Entry<'icon-button'> = {
   styles: [iconButtonFrame, css`
     :host { position: relative; }
     [part="target"] { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);

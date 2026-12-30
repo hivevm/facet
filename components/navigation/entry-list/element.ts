@@ -291,3 +291,12 @@ export abstract class EntryGroupElement extends FacetElement {
       <div part="entries" id="entries" role="list" aria-labelledby="label" ?hidden=${this.folded}><slot></slot></div>`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'entry-list': { };
+    entry: { };
+    'entry-group': { icons: 'chevron' };
+  }
+}

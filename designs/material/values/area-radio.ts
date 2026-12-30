@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './area-radio.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaRadioForced, areaRadioFrame } from '../../../components/values/area-radio/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,7 +9,7 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export const areaRadio: DesignEntry = {
+export const areaRadio: Entry<'area-radio'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   styles: [areaRadioFrame(d), css`

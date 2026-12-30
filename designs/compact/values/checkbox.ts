@@ -1,6 +1,6 @@
 import { css, svg } from 'lit';
 import design from './checkbox.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { checkboxForced, checkboxFrame } from '../../../components/values/checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
@@ -8,7 +8,7 @@ import { color, focusRing } from '../css';
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 
-export const checkbox: DesignEntry = {
+export const checkbox: Entry<'checkbox'> = {
   styles: [checkboxFrame(d), css`
     [part="state"] { display: none; }
     [part="container"] { position: relative;

@@ -71,3 +71,10 @@ export abstract class SegmentedButtonElement extends ChoiceFieldElement {
     </div>${this.tooltip.render()}`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'segmented-button': { icons: 'check' };
+  }
+}

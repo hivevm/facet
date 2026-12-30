@@ -7,7 +7,7 @@ import { html, nothing } from 'lit';
 import { FieldColorBehavior, type FieldColorState } from './behavior';
 import { ColorPickerView, type ColorPickerLook } from '../../shared/pickers/color-picker/view';
 import { PickerFieldElement, type InputAttributes } from '../../shared/field-element';
-import { headlessPickerButtons } from '../../shared/pickers/actions';
+import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { fieldColorHeadless } from './frame';
 
 export abstract class FieldColorElement extends PickerFieldElement<FieldColorState> {
@@ -54,5 +54,12 @@ export abstract class FieldColorElement extends PickerFieldElement<FieldColorSta
   /** A press beside the sliders and buttons must not take the focus away from the picker. */
   private keepFocus(e: Event) {
     if (!(e.target as Element).closest('input, button, h5-button')) e.preventDefault();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-color': { defaults: 'variant'; icons: 'clear'; options: { buttons: PickerButtons } };
   }
 }

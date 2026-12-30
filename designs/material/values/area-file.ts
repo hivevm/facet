@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './area-file.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaFileForced, areaFileFrame } from '../../../components/values/area-file/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ const d = design.sizes.default;
 const { zone, dragging, file } = design.variants;
 const c = design.colors;
 
-export const areaFile: DesignEntry = {
+export const areaFile: Entry<'area-file'> = {
   icons: { upload: icons.upload, ...iconRoles('file') },
   styles: [areaFileFrame(d), css`
     :host { width: 360px; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }

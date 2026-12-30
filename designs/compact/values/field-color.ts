@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-color.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldColorFrame } from '../../../components/values/field-color/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
@@ -11,7 +11,7 @@ import { compactPickerButtons } from '../panel';
 
 const d = design.sizes.default;
 
-export const fieldColor: DesignEntry = {
+export const fieldColor: Entry<'field-color'> = {
   icons: iconRoles('clear'),
   options: { buttons: compactPickerButtons },
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldColorFrame(d), css`

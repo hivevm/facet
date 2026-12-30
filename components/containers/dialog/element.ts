@@ -104,3 +104,10 @@ export abstract class DialogElement extends FacetElement {
 
   private onSlot(e: Event) { this.hasActions = (e.target as HTMLSlotElement).assignedElements().length > 0; }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    dialog: { };
+  }
+}

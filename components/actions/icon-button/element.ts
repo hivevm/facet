@@ -97,3 +97,10 @@ export abstract class IconButtonElement extends ControlElement {
     this.internals.ariaPressed = this.toggle ? String(this.pressed) : null;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'icon-button': { defaults: 'variant' };
+  }
+}

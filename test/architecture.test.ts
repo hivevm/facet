@@ -249,6 +249,22 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
 });
 
 // Verifies: ARCH-design-entry-shape
+test('an entry has the name of a tag without h5-, the component declares what a design gives it under that name, and a design names only those', async () => {
+  const of = (pattern: RegExp) => files.filter((f) => f.startsWith('components/')).flatMap((f) => [...sources[f]!.matchAll(pattern)].map((m) => m[1]!)).sort();
+  const names = of(/static readonly component(?:: string)? = '([\w-]+)'/g);
+  const tags = new Set(of(/customElements\.define\('h5-([\w-]+)'/g));
+  expect(names.filter((name) => !tags.has(name))).toEqual([]);
+  // The keys of the declarations in Components, one line each.
+  const declared = files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f))
+    .flatMap((f) => [...(sources[f]!.match(/interface Components \{([\s\S]*?)\n {2}\}/)?.[1] ?? '').matchAll(/^ {4}'?([\w-]+)'?:/gm)].map((m) => m[1]!)).sort();
+  expect(declared).toEqual(names);
+  for (const design of DESIGNS) {
+    const keys = Object.keys((await import(`../${designDir(design)}/design`))[design] as object);
+    expect({ design, unknown: keys.filter((key) => !names.includes(key)) }).toEqual({ design, unknown: [] });
+  }
+});
+
+// Verifies: ARCH-design-entry-shape
 test('a binding reads its entry of the design only through the hooks of FacetElement', () => {
   const readers = files.filter((f) => f.startsWith('components/') && f !== 'components/shared/facet-element.ts' && f !== 'components/shared/design.ts')
     .filter((f) => /\bdesigns\s*\.\s*(?:entry|onInstall)\b|\bDesignRegistry\b/.test(sources[f]!));

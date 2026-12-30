@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './button.json';
 import type { ButtonVariant } from '../../../components/actions/button/element';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { buttonForced, buttonFrame } from '../../../components/actions/button/frame';
 import { px } from '../../../components/shared/css';
 import { color, font, shade, tint } from '../css';
@@ -38,7 +38,7 @@ const ghost = ':host([variant="text"]:not([toggle][pressed]))', ghostNeutral = '
 const on = ':host([toggle][pressed]:not([disabled]))';
 
 /** The button in Carbon: its sizes and colors on the frame, the icon at the end. */
-export const button: DesignEntry = {
+export const button: Entry<'button'> = {
   styles: [buttonFrame, css`
     button {
       position: relative; height: ${px(d.height)}; margin: 0;

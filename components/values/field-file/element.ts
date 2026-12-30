@@ -160,3 +160,10 @@ export abstract class FieldFileElement extends FieldElement {
     this.find('button').focus();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-file': { defaults: 'variant'; icons: 'choose' | 'file' | 'clear' };
+  }
+}

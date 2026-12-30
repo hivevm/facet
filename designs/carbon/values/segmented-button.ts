@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { segmentedButtonForced, segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
@@ -11,7 +11,7 @@ const { selected, unselected } = design.variants;
 const c = design.colors;
 
 /** The content switcher of Carbon: segments in a frame, divided by lines, the selected one dark. */
-export const segmentedButton: DesignEntry = {
+export const segmentedButton: Entry<'segmented-button'> = {
   styles: [tooltipLook, segmentedButtonFrame(d), css`
     /* No check mark in front of the selected label. */
     [part="check"] { display: none; }

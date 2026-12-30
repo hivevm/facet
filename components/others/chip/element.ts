@@ -111,3 +111,10 @@ export abstract class ChipElement extends ControlElement {
 
   private onIcon(e: Event) { this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0; }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    chip: { defaults: 'variant'; icons: 'selected' | 'remove' };
+  }
+}

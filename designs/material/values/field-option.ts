@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-option.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldOptionFrame } from '../../../components/values/field-option/frame';
 import { px, valueChipForced } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
@@ -10,7 +10,7 @@ import { optionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export const fieldOption: DesignEntry = {
+export const fieldOption: Entry<'field-option'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('expand', 'collapse', 'remove', 'clear'),

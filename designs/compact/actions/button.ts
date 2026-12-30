@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './button.json';
 import type { ButtonVariant } from '../../../components/actions/button/element';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { buttonForced, buttonFrame } from '../../../components/actions/button/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font, tint } from '../css';
@@ -30,7 +30,7 @@ const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="$
   + Object.entries(pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]`, v)).join('');
 
 /** The button in compact: its sizes and colors on the frame, outlined unless the page says else. */
-export const button: DesignEntry = {
+export const button: Entry<'button'> = {
   styles: [buttonFrame, css`
     button {
       justify-content: center; gap: ${px(d.gap)}; height: ${px(d.height)}; margin: 0; padding: 0 ${px(d.padding - d.outline)};

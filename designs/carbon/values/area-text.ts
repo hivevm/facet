@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './area-text.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 import { iconRoles } from '../icon-roles';
@@ -8,7 +8,7 @@ import { areaTextFrame } from '../../../components/values/area-text/frame';
 
 const d = design.sizes.default;
 
-export const areaText: DesignEntry = {
+export const areaText: Entry<'area-text'> = {
   icons: iconRoles('clear'),
   styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), areaTextFrame(d), carbonSideStyles(d, design.colors), css`
     /* The clear button stands beside the first line. */

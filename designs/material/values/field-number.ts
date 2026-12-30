@@ -1,13 +1,13 @@
 import { css } from 'lit';
 import design from './field-number.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldNumberFrame } from '../../../components/values/field-number/frame';
 import { iconRoles } from '../icon-roles';
 import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export const fieldNumber: DesignEntry = {
+export const fieldNumber: Entry<'field-number'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('clear'),

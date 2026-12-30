@@ -67,3 +67,10 @@ export abstract class TabsElement extends ChoiceElement {
     else if (right > box.right) list.scrollLeft += right - box.right;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tabs: { };
+  }
+}

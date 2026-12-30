@@ -355,3 +355,10 @@ export abstract class MenuElement extends FacetElement {
     e.stopPropagation();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    menu: { icons: 'submenu' | 'check' };
+  }
+}

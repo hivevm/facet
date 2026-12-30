@@ -52,3 +52,10 @@ export abstract class AreaTextElement extends TextElement {
       ${this.below()}`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-text': { defaults: 'variant'; icons: 'clear' };
+  }
+}

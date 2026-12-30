@@ -179,3 +179,10 @@ export abstract class BreadcrumbsElement extends FacetElement {
     this.requestUpdate();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    breadcrumbs: { icons: 'separator' | 'more'; options: { moreSize: string } };
+  }
+}

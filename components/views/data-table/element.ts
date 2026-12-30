@@ -216,3 +216,10 @@ export abstract class DataTableElement extends ViewElement {
     e.stopPropagation();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'data-table': { icons: 'sortAscending' | 'sortDescending' | 'previous' | 'next' | 'check' };
+  }
+}

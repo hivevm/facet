@@ -55,3 +55,10 @@ export abstract class FieldTextElement extends TextElement {
     return this.suffixText ? html`<span part="suffix" id="suffix" class="affix">${this.suffixText}</span>` : nothing;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-text': { defaults: 'variant'; icons: 'clear' };
+  }
+}

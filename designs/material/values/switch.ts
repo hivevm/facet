@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
 import design from './switch.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { switchForced, switchFrame } from '../../../components/values/switch/frame';
 import { toggleStyles } from '../toggle';
 
@@ -9,7 +9,7 @@ const { off, on } = design.variants;
 const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
 const px = (n: number) => unsafeCSS(`${n}px`);
 
-export const toggleSwitch: DesignEntry = {
+export const toggleSwitch: Entry<'switch'> = {
   styles: [toggleStyles(d.stateLayer, design.minTouchTarget), switchFrame(d), css`
     [part="track"] { background: ${color(off.track)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(off.outline)}; }
     .on[part="track"] { background: ${color(on.track)}; box-shadow: none; }

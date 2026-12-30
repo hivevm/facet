@@ -1,6 +1,6 @@
 import { css, svg } from 'lit';
 import design from './area-checkbox.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaCheckboxForced, areaCheckboxFrame } from '../../../components/values/area-checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
@@ -9,7 +9,7 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export const areaCheckbox: DesignEntry = {
+export const areaCheckbox: Entry<'area-checkbox'> = {
   styles: [areaCheckboxFrame(d), css`
     :host { font-family: ${font}; }
     /* The checkboxes are in an area like the field of the other areas, the label above it. */

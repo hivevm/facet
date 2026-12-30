@@ -60,3 +60,10 @@ export abstract class AreaChipElement extends FieldOptionElement {
     this.act(() => this.behavior.remove(value));
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-chip': { defaults: 'variant'; icons: 'expand' | 'collapse' | 'remove' | 'clear' };
+  }
+}

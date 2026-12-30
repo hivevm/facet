@@ -7,7 +7,7 @@
 import { type PropertyDeclarations } from 'lit';
 import { FieldTimeBehavior, type FieldTimeState } from './behavior';
 import { TimePickerView, type TimePickerLook } from '../../shared/pickers/time-picker/view';
-import { headlessPickerButtons } from '../../shared/pickers/actions';
+import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { fieldTimeHeadless } from './frame';
 
@@ -67,5 +67,12 @@ export abstract class FieldTimeElement extends DateTimeElement<FieldTimeState> {
   protected popup() {
     const { value, locale } = this.behavior.state, { min, max, disabled } = this;
     return this.dialog(this.clock.render({ value, min, max, locale, disabled }, this.modal, this.timePicker), '', this.texts.messages.selectTime);
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-time': { defaults: 'variant'; icons: 'open' | 'clear' | 'clock' | 'keyboard'; options: { modal: boolean; buttons: PickerButtons } };
   }
 }

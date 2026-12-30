@@ -98,3 +98,10 @@ export abstract class ButtonElement extends ControlElement {
     this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    button: { defaults: 'variant' };
+  }
+}

@@ -1,12 +1,12 @@
 import { css } from 'lit';
 import design from './dialog.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { dialogFrame } from '../../../components/containers/dialog/frame';
 import { color, font } from '../css';
 
 const { container, outline, headline, text } = design.variants.dialog;
 
-export const dialog: DesignEntry = {
+export const dialog: Entry<'dialog'> = {
   styles: [dialogFrame(design.sizes.default), css`
     [part="container"] {
       background: ${color(container)}; color: ${color(text)}; font-family: ${font};

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './select.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { selectFrame } from '../../../components/values/select/frame';
 import { px } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
@@ -10,7 +10,7 @@ import { optionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export const select: DesignEntry = {
+export const select: Entry<'select'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('expand', 'collapse'),

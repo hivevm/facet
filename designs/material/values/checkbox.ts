@@ -1,6 +1,6 @@
 import { css, svg } from 'lit';
 import design from './checkbox.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { checkboxForced, checkboxFrame } from '../../../components/values/checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,7 +9,7 @@ import { toggleStyles } from '../toggle';
 const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 
-export const checkbox: DesignEntry = {
+export const checkbox: Entry<'checkbox'> = {
   styles: [toggleStyles(d.stateLayer, design.minTouchTarget), checkboxFrame(d), css`
     [part="root"] { padding: ${px(d.padding)}; }
     [part="container"] {

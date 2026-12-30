@@ -107,3 +107,10 @@ export abstract class SnackbarElement extends FacetElement {
     this.close();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    snackbar: { icons: 'close'; options: { buttons: SnackbarButtons } };
+  }
+}

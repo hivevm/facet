@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './theme-editor.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import type { ThemeScheme } from '../../../components/others/theme-editor/behavior';
 import { themeEditorForced, themeEditorFrame } from '../../../components/others/theme-editor/frame';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ const d = design.sizes.default;
 const { editor } = design.variants;
 const c = design.colors;
 
-export const themeEditor: DesignEntry = {
+export const themeEditor: Entry<'theme-editor'> = {
   icons: { reset: icons.reset, image: icons.image, ...iconRoles('check') },
   options: {
     // Checked by test/theme-editor.test.ts against the theme file.

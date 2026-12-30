@@ -75,3 +75,10 @@ export abstract class SliderElement extends ControlElement {
     </div>`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    slider: { };
+  }
+}

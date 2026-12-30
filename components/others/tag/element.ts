@@ -46,3 +46,10 @@ export abstract class TagElement extends FacetElement {
       part="label" aria-hidden=${this.label ? 'true' : nothing}><slot></slot></span>${this.label ? html`<span class="read">${this.label}</span>` : nothing}</span>`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tag: { };
+  }
+}

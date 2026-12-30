@@ -8,7 +8,7 @@
 import { html } from 'lit';
 import { FieldDateBehavior, type FieldDateState } from './behavior';
 import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
-import { headlessPickerButtons } from '../../shared/pickers/actions';
+import { headlessPickerButtons, type PickerButtons } from '../../shared/pickers/actions';
 import { DateTimeElement } from '../../shared/date-time-element';
 import { fieldDateHeadless } from './frame';
 
@@ -78,5 +78,12 @@ export abstract class FieldDateElement extends DateTimeElement<FieldDateState> {
     const { open } = this.behavior.state;
     super.onKey(e);
     if (!open && this.behavior.state.open) this.focusCalendar = true;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-date': { defaults: 'variant'; icons: 'open' | 'clear' | 'previous' | 'next' | 'menu' | 'chosen'; options: { confirms: boolean; narrow: string; buttons: PickerButtons } };
   }
 }

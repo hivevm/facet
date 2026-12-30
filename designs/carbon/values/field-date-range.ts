@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-date-range.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldDateRangeFrame } from '../../../components/values/field-date-range/frame';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
@@ -12,7 +12,7 @@ import { carbonCalendarIcons } from '../calendar';
 
 const d = design.sizes.default;
 
-export const fieldDateRange: DesignEntry = {
+export const fieldDateRange: Entry<'field-date-range'> = {
   icons: { open: icons.calendar, ...iconRoles('clear'), ...carbonCalendarIcons },
   styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), carbonPickerFieldStyles(design.colors), fieldDateRangeFrame(d), css`
     :host { width: 260px; }

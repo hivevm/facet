@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-option.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldOptionFrame } from '../../../components/values/field-option/frame';
 import { px, valueChipForced } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
@@ -10,7 +10,7 @@ import { compactOptionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
-export const fieldOption: DesignEntry = {
+export const fieldOption: Entry<'field-option'> = {
   icons: iconRoles('expand', 'collapse', 'remove', 'clear'),
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldOptionFrame(d), css`
     /* With multiple: the spaces of the field and the input. */

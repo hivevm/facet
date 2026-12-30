@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './button.json';
 import type { ButtonVariant } from '../../../components/actions/button/element';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { buttonForced, buttonFrame } from '../../../components/actions/button/frame';
 
 type Variant = { container?: string; label: string; outline?: string; shadow?: boolean };
@@ -36,7 +36,7 @@ const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="$
   + Object.entries<Variant>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v)).join('');
 
 /** The button in Material 3: its sizes and colors on the frame. */
-export const button: DesignEntry = {
+export const button: Entry<'button'> = {
   styles: [buttonFrame, css`
     button {
       position: relative; justify-content: center; height: var(--h5-button-height);

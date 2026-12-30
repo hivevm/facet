@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './chip.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { chipFrame } from '../../../components/others/chip/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
@@ -11,7 +11,7 @@ import { color } from '../css';
 const d = design.sizes.default;
 const { colors: c, variants: { outlined, elevated } } = design;
 
-export const chip: DesignEntry = {
+export const chip: Entry<'chip'> = {
   icons: { selected: icons.check, ...iconRoles('remove') },
   styles: [tooltipLook, chipFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }

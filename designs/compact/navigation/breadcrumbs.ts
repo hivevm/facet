@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './breadcrumbs.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { breadcrumbsFrame } from '../../../components/navigation/breadcrumbs/frame';
 import { icons } from '../icons';
 import { color, focusRing, font } from '../css';
@@ -8,7 +8,7 @@ import { color, focusRing, font } from '../css';
 const { breadcrumbs: b } = design.variants;
 
 /** The path above an editor: muted parts, a chevron between them (CMP-navigation-category). */
-export const breadcrumbs: DesignEntry = {
+export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { separator: icons.next, more: icons.more },
   styles: [breadcrumbsFrame(design.sizes.default), css`
     :host { font-family: ${font}; }

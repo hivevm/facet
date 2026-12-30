@@ -1,6 +1,6 @@
 import { css, svg } from 'lit';
 import design from './area-checkbox.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaCheckboxForced, areaCheckboxFrame } from '../../../components/values/area-checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,7 +9,7 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 const c = design.colors;
 
-export const areaCheckbox: DesignEntry = {
+export const areaCheckbox: Entry<'area-checkbox'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   styles: [areaCheckboxFrame(d), css`

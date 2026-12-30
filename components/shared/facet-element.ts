@@ -22,6 +22,9 @@ function added(element: { readonly elementStyles: CSSResultOrNative[] }): CSSRes
   return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
 }
 
+/** The fields of an entry, read by name. */
+const named = (fields: unknown) => fields as Readonly<Record<string, unknown>> | undefined;
+
 export abstract class FacetElement extends LitElement {
   /** Role and states for screen readers and, for components with formAssociated, the form. */
   protected internals = this.attachInternals();
@@ -67,7 +70,7 @@ export abstract class FacetElement extends LitElement {
    * for, else the binding's.
    */
   private takeDefaults(entry?: DesignEntry) {
-    const own = (this.constructor as typeof FacetElement).defaults ?? {}, given = entry?.defaults ?? {};
+    const own = (this.constructor as typeof FacetElement).defaults ?? {}, given = named(entry?.defaults) ?? {};
     this.takingDefaults = true;
     try {
       for (const key of Object.keys(own)) if (!this.setByPage.has(key)) (this as Record<string, unknown>)[key] = Object.hasOwn(given, key) ? given[key] : own[key];
@@ -138,13 +141,13 @@ export abstract class FacetElement extends LitElement {
 
   /** An icon of the installed design by its meaning, or nothing headless and where it has none. */
   protected designIcon(name: string): unknown {
-    const icons = this.adopted?.icons;
+    const icons = named(this.adopted?.icons);
     return icons && Object.hasOwn(icons, name) ? icons[name] : nothing;
   }
 
   /** A choice of the installed design, or the binding's own where it makes none. */
   protected option<T>(name: string, own: T): T {
-    const options = this.adopted?.options;
+    const options = named(this.adopted?.options);
     return options && Object.hasOwn(options, name) ? options[name] as T : own;
   }
 

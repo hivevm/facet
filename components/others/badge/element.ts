@@ -46,3 +46,10 @@ export abstract class BadgeElement extends FacetElement {
 
   private onSlot(e: Event) { this.attached = (e.target as HTMLSlotElement).assignedElements().length > 0; }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    badge: { };
+  }
+}

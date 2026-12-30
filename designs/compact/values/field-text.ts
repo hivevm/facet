@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-text.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldTextFrame } from '../../../components/values/field-text/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,7 +9,7 @@ import { compactFieldStyles, compactSideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export const fieldText: DesignEntry = {
+export const fieldText: Entry<'field-text'> = {
   icons: iconRoles('clear'),
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldTextFrame(d), css`
 

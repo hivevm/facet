@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './menu.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { menuFrame, menuItemForced } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
@@ -11,7 +11,7 @@ import { compactMenuStyles } from '../menu';
 const d = design.sizes.default;
 const { menu: m } = design.variants;
 
-export const menu: DesignEntry = {
+export const menu: Entry<'menu'> = {
   icons: { submenu: icons.next, ...iconRoles('check') },
   styles: [compactMenuStyles(d, m), menuFrame(d), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }

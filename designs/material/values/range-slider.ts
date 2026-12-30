@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './range-slider.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { rangeSliderFrame } from '../../../components/values/range-slider/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -10,7 +10,7 @@ const { slider } = design.variants;
 /** Corners next to the handles. */
 const inner = px(2);
 
-export const rangeSlider: DesignEntry = {
+export const rangeSlider: Entry<'range-slider'> = {
   styles: [rangeSliderFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="active"] { background: ${color(slider.active)}; border-radius: ${inner}; }

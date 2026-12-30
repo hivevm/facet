@@ -73,3 +73,10 @@ export abstract class SelectElement extends OptionsFieldElement {
     e.stopPropagation();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    select: { defaults: 'variant'; icons: 'expand' | 'collapse' };
+  }
+}

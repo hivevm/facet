@@ -60,3 +60,10 @@ export abstract class CheckboxElement extends ToggleElement {
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), null, { valueMissing: true });
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    checkbox: { icons: 'check' | 'indeterminate' };
+  }
+}

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-file.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldFileFrame } from '../../../components/values/field-file/frame';
 import { px, valueChipForced } from '../../../components/shared/css';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ import { carbonFieldStyles, carbonSideStyles } from '../field';
 const d = design.sizes.default;
 const c = design.colors;
 
-export const fieldFile: DesignEntry = {
+export const fieldFile: Entry<'field-file'> = {
   icons: { choose: icons.attach, ...iconRoles('file', 'clear') },
   styles: [carbonFieldStyles(d, { ...c, ...design.variants.outlined }), carbonSideStyles(d, c), fieldFileFrame(d), css`
     [part="chip"] {

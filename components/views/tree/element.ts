@@ -168,3 +168,10 @@ export abstract class TreeElement extends ViewElement {
     e.stopPropagation();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tree: { icons: 'expand' | 'collapse' | 'check' };
+  }
+}

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './data-table.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { dataTableForced, dataTableFrame } from '../../../components/views/data-table/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ const d = design.sizes.default;
 const { single, multiple } = design.variants;
 const c = design.colors;
 
-export const dataTable: DesignEntry = {
+export const dataTable: Entry<'data-table'> = {
   icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, ...iconRoles('check') },
   styles: [dataTableFrame(d), css`
     :host { font-family: ${font}; }

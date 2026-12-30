@@ -330,3 +330,10 @@ export abstract class ThemeEditorElement extends FacetElement {
     action();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'theme-editor': { icons: 'reset' | 'image' | 'check'; options: { scheme: ThemeScheme; field: ThemeEditorLook; buttons: ThemeEditorButtons } };
+  }
+}

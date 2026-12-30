@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './switch.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { switchForced, switchFrame } from '../../../components/values/switch/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
@@ -8,7 +8,7 @@ import { color, focusRing } from '../css';
 const d = design.sizes.default;
 const { off, on } = design.variants;
 
-export const toggleSwitch: DesignEntry = {
+export const toggleSwitch: Entry<'switch'> = {
   styles: [switchFrame(d), css`
     [part="track"] { background: ${color(off.track)}; }
     /* The handle has no state layer: it lies in the track itself. */

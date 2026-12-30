@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './tabs.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { tabsFrame } from '../../../components/containers/tabs/frame';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
@@ -8,7 +8,7 @@ import { color, font } from '../css';
 const d = design.sizes.default;
 const { tabs: v } = design.variants;
 
-export const tabs: DesignEntry = {
+export const tabs: Entry<'tabs'> = {
   styles: [tabsFrame(d), css`
     :host { font-family: ${font}; }
     [part="list"] { box-shadow: inset 0 ${px(-d.divider)} ${color(v.divider)}; }

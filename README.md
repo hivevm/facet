@@ -163,9 +163,10 @@ those of the theme page of the catalog. See
 ### Replace an entry
 A design is an object with an entry per component: its `styles`, and where it needs them the
 `defaults` of properties the page does not set, the `icons` the component names by their meaning,
-and `options` (the type `DesignEntry` of `@hivevm/facet/design`). Every design package exports its
-entries one by one, `@hivevm/facet-<design>/<name>`; the three of the entry list come from
-`<design>/entry-list`. To change one component on every page, install a copy of the design with
+and `options`. Its type is `Entry<'<name>'>` of `@hivevm/facet/design`, which knows the defaults,
+icons and options of each component, so that a misspelt one does not compile. Every design package
+exports its entries one by one, `@hivevm/facet-<design>/<name>`; the three of the entry list come
+from `<design>/entry-list`. To change one component on every page, install a copy of the design with
 that entry replaced, here with rounder buttons:
 
 ```ts
@@ -187,10 +188,10 @@ of Facet check only its own designs:
 
 ```ts
 import { css } from 'lit';
-import type { DesignEntry } from '@hivevm/facet/design';
+import type { Entry } from '@hivevm/facet/design';
 import { buttonFrame } from '@hivevm/facet/button/frame';
 
-export const button: DesignEntry = {
+export const button: Entry<'button'> = {
   styles: [buttonFrame, css`
     button { justify-content: center; gap: 8px; min-height: 32px; padding: 0 16px; border: 0;
       border-radius: 16px; background: #00658f; color: white; font: inherit; }

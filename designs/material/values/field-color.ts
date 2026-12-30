@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-color.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldColorFrame } from '../../../components/values/field-color/frame';
 import { color } from '../css';
 import { iconRoles } from '../icon-roles';
@@ -10,7 +10,7 @@ import { pickerButtons } from '../picker-dialog';
 
 const d = design.sizes.default;
 
-export const fieldColor: DesignEntry = {
+export const fieldColor: Entry<'field-color'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('clear'),

@@ -188,12 +188,13 @@ const source = async (root: string, file: string) => {
 
 /**
  * Makes a declaration file usable in other projects, whatever their settings are: relative imports
- * with their extension, as Node resolves them; an import of a file of the framework outside of this
- * package by its entry point; and the tags a file registers in HTMLElementTagNameMap.
+ * and module augmentations with their extension, as Node resolves them; an import of a file of the
+ * framework outside of this package by its entry point; and the tags a file registers in
+ * HTMLElementTagNameMap.
  */
 function finishTypes(text: string, file: string, place: (file: string) => string | undefined, code: string): string {
   if (/(from |import\()['"][^'"]*\.json/.test(text)) throw new Error(`${file}: a type refers to a specification, which is not part of the package`);
-  text = text.replace(/(from |import\(|import )(['"])(\.{1,2}\/[^'"]+)\2/g, (_, before: string, quote: string, path: string) => {
+  text = text.replace(/(from |import\(|import |declare module )(['"])(\.{1,2}\/[^'"]+)\2/g, (_, before: string, quote: string, path: string) => {
     const target = resolve('/', dirname(file), path).slice(1).replace(/\.(js|ts)$/, '');
     if (place(target) !== undefined) return `${before}${quote}${path}.js${quote}`;
     const entry = frameworkEntry(target);

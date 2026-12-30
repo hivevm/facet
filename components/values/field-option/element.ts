@@ -139,3 +139,10 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     e.stopPropagation();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-option': { defaults: 'variant'; icons: 'expand' | 'collapse' | 'remove' | 'clear' };
+  }
+}

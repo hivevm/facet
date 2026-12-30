@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './field-text.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { fieldTextFrame } from '../../../components/values/field-text/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -9,7 +9,7 @@ import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export const fieldText: DesignEntry = {
+export const fieldText: Entry<'field-text'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('clear'),

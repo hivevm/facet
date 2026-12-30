@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './tree.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { treeForced, treeFrame } from '../../../components/views/tree/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
@@ -11,7 +11,7 @@ const d = design.sizes.default;
 const { tree: v } = design.variants;
 const c = design.colors;
 
-export const tree: DesignEntry = {
+export const tree: Entry<'tree'> = {
   icons: { expand: icons.next, collapse: icons.chevronDown, ...iconRoles('check') },
   styles: [treeFrame(d), css`
     :host { width: 260px; font-family: ${font}; }

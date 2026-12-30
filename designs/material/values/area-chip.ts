@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './area-chip.json';
 import chipDesign from '../others/chip.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { areaChipFrame } from '../../../components/values/area-chip/frame';
 import { px } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
@@ -12,7 +12,7 @@ const d = design.sizes.default;
 /** Height of a chip of this design, and the room above and below the line of chips and input. */
 const chip = chipDesign.sizes.default.height, top = d.height - d.paddingBlock - d.lineHeight, bottom = d.paddingBlock;
 
-export const areaChip: DesignEntry = {
+export const areaChip: Entry<'area-chip'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: iconRoles('expand', 'collapse', 'remove', 'clear'),

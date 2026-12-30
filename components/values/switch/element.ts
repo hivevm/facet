@@ -23,3 +23,10 @@ export abstract class SwitchElement extends ToggleElement {
     return html`<div part="track" class=${this.checked ? 'on' : ''}><span part="target"></span><span part="position"><span part="state"></span><span part="handle"></span></span></div>`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    switch: { };
+  }
+}

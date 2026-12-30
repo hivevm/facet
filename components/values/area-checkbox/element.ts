@@ -132,3 +132,10 @@ export abstract class AreaCheckboxElement extends FieldElement {
     this.internals.form?.requestSubmit();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-checkbox': { defaults: 'variant'; icons: 'check' };
+  }
+}

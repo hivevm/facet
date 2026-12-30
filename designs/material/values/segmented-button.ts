@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { segmentedButtonForced, segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
@@ -10,7 +10,7 @@ import { iconRoles } from '../icon-roles';
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
 
-export const segmentedButton: DesignEntry = {
+export const segmentedButton: Entry<'segmented-button'> = {
   styles: [tooltipLook, segmentedButtonFrame(d), css`
     [part="group"] { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; }
     button {

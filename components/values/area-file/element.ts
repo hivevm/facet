@@ -181,3 +181,10 @@ export abstract class AreaFileElement extends FieldElement {
     this.find('button').focus();
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-file': { icons: 'upload' | 'file' };
+  }
+}

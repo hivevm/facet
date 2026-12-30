@@ -67,3 +67,10 @@ export abstract class ProgressElement extends FacetElement {
       ${line('active', 0, done === 100 ? 100 : done)}</svg>`;
   }
 }
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    progress: { options: { circle: Circle } };
+  }
+}
