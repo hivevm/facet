@@ -1,7 +1,7 @@
 /**
  * Breadcrumbs in a real browser (CMP-navigation-category): the navigation and its list, the current
  * part, links and actions with the keyboard, and the folding of a path that does not fit its row,
- * in every design and browser.
+ * in every design and browser, also anew under a design installed after they rendered.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -144,5 +144,32 @@ test.skipIf(!browser)('a folded path fits its row with its current part whole, t
       }) }).toEqual({ ...at, list: true, current: true });
       await page.close();
     }
+  }
+}, 120_000);
+
+// Verifies: ARCH-design-entry-shape
+test.skipIf(!browser)('breadcrumbs rendered before a design is installed fold anew to the widths of that design, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('headless', `<h5-breadcrumbs label="Folder" style="width: 600px">${options(PATH)}</h5-breadcrumbs>`, engine);
+    await settle(page);
+    expect({ engine, ...await shown(page) }).toEqual({ engine, parts: PATH, folded: [] });
+    // A design whose parts are wider: the path no longer fits the row of the same width.
+    await page.evaluate(async () => {
+      type Styled = typeof HTMLElement & { styles: unknown[] };
+      const { install, H5Breadcrumbs } = await import('/headless/facet.js' as string) as { install: (design: object) => void; H5Breadcrumbs: Styled };
+      const wide = new CSSStyleSheet();
+      wide.replaceSync('[part~="part"] { padding-inline: 40px; }');
+      install({ breadcrumbs: { styles: [...H5Breadcrumbs.styles, wide] } });
+    });
+    await settle(page);
+    const { parts, folded } = await shown(page);
+    // The design's adoption measured them again: parts folded, the path in order.
+    expect({ engine, some: folded.length > 0, together: [parts[0], ...folded, ...parts.slice(1)] }).toEqual({ engine, some: true, together: PATH });
+    // Everything that is shown fits the row.
+    expect({ engine, fits: await page.evaluate(() => {
+      const list = document.querySelector('h5-breadcrumbs')!.shadowRoot!.querySelector<HTMLElement>('[part="list"]')!;
+      return list.scrollWidth <= list.clientWidth + 1;
+    }) }).toEqual({ engine, fits: true });
+    await page.close();
   }
 }, 120_000);
