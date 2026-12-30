@@ -311,3 +311,29 @@ test('every binding builds on FacetElement, every view on ViewElement', () => {
   }
   expect(wrong).toEqual([]);
 });
+
+// Verifies: NUC-documents-are-fixed
+test('the overview names every shared part of the framework', async () => {
+  const overview = await Bun.file(`${root}/docs/ARCHITECTURE.md`).text();
+  // The rows of the table in "Shared parts": a design's own files share some of the names.
+  const section = overview.split('\n## Shared parts\n')[1]?.split('\n## ')[0] ?? '';
+  expect({ section: section.length > 0 }).toEqual({ section: true });
+  const rows = section.split('\n').filter((line) => line.startsWith('| `')).map((row) => row.split(' | '));
+  const cells = rows.map((cell) => cell[0]!).join('\n');
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Every file of components/shared/ but those of a picker's folder: by a path that ends in
+  // shared/<file>, or by its path below shared/ in the first cell of a row, such as `toggle.ts`.
+  const files = [...new Bun.Glob('components/shared/**/*.ts').scanSync({ cwd: root })];
+  // A picker's folder, whatever files it has: the date range has no code of its own.
+  const pickers = [...new Set([...new Bun.Glob('components/shared/pickers/*/**').scanSync({ cwd: root })].map((f) => f.split('/')[3]!))];
+  const shared = files.filter((f) => !/^components\/shared\/pickers\/[\w-]+\//.test(f));
+  expect({ shared: shared.length > 20, pickers: pickers.length > 0 }).toEqual({ shared: true, pickers: true });
+  const named = (file: string) => {
+    const tail = file.slice('components/shared/'.length);
+    return new RegExp(`\`(?:components/)?shared/${escape(tail)}\``).test(overview) || new RegExp(`\`${escape(tail)}\``).test(cells);
+  };
+  expect(shared.filter((file) => !named(file)).sort()).toEqual([]);
+  // Each picker, by its name in what the row of pickers/<picker>/ says it contains.
+  const contains = rows.find((cell) => cell[0] === '| `pickers/<picker>/`')?.[2] ?? '';
+  expect(pickers.filter((picker) => !contains.includes(picker.replaceAll('-', ' '))).sort()).toEqual([]);
+});
