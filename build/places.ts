@@ -3,7 +3,7 @@
  * (ARCH-framework-and-designs §9, DSGN-designs-share-one-interface §1). The build, the catalog,
  * and the tests find them here.
  *
- * - designs/<design>/<category>/<name>.ts: the entry or renderer of a component
+ * - designs/<design>/<category>/<name>.ts: the entry of a component in the design
  * - designs/<design>/<category>/<name>.json: its specification (ARCH-spec-beside-its-code)
  * - designs/<design>/<category>/<name>.md: the description of its drawing, where it differs
  * - designs/<design>/pickers/<picker>.json|.md: the same for a picker
@@ -39,8 +39,8 @@ export const designDir = (design: string) => `designs/${design}`;
 /** The theme of a design, its colors. */
 export const themeFile = (design: string) => `designs/${design}/theme.css`;
 
-/** The entries and renderers of a design, one per component. */
-export const renderers = (root: string, design: string): Place[] => scan(root, design, 'ts').filter((p) => p.category !== 'pickers');
+/** The entries of a design, one per component. */
+export const entries = (root: string, design: string): Place[] => scan(root, design, 'ts').filter((p) => p.category !== 'pickers');
 
 /** The specification of a design for a component or a picker. */
 export const specFile = (design: string, category: string, name: string) => `designs/${design}/${category}/${name}.json`;

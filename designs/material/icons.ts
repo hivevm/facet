@@ -1,5 +1,5 @@
 /**
- * Icons of the material design (Material Symbols), in a box of 24 × 24. Renderers hand them to the
+ * Icons of the material design (Material Symbols), in a box of 24 × 24. Entries hand them to the
  * bindings, which name them by their meaning.
  */
 import { svg, type SVGTemplateResult } from 'lit';

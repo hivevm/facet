@@ -8,7 +8,7 @@ import { tmpdir } from 'node:os';
 import { buildBrowser, buildRelease, files } from '../build/browser';
 import { TYPEFACES, licenseFile } from '../build/typeface';
 import { presetsCss, presetsOf } from '../build/themes';
-import { DESIGNS, designDir, renderers } from '../build/places';
+import { DESIGNS, designDir, entries } from '../build/places';
 import { version } from '../package.json';
 
 const root = `${import.meta.dir}/..`;
@@ -38,7 +38,7 @@ test('no file of a bundle imports a bare specifier: only relative imports', asyn
 });
 
 test('every component has an entry, and facet.js registers all of them', async () => {
-  const components = renderers(root, 'compact').map((r) => r.name);
+  const components = entries(root, 'compact').map((r) => r.name);
   for (const design of DESIGNS) {
     const entries = (await files(out(design))).filter((f) => f.endsWith('.js') && !f.includes('/')).map((f) => f.slice(0, -3)).sort();
     expect(entries).toEqual([...components, 'facet'].sort());
@@ -121,7 +121,7 @@ test('each design brings its typeface: the theme imports it, the fonts and their
 });
 
 test('the typeface is the one that the design asks for', async () => {
-  const asks = { material: renderers(root, 'material').find((r) => r.name === 'button')!.file, compact: `${designDir('compact')}/css.ts`, carbon: `${designDir('carbon')}/css.ts` };
+  const asks = { material: entries(root, 'material').find((r) => r.name === 'button')!.file, compact: `${designDir('compact')}/css.ts`, carbon: `${designDir('carbon')}/css.ts` };
   for (const [design, file] of Object.entries(asks)) {
     const font = /typeface(?:-plain)?, '?([^',]+)'?,/.exec(await Bun.file(`${root}/${file}`).text())?.[1];
     expect(font).toBe(TYPEFACES[design]!.family);

@@ -8,7 +8,7 @@ export const px = (n: number) => unsafeCSS(`${n}px`);
 
 /**
  * Places a popover below its field (anchor --field), or where there is room. The height is up to
- * the renderer.
+ * the design entry.
  */
 export const dropdown = css`
   position-anchor: --field; position-area: block-end span-inline-end; justify-self: start;

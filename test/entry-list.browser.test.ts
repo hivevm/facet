@@ -5,7 +5,7 @@
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
-import { DESIGNS, browser, engines, open } from './browser/page';
+import { LOOKS, browser, engines, open } from './browser/page';
 
 const ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg>';
 const entry = (value: string, attributes = '', more = '') => `<h5-entry value="${value}" ${attributes}>${value}${more}</h5-entry>`;
@@ -32,8 +32,8 @@ const focused = (page: Page) => page.evaluate(() => {
 });
 
 // Verifies: CMP-navigation-category
-test.skipIf(!browser)('a list of entries, links or buttons named by title and tag, described by the other lines, the current one marked, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('a list of entries, links or buttons named by title and tag, described by the other lines, the current one marked, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">
       ${entry('brood', 'current', `<h5-tag slot="tag" tone="success">Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 %</span>
         <h5-icon-button slot="actions" aria-label="Stop brood">${ICON}</h5-icon-button>`)}
@@ -55,9 +55,9 @@ test.skipIf(!browser)('a list of entries, links or buttons named by title and ta
 }, 60_000);
 
 // Verifies: G-3
-test.skipIf(!browser)('the arrow keys, Home and End move between the entries, also across groups; Tab reaches the actions, in every design and browser', async () => {
+test.skipIf(!browser)('the arrow keys, Home and End move between the entries, also across groups; Tab reaches the actions, in every design, headless and browser', async () => {
   for (const engine of engines) {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, `<h5-entry-list label="Workspaces"><h5-entry-group label="One">
         ${entry('a', '', `<h5-icon-button slot="actions" aria-label="Stop a">${ICON}</h5-icon-button>`)}${entry('b')}</h5-entry-group>
         <h5-entry-group label="Two">${entry('c')}${entry('d')}</h5-entry-group></h5-entry-list>`, engine);
@@ -77,7 +77,7 @@ test.skipIf(!browser)('the arrow keys, Home and End move between the entries, al
 }, 120_000);
 
 test.skipIf(!browser)('an entry fires action by a click, Enter and Space; a link is followed unless the action is cancelled', async () => {
-  for (const design of DESIGNS) {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">${entry('a', '', `<span slot="supporting">Second line</span><h5-icon-button slot="actions" aria-label="Stop">${ICON}</h5-icon-button>`)}${entry('b', 'href="#b"')}${entry('c', 'href="#c"')}</h5-entry-list>`);
     await page.evaluate(() => {
       const w = window as unknown as { actions: string[] };
@@ -127,8 +127,8 @@ test.skipIf(!browser)('when the page draws the list again, the focus goes to the
   }
 }, 60_000);
 
-test.skipIf(!browser)('empty slots take no room, and the tag, the second line, the figures and the actions are shown where given, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('empty slots take no room, and the tag, the second line, the figures and the actions are shown where given, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces" style="width: 360px">${entry('plain')}
       ${entry('full', '', `<h5-tag slot="tag">Tag</h5-tag><span slot="supporting">Second</span><span slot="figures">1 %</span><h5-icon-button slot="actions" aria-label="Act">${ICON}</h5-icon-button>`)}</h5-entry-list>`);
     const shown = await page.evaluate(() => [...document.querySelectorAll('h5-entry')].map((e) =>
@@ -149,9 +149,9 @@ const groups = (page: Page) => page.evaluate(() => [...document.querySelectorAll
   return `${g.getAttribute('label')}:${heading.localName}:${heading.getAttribute('aria-expanded')}:${heading.getAttribute('aria-current')}:${heading.getAttribute('part')}:${shown.join(',')}`;
 }));
 
-test.skipIf(!browser)('a group folds by its heading, a button, with a click, Enter and Space, reports toggle, and is marked when it hides the current entry (#52), in every design and browser', async () => {
+test.skipIf(!browser)('a group folds by its heading, a button, with a click, Enter and Space, reports toggle, and is marked when it hides the current entry (#52), in every design, headless and browser', async () => {
   for (const engine of engines) {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, `<h5-entry-list label="Containers">
         <h5-entry-group label="brood" foldable open><span slot="count">1/2 running</span>${entry('db')}${entry('web', 'current')}</h5-entry-group>
         <h5-entry-group label="notes" foldable><span slot="count">2</span>${entry('api')}</h5-entry-group>
@@ -188,8 +188,8 @@ test.skipIf(!browser)('a group folds by its heading, a button, with a click, Ent
   }
 }, 120_000);
 
-test.skipIf(!browser)('the arrow keys go across groups, to the heading of a group that folds and past its folded entries; folded with the focus inside, the focus goes to the heading (#52), in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('the arrow keys go across groups, to the heading of a group that folds and past its folded entries; folded with the focus inside, the focus goes to the heading (#52), in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Containers">
       <h5-entry-group label="brood" foldable open>${entry('db')}${entry('web')}</h5-entry-group>
       <h5-entry-group label="notes" foldable>${entry('api')}</h5-entry-group>
@@ -211,8 +211,8 @@ test.skipIf(!browser)('the arrow keys go across groups, to the heading of a grou
   }
 }, 60_000);
 
-test.skipIf(!browser)('an entry with a level is set in by a step per level and read with its level; current takes a token as location (#53), in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('an entry with a level is set in by a step per level and read with its level; current takes a token as location (#53), in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Headings" style="width: 320px">
       ${entry('usage', 'href="#usage" level="1"')}${entry('install', 'href="#install" level="2" current="location"')}${entry('presets', 'level="3"')}
       ${entry('plain', 'current')}${entry('link', 'href="#link" current')}</h5-entry-list>`);
@@ -236,4 +236,4 @@ test.skipIf(!browser)('an entry with a level is set in by a step per level and r
 }, 60_000);
 
 /** The step of a level, of each design. */
-const STEP: Record<string, number> = { material: 16, compact: 12, carbon: 16 };
+const STEP: Record<string, number> = { material: 16, compact: 12, carbon: 16, headless: 16 };

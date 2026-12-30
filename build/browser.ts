@@ -10,7 +10,7 @@ import { mkdir, readdir, rm, stat } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { writeTypeface, themeWithTypeface } from './typeface';
 import { presetsCss, presetsOf } from './themes';
-import { designDir, renderers, themeFile } from './places';
+import { designDir, themeFile } from './places';
 
 /** Licences of the packages that the bundle contains, besides facet's own. */
 const BUNDLED = ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'];
@@ -49,12 +49,10 @@ export async function checksums(dir: string, names: string[]): Promise<string> {
 
 /** Builds the bundle of a design into out, which is emptied first. root: the repository. */
 export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
-  // Headless: the components on the design plugin, registered by the framework, with no design
-  // installed, and the call that installs one (ARCH-framework-and-designs §5).
+  // Every component registers its tag in the framework (ARCH-framework-and-designs §5). Headless
+  // has no design installed, and exports the call that installs one.
   const headless = design === 'headless';
-  const sources = headless
-    ? scan(root, 'components/*/*/tag.ts').map((file) => ({ file, category: file.split('/')[1]!, name: file.split('/')[2]! }))
-    : renderers(root, design);
+  const sources = scan(root, 'components/*/*/tag.ts').map((file) => ({ file, name: file.split('/')[2]! }));
   // A small module per component as entry point, so that the files are named after the components,
   // not after the design.
   const entries = `${out}.entries`;
@@ -62,16 +60,11 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
   const names = sources.map((source) => source.name);
-  // A component on the design plugin registers its own tag in the framework, after the design is
-  // installed; installing the same design again does nothing, so each entry installs it.
-  const entry = async ({ file, category, name }: { file: string; category: string; name: string }) => {
-    const tag = `components/${category}/${name}/tag.ts`;
-    if (headless) return `export * from '${root}/${file}';\n`;
-    return (await Bun.file(`${root}/${tag}`).exists())
-      ? `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(design)}/design';\ninstall(${design});\nexport * from '${root}/${tag}';\n`
-      : `export * from '${root}/${file}';\n`;
-  };
-  for (const source of sources) await Bun.write(`${entries}/${source.name}.ts`, await entry(source));
+  // Installing the same design again does nothing, so each entry installs it.
+  const entry = ({ file }: { file: string }) => headless
+    ? `export * from '${root}/${file}';\n`
+    : `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(design)}/design';\ninstall(${design});\nexport * from '${root}/${file}';\n`;
+  for (const source of sources) await Bun.write(`${entries}/${source.name}.ts`, entry(source));
   await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n${headless ? `export * from '${root}/components/shared/design';\n` : ''}`);
   const result = await Bun.build({
     entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),

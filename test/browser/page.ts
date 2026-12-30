@@ -13,6 +13,9 @@ import { version } from '../../package.json';
 
 export const DESIGNS = ['material', 'compact', 'carbon'] as const;
 export type Design = (typeof DESIGNS)[number];
+/** Every design, and the page without one, on which every component renders headless. */
+export const LOOKS = [...DESIGNS, 'headless'] as const;
+export type Look = (typeof LOOKS)[number];
 
 export const ENGINES = ['chromium', 'firefox', 'webkit'] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -52,11 +55,11 @@ function serve() {
 }
 
 /**
- * A page with every component of a design and the given body. Headless: the components on the
- * design plugin, with no design installed (ARCH-framework-and-designs §5). Requests to another host
+ * A page with every component of a design and the given body. Headless: every component, with no
+ * design installed (ARCH-framework-and-designs §5). Requests to another host
  * fail, errors of the page fail the test.
  */
-export async function open(design: Design | 'headless', body: string, engine: Engine = 'chromium'): Promise<Page> {
+export async function open(design: Look, body: string, engine: Engine = 'chromium'): Promise<Page> {
   const server = await serve(), page = await browsers[engine]!.newPage(), base = `http://localhost:${server.port}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
@@ -64,7 +67,7 @@ export async function open(design: Design | 'headless', body: string, engine: En
   await page.route(`${base}/test.html`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head>
     ${design === 'headless' ? '' : `<link rel="stylesheet" href="/${design}/theme.css">`}<script type="module" src="/${design}/facet.js"></script></head><body>${body}</body></html>` }));
   await page.goto(`${base}/test.html`);
-  await page.waitForFunction((tag) => customElements.get(tag), design === 'headless' ? 'h5-badge' : 'h5-field-text');
+  await page.waitForFunction(() => customElements.get('h5-field-text'));
   await page.evaluate(() => Promise.all([...document.querySelectorAll('*')].map((e) => (e as Element & { updateComplete?: Promise<unknown> }).updateComplete)));
   if (errors.length) throw new Error(errors.join('\n'));
   page.on('pageerror', (e) => { throw e; });

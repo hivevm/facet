@@ -25,8 +25,8 @@ const fontsource = (family: string, name: string): Typeface =>
   ({ family, source: `@fontsource-variable/${name}`, css: 'wght.css', licenseFile: 'LICENSE', license: 'SIL Open Font License 1.1' });
 
 /**
- * The family is the name that the design's CSS asks for, see shared/<design>/css.ts and the
- * Material renderers.
+ * The family is the name that the design's CSS asks for, see designs/<design>/css.ts and the
+ * Material entries.
  */
 export const TYPEFACES: Record<string, Typeface> = {
   material: fontsource('Roboto', 'roboto'),

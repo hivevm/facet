@@ -8,7 +8,7 @@
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import axe from 'axe-core';
-import { DESIGNS, browsers, open } from './browser/page';
+import { LOOKS, browsers, open } from './browser/page';
 import { EVERY_COMPONENT } from './browser/fixture';
 
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'];
@@ -77,8 +77,8 @@ const modes = (engine: string) => (engine === 'chromium' ? ['light', 'dark'] as 
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   // Verifies: ACC-checked-by-machines, Q-1
-  test.skipIf(!browsers[engine])(`${engine}: axe finds no violation on a page with every component, in every design`, async () => {
-    for (const design of DESIGNS) for (const mode of modes(engine)) {
+  test.skipIf(!browsers[engine])(`${engine}: axe finds no violation on a page with every component, in every design and headless`, async () => {
+    for (const design of LOOKS) for (const mode of modes(engine)) {
       const page = await open(design, EVERY_COMPONENT, engine);
       await page.emulateMedia({ colorScheme: mode });
       await settle(page);
@@ -87,8 +87,8 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  test.skipIf(!browsers[engine])(`${engine}: axe finds no violation with a popup open, in every design`, async () => {
-    for (const design of DESIGNS) for (const mode of modes(engine)) for (const [popup, act] of POPUPS) {
+  test.skipIf(!browsers[engine])(`${engine}: axe finds no violation with a popup open, in every design and headless`, async () => {
+    for (const design of LOOKS) for (const mode of modes(engine)) for (const [popup, act] of POPUPS) {
       const page = await open(design, EVERY_COMPONENT, engine);
       await page.emulateMedia({ colorScheme: mode });
       await settle(page);

@@ -41,10 +41,12 @@ export const breadcrumbsFrame = (d: BreadcrumbsSize) => css`
 
 /**
  * The breadcrumbs without a design (ARCH-framework-and-designs §5): the parts that go back
- * underlined, 24 px high, "/" between them, the current one plain; the focus rings a part inside in
- * Highlight, as the row cuts off what extends beyond it.
+ * underlined, 24 px high, "/" between them, the current one plain; the row as high as the button
+ * with the folded parts, the headless icon button of icon-button/frame.ts, so that folding does not
+ * change its height; the focus rings a part inside in Highlight, as the row cuts off what extends
+ * beyond it.
  */
-export const breadcrumbsHeadless = [breadcrumbsFrame({ height: 32, padding: 4, gap: 4, separator: 16, fontSize: 16, lineHeight: 24, radius: 0 }), css`
+export const breadcrumbsHeadless = [breadcrumbsFrame({ height: 40, padding: 4, gap: 4, separator: 16, fontSize: 16, lineHeight: 24, radius: 0 }), css`
   :is(a, button)[part~="part"] { text-decoration: underline; }
   :is(a, button)[part~="part"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
 `];

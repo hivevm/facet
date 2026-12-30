@@ -5,7 +5,7 @@
  * design installed later.
  */
 import { expect, test } from 'bun:test';
-import { DESIGNS, browser, engines, open } from './browser/page';
+import { LOOKS, browser, engines, open } from './browser/page';
 
 const BODY = `<form id="f">
   <h5-checkbox id="c" name="c" aria-label="Agree"></h5-checkbox>
@@ -128,7 +128,7 @@ const GIVEN = { 'h5-area-checkbox': 'outlined', 'h5-field-text': 'outlined', 'h5
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
 test.skipIf(!browser)('the values take the variant of the installed design, or their own headless, and keep the one the page gives', async () => {
   const tags = Object.keys(VARIANT_OF), given = Object.entries(GIVEN);
-  for (const design of ['headless', ...DESIGNS] as const) {
+  for (const design of LOOKS) {
     const page = await open(design, [...tags.map((t) => `<${t} class="plain" label="A"><option>X</option></${t}>`), ...given.map(([t, v]) => `<${t} class="given" variant="${v}" label="B"><option>Y</option></${t}>`)].join(''));
     const got = await page.evaluate(() => [...document.querySelectorAll('.plain, .given')].map((e) => [(e as Element & { variant: string }).variant, e.getAttribute('variant')]));
     expect({ design, got }).toEqual({ design, got: [...tags.map((t) => VARIANT_OF[t as keyof typeof VARIANT_OF][design]), ...given.map(([, v]) => v)].map((v) => [v, v]) });

@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test';
 import Ajv from 'ajv';
 import behaviorSchema from '../spec-schema/behavior.schema.json';
 import designSchema from '../spec-schema/design.schema.json';
-import { DESIGNS, designDir, renderers, specs as designSpecs } from '../build/places';
+import { DESIGNS, designDir, entries, specs as designSpecs } from '../build/places';
 
 /**
  * The specifications of the components, and of the pickers, which are parts of the fields
@@ -43,13 +43,12 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everyw
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface, G-1
 // Verifies: CMP-field-and-area-names
 test('every design has all components, with the same tags and class names', async () => {
-  // A component on the design plugin is registered by the framework, the same for every design
-  // (ARCH-framework-and-designs).
+  // Every component is registered by the framework, the same for every design
+  // (ARCH-framework-and-designs): each design has an entry for each tag.
   const registered = async (design: string) => {
     const found: Record<string, string> = {};
-    for (const { file, category, name } of renderers('.', design)) {
-      const tag = `components/${category}/${name}/tag.ts`;
-      const source = await Bun.file((await Bun.file(tag).exists()) ? tag : file).text();
+    for (const { category, name } of entries('.', design)) {
+      const source = await Bun.file(`components/${category}/${name}/tag.ts`).text();
       found[name] = /customElements\.define\((.*?)\)/.exec(source)![1]!;
     }
     return found;
@@ -63,16 +62,12 @@ test('every design has all components, with the same tags and class names', asyn
 test('the catalog loads every component of a design', async () => {
   for (const design of DESIGNS) {
     const source = await Bun.file(`catalog/${design}.ts`).text();
-    for (const { file, category, name } of renderers('.', design)) {
-      const moved = await Bun.file(`components/${category}/${name}/tag.ts`).exists();
-      expect(source).toContain(moved ? `${designDir(design)}/plugin` : file.replace('.ts', ''));
-    }
+    expect(source).toContain(`${designDir(design)}/plugin`);
   }
 });
 
-test('styles are a list in every renderer and design entry, so that projects can add their own', async () => {
-  for (const { file: path, category, name } of DESIGNS.flatMap((design) => renderers('.', design))) {
-    const moved = await Bun.file(`components/${category}/${name}/tag.ts`).exists();
-    expect({ path, list: (moved ? /styles: \[/ : /static styles = \[/).test(await Bun.file(path).text()) }).toEqual({ path, list: true });
+test('styles are a list in every design entry, so that projects can add their own', async () => {
+  for (const { file: path } of DESIGNS.flatMap((design) => entries('.', design))) {
+    expect({ path, list: /styles: \[/.test(await Bun.file(path).text()) }).toEqual({ path, list: true });
   }
 });

@@ -23,11 +23,14 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   application loads apart from the framework and installs once: an entry per component, its looks,
   its specification, and its theme.
   _Avoid:_ skin.
-- **Design entry** — what a design gives one component: its template, styles, icons, and options.
+- **Design entry** — what a design gives one component, in `designs/<design>/<category>/<name>.ts`:
+  its styles, defaults, icons, and options. It holds no logic and no markup, and registers no tag.
+  _Avoid:_ renderer.
 - **Field** — a value control with an input, a label and supporting text; its tag starts
   with `h5-field-`.
 - **Frame** — the neutral presentation of a component in `frame.ts`: the shape, placement and
-  arrangement of its parts, the same in every design, with the sizes of a design as parameters.
+  arrangement of its parts, the same in every design, with the sizes of a design as parameters,
+  and the headless look of the component.
 - **Framework** — the part of Facet that defines what every component does, the same in every
   design: behaviors, bindings, frames, views, internal components, texts and the specification of
   the behavior. An application framework, such as React or Vue, is another thing.
@@ -44,8 +47,6 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Picker** — the popup of a field that chooses a value, such as the calendar: a view in the
   field's shadow root, not an element of its own.
 - **Preset** — a further theme of a design, chosen by `data-h5-theme` on the root.
-- **Renderer** — `designs/<design>/<category>/<name>.ts`: it draws the state of the binding in one
-  design, as the entry of the component in that design; it holds no logic.
 - **Specification** — the JSON of a component, its behavior in `spec/behavior.json` beside it and
   its design in `designs/<design>/<category>/<name>.json`: anatomy, states, measurements and
   colors, from which the catalog and tests read.

@@ -66,7 +66,7 @@ function layer(path: string): Layer {
 }
 
 /**
- * What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a
+ * What each layer may import. Dependencies point one way: behavior ← binding ← entry of a
  * design.
  */
 const allowed = (from: Layer): Layer[] => {
@@ -124,36 +124,38 @@ test('behaviors use no package, only bindings and looks use Lit', () => {
 });
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
-test('only the tag of the framework and the renderers not yet on the design plugin register tags', () => {
-  const moved = new Set(files.filter(isTag).map((f) => f.split('/')[2]));
-  const wrong = files.filter((f) => {
-    if (!sources[f]!.includes('customElements.define')) return false;
-    if (isTag(f)) return false;
-    const renderer = /^designs\/\w+\/\w+\/([\w-]+)\.ts$/.exec(f);
-    return !renderer || moved.has(renderer[1]!);
-  });
+test('only the framework registers tags, and it registers every component', () => {
+  // customElements.define, also as customElements['define'], or Lit's decorator customElement().
+  const wrong = files.filter((f) => /customElements\s*(?:\.|\[\s*['"])define|\bcustomElement\s*\(/.test(sources[f]!) && !isTag(f));
   expect(wrong).toEqual([]);
+  // Every component folder with a binding has its tag.
+  const elements = files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f) && !f.startsWith('components/shared/'));
+  expect(elements.filter((e) => !files.includes(e.replace(/element\.ts$/, 'tag.ts')))).toEqual([]);
 });
 
 // Verifies: ARCH-framework-and-designs
-test('a file of a design that renders a component on the plugin, as a renderer not yet on it or a look it shares, imports the plugin of its design, which registers it', () => {
-  const moved = new Set(files.filter(isTag).map((f) => f.split('/')[2]!));
+test('a design reaches the framework only through its public parts: frames, shared/css, shared/design and types', () => {
   const wrong: string[] = [];
-  for (const f of files) {
-    const at = /^designs\/(\w+)\/(?:(\w+)\/([\w-]+)|[\w-]+)\.ts$/.exec(f);
-    if (!at || f.endsWith('/plugin.ts') || f.endsWith('/design.ts')) continue;
-    const [, design, category, name] = at;
-    // The entry of a component on the plugin renders nothing; a renderer renders its element too.
-    if (name && moved.has(name)) continue;
-    const markup = sources[f]! + (name ? rendered(`components/${category}/${name}/element`) : '');
-    const shown = [...moved].filter((m) => m !== name && new RegExp(`<h5-${m}[\\s>]`).test(markup));
-    if (shown.length && !imports(f).local.includes(`designs/${design}/plugin`)) wrong.push(`${f}: ${shown.join(', ')}`);
+  for (const f of files.filter((f) => f.startsWith('designs/') && f.endsWith('.ts'))) {
+    // Imports and re-exports, also of a side effect, and dynamic imports.
+    // A statement ends before the next one begins, also without a semicolon.
+    for (const [statement] of sources[f]!.matchAll(/^(?:import|export)\b(?:(?!\n\s*(?:import|export)\b)[^;])*?from\s*['"][^'"]+['"]|^import\s*['"][^'"]+['"]|\bimport\s*\(\s*['"`][^'"`]+['"`]/gm)) {
+      const path = /['"`]([^'"`]+)['"`]\s*$/.exec(statement)![1]!;
+      if (!path.startsWith('.')) continue;
+      const target = relative(root, resolve(root, dirname(f), path));
+      if (!target.startsWith('components/')) continue;
+      // A type is no code; plugin.ts is the bridge that registers the tags until the framework has a
+      // package of its own.
+      const open = /\/frame$/.test(target) || target === 'components/shared/css' || target === 'components/shared/design'
+        || /^(?:import|export)\s+type\s/.test(statement) || f.endsWith('/plugin.ts');
+      if (!open) wrong.push(`${f}: ${target}`);
+    }
   }
   expect(wrong).toEqual([]);
 });
 
 // Verifies: ARCH-framework-and-designs
-test('the tag of a component on the design plugin registers it and the components it renders, nothing else, and every design has an entry', async () => {
+test('the tag of a component registers it and the components it renders, nothing else, and every design has an entry', async () => {
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
     // Besides its element, the tags of the components its element renders in its shadow root, also
@@ -175,9 +177,9 @@ test('the tag of a component on the design plugin registers it and the component
 });
 
 // Verifies: ARCH-framework-and-designs
-test('the entry of a component on the design plugin holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
+test('the entry of a component holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
   // A selector may read a state, [aria-checked="true"]; markup must not set one.
-  const logic = /\bhtml`|(?<!\[)\baria-[a-z]+=|(?<!\[)\brole=|\s@[a-z]+=|\btabindex=|\.focus\(|customElements\.define|addEventListener|\bclass \w+ extends/;
+  const logic = /\bhtml`|(?<!\[)\baria-[a-z]+=|(?<!\[)\brole=|\s@[a-z]+=|\btabindex=|\.focus\(|customElements\s*(?:\.|\[\s*['"])define|\bcustomElement\s*\(|addEventListener|\bclass \w+ extends/;
   const wrong: string[] = [];
   for (const tag of files.filter(isTag)) {
     const [, category, name] = tag.split('/');

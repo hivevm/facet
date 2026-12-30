@@ -5,7 +5,7 @@
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
-import { DESIGNS, browser, engines, open } from './browser/page';
+import { LOOKS, browser, engines, open } from './browser/page';
 
 const PATH = ['/', 'home', 'dev', 'brood', 'src', 'components', 'navigation'];
 const options = (parts: string[]) => parts.map((p) => `<option value="${p}">${p}</option>`).join('');
@@ -29,8 +29,8 @@ const record = (page: Page) => page.evaluate(() => {
 const actions = (page: Page) => page.evaluate(() => (window as unknown as { actions: string[] }).actions);
 
 // Verifies: CMP-navigation-category
-test.skipIf(!browser)('a navigation with a name and a list of its parts, the last one the current page, the separators hidden, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('a navigation with a name and a list of its parts, the last one the current page, the separators hidden, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-breadcrumbs id="a" label="Folder">${options(['/', 'home', 'src'])}</h5-breadcrumbs>
       <span id="name">Site</span><h5-breadcrumbs id="b" aria-labelledby="name"><a href="#home">Home</a><a href="#docs">Docs</a></h5-breadcrumbs>
       <h5-breadcrumbs id="c">${options(['a', 'b'])}</h5-breadcrumbs>`);
@@ -48,8 +48,8 @@ test.skipIf(!browser)('a navigation with a name and a list of its parts, the las
   }
 }, 60_000);
 
-test.skipIf(!browser)('a part fires action by a click, Enter and Space; a link is followed unless the action is cancelled, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('a part fires action by a click, Enter and Space; a link is followed unless the action is cancelled, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-breadcrumbs id="a">${options(['/', 'home', 'src'])}</h5-breadcrumbs>
       <h5-breadcrumbs id="b"><a href="#one">One</a><a href="#two">Two</a><a href="#three">Three</a></h5-breadcrumbs>`);
     await record(page);
@@ -74,9 +74,9 @@ test.skipIf(!browser)('a part fires action by a click, Enter and Space; a link i
   }
 }, 60_000);
 
-test.skipIf(!browser)('a path that does not fit folds the parts after the first into a menu, and unfolds when it fits again, in every design and browser', async () => {
+test.skipIf(!browser)('a path that does not fit folds the parts after the first into a menu, and unfolds when it fits again, in every design, headless and browser', async () => {
   for (const engine of engines) {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, `<h5-breadcrumbs label="Folder" style="width: 1000px">${options(PATH)}</h5-breadcrumbs>`, engine);
       const at = { design, engine };
       expect({ ...at, ...await shown(page) }).toEqual({ ...at, parts: PATH, folded: [] });
@@ -103,8 +103,8 @@ test.skipIf(!browser)('a path that does not fit folds the parts after the first 
   }
 }, 120_000);
 
-test.skipIf(!browser)('a folded part is chosen in the menu with the keyboard and fires action; parts added later fold too, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('a folded part is chosen in the menu with the keyboard and fires action; parts added later fold too, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-breadcrumbs label="Folder" style="width: 300px">${options(PATH.slice(0, 3))}</h5-breadcrumbs>`);
     await record(page);
     expect({ design, ...await shown(page) }).toEqual({ design, parts: PATH.slice(0, 3), folded: [] });
@@ -128,10 +128,10 @@ test.skipIf(!browser)('a folded part is chosen in the menu with the keyboard and
   }
 }, 60_000);
 
-test.skipIf(!browser)('a folded path fits its row with its current part whole, the button with the folded parts measured as drawn (#51), in every design and browser', async () => {
+test.skipIf(!browser)('a folded path fits its row with its current part whole, the button with the folded parts measured as drawn (#51), in every design, headless and browser', async () => {
   const path = ['/', 'src', 'alpha', 'crates', 'brood-api'];
   for (const engine of engines) {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, `<div style="width: 200px"><h5-breadcrumbs label="Folder">${options(path)}</h5-breadcrumbs></div>`, engine);
       await settle(page);
       const at = { design, engine };

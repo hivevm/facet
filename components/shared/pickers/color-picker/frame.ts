@@ -13,7 +13,7 @@ export const colorPickerHeadless = css`
   [part~="model"][part~="current"] { font-weight: bold; text-decoration: underline; }
   .slider { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
   .number { display: flex; align-items: center; gap: 4px; }
-  [part="number"] { width: 4em; font: inherit; }
+  [part="number"] { box-sizing: border-box; width: 4em; min-height: 24px; font: inherit; }
   [part="slider"] { width: 100%; min-height: 24px; margin: 0; }
   [part="footer"] { display: flex; align-items: center; gap: 8px; }
   [part="preview"] { flex: none; box-sizing: border-box; width: 24px; height: 24px; border: 1px solid currentColor; forced-color-adjust: none; }

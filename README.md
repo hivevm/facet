@@ -27,7 +27,7 @@ component. The application switches the theme of the design at run time. Without
 components render headless.](docs/framework-and-designs.svg)
 
 > **Status:** this is the architecture Facet is moving to. Today each design is still a package
-> of its own with the framework inside, and its renderers register the tags. The sections below
+> of its own with the framework inside, and the framework registers the tags. The sections below
 > describe today's packages. Parts of the code do not yet follow the split fully.
 
 Once the code has moved, you can:

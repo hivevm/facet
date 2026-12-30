@@ -12,11 +12,11 @@ import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';
 import { themeWithTypeface, writeTypeface } from './build/typeface';
 import { presetsCss } from './build/themes';
-import { DESIGNS, designDir, renderers as designRenderers, themeFile } from './build/places';
+import { DESIGNS, designDir, themeFile } from './build/places';
 import { name, version, license, author, dependencies } from './package.json';
 
 /**
- * Entry points of a component without a design, besides its renderer: <name>/behavior and
+ * Entry points of a component without a design, besides its tag: <name>/behavior and
  * <name>/element. They register no tag, so other projects can build their own designs and
  * components on them.
  */
@@ -48,12 +48,11 @@ if (process.argv[2] === 'demo') {
 }
 
 async function buildPackage(design: string) {
-  const out = `dist/${design}`, renderers = designRenderers(import.meta.dir, design), parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
-  // Components on the design plugin: the framework registers the tag, and the bridge of the design
-  // installs it (ARCH-framework-and-designs), until the framework has a package of its own.
+  const out = `dist/${design}`, parts = scan(`components/*/*/{${PARTS}}.ts`), library = Object.values(LIBRARY);
+  // The framework registers every tag, and the bridge of the design installs the design
+  // (ARCH-framework-and-designs), until the framework has a package of its own.
   const tags = scan('components/*/*/tag.ts'), plugin = `${designDir(design)}/plugin.ts`;
-  const moved = new Set(tags.map((file) => file.split('/')[2]));
-  const sources = [...renderers.filter((r) => !moved.has(r.name)).map((r) => r.file), ...tags, plugin, ...parts, ...library];
+  const sources = [...tags, plugin, ...parts, ...library];
   const config = `dist/tsconfig.${design}.json`;
   await Bun.write(config, JSON.stringify({
     extends: '../tsconfig.json', include: sources.map((file) => `../${file}`),
@@ -74,7 +73,7 @@ async function buildPackage(design: string) {
   await Bun.write(`${out}/package.json`, `${JSON.stringify({
     name, version, license, author, type: 'module',
     exports: {
-      ...Object.fromEntries(renderers.map((r) => [`./${r.name}`, output(moved.has(r.name) ? plugin : r.file)])),
+      ...Object.fromEntries(tags.map((file) => [`./${file.split('/')[2]}`, output(plugin)])),
       ...Object.fromEntries(parts.map((file) => [flat(file), output(file)])),
       ...Object.fromEntries(Object.entries(LIBRARY).map(([entry, file]) => [`./${entry}`, output(file)])),
       './theme.css': './theme.css',

@@ -1,5 +1,5 @@
 /**
- * Icons of the Carbon design, in a box of 24 × 24, for now with the shapes of Material. Renderers
+ * Icons of the Carbon design, in a box of 24 × 24, for now with the shapes of Material. Entries
  * hand them to the bindings, which name them by their meaning.
  */
 import { svg, type SVGTemplateResult } from 'lit';

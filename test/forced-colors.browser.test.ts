@@ -6,7 +6,7 @@
  * mode.
  */
 import { expect, test } from 'bun:test';
-import { DESIGNS, engines as all, open } from './browser/page';
+import { LOOKS, engines as all, open } from './browser/page';
 
 const engines = all.filter((e) => e !== 'webkit');
 
@@ -31,9 +31,9 @@ const PAIRS: [name: string, a: string, b: string][] = [
 ];
 
 // Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
-test.skipIf(!engines.length)('in forced colors, checked, on and disabled stay visible and distinct, in every design, in Chromium and Firefox', async () => {
+test.skipIf(!engines.length)('in forced colors, checked, on and disabled stay visible and distinct, in every design and headless, in Chromium and Firefox', async () => {
   const same: string[] = [];
-  for (const engine of engines) for (const design of DESIGNS) {
+  for (const engine of engines) for (const design of LOOKS) {
     // Each state also beside itself hidden: a state that vanishes looks like nothing.
     const box = (id: string, html: string, hidden = false) => `<div id="${id}" class="box${hidden ? ' hidden' : ''}">${html}</div>`;
     const body = PAIRS.map(([, a, b], i) => box(`a${i}`, a) + box(`b${i}`, b) + box(`ha${i}`, a, true) + box(`hb${i}`, b, true)).join('');

@@ -10,8 +10,9 @@
 > ([NUC-design-is-revised §4](adr/NUC-design-is-revised.md)).
 
 Facet separates what a component does from how it looks. Every component has one implementation of
-its behavior and binding. Each design (Material 3, compact, Carbon) adds a renderer on top, which
-extends the binding and registers the tag. An application installs the package of one design.
+its behavior, binding and headless frame, and registers its tag. Each design (Material 3, compact,
+Carbon) gives every component an entry: its styles, icons and options. An application installs the
+package of one design.
 
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) states the target: the application
 uses the framework directly, the framework registers the tags, and one design plugs in across all
@@ -26,8 +27,9 @@ components render headless.](framework-and-designs.svg)
 Where the code stands apart from the target today:
 
 - The framework has no package of its own. It ships inside each design's package, and a design
-  reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
-- Only some components have a `frame.ts`. Others repeat their structure in each renderer.
+  reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages"). The parts a
+  design of Facet imports, frames, `shared/css`, `shared/design` and types, are not entry points of
+  a package yet.
 - The looks of a design are not entry points, so a design cannot be derived from another.
 - There are no layout components yet.
 
@@ -63,7 +65,7 @@ it (see "Design plugin").
 |---|---|---|---|
 | Behavior | `components/<category>/<name>/behavior.ts`, described in `spec/behavior.json` beside it | neither Lit nor the DOM | yes |
 | Binding | `components/<category>/<name>/element.ts` | the behavior, Lit, the browser | yes |
-| Renderer or entry | `designs/<design>/<category>/<name>.ts` | the binding and its own design specification | no |
+| Entry | `designs/<design>/<category>/<name>.ts` | the frames, `shared/css`, `shared/design`, the types of the bindings, and its own design specification | no |
 | Design specification | `designs/<design>/<category>/<name>.json` | color roles by name | no |
 | Theme | `designs/<design>/theme.css` (not per component) | color values | no |
 | Texts | `components/shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
@@ -74,7 +76,7 @@ repository with a `package.json` of its own:
 
 | In `designs/<design>/` | Contains |
 |---|---|
-| `<category>/<name>.ts` | the entry or the renderer of a component |
+| `<category>/<name>.ts` | the entry of a component |
 | `<category>/<name>.json` | its design specification ([ARCH-spec-beside-its-code](adr/ARCH-spec-beside-its-code.md)) |
 | `<category>/<name>.md` | the description of its drawing, where it differs from the component's `<name>.md` |
 | `pickers/<picker>.json`, `pickers/<picker>.md` | the same for a picker, which has no category |
@@ -93,14 +95,14 @@ its designs. `test/architecture.test.ts` checks every import:
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
 | Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `components/shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
 | Neutral look: `frame.ts`, `components/shared/css.ts` | neutral looks, Lit |
-| Design: `designs/<design>/` | all of the above, and only its own design and specification. Nothing in `components/` imports it. |
+| Design: `designs/<design>/` | the public parts of the framework: neutral looks, `components/shared/design.ts`, and types; and only its own design and specification. `plugin.ts` also imports the tags, as the bridge of "Packages". Nothing in `components/` imports it. |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
 
 ### What happens on a key press
 1. The binding receives the event and calls an action of the behavior, for example `move(1)`.
 2. The behavior changes its state and reports it, with a reaction such as `change` if there is one.
 3. The binding updates its properties, dispatches the reaction as an event and renders again.
-4. The styles of the renderer show the new state.
+4. The styles of the installed design's entry, or the headless frame, show the new state.
 
 ## Design plugin
 
@@ -199,18 +201,18 @@ name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`
 
 ## Packages
 
-The build creates one package per design, with only its renderers and its theme. Both are named
-`@hivevm/facet` and register the same tags, so a project chooses the design on installation and its
-code does not depend on it. See [OPS-package-per-design](adr/OPS-package-per-design.md).
+The build creates one package per design, with the framework, the entries of that design and its
+theme. Every one is named `@hivevm/facet` and registers the same tags, so a project chooses the
+design on installation and its code does not depend on it. See
+[OPS-package-per-design](adr/OPS-package-per-design.md).
 
-Besides the renderer (`@hivevm/facet/select`), every package contains the parts without a design:
-`<name>/behavior`, `<name>/element` and, for date field and time field, `<name>/dialog`. They
-register no tag. Other projects build their own designs or components on them, in the same way as a
-renderer here. `test/architecture.test.ts` checks that only renderers and the `tag.ts` of a
-component on the design plugin register tags. For such a component the package exports
-`designs/<design>/plugin.js` under its name, `@hivevm/facet/badge`, which installs the design and
-registers the tag. `buildBrowser('headless', …)` makes a browser bundle with only the components
-on the design plugin and `install`, no theme and no font. The browser tests use it; the release does
+Every component is exported under its name, `@hivevm/facet/select`, as `designs/<design>/plugin.js`,
+which installs the design and registers the tags. Besides it, every package contains the parts
+without a design: `<name>/behavior`, `<name>/element` and, for date field and time field,
+`<name>/dialog`. They register no tag. Other projects build their own components on them, and their
+own designs as a `Design` of entries. `test/architecture.test.ts` checks that only the `tag.ts` of
+the framework registers tags, one for every component. `buildBrowser('headless', …)` makes a
+browser bundle with every component and `install`, no theme and no font. The browser tests use it; the release does
 not ship it yet.
 
 Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its
@@ -222,7 +224,7 @@ Behaviors report problems as codes (`shared/problem.ts`), bindings write them an
 with `protected texts`, in the language of the page. All texts are in `shared/messages.ts`, projects
 add languages with `defineMessages` from `@hivevm/facet/messages`. See
 [ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md). A new text goes into `Messages` and
-`en`, never into a behavior, a binding or a renderer.
+`en`, never into a behavior, a binding or a design.
 
 ## Shared parts
 
@@ -278,7 +280,7 @@ for the inputs, and the calendar with `range`. Its looks use `field.ts` and `pic
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
 example `expand` and `collapse` of the select with `designIcon(name)`, and the entry gives them from
 `icons.ts` of its design: `icons: { expand: icons.arrowDown, … }`. Icons are drawn in a box of
-24 × 24. In the same way, the renderer of the date field with confirmation sets `narrow`, the
+24 × 24. In the same way, the entry of the date field with confirmation sets `narrow`, the
 windows in which the calendar opens as a modal dialog, from `modalBelow` in its specification.
 `test/architecture.test.ts` checks that behaviors, bindings and neutral looks contain no icons and
 no sizes of windows.
@@ -291,14 +293,14 @@ no sizes of windows.
 
 Tags, properties, their values and events are the same in every design. The allowed values of
 `variant` are therefore in `element.ts`. Where a design has no look of its own for one of them, its
-renderer shows the closest one.
+entry shows the closest one.
 
 ## Extending
 
 ### Add a variant to a design
 1. Add the value to the type of `variant` in `element.ts`.
 2. Add it to `variants` in the design specification, with its color roles.
-3. Add styles to the renderer, if the generated ones are not enough.
+3. Add styles to the entry, if the generated ones are not enough.
 4. Check how the other designs show it, and add it to the table in the README if they show it like
    another one.
 
@@ -308,10 +310,8 @@ renderer shows the closest one.
    ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
 2. For every component, add `designs/<design>/<category>/<name>.json` and
    `designs/<design>/<category>/<name>.ts`, shared looks in `designs/<design>/`, the icons in
-   `designs/<design>/icons.ts`. For a
-   component on the design plugin, the file is its entry and the design adds it to its `design.ts`;
-   for one not on it yet, the renderer extends the class from `element.ts`, gives the binding its
-   `icons`, and registers the same tag and class name as the other designs.
+   `designs/<design>/icons.ts`. The file is the entry of the component, and the design adds
+   it to its `design.ts`. It registers no tag; the framework does.
 3. Add the design to `DESIGNS` in `build/places.ts`, from which the build creates its package and
    the tests check it, and in `test/browser/page.ts` and `test/screen-reader/items.ts`, and a list
    of its components, `catalog/<design>.ts`.
@@ -340,7 +340,8 @@ export const menu: DesignEntry = {
    [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding
    covers. Errors of the behavior are codes, its texts go into `shared/messages.ts`
    ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
-4. Add specification and renderer for every design.
+4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
+   and entry for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in
    `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`. The build finds the entry
    points by itself.
@@ -358,11 +359,10 @@ each catalog page compares the rendered component with its specification.
 - **Markup belongs to the binding.** A design arranges its parts with CSS, but cannot replace them.
   The binding renders every part that any design draws, for example the mark of the segmented button
   or the dot of the radio area, and a design hides the parts it does not draw. Icons come from the
-  entry of the design, `designIcon()`, see above; a renderer not on the design plugin yet gives its
-  own.
+  entry of the design, `designIcon()`, see above.
 - **A page shows one design only.** Two designs cannot register the same tag.
-- **Components inside of components have the design of their renderer.** The Material snackbar
-  contains Material buttons.
+- **Components inside of components have the design that is installed.** The Material snackbar
+  contains Material buttons, with the options its entry gives them.
 - **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and
   `catalog/theme-page.ts` list them, see "Add a design". The switch in the app bar leads to the same
   page in every design. The components themselves are not affected.

@@ -5,7 +5,7 @@
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
-import { DESIGNS, browser, browsers, open } from './browser/page';
+import { LOOKS, browser, browsers, open } from './browser/page';
 
 const OPTION = '<option value="a">A</option>';
 /**
@@ -35,10 +35,10 @@ async function controls(page: Page) {
 const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
 
 // Verifies: ACC-names-from-page
-test.skipIf(!browser)('aria-labelledby and aria-describedby of the page name and describe the control, in every design', async () => {
+test.skipIf(!browser)('aria-labelledby and aria-describedby of the page name and describe the control, in every design and headless', async () => {
   const body = COMPONENTS.map(([tag, content], i) => `<span id="n${i}">Name${i}</span><span id="d${i}">Hint${i}</span>
     <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}>`).join('\n');
-  for (const design of DESIGNS) {
+  for (const design of LOOKS) {
     const page = await open(design, body), found = await controls(page);
     for (const [i, [tag, , role, suffix = '']] of COMPONENTS.entries())
       expect({ tag, found: found.find((n) => n.name.startsWith(`Name${i} `) || n.name === `Name${i}`) }).toEqual({ tag, found: { role, name: `Name${i}${suffix}`, description: `Hint${i}` } });
@@ -100,8 +100,8 @@ test.skipIf(!browser)('a popup that is closed takes the name too: the menu and t
   await page.close();
 }, 60_000);
 
-test.skipIf(!browser)('open, the menu and the list of a select have the name from the page in the accessibility tree, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('open, the menu and the list of a select have the name from the page in the accessibility tree, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<span id="n">Order actions</span><h5-menu aria-labelledby="n"><h5-button slot="trigger">Actions</h5-button>
       <option>Copy</option></h5-menu><span id="f">Fruit</span><h5-select aria-labelledby="f">${OPTION}</h5-select>`);
     await page.locator('h5-menu h5-button').focus();
@@ -124,7 +124,7 @@ const SEGMENTS = `<button id="before">before</button><h5-segmented-button label=
 
 // Verifies: CMP-segment-icons
 test.skipIf(!browser)('a segment with an icon alone is named by the label of its option once, its tooltip is not announced, in every design (CMP-segment-icons and ARCH-views-render-into-host)', async () => {
-  for (const design of DESIGNS) {
+  for (const design of LOOKS) {
     const page = await open(design, SEGMENTS);
     await page.focus('#before');
     await page.keyboard.press('Tab');
@@ -146,7 +146,7 @@ const tooltip = (page: Page) => page.evaluate(() => {
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   // Verifies: ARCH-views-render-into-host
   test.skipIf(!browsers[engine])(`${engine}: the tooltip of a segment with an icon alone shows on focus and on pointing, Escape closes it, in every design (ARCH-views-render-into-host)`, async () => {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, SEGMENTS, engine);
       await page.focus('#before');
       await page.keyboard.press('Tab');
@@ -168,7 +168,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
 
   // Verifies: ARCH-views-render-into-host
   test.skipIf(!browsers[engine])(`${engine}: the buttons with an icon alone in fields and chips show their name as a tooltip on focus, not while their popup is open (ARCH-views-render-into-host)`, async () => {
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, `<button id="before">before</button><h5-field-text id="t" label="Name" value="Ada"></h5-field-text>
         <h5-field-date id="d" label="Date"></h5-field-date><h5-chip id="c" removable>Apple</h5-chip>`, engine);
       const tip = (id: string) => page.evaluate((id) => {
@@ -196,10 +196,10 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
 const INNER = COMPONENTS.filter(([tag]) => !['h5-checkbox', 'h5-switch', 'h5-icon-button', 'h5-entry-list'].includes(tag));
 
 for (const engine of ['firefox', 'webkit'] as const) {
-  test.skipIf(!browsers[engine])(`${engine}: the elements of the page reach the control by element reflection, in every design`, async () => {
+  test.skipIf(!browsers[engine])(`${engine}: the elements of the page reach the control by element reflection, in every design and headless`, async () => {
     const body = INNER.map(([tag, content], i) => `<span id="n${i}">Name${i}</span><span id="d${i}">Hint${i}</span>
       <${tag} aria-labelledby="n${i}" aria-describedby="d${i}">${content}</${tag}><${tag} aria-label="Label${i}" aria-description="Text${i}">${content}</${tag}>`).join('\n');
-    for (const design of DESIGNS) {
+    for (const design of LOOKS) {
       const page = await open(design, body, engine);
       // For each element: the texts of the elements that name and describe the first control that
       // has them.
