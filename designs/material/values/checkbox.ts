@@ -1,6 +1,7 @@
 import { css, svg } from 'lit';
 import design from './checkbox.json';
 import type { DesignEntry } from '../../../components/shared/design';
+import { checkboxFrame } from '../../../components/values/checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { toggleStyles } from '../toggle';
@@ -9,16 +10,13 @@ const d = design.sizes.default;
 const { unselected, selected, error } = design.variants;
 
 export const checkbox: DesignEntry = {
-  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), css`
-    [part="root"] { position: relative; display: flex; padding: ${px(d.padding)}; }
-    [part="mark"] { display: none; }
+  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), checkboxFrame(d), css`
+    [part="root"] { padding: ${px(d.padding)}; }
     [part="container"] {
-      box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; border-radius: ${px(d.radius)};
       border: ${px(d.outline)} solid ${color(unselected.outline)}; pointer-events: none;
     }
-    [part="icon"] { display: block; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: ${color(selected.icon)}; visibility: hidden; }
+    [part="icon"] { display: block; fill: ${color(selected.icon)}; }
     .on [part="container"] { border: 0; background: ${color(selected.container)}; }
-    .on [part="icon"] { visibility: visible; }
     :host(:focus-visible) [part="container"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 
     .error [part="container"] { border-color: ${color(error.outline)}; }

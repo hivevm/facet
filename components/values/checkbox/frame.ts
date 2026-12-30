@@ -1,4 +1,5 @@
 import { css, unsafeCSS } from 'lit';
+import { px } from '../../shared/css';
 
 /**
  * A box of 18 px in the color of the text around it, and its mark drawn by its shape: a check where
@@ -10,6 +11,25 @@ export const boxHeadless = (on: string, mixed?: string) => css`
   [part="mark"] { position: absolute; display: none; pointer-events: none; }
   ${unsafeCSS(on)} [part="mark"] { display: block; left: 4px; top: 0; width: 4px; height: 9px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
   ${mixed ? css`${unsafeCSS(mixed)} [part="mark"] { left: 2px; top: 5px; width: 10px; height: 0; border-width: 0 0 2px; transform: none; }` : css``}
+`;
+
+interface CheckboxSize { height: number; radius: number; icon: number }
+
+/**
+ * Lays out the checkbox: its box and the icon in it, the check or the dash, which shows only when
+ * the box is checked or mixed, while the mark drawn without a design stays hidden. The same in
+ * every design: the host is a pointer, unless disabled, and draws no outline of its own. The frame
+ * of the box, the place of the icon, the target, the state layer, the colors, the focus, the
+ * dimming and forced colors are the design's.
+ */
+export const checkboxFrame = (d: CheckboxSize) => css`
+  :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  :host([disabled]) { cursor: default; }
+  [part="root"] { position: relative; display: flex; }
+  [part="mark"] { display: none; }
+  [part="container"] { box-sizing: border-box; width: ${px(d.height)}; height: ${px(d.height)}; border-radius: ${px(d.radius)}; }
+  [part="icon"] { width: ${px(d.icon)}; height: ${px(d.icon)}; visibility: hidden; }
+  .on [part="icon"] { visibility: visible; }
 `;
 
 /**
