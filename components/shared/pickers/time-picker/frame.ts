@@ -84,3 +84,17 @@ export const timePickerHeadless = css`
   [part="note"]:empty { display: none; }
   [part="mode"] { margin-right: auto; }
 `;
+
+/**
+ * The time picker in forced colors, the same in every design, where its fills are replaced: dial
+ * and units framed in the color of the text, the current unit ringed in Highlight, the hand in
+ * Highlight and the number it covers in HighlightText.
+ */
+export const timePickerForced = css`
+  @media (forced-colors: active) {
+    [part="dial"], [part~="unit"] { border: 1px solid CanvasText; }
+    [part="picker"] [part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [part="track"], [part="center"], [part="handle"] { forced-color-adjust: none; background: Highlight; }
+    [part="covered"] { forced-color-adjust: none; color: HighlightText; }
+  }
+`;

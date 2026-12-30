@@ -49,3 +49,16 @@ export const calendarHeadless = css`
   [part="top"] { margin-bottom: 8px; }
   [part="headline"] { font-size: 1.5em; }
 `;
+
+/**
+ * The calendar in forced colors, the same in every design: the selected day ringed in Highlight.
+ */
+export const calendarForced = css`@media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+
+/**
+ * The band of a date range in forced colors, the same in every design, where its fill is replaced:
+ * each day between start and end ringed thinly in Highlight, inset by inset px within its cell.
+ */
+export const dateRangeForced = (inset: number) => css`
+  @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: ${px(-inset)}; } }
+`;

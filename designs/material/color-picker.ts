@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { px } from '../../components/shared/css';
-import { colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
+import { panelForced, px } from '../../components/shared/css';
+import { colorPickerForced, colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
 import { color } from './css';
 import design from './pickers/color-picker.json';
 
@@ -18,7 +18,7 @@ export const colorPickerStyles = (fieldHeight: number) => css`
     background: ${color(c.container)}; color: ${color(c.label)};
     box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15); font-size: ${px(d.labelSize)};
   }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
   [part="picker"] { color: ${color(c.label)}; font-size: ${px(d.labelSize)}; }
   [part="picker"].disabled { opacity: .38; }
   [part~="model"] {
@@ -39,7 +39,7 @@ export const colorPickerStyles = (fieldHeight: number) => css`
   [part="number"]:focus { border-color: ${color(c.numberFocus)}; box-shadow: inset 0 0 0 1px ${color(c.numberFocus)}; }
   [part="preview"] { border-radius: 50%; border: 1px solid ${color(c.previewOutline)}; forced-color-adjust: none; }
   [part="preview"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(c.previewOutline)} 50%, transparent calc(50% + 1px)); }
-  @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${colorPickerForced}
   [part="slider"] {
     box-sizing: border-box; height: ${px(d.handle)};
     background: var(--track) center / 100% ${px(d.track)} no-repeat; forced-color-adjust: none;

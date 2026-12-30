@@ -71,6 +71,12 @@ export const fieldHeadless = css`
 `;
 
 /**
+ * A panel beside its field in forced colors, the same in every design, where its shadow is not
+ * shown: framed in the color of the text.
+ */
+export const panelForced = css`@media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }`;
+
+/**
  * The area of options of the checkbox and radio areas in forced colors, the same in every design:
  * the box each design draws around the options (box) outlined in the color of the text, the focused
  * option ringed in Highlight on its own, and once disabled, the options, label and supporting text

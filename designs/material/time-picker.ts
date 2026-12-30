@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { px } from '../../components/shared/css';
-import { timePickerFrame } from '../../components/shared/pickers/time-picker/frame';
+import { timePickerForced, timePickerFrame } from '../../components/shared/pickers/time-picker/frame';
 import { color } from './css';
 import { icons } from './icons';
 import { pickerDialogStyles } from './picker-dialog';
@@ -56,12 +56,7 @@ export const timePickerStyles = [pickerDialogStyles(d, dial), timePickerFrame(d)
     .modal.dial [part="actions"] { grid-column: span 2; margin-top: 12px; }
     .modal.dial { padding-bottom: 12px; }
   }
-  @media (forced-colors: active) {
-    [part="dial"], [part~="unit"] { border: 1px solid CanvasText; }
-    [part="picker"] [part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    [part="track"], [part="center"], [part="handle"] { forced-color-adjust: none; background: Highlight; }
-    [part="covered"] { forced-color-adjust: none; color: HighlightText; }
-  }
+  ${timePickerForced}
 `];
 
 /**

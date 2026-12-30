@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { px } from '../../components/shared/css';
-import { calendarFrame } from '../../components/shared/pickers/calendar/frame';
+import { calendarForced, calendarFrame } from '../../components/shared/pickers/calendar/frame';
 import { color, focusRing, tint } from './css';
 import { icons } from './icons';
 import { compactPanelStyles } from './panel';
@@ -28,7 +28,7 @@ export const baseCompactCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   [part="weekday"] { color: ${color(c.weekday)}; }
   [part="picker"] [part~="today"] { box-shadow: inset 0 0 0 1px ${color(c.today)}; }
   [part="picker"] button[part~="selected"]:not(._) { background: ${color(c.selected)}; color: ${color(c.selectedText)}; }
-  @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${calendarForced}
 `;
 
 /**

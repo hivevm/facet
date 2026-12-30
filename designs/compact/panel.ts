@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import type { PickerButtons } from '../../components/shared/pickers/actions';
-import { dropdown, px } from '../../components/shared/css';
+import { dropdown, panelForced, px } from '../../components/shared/css';
 import { color } from './css';
 
 /**
@@ -15,7 +15,7 @@ export const compactPanelStyles = (radius: number, c: { container: string; outli
     background: ${color(c.container)}; box-shadow: inset 0 0 0 1px ${color(c.outline)}, 0 4px 16px rgb(0 0 0 / .16);
   }
   @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
 `;
 
 /** The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts). */

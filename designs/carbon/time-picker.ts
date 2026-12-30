@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { px } from '../../components/shared/css';
-import { timePickerFrame } from '../../components/shared/pickers/time-picker/frame';
+import { timePickerForced, timePickerFrame } from '../../components/shared/pickers/time-picker/frame';
 import { color, focusRing, font, tint } from './css';
 import { icons } from './icons';
 import { carbonPanelStyles } from './panel';
@@ -52,12 +52,7 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
 
   [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   [part="mode"] { margin-inline-end: auto; }
-  @media (forced-colors: active) {
-    [part="dial"], [part~="unit"] { border: 1px solid CanvasText; }
-    [part="picker"] [part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    [part="track"], [part="center"], [part="handle"] { forced-color-adjust: none; background: Highlight; }
-    [part="covered"] { forced-color-adjust: none; color: HighlightText; }
-  }
+  ${timePickerForced}
 `];
 
 /**

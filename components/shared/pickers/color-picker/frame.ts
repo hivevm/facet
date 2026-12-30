@@ -59,3 +59,11 @@ export const colorPickerHeadless = css`
   [part="preview"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), currentColor 50%, transparent calc(50% + 1px)); }
   [part="footer"] [part="actions"] { margin: 0 0 0 auto; }
 `;
+
+/**
+ * The color picker in forced colors, the same in every design: the current model ringed in
+ * Highlight.
+ */
+export const colorPickerForced = css`
+  @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+`;

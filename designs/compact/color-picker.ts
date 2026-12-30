@@ -1,6 +1,6 @@
 import { css, unsafeCSS } from 'lit';
-import { px } from '../../components/shared/css';
-import { colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
+import { panelForced, px } from '../../components/shared/css';
+import { colorPickerForced, colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
 import { color, focusRing, tint } from './css';
 import design from './pickers/color-picker.json';
 
@@ -32,7 +32,7 @@ export const compactColorPickerStyles = (fieldHeight: number) => [css`
     box-shadow: inset 0 0 0 1px ${color(c.outline)}, 0 4px 16px rgb(0 0 0 / .16);
     font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
   }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
   [part="picker"] { color: ${color(c.label)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; }
   [part="picker"].disabled { opacity: .45; }
   [part="models"] { padding: ${px(d.modelInset)}; border-radius: ${px(d.modelRadius)}; background: ${color(c.models)}; }
@@ -48,7 +48,7 @@ export const compactColorPickerStyles = (fieldHeight: number) => [css`
   [part="number"]:focus { box-shadow: inset 0 0 0 2px ${color(c.numberFocus)}; }
   [part="preview"] { border-radius: ${px(d.previewRadius)}; border: 1px solid ${color(c.outline)}; forced-color-adjust: none; }
   [part="preview"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(c.outline)} 50%, transparent calc(50% + 1px)); }
-  @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${colorPickerForced}
   .slider + .slider { margin-top: ${px(d.sliderGap)}; }
   [part="slider"] {
     height: ${px(d.sliderHeight)}; background: none; forced-color-adjust: none;

@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
-import { calendarFrame } from '../../components/shared/pickers/calendar/frame';
+import { calendarForced, calendarFrame } from '../../components/shared/pickers/calendar/frame';
 import { color } from './css';
 import { icons } from './icons';
 import { pickerDialogStyles } from './picker-dialog';
@@ -33,7 +33,7 @@ export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`
   /* Before selected: it takes precedence. */
   [part="picker"] [part~="today"] { box-shadow: inset 0 0 0 1px ${color(c.today)}; color: ${color(c.today)}; }
   [part="picker"] [part~="selected"] { background: ${color(c.selected)}; color: ${color(c.selectedText)}; }
-  @media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${calendarForced}
 `;
 
 /**
