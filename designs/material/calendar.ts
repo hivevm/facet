@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
+import { calendarFrame } from '../../components/shared/pickers/calendar/frame';
 import { color } from './css';
 import { icons } from './icons';
 import { pickerDialogStyles } from './picker-dialog';
@@ -18,22 +19,17 @@ interface BaseColors { text: string; menu: string; weekday: string; today: strin
  * and days. Sizes and colors: from the specification of the picker.
  */
 export const baseCalendarStyles = (d: BaseSize, c: BaseColors) => css`
-  [part="picker"] { box-sizing: border-box; color: ${color(c.text)}; font-weight: 400; text-align: start; }
-  [part="picker"] button { position: relative; display: block; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: transparent; color: inherit; font: inherit; cursor: pointer; }
+  ${calendarFrame(d)}
+  [part="picker"] { color: ${color(c.text)}; font-weight: 400; text-align: start; }
   /* State layer */
   [part="picker"] button::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: currentColor; opacity: 0; }
   [part="picker"] button:not(:disabled, [aria-disabled="true"]):hover::after { opacity: .08; }
   [part="picker"] button:not(:disabled, [aria-disabled="true"]):active::after { opacity: .1; }
   [part="picker"] button:focus-visible { z-index: 1; outline: 3px solid var(--md-sys-color-secondary); outline-offset: 1px; }
   [part="picker"] button:is(:disabled, [aria-disabled="true"]) { cursor: default; opacity: .38; }
-  .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
-  [part="header"] { display: flex; align-items: center; justify-content: space-between; height: ${px(d.header)}; color: ${color(c.menu)}; }
-  [part="month"] svg { display: block; width: ${px(d.icon)}; height: ${px(d.icon)}; margin: auto; fill: currentColor; }
-  [part="calendar"] { border-collapse: collapse; }
-  [part="calendar"] :is(th, td) { box-sizing: border-box; width: ${px(d.cell)}; height: ${px(d.cell)}; padding: 0; text-align: center; }
-  [part="weekday"] { font-size: ${px(d.weekdaySize)}; font-weight: 400; color: ${color(c.weekday)}; }
-  [part="picker"] [part~="day"] { width: ${px(d.day)}; height: ${px(d.day)}; margin: auto; border-radius: ${px(d.dayRadius)}; font-size: ${px(d.daySize)}; font-variant-numeric: tabular-nums; }
+  [part="header"] { color: ${color(c.menu)}; }
+  [part="weekday"] { color: ${color(c.weekday)}; }
   /* Before selected: it takes precedence. */
   [part="picker"] [part~="today"] { box-shadow: inset 0 0 0 1px ${color(c.today)}; color: ${color(c.today)}; }
   [part="picker"] [part~="selected"] { background: ${color(c.selected)}; color: ${color(c.selectedText)}; }
