@@ -5,6 +5,7 @@
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import * as ts from 'typescript';
 import { DESIGNS, designDir } from '../build/places';
 
 const root = resolve(import.meta.dir, '..');
@@ -18,12 +19,43 @@ const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: r
 const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
 
+/**
+ * Every module a source names, from the syntax tree of TypeScript: imports and re-exports, of types
+ * too, `export * as`, side effects, `require()` and `import x = require()`, and `import()` of
+ * code or of a type, also with a template string without substitutions.
+ */
+function allImports(source: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      found.push(node.moduleSpecifier.text);
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression)) {
+      found.push(node.moduleReference.expression.text);
+    } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+      found.push(node.arguments[0].text);
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      found.push(node.argument.literal.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, true));
+  return found;
+}
+const transpiler = new Bun.Transpiler({ loader: 'ts' });
+/**
+ * The modules a source imports as code, read by the parser of Bun. `import type`, `export type`,
+ * `import { type X }` and a type of `import()` name no code; an `import { X }` of a type without
+ * `type` counts as code, which is stricter than needed.
+ */
+const valueImports = (source: string) => transpiler.scanImports(source).map((i) => i.path);
+
 /** Relative imports as paths from the root (without extension for .ts), and packages. */
 function imports(file: string) {
   const local: string[] = [], packages: string[] = [];
-  for (const [, spec] of sources[file]!.matchAll(/(?:from |import\(?)\s*['"]([^'"]+)['"]/g)) {
-    if (spec!.startsWith('.')) local.push(relative(root, resolve(root, dirname(file), spec!)));
-    else packages.push(spec!);
+  for (const spec of allImports(sources[file]!)) {
+    if (spec.startsWith('.')) local.push(relative(root, resolve(root, dirname(file), spec)));
+    else packages.push(spec);
   }
   return { local, packages };
 }
@@ -134,23 +166,49 @@ test('only the framework registers tags, and it registers every component', () =
 });
 
 // Verifies: ARCH-framework-and-designs
+/**
+ * What a file of a design imports of the framework as code, beyond its public parts: frames,
+ * shared/css and shared/design. A type is no code.
+ */
+function closedParts(file: string, source: string): string[] {
+  return valueImports(source).filter((path) => path.startsWith('.'))
+    .map((path) => relative(root, resolve(root, dirname(file), path)))
+    .filter((target) => target.startsWith('components/')
+      && !(/\/frame$/.test(target) || target === 'components/shared/css' || target === 'components/shared/design'));
+}
+
 test('a design reaches the framework only through its public parts: frames, shared/css, shared/design and types', () => {
-  const wrong: string[] = [];
-  for (const f of files.filter((f) => f.startsWith('designs/') && f.endsWith('.ts'))) {
-    // Imports and re-exports, also of a side effect, and dynamic imports.
-    // A statement ends before the next one begins, also without a semicolon.
-    for (const [statement] of sources[f]!.matchAll(/^(?:import|export)\b(?:(?!\n\s*(?:import|export)\b)[^;])*?from\s*['"][^'"]+['"]|^import\s*['"][^'"]+['"]|\bimport\s*\(\s*['"`][^'"`]+['"`]/gm)) {
-      const path = /['"`]([^'"`]+)['"`]\s*$/.exec(statement)![1]!;
-      if (!path.startsWith('.')) continue;
-      const target = relative(root, resolve(root, dirname(f), path));
-      if (!target.startsWith('components/')) continue;
-      // A type is no code.
-      const open = /\/frame$/.test(target) || target === 'components/shared/css' || target === 'components/shared/design'
-        || /^(?:import|export)\s+type\s/.test(statement);
-      if (!open) wrong.push(`${f}: ${target}`);
-    }
-  }
+  const wrong = files.filter((f) => f.startsWith('designs/')).flatMap((f) => closedParts(f, sources[f]!).map((target) => `${f}: ${target}`));
   expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs
+test('the layer test finds every form of an import, and lets types pass', () => {
+  const file = 'designs/compact/actions/button.ts';
+  const forms = `import { css } from 'lit';
+export { ButtonElement } from '../../../components/actions/button/element';
+const later = import('../../../components/actions/button/behavior');
+const template = import(\`../../../components/shared/facet-element\`);
+import typeX from '../../../components/shared/texts';
+export type Size = 's' | 'm'
+import { emit } from '../../../components/shared/aria'
+import type { ButtonVariant } from '../../../components/actions/button/element';
+export type { ButtonBehavior } from '../../../components/actions/button/behavior';
+type Lazy = import('../../../components/shared/list').ListBehavior;
+import { buttonFrame } from '../../../components/actions/button/frame';
+const quote = /\`/;
+const sync = require('../../../components/shared/reveal');
+export * as views from '../../../components/shared/view-element';
+`;
+  expect(closedParts(file, forms)).toEqual([
+    'components/actions/button/element', 'components/actions/button/behavior', 'components/shared/facet-element',
+    'components/shared/texts', 'components/shared/aria', 'components/shared/reveal', 'components/shared/view-element',
+  ]);
+  // The layers read types too: a behavior must not know its element, not even by a type.
+  expect(allImports(forms)).toEqual(['lit', ...[
+    'actions/button/element', 'actions/button/behavior', 'shared/facet-element', 'shared/texts', 'shared/aria',
+    'actions/button/element', 'actions/button/behavior', 'shared/list', 'actions/button/frame', 'shared/reveal', 'shared/view-element',
+  ].map((path) => `../../../components/${path}`)]);
 });
 
 // Verifies: ARCH-framework-and-designs
@@ -164,7 +222,7 @@ test('the tag of a component registers it and the components it renders, nothing
     expect([...new Set(imports(tag).local)].filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
       .toEqual([`${dir}/element`]);
     // Of its element it exports only types, for its package entry.
-    expect({ tag, values: /^export \{/m.test(sources[tag]!) }).toEqual({ tag, values: false });
+    expect({ tag, values: /^export\s*[{*]/m.test(sources[tag]!) }).toEqual({ tag, values: false });
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component(?:: string)? = '([\w-]+)'/)?.[1];
     expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
     for (const design of DESIGNS) {
@@ -173,7 +231,7 @@ test('the tag of a component registers it and the components it renders, nothing
       expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
     }
     // The catalog shows every component.
-    expect({ dir, catalog: catalogTags.includes(`import '../${dir}/tag';`) }).toEqual({ dir, catalog: true });
+    expect({ dir, catalog: valueImports(catalogTags).includes(`../${dir}/tag`) }).toEqual({ dir, catalog: true });
   }
 });
 
