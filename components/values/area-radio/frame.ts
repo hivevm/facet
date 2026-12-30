@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { labelSupportHeadless, px } from '../../shared/css';
+import { labelSupportHeadless, optionAreaForced, px } from '../../shared/css';
 
 interface AreaRadioSize {
   labelSize: number; labelLineHeight: number; gap: number; height: number; lineHeight: number; fontSize: number;
@@ -54,3 +54,21 @@ export const areaRadioHeadless = [labelSupportHeadless, css`
   [part="state"] { display: none; }
   .error [part="container"] { border-style: double; border-width: 3px; }
 `];
+
+/**
+ * The radio area in forced colors, the same in every design: the area as optionAreaForced draws it
+ * around the box each design draws (box); each circle and its dot in the color of the text, in
+ * Highlight once chosen, in GrayText once disabled. Each design puts it last, as it overrides the
+ * look of every state.
+ */
+export const areaRadioForced = (box: string) => css`
+  @media (forced-colors: active) {
+    ${optionAreaForced(box)}
+    [part="container"] { filter: none !important; }
+    :is([part="container"], [part="dot"]) { border-color: CanvasText !important; }
+    [aria-checked="true"] :is([part="container"], [part="dot"]) { border-color: Highlight !important; }
+    [part="option"]:disabled :is([part="container"], [part="dot"]), :host([disabled]) :is([part="container"], [part="dot"]) {
+      border-color: GrayText !important;
+    }
+  }
+`;

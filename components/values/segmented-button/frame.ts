@@ -38,3 +38,18 @@ export const segmentedButtonHeadless = [tooltipHeadless, css`
   [part="icon"] { display: flex; width: 18px; height: 18px; fill: currentColor; }
   [part="icon"] > * { width: 100%; height: 100%; }
 `];
+
+/**
+ * The segmented button in forced colors, the same in every design, where the colors of the design
+ * are replaced: each segment outlined on its own in the color of a button's text, a chosen one
+ * ringed in Highlight unless it holds the focus, a disabled one in GrayText. Each design puts it
+ * after its own focus ring.
+ */
+export const segmentedButtonForced = css`
+  @media (forced-colors: active) {
+    button { outline: 1px solid ButtonText; outline-offset: -1px; }
+    button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    button:disabled { color: GrayText; }
+    button[aria-checked="true"]:disabled { outline-color: GrayText; }
+  }
+`;

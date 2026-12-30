@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
+import { segmentedButtonForced, segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font, tint } from '../css';
@@ -34,13 +34,7 @@ export const segmentedButton: DesignEntry = {
     button:focus-visible { z-index: 1; ${focusRing} }
     button:disabled { color: ${color('text-disabled')}; background: transparent; }
     button[aria-checked="true"]:disabled { background: ${color('text-disabled')}; color: ${color('border-strong')}; }
-    @media (forced-colors: active) {
-      [part="group"] { outline: 1px solid; outline-offset: -1px; }
-      button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-      /* Disabled: the system color for it, as the colors of the design are replaced there. */
-      button:disabled { color: GrayText; }
-      button[aria-checked="true"]:disabled { outline-color: GrayText; }
-    }
+    ${segmentedButtonForced}
   `],
 };
 

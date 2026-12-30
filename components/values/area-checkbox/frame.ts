@@ -1,6 +1,6 @@
 import { css } from 'lit';
-import { labelSupportHeadless, px } from '../../shared/css';
-import { boxHeadless } from '../checkbox/frame';
+import { labelSupportHeadless, optionAreaForced, px } from '../../shared/css';
+import { boxForced, boxHeadless } from '../checkbox/frame';
 
 interface AreaCheckboxSize {
   labelSize: number; labelLineHeight: number; gap: number; height: number; lineHeight: number; fontSize: number;
@@ -49,3 +49,15 @@ export const areaCheckboxHeadless = [labelSupportHeadless, boxHeadless('[aria-ch
   [part="state"], [part="icon"] { display: none; }
   .error [part="container"] { border-style: double; border-width: 3px; }
 `];
+
+/**
+ * The checkbox area in forced colors, the same in every design: the area as optionAreaForced draws
+ * it around the box each design draws (box), each checkbox as boxForced draws it. Each design puts
+ * it last, as it overrides the look of every state.
+ */
+export const areaCheckboxForced = (box: string) => css`
+  @media (forced-colors: active) {
+    ${optionAreaForced(box)}
+    ${boxForced('[aria-checked="true"]', ['[part="option"]:disabled', ':host([disabled])'])}
+  }
+`;

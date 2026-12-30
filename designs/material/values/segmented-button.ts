@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
+import { segmentedButtonForced, segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -39,10 +39,7 @@ export const segmentedButton: DesignEntry = {
     button:disabled::after { display: none; }
     [part="check"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
     /* Backgrounds and shadows are not shown there. */
-    @media (forced-colors: active) {
-      button { outline: ${px(d.outline)} solid ButtonText; outline-offset: ${px(-d.outline)}; }
-      button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${segmentedButtonForced}
   `],
   icons: iconRoles('check'),
 };

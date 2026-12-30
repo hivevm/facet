@@ -71,6 +71,19 @@ export const fieldHeadless = css`
 `;
 
 /**
+ * The area of options of the checkbox and radio areas in forced colors, the same in every design:
+ * the box each design draws around the options (box) outlined in the color of the text, the focused
+ * option ringed in Highlight on its own, and once disabled, the options, label and supporting text
+ * in GrayText at full opacity.
+ */
+export const optionAreaForced = (box: string) => css`
+  ${unsafeCSS(box)} { outline: 1px solid CanvasText; outline-offset: -1px; }
+  [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+  :host([disabled]), [part="option"]:disabled { opacity: 1 !important; }
+  :host([disabled]) :is([part="option"], [part="label"], [part="support"]), [part="option"]:disabled { color: GrayText !important; }
+`;
+
+/**
  * Every field in forced colors, the same in every design, where the colors of the design are
  * replaced: outlined in the color of the text, ringed in Highlight while it holds the focus; once
  * disabled, the field, its label, its content and its supporting text in GrayText.

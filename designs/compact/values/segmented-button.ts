@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './segmented-button.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
+import { segmentedButtonForced, segmentedButtonFrame } from '../../../components/values/segmented-button/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font, tint } from '../css';
@@ -27,10 +27,7 @@ export const segmentedButton: DesignEntry = {
     button:focus-visible { ${focusRing} }
     button:disabled { opacity: .45; }
     button:disabled:not([aria-checked="true"]) { background: transparent; }
-    @media (forced-colors: active) {
-      [part="group"] { outline: 1px solid; outline-offset: -1px; }
-      button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${segmentedButtonForced}
   `],
 };
 

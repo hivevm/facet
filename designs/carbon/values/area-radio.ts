@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './area-radio.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { areaRadioFrame } from '../../../components/values/area-radio/frame';
+import { areaRadioForced, areaRadioFrame } from '../../../components/values/area-radio/frame';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
 
@@ -43,8 +43,7 @@ export const areaRadio: DesignEntry = {
     :host([disabled]) [part="area"] { --line: transparent; }
     :host([disabled]) [part="container"] { border-color: ${color('text-disabled')}; }
     :host([disabled]) [part="dot"] { border-color: ${color('text-disabled')}; }
-    @media (forced-colors: active) { [part="dot"] { border-color: CanvasText !important; } }
-    @media (forced-colors: active) { [part="area"] { outline: 1px solid CanvasText; outline-offset: -1px; } }
+    ${areaRadioForced('[part="area"]')}
   `],
 };
 

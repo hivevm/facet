@@ -47,24 +47,35 @@ export const checkboxHeadless = [boxHeadless('.on', '.indeterminate'), css`
 `];
 
 /**
- * The checkbox in forced colors, the same in every design, where the colors of the design are
- * replaced and a checked box would vanish: the box keeps system colors, framed in the color of the
- * text, filled with Highlight and its icon in HighlightText once checked, ringed in Highlight while
- * it holds the focus, in GrayText once disabled. The icon of each design paints in currentColor.
- * Each design puts it last, as it overrides the look of every state.
+ * A box in forced colors, where the colors of the design are replaced and a checked box would
+ * vanish: it keeps system colors, framed in the color of the text, filled with Highlight and its
+ * icon in HighlightText once checked, in GrayText once disabled. The icon of each design paints in
+ * currentColor. on: the selector of a checked box's ancestor; disabled: those of a disabled one's.
+ */
+export const boxForced = (on: string, disabled: string[]) => {
+  const off = (part: string, state = '') => unsafeCSS(disabled.map((d) => `${d} ${state}${part}`.replace('  ', ' ')).join(', '));
+  return css`
+    [part="container"] {
+      forced-color-adjust: none; border-color: CanvasText !important; background: Canvas !important; box-shadow: none !important;
+      outline: 2px solid CanvasText !important; outline-offset: -2px !important; filter: none !important; opacity: 1 !important;
+    }
+    ${unsafeCSS(on)} [part="container"] { border-color: Highlight !important; background: Highlight !important; outline-color: Highlight !important; }
+    [part="icon"] { color: HighlightText !important; }
+    ${off('[part="container"]')} { border-color: GrayText !important; outline-color: GrayText !important; }
+    ${off('[part="container"]', `${on} `)} { background: GrayText !important; }
+    ${off('[part="icon"]')} { color: Canvas !important; }
+  `;
+};
+
+/**
+ * The checkbox in forced colors, the same in every design: its box as boxForced draws it, ringed in
+ * Highlight outside it while it holds the focus, its label in GrayText once disabled. Each design
+ * puts it last, as it overrides the look of every state.
  */
 export const checkboxForced = css`
   @media (forced-colors: active) {
     :host([disabled]) { color: GrayText; opacity: 1 !important; }
-    [part="container"] {
-      forced-color-adjust: none; border: 0 !important; background: Canvas !important;
-      box-shadow: inset 0 0 0 2px CanvasText !important; outline-color: CanvasText !important; filter: none !important; opacity: 1 !important;
-    }
-    .on [part="container"] { background: Highlight !important; box-shadow: none !important; }
-    [part="icon"] { color: HighlightText !important; }
-    :host(:focus-visible) [part="container"] { outline-color: Highlight !important; }
-    :host([disabled]) [part="container"] { box-shadow: inset 0 0 0 2px GrayText !important; }
-    :host([disabled]) .on [part="container"] { background: GrayText !important; box-shadow: none !important; }
-    :host([disabled]) [part="icon"] { color: Canvas !important; }
+    ${boxForced('.on', [':host([disabled])'])}
+    :host(:focus-visible) [part="container"] { outline-color: Highlight !important; outline-offset: 2px !important; }
   }
 `;

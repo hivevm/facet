@@ -1,7 +1,7 @@
 import { css, svg } from 'lit';
 import design from './area-checkbox.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { areaCheckboxFrame } from '../../../components/values/area-checkbox/frame';
+import { areaCheckboxForced, areaCheckboxFrame } from '../../../components/values/area-checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
 
@@ -29,11 +29,11 @@ export const areaCheckbox: DesignEntry = {
     [part="container"] {
       background: ${color(unselected.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(unselected.outline)};
     }
-    [part="icon"] { inset: 0; fill: none; stroke: ${color(selected.icon)}; stroke-width: 2; }
+    [part="icon"] { inset: 0; fill: none; color: ${color(selected.icon)}; stroke: currentColor; stroke-width: 2; }
     [aria-checked="true"] [part="container"] { background: ${color(selected.container)}; box-shadow: none; }
     .error [part="container"] { box-shadow: inset 0 0 0 ${px(d.outline)} ${color(error.outline)}; }
     .error [aria-checked="true"] [part="container"] { background: ${color(error.container)}; }
-    .error [part="icon"] { stroke: ${color(error.icon)}; }
+    .error [part="icon"] { color: ${color(error.icon)}; }
     [part="option"]:focus-visible [part="container"] { outline: 2px solid ${color(c.focus)}; outline-offset: 1px; }
 
     [part="support"] { padding-top: ${px(d.supportGap)}; color: ${color(c.supporting)}; }
@@ -44,11 +44,7 @@ export const areaCheckbox: DesignEntry = {
     :host([disabled]) [part="area"] { --line: transparent; }
     :host([disabled]) [part="container"] { box-shadow: inset 0 0 0 ${px(d.outline)} ${color('text-disabled')}; }
     :host([disabled]) [aria-checked="true"] [part="container"] { background: ${color('text-disabled')}; box-shadow: none; }
-    @media (forced-colors: active) {
-      [part="area"] { outline: 1px solid CanvasText; outline-offset: -1px; }
-      [part="container"] { border: 1px solid; }
-      [part="icon"] { inset: -1px; stroke: CanvasText !important; }
-    }
+    ${areaCheckboxForced('[part="area"]')}
   `],
   // In the box of the design, 16 × 16, within the 24 × 24 of the binding.
   icons: { check: svg`<svg viewBox="0 0 16 16"><path d="M3.5 8.5l3 3 6-6.5"></path></svg>` },
