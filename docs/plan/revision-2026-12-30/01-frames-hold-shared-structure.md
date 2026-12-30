@@ -29,8 +29,8 @@ it.
 
 ## Read first
 
-- Touches: `components/*/*/frame.ts`, `components/shared/css.ts`, `components/shared/pickers/*/frame.ts`,
-  `designs/*/`
+- Touches: `components/*/*/frame.ts`, `components/shared/css.ts`,
+  `components/shared/pickers/*/frame.ts`, `designs/*/`
 - ADRs ARCH-framework-and-designs §1, §7, §8, §13; DSGN-designs-share-one-interface.
 - The golden path: `components/actions/button/frame.ts` with `designs/*/actions/button.ts`.
 

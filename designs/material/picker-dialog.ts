@@ -27,5 +27,7 @@ export const pickerDialogStyles = (d: DialogSize, c: DialogColors) => css`
   @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
 `;
 
-/** The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts): text buttons. */
+/**
+ * The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts): text buttons.
+ */
 export const pickerButtons: PickerButtons = { cancel: { variant: 'text' }, ok: { variant: 'text' } };

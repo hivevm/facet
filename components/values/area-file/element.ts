@@ -1,8 +1,8 @@
 /**
  * Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that
- * carries them. The chosen files are chips in the area, above the button. The entry of the installed
- * design draws it, with its icons `upload` and `file` in a box of 24 × 24; without one, it renders
- * headless. Its tag registers h5-chip as well.
+ * carries them. The chosen files are chips in the area, above the button. The entry of the
+ * installed design draws it, with its icons `upload` and `file` in a box of 24 × 24; without one,
+ * it renders headless. Its tag registers h5-chip as well.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';

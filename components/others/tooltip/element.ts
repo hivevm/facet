@@ -1,6 +1,6 @@
 /**
- * Binding of the tooltip: pointer, focus, description and the markup that carries them. The entry of
- * the installed design draws it; without one, it renders headless.
+ * Binding of the tooltip: pointer, focus, description and the markup that carries them. The entry
+ * of the installed design draws it; without one, it renders headless.
  */
 import { html, type PropertyDeclarations } from 'lit';
 import { TooltipBehavior } from './behavior';

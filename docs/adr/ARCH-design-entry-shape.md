@@ -152,9 +152,11 @@ None.
 ## Sources / Prior art
 
 - [TypeScript, mapped types](https://www.typescriptlang.org/docs/handbook/2/mapped-types.html)
-  and [indexed access types](https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html):
+  and
+  [indexed access types](https://www.typescriptlang.org/docs/handbook/2/indexed-access-types.html):
   one type per key of a map, as the entries of `Design`.
-- [FAST 1.x, creating a component library](https://fast.design/docs/1.x/design-systems/creating-a-component-library/):
+- FAST 1.x, creating a component library:
+  <https://fast.design/docs/1.x/design-systems/creating-a-component-library/>,
   a definition per component with its template, styles, and options such as its icons.
 - [Lit, styles](https://lit.dev/docs/components/styles/#inheriting-styles-from-a-superclass):
   a subclass that inherits the styles of its superclass, and one that replaces them.
@@ -198,8 +200,8 @@ default of a property the binding has no default for (clause 5). It checks also 
 
 - Its tag test checks today that each tag registers `h5-<folder>`, and that the files of each
   design are the entries of the components.
-- With the types, the same test checks clause 3: every `static component` of the framework
-  is the name of a tag it registers, without `h5-`, and the keys of each design are those names.
+- With the types, the same test checks clause 3. Every `static component` of the framework is
+  then the name of a tag it registers, without `h5-`, and the keys of each design are those names.
 - It checks clause 8: no file of the framework but `components/shared/facet-element.ts` and
   `components/shared/design.ts` reads `designs.entry` or `designs.onInstall`, or names
   `DesignRegistry`.

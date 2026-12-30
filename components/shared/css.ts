@@ -31,9 +31,9 @@ export const labelSupportHeadless = css`
  * The frame of every field without a design (ARCH-framework-and-designs §5), for the markup of
  * shared/field-element.ts and shared/field-parts.ts: the label above a box in the color of the
  * text, in it the icon before the input, the affixes, the input and the buttons after it; below the
- * supporting text and the counter. The frame of each field adds the tooltip of its buttons. An error
- * doubles the border, read-only dashes it, the focus rings it in Highlight; the buttons are 24 px
- * and draw their icons as text, since there are no icons without a design.
+ * supporting text and the counter. The frame of each field adds the tooltip of its buttons. An
+ * error doubles the border, read-only dashes it, the focus rings it in Highlight; the buttons are
+ * 24 px and draw their icons as text, since there are no icons without a design.
  */
 export const fieldHeadless = css`
   :host { display: inline-block; vertical-align: top; }

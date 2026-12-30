@@ -69,5 +69,8 @@ export const carbonTimePickerStyles = [carbonPanelStyles(d.panelRadius, { contai
   }
 `];
 
-/** The icons of the button that switches between dial and inputs (shared/pickers/time-picker/view.ts). */
+/**
+ * The icons of the button that switches between dial and inputs
+ * (shared/pickers/time-picker/view.ts).
+ */
 export const carbonTimePickerIcons = { clock: icons.clock, keyboard: icons.keyboard };

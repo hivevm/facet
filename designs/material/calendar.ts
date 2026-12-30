@@ -87,5 +87,8 @@ export const calendarStyles = [pickerDialogStyles(d, c), css`
 /** Media query of the windows in which the calendar opens as a modal dialog. */
 export const calendarModal = `(width < ${d.modalBelow}px)`;
 
-/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+/**
+ * The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date
+ * range.
+ */
 export const calendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

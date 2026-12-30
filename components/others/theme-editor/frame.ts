@@ -1,9 +1,9 @@
 import { css } from 'lit';
 
 /**
- * The theme editor without a design (ARCH-framework-and-designs §5): the source color, the image and
- * its colors above a line, then a row per palette, its tones framed in the color of the text beside
- * its field and its reset button; the suggestion in use checked by "✓", the focus ringed in
+ * The theme editor without a design (ARCH-framework-and-designs §5): the source color, the image
+ * and its colors above a line, then a row per palette, its tones framed in the color of the text
+ * beside its field and its reset button; the suggestion in use checked by "✓", the focus ringed in
  * Highlight.
  */
 export const themeEditorHeadless = css`

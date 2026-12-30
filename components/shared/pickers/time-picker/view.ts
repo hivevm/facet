@@ -16,9 +16,9 @@ import { iconOr } from '../../icon';
 const DRAG = 4;
 
 /**
- * What the design adds: the look of Cancel and OK, which the framework renders (pickers/actions.ts),
- * the icons of the button that switches to the other mode, `clock` and `keyboard`, and whether it
- * opens in a modal dialog.
+ * What the design adds: the look of Cancel and OK, which the framework renders
+ * (pickers/actions.ts), the icons of the button that switches to the other mode, `clock` and
+ * `keyboard`, and whether it opens in a modal dialog.
  */
 export interface TimePickerLook {
   modal: boolean;

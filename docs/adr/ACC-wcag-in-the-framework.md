@@ -29,9 +29,9 @@ focus.
 
 ## Decision
 
-We will make every component meet WCAG 2.2 level AA in every design and theme, light and dark,
-hold every criterion in the framework that structure decides, and leave to a design only its
-colors and the look of what the framework holds.
+We will make every component meet WCAG 2.2 level AA in every design and theme, light and dark.
+The framework holds every criterion that structure decides. A design keeps only its colors and
+the look of what the framework holds.
 
 1. **Level AA everywhere.** Every component meets WCAG 2.2 level AA in every design, every theme,
    light and dark. A design for dense interfaces such as Compact is no exception: it is smaller,
@@ -65,20 +65,20 @@ colors and the look of what the framework holds.
    - `test/spec.test.ts`: no target size in a design specification is below 24 px.
    - The behavior tests: timing, for example of the snackbar and the tooltip.
    - `test/aria.browser.test.ts`: names and descriptions for screen readers, as
-     [ACC-names-from-page](ACC-names-from-page.md) decides them; and the tooltips inside
-     components, which show on keyboard focus and on pointing in Chromium, Firefox, and WebKit,
-     and are not announced ([ARCH-views-render-into-host](ARCH-views-render-into-host.md)).
+     [ACC-names-from-page](ACC-names-from-page.md) decides them. It checks also the tooltips
+     inside components. They show on keyboard focus and on pointing in Chromium, Firefox, and
+     WebKit, and are not announced ([ARCH-views-render-into-host](ARCH-views-render-into-host.md)).
    - `test/forced-colors.browser.test.ts`: in forced colors, emulated in Chromium and Firefox,
      checked, on, and disabled stay visible and distinct. WebKit is left out: Safari has no
      forced colors mode.
-   - axe-core and the screen readers, as
+   - `axe-core` and the screen readers, as
      [ACC-checked-by-machines](ACC-checked-by-machines.md) decides them.
 
    The tests in a browser run on GitHub as
    [OPS-tests-in-two-gate-jobs §2](OPS-tests-in-two-gate-jobs.md) decides.
 8. **Checks by hand.** Automatic checks find only part of the problems. A new component is also
-   tried with the keyboard only, with a screen reader (NVDA or VoiceOver), with forced colors, and
-   with text enlarged to 200%.
+   tried with the keyboard only, and with a screen reader (NVDA or VoiceOver). It is tried with
+   forced colors, and with text enlarged to 200%.
 9. **Keys and focus.** The keys, the order of the focus, and where the focus goes belong to the
    binding and the views. A design must not handle a key or move the focus. Where designs differ
    in the flow of an interaction, a design chooses among the flows of the framework by an option

@@ -52,8 +52,8 @@ test.skipIf(!browser)('without a design the date, date range, time and color fie
     for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowRight');
     await page.keyboard.press('Enter');
 
-    // The time field: the dial, then OK, filled; Cancel outlined; the mode button shows a glyph; the
-    // current unit is underlined in a double border, not ringed as the focus.
+    // The time field: the dial, then OK, filled; Cancel outlined; the mode button shows a glyph;
+    // the current unit is underlined in a double border, not ringed as the focus.
     await page.locator('#t input').focus();
     await page.keyboard.press('ArrowDown');
     await page.keyboard.press('ArrowUp');

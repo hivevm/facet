@@ -15,7 +15,7 @@ alike, the specification must be data a program reads and checks, not prose.
 
 [ARCH-spec-in-json](ARCH-spec-in-json.md) kept every specification in the folder `spec/` of its
 component, the behavior's and each design's.
-[ARCH-framework-and-designs](ARCH-framework-and-designs.md) §9 moves every file of a design into
+[ARCH-framework-and-designs §9](ARCH-framework-and-designs.md) moves every file of a design into
 the package of the design, `designs/<design>/`, so the specification of a design moves with it.
 What a specification is, and how it is checked, stays.
 
@@ -36,10 +36,12 @@ Schema in the tests.
 5. **Ajv for development only.** `ajv` must be a development dependency, and only the tests may
    use it. No package of Facet may ship it.
 
-**Out of scope:** what the schema holds field by field, which `spec-schema/` itself describes; the
-colors of a theme, which [DSGN-themes-and-presets](DSGN-themes-and-presets.md) decides; how the
-designs are packaged, which
-[OPS-framework-and-design-packages](OPS-framework-and-design-packages.md) decides.
+**Out of scope:**
+
+- what the schema holds field by field, which `spec-schema/` itself describes;
+- the colors of a theme, which [DSGN-themes-and-presets](DSGN-themes-and-presets.md) decides;
+- how the designs are packaged, which
+  [OPS-framework-and-design-packages](OPS-framework-and-design-packages.md) decides.
 
 ## Latitude
 

@@ -39,8 +39,8 @@ export const progressFrame = (d: ProgressSize) => css`
 export const headlessProgressSize = { thickness: 4, gap: 4, diameter: 40, circleThickness: 4 };
 
 /**
- * The progress indicator without a design (ARCH-framework-and-designs §5): the part done in the color
- * of the text, the rest outlined.
+ * The progress indicator without a design (ARCH-framework-and-designs §5): the part done in the
+ * color of the text, the rest outlined.
  */
 export const progressHeadless = [progressFrame(headlessProgressSize), css`
   div[part="active"] { background: currentColor; }

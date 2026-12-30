@@ -1,6 +1,7 @@
 /**
  * The icon of a design for a button without text of its own, such as the arrows of a calendar or
- * the pages of a data table: without a design, a glyph in its place (ARCH-framework-and-designs §5).
+ * the pages of a data table: without a design, a glyph in its place
+ * (ARCH-framework-and-designs §5).
  */
 import { nothing, svg } from 'lit';
 

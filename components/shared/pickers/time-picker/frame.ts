@@ -2,8 +2,8 @@ import { css } from 'lit';
 
 /**
  * The time picker without a design (ARCH-framework-and-designs §5): hour and minute as framed
- * buttons or inputs, the current one bold, underlined and double framed; a dial of 216 px with its hand in
- * Highlight; an invalid input doubles its border.
+ * buttons or inputs, the current one bold, underlined and double framed; a dial of 216 px with its
+ * hand in Highlight; an invalid input doubles its border.
  */
 export const timePickerHeadless = css`
   [part="picker"] { display: flex; flex-direction: column; gap: 8px; }

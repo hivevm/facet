@@ -4,10 +4,10 @@
  * accent: it sets `--h5-accent` on the target, for the page's own CSS, as no headless component has
  * colors of its own.
  * Icons of the design by their meaning: reset gives a palette the colors of the theme again, image
- * chooses colors from an image, check marks the suggestion in use. Options: scheme, the palettes and
- * roles of the design from its specification; field, the look of the color fields, as
- * `{ variant }`; buttons, those of reset all and image, as `{ resetAll: { variant }, … }`, the shape
- * of the pickers' option.
+ * chooses colors from an image, check marks the suggestion in use. Options: scheme, the palettes
+ * and roles of the design from its specification; field, the look of the color fields, as
+ * `{ variant }`; buttons, those of reset all and image, as `{ resetAll: { variant }, … }`, the
+ * shape of the pickers' option.
  */
 import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { ThemeEditorBehavior, type Reaction, type ThemeScheme } from './behavior';
@@ -19,7 +19,10 @@ import type { AriaTarget } from '../../shared/aria';
 import { iconOr } from '../../shared/icon';
 import { themeEditorHeadless } from './frame';
 
-/** The look of a field or button of the editor: the variant of h5-field-color or h5-button, its own where none. */
+/**
+ * The look of a field or button of the editor: the variant of h5-field-color or h5-button, its own
+ * where none.
+ */
 export interface ThemeEditorLook { variant?: string }
 /** The looks of the buttons of the editor. */
 export interface ThemeEditorButtons { resetAll?: ThemeEditorLook; image?: ThemeEditorLook }
@@ -108,7 +111,10 @@ export abstract class ThemeEditorElement extends FacetElement {
     return html`<h5-button part="reset-all" variant=${this.buttons.resetAll?.variant ?? nothing} ?disabled=${b.disabled} @click=${b.onClick}>${b.label}</h5-button>`;
   }
 
-  /** The button that chooses an image to take colors from, with the icon of the design if it has one. */
+  /**
+   * The button that chooses an image to take colors from, with the icon of the design if it has
+   * one.
+   */
   private imageButton(b: EditorButton) {
     const icon = this.designIcon('image');
     return html`<h5-button part="image" variant=${this.buttons.image?.variant ?? nothing} ?disabled=${b.disabled} @click=${b.onClick}>

@@ -18,7 +18,9 @@ import { segmentedButtonHeadless } from './frame';
  */
 export abstract class SegmentedButtonElement extends ChoiceFieldElement {
   protected static readonly component = 'segmented-button';
-  /** Without a design: the headless segmented button. An entry of the installed design replaces it. */
+  /**
+   * Without a design: the headless segmented button. An entry of the installed design replaces it.
+   */
   static styles = segmentedButtonHeadless;
   protected behavior = new SegmentedButtonBehavior((reaction) => this.react(reaction));
   /**

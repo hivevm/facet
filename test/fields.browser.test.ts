@@ -1,8 +1,8 @@
 /**
  * Text, number and file fields and areas, and the chip, on the design plugin in a real browser
  * (ARCH-framework-and-designs): headless without a design, with their parts, keys, form values and
- * names; an error, the focus and a selected chip shown by shape; and the icons of a design installed
- * later.
+ * names; an error, the focus and a selected chip shown by shape; and the icons of a design
+ * installed later.
  */
 import { expect, test } from 'bun:test';
 import { browser, engines, open } from './browser/page';
@@ -68,8 +68,8 @@ test.skipIf(!browser)('without a design the text, number and file fields and are
     const form = await page.evaluate(() => [...new FormData(document.querySelector('form')!)].map(([k, v]) => `${k}=${typeof v === 'string' ? v : v.name}`));
     expect({ engine, form }).toEqual({ engine, form: ['t=Bo', 'a=Hi', 'n=6', 'ff=cv.pdf', 'af=b.txt', 'c=v'] });
 
-    // The selected chip shows a check before its label drawn by its shape, the remove button a cross
-    // on a target of 24 px; a file chip without the icon of a design leaves no room for one.
+    // The selected chip shows a check before its label drawn by its shape, the remove button a
+    // cross on a target of 24 px; a file chip without the icon of a design leaves no room for one.
     const marks = await page.evaluate(() => [
       ((s) => [s.content, s.borderBottomStyle])(getComputedStyle(document.querySelector('#c')!.shadowRoot!.querySelector('[part="action"]')!, '::before')),
       getComputedStyle(document.querySelector('#af')!.shadowRoot!.querySelector('h5-chip')!.shadowRoot!.querySelector('[part="remove"]')!, '::before').content,

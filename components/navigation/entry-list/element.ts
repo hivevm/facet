@@ -1,8 +1,8 @@
 /**
  * Binding of the entry list: entries, groups, events, keyboard, ARIA and the markup that carries
- * them. The entry of the installed design draws each of the three elements; without one, they render
- * headless. Icon of the design by its meaning: chevron before the heading of a group that folds,
- * pointing down, turned when folded.
+ * them. The entry of the installed design draws each of the three elements; without one, they
+ * render headless. Icon of the design by its meaning: chevron before the heading of a group that
+ * folds, pointing down, turned when folded.
  */
 import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
 import { EntryListBehavior, STEPS, depth, readCurrent, type CurrentToken } from './behavior';

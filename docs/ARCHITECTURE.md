@@ -66,7 +66,7 @@ it (see "Design plugin").
 | Texts | `components/shared/messages.ts` (not per component) | every text, in English and the languages a project adds | yes |
 
 The framework is `components/`; every file of a design is in its package, `designs/<design>/`
-([ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) §9), a workspace of the
+([ARCH-framework-and-designs §9](adr/ARCH-framework-and-designs.md)), a workspace of the
 repository with a `package.json` of its own:
 
 | In `designs/<design>/` | Contains |
@@ -116,10 +116,10 @@ the installed design gives its entry, and without one it renders headless.
 | `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
-derived by spreading another one. An option that gives the look of `h5-button`s inside a component has
-one shape: `buttons: { <name>: { variant, size? } }`, as of the pickers, the snackbar and the theme
-editor. Headless, the theme editor has one palette and sets `--h5-accent` on its target, for the
-page's own CSS. An application installs a design with `install` from `@hivevm/facet/design`,
+derived by spreading another one. An option that gives the look of `h5-button`s inside a component
+has one shape: `buttons: { <name>: { variant, size? } }`, as of the pickers, the snackbar and the
+theme editor. Headless, the theme editor has one palette and sets `--h5-accent` on its target, for
+the page's own CSS. An application installs a design with `install` from `@hivevm/facet/design`,
 and the headless browser bundle exports it too; a design's browser bundle installs its design.
 `test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
 badge in every design, headless, with a design installed after it rendered and composed of
@@ -262,15 +262,15 @@ Components that behave alike share a base class:
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |
 
 Where designs choose a value in different ways, the framework holds each flow, and the entry of a
-design chooses one by its options ([ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md)
-§8). In Material, the date field confirms a day of the calendar with OK (option `confirms`), opens
-it as a modal dialog in narrow windows (`narrow`, a media query), and the time field opens the time
-picker in a modal dialog (`modal`). The compact and the Carbon design take a day over at once, and
-open the time picker in a panel beside the field. Cancel and OK are the framework's,
-`components/shared/pickers/actions.ts`; the option `buttons` gives only the variant of the two
-buttons. The icons of a picker come from the entry; headless, `iconOr()` draws a glyph in their
-place. The styles of the entry draw the panel or dialog around the picker, with the sizes and colors
-of its specification.
+design chooses one by its options
+([ARCH-framework-and-designs §8](adr/ARCH-framework-and-designs.md)). In Material, the date field
+confirms a day of the calendar with OK (option `confirms`), opens it as a modal dialog in narrow
+windows (`narrow`, a media query), and the time field opens the time picker in a modal dialog
+(`modal`). The compact and the Carbon design take a day over at once, and open the time picker in a
+panel beside the field. Cancel and OK are the framework's, `components/shared/pickers/actions.ts`;
+the option `buttons` gives only the variant of the two buttons. The icons of a picker come from the
+entry; headless, `iconOr()` draws a glyph in their place. The styles of the entry draw the panel or
+dialog around the picker, with the sizes and colors of its specification.
 
 Looks are shared within a design, in `designs/material/`, `designs/compact/` and `designs/carbon/`:
 `css.ts` (its color roles), `icons.ts`, `field.ts`, `picker-field.ts` and `menu.ts`, the looks of
@@ -281,8 +281,9 @@ the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` 
 `timePickerIcons`. `picker-dialog.ts` (Material) and `panel.ts` (compact, Carbon) give the look
 of Cancel and OK, such as `pickerButtons`. `components/shared/css.ts` has what every design uses,
 such as `px()`. Every component has a `frame.ts`: what every design draws the same, with the sizes
-as parameters, and its headless look. The date range field reuses the date field: two of its behaviors
-for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
+as parameters, and its headless look. The date range field reuses the date field: two of its
+behaviors for the inputs, and the calendar with `range`. Its looks use `field.ts` and
+`picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
 example `expand` and `collapse` of the select with `designIcon(name)`, and the entry gives them from

@@ -81,7 +81,8 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
-  // designs/<design>/…: a specification is JSON, everything else draws (ARCH-framework-and-designs §9)
+  // designs/<design>/…: a specification is JSON, everything else draws
+  // (ARCH-framework-and-designs §9)
   const design = /^designs\/(\w+)\//.exec(path)?.[1];
   if (design) return path.endsWith('.json') ? `spec:${design}` : `design:${design}`;
   // components/shared/<file>, components/shared/pickers/<picker>/<file>
@@ -211,7 +212,8 @@ export * as views from '../../../components/shared/view-element';
   ].map((path) => `../../../components/${path}`)]);
 });
 
-// Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design, DSGN-designs-share-one-interface
+// Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design
+// Verifies: DSGN-designs-share-one-interface
 // Verifies: G-1, CMP-field-and-area-names
 test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it and for nothing else, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();

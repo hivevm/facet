@@ -25,7 +25,9 @@ const SIZES: Record<Design, { button: { height: number; fontSize: number }; icon
   compact: { button: buttonCompact.sizes.default, icon: iconButtonCompact.sizes.default, target: null, badge: badgeCompact.sizes.default },
   carbon: { button: buttonCarbon.sizes.default, icon: iconButtonCarbon.sizes.default, target: null, badge: badgeCarbon.sizes.default },
 };
-/** The variant without the attribute: compact's button is outlined (DSGN-compact-for-workspaces). */
+/**
+ * The variant without the attribute: compact's button is outlined (DSGN-compact-for-workspaces).
+ */
 const VARIANT: Record<Design, string> = { material: 'filled', compact: 'outlined', carbon: 'filled' };
 const BODY = `<h5-button id="b">Go</h5-button>
   <h5-icon-button id="i" aria-label="Close">${SVG}</h5-icon-button>
@@ -97,7 +99,8 @@ test.skipIf(!browser)('without a design the buttons render headless, in the syst
     });
     expect(await page.getByRole('button', { name: 'Send' }).count()).toBe(1);
     if (engine === 'chromium') {
-      // The role of the icon button is in its ElementInternals, which only the browser's tree shows.
+      // The role of the icon button is in its ElementInternals, which only the browser's tree
+      // shows.
       const cdp = await page.context().newCDPSession(page);
       const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { role?: { value: string }; name?: { value: string } }[] };
       expect(nodes.filter((n) => n.role?.value === 'button').map((n) => n.name?.value).sort()).toEqual(['Bold', 'Close', 'Menu, 3 new', 'Save', 'Send']);

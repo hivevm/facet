@@ -1,7 +1,7 @@
 /**
- * Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them. The
- * entry of the installed design draws it; without one, it renders headless. Icons of the design by
- * their meaning: sortAscending on a sortable column, sortDescending on one sorted descending,
+ * Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them.
+ * The entry of the installed design draws it; without one, it renders headless. Icons of the design
+ * by their meaning: sortAscending on a sortable column, sortDescending on one sorted descending,
  * previous and next on the buttons of the pages, check marks a selected row.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';

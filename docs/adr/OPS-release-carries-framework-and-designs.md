@@ -25,27 +25,27 @@ to release.
 ## Decision
 
 We will build every asset of a release with `bun build.ts release` and publish them from the
-release workflow: the framework and every design, each as a package file and a browser bundle,
-each also under a name without the version.
+release workflow. The framework and every design come each as a package file and a browser
+bundle, each also under a name without the version.
 
 1. **The release workflow.** A tag `v<version>` (SemVer) runs `.github/workflows/release.yml`. It
-   checks that the tag matches `package.json`, runs the typecheck and the tests, builds the assets,
-   checks them against `SHA256SUMS`, and publishes them as the assets of a release. Its actions
-   are pinned by commit.
+   checks that the tag matches `package.json`, and runs the typecheck and the tests. It builds the
+   assets, checks them against `SHA256SUMS`, and publishes them as the assets of a release. Its
+   actions are pinned by commit.
 2. **Package files.** Each release has the framework's package file, `hivevm-facet-<version>.tgz`,
    and per design `hivevm-facet-<design>-<version>.tgz`, as `bun build.ts pack` builds them. npm
    and Bun install them from the addresses of the assets, no registry needed.
 3. **Archives of the bundles.** Each release has `facet-<design>-<version>.tar.gz` per design and
    `facet-headless-<version>.tar.gz`, each with the browser bundle in a folder of the same name.
-   The archives do not depend on the time or the user that builds them, sorted and without times
-   and owners, so a build can be repeated and compared.
+   The archives do not depend on the time or the user that builds them: they are sorted, and
+   hold no times and no owners. So a build can be repeated and compared.
 4. **Names without the version.** Each package file and archive is also there under its name
    without the version, such as `hivevm-facet.tgz`, `hivevm-facet-compact.tgz`, and
    `facet-headless.tar.gz`. It is the same file, for the address of the latest release.
 5. **Addresses of a version for installs.** A lock file keeps the checksum of what it installed:
    an address that later serves another file fails the next install. So the README installs from
-   the addresses of a version; the names without the version are for scripts that fetch the newest
-   bundle and keep it with a project.
+   the addresses of a version. The names without the version are for scripts that fetch the
+   newest bundle and keep it with a project.
 6. **One version.** The framework and the designs of a release have its version, and a project
    installs the framework and its design from the same release.
 7. **No loading from GitHub.** GitHub serves release assets as downloads, which a browser does not
@@ -86,8 +86,9 @@ None.
 - [Reproducible builds](https://reproducible-builds.org/docs/archives/), for archives without times
   and owners.
 - [Semantic Versioning](https://semver.org).
-- npm, [peer dependencies](https://docs.npmjs.com/cli/configuring-npm/package-json#peerdependencies):
-  a package manager warns when the framework's version does not match the design's.
+- npm,
+  [peer dependencies](https://docs.npmjs.com/cli/configuring-npm/package-json#peerdependencies): a
+  package manager warns when the framework's version does not match the design's.
 
 ## Consequences
 
@@ -111,5 +112,5 @@ release workflow fails on a tag that does not match `package.json` and on an ass
 match `SHA256SUMS`.
 
 **Not mechanically decidable:** what GitHub serves under the address of the latest release only
-shows after a release; the review reads `build.ts`, `build/browser.ts`, and the workflow when they
-change, and the first release of a version is tried in a project.
+shows after a release. The review reads `build.ts`, `build/browser.ts`, and the workflow when
+they change. The first release of a version is tried in a project.

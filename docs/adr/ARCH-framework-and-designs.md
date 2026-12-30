@@ -51,8 +51,8 @@ replace or extend.
 ## Decision
 
 We will build Facet as a framework that defines and registers every component with its behavior
-and design-neutral presentation, and let a design plug into the framework, across every
-component, with how the components look.
+and design-neutral presentation. A design plugs into the framework, across every component,
+with how the components look.
 
 1. **Framework.** The framework holds what is the same in every design:
    - the **behavior**: state, actions, and reactions, without Lit and without the DOM;
@@ -67,8 +67,8 @@ component, with how the components look.
 2. **Tags.** The framework must register the tag of every component that an application imports.
    A design must not register a tag.
 3. **Design.** A design must hold only how the components look:
-   - per component: its styles, which hide the parts of the binding it does not draw, its icons,
-     its options, and the defaults of its properties, such as the variant;
+   - per component: its styles, its icons, its options, and the defaults of its properties, such
+     as the variant. The styles hide the parts of the binding that the design does not draw;
    - its looks, the styles that several of its components share;
    - its design specification: sizes, variants, anatomy, states, and color roles;
    - its theme, a stylesheet that sets every color role of the design.
@@ -139,9 +139,9 @@ None.
   look of one component, or a derived design, would still need subclasses. The maintainer chose
   the plugin.
 - **A design per part of a page, or a change at run time.** The designs differ in sizes and
-  in the parts they draw, so a page that mixes them looks broken, and a change at run time moves the layout. Each
-  element would look up its design and render again on each change. The presets of a theme
-  already change the colors at run time. The decision leaves room for it later.
+  in the parts they draw, so a page that mixes them looks broken, and a change at run time moves the
+  layout. Each element would look up its design and render again on each change. The presets of a
+  theme already change the colors at run time. The decision leaves room for it later.
 - **A design loaded per component.** Bundlers would take only the renderers an application uses.
   An application would import every component twice, from the framework and from the design. The
   renderers are a small part of the package: all of Material, framework included, is about 110 KB
@@ -160,7 +160,8 @@ None.
 
 ## Sources / Prior art
 
-- [FAST 1.x, creating a component library](https://fast.design/docs/1.x/design-systems/creating-a-component-library/)
+- FAST 1.x, creating a component library,
+  <https://fast.design/docs/1.x/design-systems/creating-a-component-library/>,
   and [the FAST Frame design system](https://fast.design/docs/1.x/design-systems/fast-frame/):
   components registered with a design system, each with a template and styles that a project can
   replace or compose.

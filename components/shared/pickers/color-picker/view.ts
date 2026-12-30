@@ -10,7 +10,10 @@ import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
 import { pickerActions, type PickerButtons } from '../actions';
 
-/** What the design adds: the look of Cancel and OK, which the framework renders (pickers/actions.ts). */
+/**
+ * What the design adds: the look of Cancel and OK, which the framework renders
+ * (pickers/actions.ts).
+ */
 export interface ColorPickerLook {
   buttons: PickerButtons;
 }

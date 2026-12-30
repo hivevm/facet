@@ -23,8 +23,8 @@ export const tabsFrame = (d: TabsSize) => css`
 
 /**
  * The tabs without a design (ARCH-framework-and-designs §5): a row of tabs of 32 px in the color of
- * the text above a line, the selected one bold and underlined by a bar of 3 px; the focus rings a tab
- * or the panel inside in Highlight, as the row cuts off what extends beyond it.
+ * the text above a line, the selected one bold and underlined by a bar of 3 px; the focus rings a
+ * tab or the panel inside in Highlight, as the row cuts off what extends beyond it.
  */
 export const tabsHeadless = [tabsFrame({ height: 32, padding: 12, fontSize: 16, lineHeight: 24, divider: 1, panelPadding: 8 }), css`
   [part="list"] { border-bottom: 1px solid currentColor; }

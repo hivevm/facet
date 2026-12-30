@@ -77,5 +77,8 @@ export const timePickerStyles = [pickerDialogStyles(d, dial), css`
   }
 `];
 
-/** The icons of the button that switches between dial and inputs (shared/pickers/time-picker/view.ts). */
+/**
+ * The icons of the button that switches between dial and inputs
+ * (shared/pickers/time-picker/view.ts).
+ */
 export const timePickerIcons = { clock: icons.clock, keyboard: icons.keyboard };

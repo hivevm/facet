@@ -1,7 +1,7 @@
 /**
- * Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them. The
- * entry of the installed design draws it; without one, it renders headless. Icons of the design by
- * their meaning: expand on a collapsed node, collapse on an expanded one, check marks a selected
+ * Binding of the tree: properties, events, form, keyboard, ARIA and the markup that carries them.
+ * The entry of the installed design draws it; without one, it renders headless. Icons of the design
+ * by their meaning: expand on a collapsed node, collapse on an expanded one, check marks a selected
  * node.
  */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';

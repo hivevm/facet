@@ -63,8 +63,8 @@ export abstract class FacetElement extends LitElement {
   }
 
   /**
-   * Sets each default that nothing has set: the entry's for a property the binding has a default for,
-   * else the binding's.
+   * Sets each default that nothing has set: the entry's for a property the binding has a default
+   * for, else the binding's.
    */
   private takeDefaults(entry?: DesignEntry) {
     const own = (this.constructor as typeof FacetElement).defaults ?? {}, given = entry?.defaults ?? {};

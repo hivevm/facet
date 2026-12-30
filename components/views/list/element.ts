@@ -1,7 +1,7 @@
 /**
- * Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them. The
- * entry of the installed design draws it; without one, it renders headless. Icon of the design by
- * its meaning: check marks a selected option.
+ * Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them.
+ * The entry of the installed design draws it; without one, it renders headless. Icon of the design
+ * by its meaning: check marks a selected option.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { ListBoxBehavior, type ListBoxConfig, type ListItem, type Reaction } from './behavior';

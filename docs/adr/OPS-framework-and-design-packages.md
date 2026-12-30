@@ -31,14 +31,15 @@ whichever of its named fonts the visitor's system has.
 ## Decision
 
 We will ship the framework as one npm package and each design as an npm package of its own that
-plugs into it, and build per design a self-contained browser bundle with the framework.
+plugs into it. Per design, we build a self-contained browser bundle with the framework.
 
 1. **The framework's package.** The framework is the package `@hivevm/facet`.
    - It has one entry point per component, `@hivevm/facet/<name>`, which registers the tag.
-   - It has the entry points that a design needs: the bindings, the frames, the views, the base
-     classes, the texts (`@hivevm/facet/messages`), and the call that installs a design.
-   - The behaviors and the bindings are entry points of their own, which register no tag, so that
-     a project can subclass a binding and register its own tag.
+   - It has the entry points that a design needs: the bindings, the frames, the views, and the
+     base classes. It has also the texts (`@hivevm/facet/messages`), and the call that installs
+     a design.
+   - The behaviors and the bindings are entry points of their own, which register no tag. A
+     project can then subclass a binding and register its own tag.
    - An application without a design needs this package only.
 2. **A package per design.** Each design is the package `@hivevm/facet-<design>`, such as
    `@hivevm/facet-compact`.
@@ -71,13 +72,13 @@ plugs into it, and build per design a self-contained browser bundle with the fra
      in `licenses/`, a short `README.md`, and `SHA256SUMS` over every other file.
 
    A bundle `headless` holds the framework without a design, in the same form.
-9. **Not minified.** A project that keeps a copy can read and audit what it runs; the size is
-   mostly the fonts anyway, about 1 MB per design unpacked, 300 to 450 KB as an archive.
+9. **Not minified.** A project that keeps a copy can read and audit what it runs. The size is
+   mostly the fonts anyway: about 1 MB per design unpacked, 300 to 450 KB as an archive.
 10. **Package or bundle, not both.** A page must not load a bundle and the packages together: both
     register the same tags.
 11. **Each design brings its typeface** (`build/typeface.ts`), in the package and in the bundle
-    alike: Roboto in Material, Inter in Compact, IBM Plex Sans in Carbon, the families the designs
-    name first.
+    alike. These are the families the designs name first: Roboto in Material, Inter in Compact,
+    IBM Plex Sans in Carbon.
     - Variable fonts in woff2, upright, at weights 100 to 900 (Plex 100 to 700). The designs use
       400, 500, and 600, and no italics.
     - One file per script with its `unicode-range`, as their sources ship them: a browser loads
@@ -90,12 +91,12 @@ plugs into it, and build per design a self-contained browser bundle with the fra
     - All three are under the SIL Open Font License 1.1, which allows redistributing and embedding
       them. The licence lies beside the files, `fonts/<Family>-OFL.txt`, and the README names it.
 12. **Plex as IBM publishes it.** IBM Plex has the Reserved Font Name "Plex": a modified version
-    may not carry the name, and subsets made by others, such as those of Fontsource, can count
-    as modified versions. So Carbon takes the files that IBM itself publishes, already split for
-    the web, under their name. `typeface.css` only names the family as the design asks for it,
-    "IBM Plex Sans" instead of IBM's "IBM Plex Sans Var", and refers to the files in `fonts/`; the
-    files and their names stay IBM's. The licences of Inter and Roboto declare no Reserved Font
-    Name, so the subsets of Fontsource keep their names.
+    may not carry the name. Subsets made by others, such as those of Fontsource, can count as
+    modified versions. So Carbon takes the files that IBM itself publishes, already split for
+    the web, under their name. `typeface.css` does only two things. It names the family as
+    the design asks for it, "IBM Plex Sans" instead of IBM's "IBM Plex Sans Var". It refers to the
+    files in `fonts/`. The files and their names stay IBM's. The licences of Inter and Roboto
+    declare no Reserved Font Name, so the subsets of Fontsource keep their names.
 13. **No install scripts.** `@ibm/plex-sans-variable` has an install script that sends usage data
     to IBM (`@ibm/telemetry-js`). Bun runs install scripts of trusted dependencies only, and facet
     trusts none: `trustedDependencies` is empty.
@@ -164,7 +165,8 @@ None.
 - Issue #9 and its comment; the comment on PR #17.
 - [Lit, development: multiple versions](https://lit.dev/msg/multiple-versions) and
   [publishing](https://lit.dev/docs/tools/publishing): a library leaves Lit to be deduplicated.
-- [Spectrum Web Components, registry conflicts](https://opensource.adobe.com/spectrum-web-components/registry-conflicts):
+- Spectrum Web Components, registry conflicts:
+  <https://opensource.adobe.com/spectrum-web-components/registry-conflicts>,
   two copies of a package that defines a tag fail on the second definition.
 - [Scoped custom element registries](https://developer.chrome.com/blog/scoped-registries), on by
   default in Chrome 146 and Safari 26; not yet in every browser that Facet supports, so the
@@ -191,14 +193,18 @@ None.
 
 ## Enforcement
 
-`test/browser-bundle.test.ts` builds every bundle and checks that no file imports a bare
-specifier, that every component has an entry, that a tag is registered in one file and Lit is in
-one file, that nothing of a bundle or of the sources of the packages loads a file from another
-host, that the typeface is the one the design names with its files and licence beside it, that
-the licences are there and `SHA256SUMS` lists every other file, that these checks find what they
-look for, and that no development dependency runs an install script. The change that builds the
-packages adds a test that each design's package names the framework as a peer dependency of its
-own version and bundles neither the framework nor Lit (clauses 3 and 4).
+`test/browser-bundle.test.ts` builds every bundle and checks:
+
+- that no file imports a bare specifier, and that every component has an entry;
+- that a tag is registered in one file, and Lit is in one file;
+- that nothing of a bundle or of the sources of the packages loads a file from another host;
+- that the typeface is the one the design names, with its files and licence beside it;
+- that the licences are there, and `SHA256SUMS` lists every other file;
+- that these checks find what they look for;
+- that no development dependency runs an install script.
+
+The change that builds the packages adds a test of clauses 3 and 4. Each design's package names
+the framework as a peer dependency of its own version, and bundles neither the framework nor Lit.
 
 **Not mechanically decidable:** the names and the entry points of the npm packages beyond
 clauses 3 and 4; the review reads `build.ts` when it changes.

@@ -117,8 +117,8 @@ const toFramework = (root: string): BunPlugin => ({
 
 /**
  * The package of a design in out: the design as its main entry point, the entry of each component
- * under its name, the looks under looks/, the theme with the presets and the typeface. The framework
- * is a peer dependency of the same version; no file contains a part of it.
+ * under its name, the looks under looks/, the theme with the presets and the typeface. The
+ * framework is a peer dependency of the same version; no file contains a part of it.
  */
 export async function buildDesign(design: string, root: string, out: string): Promise<void> {
   root = resolve(root);

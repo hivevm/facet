@@ -56,7 +56,8 @@ test.skipIf(!browser)('without a design the toggles, choices, sliders and progre
     expect({ engine, off: off.checkbox, on: on.checkbox[0]! > 0 && on.checkbox[1]! > 0, indeterminate: off.indeterminate[0]! > off.indeterminate[1]!, moved: on.handle > off.handle })
       .toEqual({ engine, off: [0, 0], on: true, indeterminate: true, moved: true });
 
-    // Keys: arrows choose a segment and a radio button, Space checks a box, an arrow moves the slider.
+    // Keys: arrows choose a segment and a radio button, Space checks a box, an arrow moves the
+    // slider.
     await page.locator('#sb').evaluate((e) => (e.shadowRoot!.querySelector('button') as HTMLElement).focus());
     await page.keyboard.press('ArrowRight');
     // The focus shows apart from the selection, on the selected segment too (WCAG 2.4.7).

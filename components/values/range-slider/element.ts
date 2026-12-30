@@ -1,6 +1,6 @@
 /**
- * Binding of the range slider: properties, events, form, ARIA and the markup that carries them. The entry of the
- * installed design draws it; without one, it renders headless.
+ * Binding of the range slider: properties, events, form, ARIA and the markup that carries them. The
+ * entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { live } from 'lit/directives/live.js';

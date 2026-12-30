@@ -45,5 +45,8 @@ export const baseCarbonCalendarStyles = (d: BaseSize, c: BaseColors) => css`
  */
 export const carbonCalendarStyles = [carbonPanelStyles(d.panelRadius, c), baseCarbonCalendarStyles(d, c)];
 
-/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+/**
+ * The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date
+ * range.
+ */
 export const carbonCalendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

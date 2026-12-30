@@ -28,7 +28,7 @@ keeps, and how it shows each value, stays as it was.
 ## Decision
 
 We will give every design the same components with the same tags, properties, events, and
-values, from the framework, and keep per design only the drawing, its specification, its colors,
+values, from the framework. Each design keeps only the drawing, its specification, its colors,
 its icons, and its sizes.
 
 1. **What is per design.** The layers split as follows:
@@ -71,9 +71,10 @@ its icons, and its sizes.
    not follow the themes of Material
    ([DSGN-themes-and-presets](DSGN-themes-and-presets.md)).
 5. **Markup by meaning.** Markup belongs to the binding where it carries meaning, as in the text
-   field; the designs then place its parts differently, for example the label of the text field
-   inside the container in Material 3 and above it in Compact. Where markup is only visual, as in
-   the checkbox and the switch, each renderer has its own.
+   field. The designs then place its parts differently. In Material 3 the label of the text field
+   sits inside the container, in Compact above it. Where markup is only visual, as in the checkbox
+   and the switch, the binding renders the parts of every design. Each design entry hides those it
+   does not draw.
 6. **Icons and sizes of windows.** A binding names the icons it needs by their meaning; the
    design gives them from `designs/<design>/icons.ts`. The same holds for a
    breakpoint, such as the width at which the date field opens as a modal dialog.
@@ -85,8 +86,8 @@ its icons, and its sizes.
    - Size: medium. Fields, buttons, menu items, days of the calendar, and segments are 40 px high,
      icon buttons 40 × 40 px.
    - Themes: the theme file pairs the Carbon themes White (light) and Gray 100 (dark), with blue
-     as the accent. A theme of the catalog chooses the accent family (blue, purple, cyan, teal,
-     magenta) and the pair: White and Gray 100, or Gray 10 and Gray 90.
+     as the accent. A theme of the catalog chooses the accent family: blue, purple, cyan, teal, or
+     magenta. It chooses also the pair: White and Gray 100, or Gray 10 and Gray 90.
    - Color roles: named after the Carbon tokens, shortened where there is one of a kind, such as
      `background`, `layer`, `layer-accent`, `field`, `border-subtle`, `border-strong`,
      `text-primary`, `text-on-color`, `interactive`, `focus`, `button-primary`,
@@ -94,9 +95,12 @@ its icons, and its sizes.
      the IBM palette, from 10 (light) to 100 (dark), with white as gray 0. States that Carbon gives
      tokens of their own, such as the hover of a field, are mixed from the roles, as in the other
      designs.
-   - Looks of its own: a red badge, as the notifications of Carbon; a progress bar of 8 px with
-     square ends; a slider with a thin dark track whose handle grows in the accent color with the
-     focus; data table rows of 40 px on the layer color, with a header of 48 px; the line tabs.
+   - Looks of its own:
+     - a red badge, as the notifications of Carbon;
+     - a progress bar of 8 px with square ends;
+     - a slider with a thin dark track, whose handle grows in the accent color with the focus;
+     - data table rows of 40 px on the layer color, with a header of 48 px;
+     - the line tabs.
    - Icons: the shapes of Material for now, as in Compact, in
      `designs/carbon/icons.ts`.
    - Typeface: IBM Plex Sans, then Helvetica Neue and Arial. The package brings the files of
@@ -157,4 +161,4 @@ plugin, and that only the framework registers tags from then on. `test/theme.tes
 the contrast of Carbon with every accent and both pairs of themes, light and dark.
 
 **Not mechanically decidable:** that a value without a look of its own shows the closest one, and
-that the looks of Carbon match its system; the review compares them with the design system.
+that the looks of Carbon match its system. The review compares them with the design system.

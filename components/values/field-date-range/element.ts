@@ -19,7 +19,9 @@ import { fieldDateRangeHeadless } from './frame';
  */
 export abstract class FieldDateRangeElement extends FieldElement {
   protected static readonly component = 'field-date-range';
-  /** Without a design: the headless date range field. An entry of the installed design replaces it. */
+  /**
+   * Without a design: the headless date range field. An entry of the installed design replaces it.
+   */
   static styles = fieldDateRangeHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
   protected static readonly defaults = { variant: 'outlined' };

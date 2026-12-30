@@ -1,6 +1,7 @@
 /**
  * Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the
- * sizes differ. Colors are up to the entry of the design; menuHeadless below takes the system colors.
+ * sizes differ. Colors are up to the entry of the design; menuHeadless below takes the system
+ * colors.
  */
 import { css } from 'lit';
 import { dropdown, px } from '../../shared/css';
@@ -28,9 +29,9 @@ export const menuFrame = (d: ItemSize) => css`
 `;
 
 /**
- * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the system
- * colors; items of 24 px at least, the focused one ringed in Highlight, the one whose submenu is
- * open dashed; "✓" and "▸" drawn in place of the icons, the heading of a group bold.
+ * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the
+ * system colors; items of 24 px at least, the focused one ringed in Highlight, the one whose
+ * submenu is open dashed; "✓" and "▸" drawn in place of the icons, the heading of a group bold.
  */
 export const menuHeadless = [css`
   :host { display: inline-block; vertical-align: middle; }

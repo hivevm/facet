@@ -1,7 +1,8 @@
 /**
  * Binding of the select: the field without an input, its keyboard and ARIA. Options, form and menu:
  * shared/options-field-element.ts. The entry of the installed design draws it; without one, it
- * renders headless. Icons of the design by their meaning: expand opens the list, collapse closes it.
+ * renders headless. Icons of the design by their meaning: expand opens the list, collapse closes
+ * it.
  */
 import { html, nothing } from 'lit';
 import { SelectBehavior } from './behavior';

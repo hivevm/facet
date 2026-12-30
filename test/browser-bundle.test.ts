@@ -163,7 +163,8 @@ test('each bundle has the presets of its design in themes.css, and its README sa
   }
 });
 
-// Verifies: OPS-release-assets, OPS-release-carries-framework-and-designs, OPS-framework-and-design-packages, G-6
+// Verifies: OPS-release-assets, OPS-release-carries-framework-and-designs
+// Verifies: OPS-framework-and-design-packages, G-6
 test('a release has per design the archive and the package file, headless with the framework\'s package, each also without the version, and SHA256SUMS of them all', async () => {
   const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`, framework = `${tmp}/framework.tgz`;
   await Bun.write(pkg, 'package of compact');

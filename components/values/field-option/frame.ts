@@ -5,9 +5,9 @@ import { tooltipHeadless } from '../../others/tooltip/frame';
 
 /**
  * What the option field and the chip area share without a design (ARCH-framework-and-designs §5):
- * a field with a button of 24 px that draws a glyph in place of its icon, hidden from screen readers
- * as the button is, the list of options below it. With multiple, the chosen values stand on a line
- * of their own above the input, in the box.
+ * a field with a button of 24 px that draws a glyph in place of its icon, hidden from screen
+ * readers as the button is, the list of options below it. With multiple, the chosen values stand on
+ * a line of their own above the input, in the box.
  */
 export const optionFieldHeadless = [tooltipHeadless, fieldHeadless, optionListHeadless, css`
   .trailing > [part="button"] { display: flex; align-items: center; justify-content: center; width: 24px; height: 24px; cursor: pointer; }

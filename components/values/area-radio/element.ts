@@ -46,8 +46,8 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
   }
 
   /**
-   * The circle of a radio button: the state layer and the dot; a design hides what it does not draw.
-   * Its button has the attribute aria-checked.
+   * The circle of a radio button: the state layer and the dot; a design hides what it does not
+   * draw. Its button has the attribute aria-checked.
    */
   protected circle() { return html`<span part="container"><span part="state"></span><span part="dot"></span></span>`; }
 

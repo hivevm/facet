@@ -14,9 +14,9 @@ Evidence (design revision of 2026-12-30):
   a cast (`buttons` five times, `circle`, `confirms`, `modal`, `narrow`, `moreSize`, `field`,
   `scheme`). No entry checks them against their types, so a misspelt key falls back to headless
   unseen.
-- The keys mix two concepts: choices of a flow (`confirms`, `modal`, `narrow`, which §8 allows),
-  and looks of nested components (`buttons`, `field`, `moreSize`, `circle`). `circle` repeats
-  sizes the progress frame already takes.
+- The keys mix two concepts: choices of a flow (`confirms`, `modal`, `narrow`, which
+  ARCH-framework-and-designs §8 allows), and looks of nested components (`buttons`, `field`,
+  `moreSize`, `circle`). `circle` repeats sizes the progress frame already takes.
 - Three frames take colors as well as sizes: `tagFrame`, `entryFrame`, `entryGroupFrame`.
 - `designAdopted` has one user, the breadcrumbs.
 

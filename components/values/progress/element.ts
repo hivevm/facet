@@ -1,6 +1,6 @@
 /**
- * Binding of the progress indicator: properties, semantics and the markup for bar and circle. The entry of the
- * installed design draws it; without one, it renders headless.
+ * Binding of the progress indicator: properties, semantics and the markup for bar and circle. The
+ * entry of the installed design draws it; without one, it renders headless.
  */
 import { html, svg, nothing, type PropertyDeclarations } from 'lit';
 import { ProgressBehavior } from './behavior';

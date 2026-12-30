@@ -1,6 +1,6 @@
 /**
- * The progress indicator as the framework registers it, `h5-progress`. The installed design draws it
- * (ARCH-framework-and-designs §2).
+ * The progress indicator as the framework registers it, `h5-progress`. The installed design draws
+ * it (ARCH-framework-and-designs §2).
  */
 import { ProgressElement } from './element';
 

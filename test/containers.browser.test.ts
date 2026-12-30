@@ -55,8 +55,8 @@ test.skipIf(!browser)('without a design the dialog, tabs, breadcrumbs and entry 
     const wrapped = await page.locator('#t').evaluate((e) => [...e.shadowRoot!.querySelectorAll('button')].map((b) => b.getAttribute('aria-selected')));
     expect({ engine, wrapped }).toEqual({ engine, wrapped: ['true', 'false', 'false'] });
 
-    // The breadcrumbs: the path folds into a menu behind "…"; the parts that go back are underlined,
-    // "/" stands between them.
+    // The breadcrumbs: the path folds into a menu behind "…"; the parts that go back are
+    // underlined, "/" stands between them.
     const crumbs = await page.locator('#b').evaluate(async (e) => {
       const root = e.shadowRoot!;
       await new Promise((r) => setTimeout(r, 100));

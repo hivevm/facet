@@ -1,8 +1,9 @@
 /**
  * Binding of the option field: the input that filters, the chips with multiple, its keyboard and
  * ARIA. Options, form and menu: shared/options-field-element.ts. The entry of the installed design
- * draws it; without one, it renders headless. Icons of the design by their meaning: expand opens the
- * list, collapse closes it, remove is on a chosen value with multiple, clear on the clear button.
+ * draws it; without one, it renders headless. Icons of the design by their meaning: expand opens
+ * the list, collapse closes it, remove is on a chosen value with multiple, clear on the clear
+ * button.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { FieldOptionBehavior } from './behavior';

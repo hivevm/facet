@@ -182,8 +182,8 @@ install({
 
 For a look that does not start from the design, build the entry on the frame of the component,
 `@hivevm/facet/<name>/frame`, the structure that every design shares. The entry then has to meet
-WCAG 2.2 AA itself (focus, states, contrast, a target of at least 24 px, forced colors); the tests of
-Facet check only its own designs:
+WCAG 2.2 AA itself (focus, states, contrast, a target of at least 24 px, forced colors); the tests
+of Facet check only its own designs:
 
 ```ts
 import { css } from 'lit';
@@ -229,8 +229,8 @@ colors are set after it, for example `:root { --h5-compact-accent: #00658f; }`, 
 ### A design of your own
 A design of your own is a package of its own that exports a `Design`: an entry per component, under
 the name its binding gives as `static component`, mostly the name of its folder, such as `badge` or
-`field-text`; the entry list has three, `entry-list`, `entry` and `entry-group`. Each entry builds on
-the frame of its component and on `@hivevm/facet/css`. A component without an entry renders
+`field-text`; the entry list has three, `entry-list`, `entry` and `entry-group`. Each entry builds
+on the frame of its component and on `@hivevm/facet/css`. A component without an entry renders
 headless. The package names `@hivevm/facet` as a peer dependency of the version it was built for,
 and Lit. The designs of Facet, in `designs/`, are built that way: `designs/compact/design.ts` lists
 every entry.

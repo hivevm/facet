@@ -1,9 +1,9 @@
 /**
  * Builds the packages (OPS-framework-and-design-packages): the framework in dist/facet,
- * @hivevm/facet, and each design in dist/<design>, @hivevm/facet-<design>, which plugs into it. With
- * the argument "pack", also their package files in the root. With "demo", standalone catalog pages
- * (catalog/dist/) instead. With "browser", the self-contained browser bundles, one per design and
- * one headless, and their archives in dist/release. With "release", all assets of a release in
+ * @hivevm/facet, and each design in dist/<design>, @hivevm/facet-<design>, which plugs into it.
+ * With the argument "pack", also their package files in the root. With "demo", standalone catalog
+ * pages (catalog/dist/) instead. With "browser", the self-contained browser bundles, one per design
+ * and one headless, and their archives in dist/release. With "release", all assets of a release in
  * dist/release: the archives of the bundles and the package files, each also under a name without
  * the version, for the address of the latest release, and SHA256SUMS over all of them
  * (OPS-release-assets).

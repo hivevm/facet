@@ -42,5 +42,8 @@ export const baseCompactCalendarStyles = (d: BaseSize, c: BaseColors) => css`
  */
 export const compactCalendarStyles = [compactPanelStyles(d.panelRadius, c), baseCompactCalendarStyles(d, c)];
 
-/** The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date range. */
+/**
+ * The icons of the calendar by their meaning (shared/pickers/calendar/view.ts), also of the date
+ * range.
+ */
 export const compactCalendarIcons = { previous: icons.previous, next: icons.next, menu: icons.arrowDown, chosen: icons.check };

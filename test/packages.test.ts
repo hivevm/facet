@@ -99,8 +99,8 @@ test('every entry point of every package is there, with its type declarations', 
 });
 
 /**
- * The code blocks in JavaScript and TypeScript of the README that import Facet, and nothing but Facet
- * and Lit: what a project types after installing the package files.
+ * The code blocks in JavaScript and TypeScript of the README that import Facet, and nothing but
+ * Facet and Lit: what a project types after installing the package files.
  */
 function readmeExamples(readme: string): string[] {
   return [...readme.matchAll(/^```(?:js|ts)\n([\s\S]*?)^```$/gm)].map((m) => m[1]!)
@@ -144,7 +144,8 @@ button.textContent = 'Save';
 document.body.append(button);
 if (location.hash !== '#headless') install(compact);
 `);
-  // The declarations do not depend on the settings of the project: a bundler's resolution, and Node's.
+  // The declarations do not depend on the settings of the project: a bundler's resolution, and
+  // Node's.
   for (const [name, module] of [['bundler', 'ESNext'], ['node16', 'Node16']]) {
     await Bun.write(`${app}/tsconfig.${name}.json`, JSON.stringify({
       compilerOptions: { target: 'ES2022', module, moduleResolution: name, lib: ['ES2022', 'DOM', 'DOM.Iterable'], strict: true, noEmit: true, types: [] },
@@ -213,7 +214,8 @@ test('the examples of the README type-check against the package files', async ()
     try { Bun.resolveSync(s, app); return false; } catch { return true; }
   });
   expect(unresolved).toEqual([]);
-  // Install, presets, languages, TypeScript, extending, replacing an entry, deriving a design, no design.
+  // Install, presets, languages, TypeScript, extending, replacing an entry, deriving a design, no
+  // design.
   expect(count).toBeGreaterThanOrEqual(10);
   for (const resolution of ['bundler', 'node16']) {
     const checked = await $`bunx --bun tsc -p ${app}/tsconfig.readme-${resolution}.json`.cwd(root).nothrow().quiet();

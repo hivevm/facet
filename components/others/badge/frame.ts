@@ -26,7 +26,8 @@ export const badgeFrame = (d: BadgeSize) => css`
 `;
 
 /**
- * The sizes without a design, those of Material 3, so that a headless badge has the same proportions.
+ * The sizes without a design, those of Material 3, so that a headless badge has the same
+ * proportions.
  */
 export const headlessSize: BadgeSize = { small: 6, height: 16, padding: 4, fontSize: 11, overlapX: 12, overlapY: 14 };
 
