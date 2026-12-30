@@ -1,6 +1,5 @@
 /**
- * Carbon as a design plugin (ARCH-framework-and-designs): an entry per component that has moved to
- * the plugin.
+ * Carbon as a design plugin (ARCH-framework-and-designs): an entry per component.
  */
 import type { Design } from '../../components/shared/design';
 import { button } from './actions/button';

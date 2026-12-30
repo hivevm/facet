@@ -16,9 +16,10 @@ component its look ([ARCH-framework-and-designs](docs/adr/ARCH-framework-and-des
   containers and layouts among them. Parts that several components need, such as the pickers,
   are built once and reused, also where no application uses them on their own.
 - **A design defines how it looks.** It is a plugin that the application loads apart from the
-  framework and installs once, across all components: per component a template and styles, the
-  design's specification of sizes and states, and its theme, a stylesheet of its color roles. The
-  application switches the presets of the theme at any time at run time. A design holds no logic.
+  framework and installs once, across all components: per component its styles, icons and
+  options, the design's specification of sizes and states, and its theme, a stylesheet of its color
+  roles. The application switches the presets of the theme at any time at run time. A design holds
+  no logic.
 
 ![An application imports its components from the Facet framework, which registers the tags and
 holds behavior, binding, frames and internal parts. Apart from it, the application loads one
