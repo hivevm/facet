@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './icon-button.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { iconButtonFrame } from '../../../components/actions/icon-button/frame';
+import { iconButtonForced, iconButtonFrame } from '../../../components/actions/icon-button/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 
@@ -55,11 +55,6 @@ export const iconButton: DesignEntry = {
     }
     :host([disabled]:is([variant="standard"], [variant="outlined"]:not([toggle][pressed]))) [part="container"] { background: transparent; }
     :host([disabled]) [part="container"]::after { display: none; }
-    /* Backgrounds and shadows are not shown there. The standard variant has no container. */
-    @media (forced-colors: active) {
-      :host(:not([variant="standard"])) [part="container"] { padding: calc(var(--h5-icon-button-padding) - 1px); border: 1px solid ButtonText; }
-      :host([disabled]) [part="container"] { color: GrayText; border-color: GrayText; }
-      :host([toggle][pressed]:not([disabled]):not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${iconButtonForced}
   `],
 };

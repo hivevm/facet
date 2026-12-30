@@ -25,3 +25,20 @@ export const iconButtonHeadless = [iconButtonFrame, css`
   :host([toggle][pressed]) [part="container"] { background: Highlight; color: HighlightText; }
   :host([disabled]) [part="container"] { color: GrayText; }
 `];
+
+/**
+ * The icon button in forced colors, the same in every design, where the colors of the design and
+ * its fill are replaced: outlined in the color of a button's text unless it is a standard one,
+ * ringed in Highlight outside it while it holds the focus, a toggle that is on ringed in Highlight
+ * inside it, a disabled one in GrayText. Each design puts it after its own focus ring.
+ */
+export const iconButtonForced = css`
+  @media (forced-colors: active) {
+    :host(:not([variant="standard"])) [part="container"] { outline: 1px solid ButtonText; outline-offset: -1px; }
+    :host([disabled]) { opacity: 1; }
+    :host([disabled]) [part="container"] { color: GrayText; outline-color: GrayText; }
+    :host(:focus-visible) [part="container"] { outline: 2px solid Highlight; outline-offset: 2px; }
+    :host([toggle][pressed]:not([disabled]):not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    :host([toggle][pressed][disabled]) [part="container"] { outline: 2px solid GrayText; outline-offset: -2px; }
+  }
+`;

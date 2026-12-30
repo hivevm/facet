@@ -22,3 +22,20 @@ export const buttonHeadless = [buttonFrame, css`
   [part="icon"] { width: 18px; height: 18px; }
   :host([toggle][pressed]) button { outline: 2px solid Highlight; outline-offset: -2px; }
 `];
+
+/**
+ * The button in forced colors, the same in every design, where the colors of the design and its
+ * fill are replaced: outlined in the color of a button's text, a text button too, as some designs
+ * draw a border around it there; ringed in Highlight outside it while it holds the focus, a toggle
+ * that is on ringed in Highlight inside it, a disabled button in GrayText. Each design puts it
+ * after its own focus ring.
+ */
+export const buttonForced = css`
+  @media (forced-colors: active) {
+    button { outline: 1px solid ButtonText; outline-offset: -1px; }
+    :host([disabled]) button { color: GrayText; outline-color: GrayText; opacity: 1; }
+    :host button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
+    :host([toggle][pressed]:not([disabled])) button:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
+    :host([toggle][pressed][disabled]) button { outline: 2px solid GrayText; outline-offset: -2px; }
+  }
+`;

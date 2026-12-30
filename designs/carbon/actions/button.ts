@@ -2,7 +2,7 @@ import { css, unsafeCSS } from 'lit';
 import design from './button.json';
 import type { ButtonVariant } from '../../../components/actions/button/element';
 import type { DesignEntry } from '../../../components/shared/design';
-import { buttonFrame } from '../../../components/actions/button/frame';
+import { buttonForced, buttonFrame } from '../../../components/actions/button/frame';
 import { px } from '../../../components/shared/css';
 import { color, font, shade, tint } from '../css';
 
@@ -64,9 +64,6 @@ export const button: DesignEntry = {
     :host([disabled]) button { background: ${color('text-disabled')}; color: ${color('border-strong')}; border-color: transparent; }
     :host([disabled]:is([variant="outlined"], [variant="text"])) button { background: transparent; color: ${color('text-disabled')}; }
     :host([disabled][variant="outlined"]) button { border-color: ${color('text-disabled')}; }
-    @media (forced-colors: active) {
-      button { border-color: ButtonText; } button:focus-visible { outline: 2px solid Highlight; }
-      :host([toggle][pressed]) button:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${buttonForced}
   `, unsafeCSS(variantCss)],
 };
