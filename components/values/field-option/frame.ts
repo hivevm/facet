@@ -1,7 +1,36 @@
 import { css } from 'lit';
-import { fieldHeadless } from '../../shared/css';
+import { fieldHeadless, px } from '../../shared/css';
 import { optionListHeadless } from '../../shared/pickers/option-list/frame';
 import { tooltipHeadless } from '../../others/tooltip/frame';
+
+interface FieldOptionSize {
+  chipGap: number; height: number; padding: number; iconTarget: number; icon: number; chipHeight: number; chipRadius: number; chipIcon: number;
+}
+
+/**
+ * Lays out the option field. The same in every design: the field anchors the list of options and
+ * cuts a long value with an ellipsis. With multiple, the chosen values and the input share the
+ * lines of the field, which grows with them; icon and buttons stay in the middle; each value is a
+ * chip of the design's height, its label cut with an ellipsis, its remove icon beside it. The
+ * spaces of field, input and chip, the line of the chip, type, colors and the hover are the
+ * design's.
+ */
+export const fieldOptionFrame = (d: FieldOptionSize) => css`
+  [part="field"] { anchor-name: --field; }
+  .control { text-overflow: ellipsis; }
+  :host([multiple]) [part="field"] { flex-wrap: wrap; gap: ${px(d.chipGap)}; box-sizing: border-box; height: auto; min-height: ${px(d.height)}; }
+  :host([multiple]) :is([part="leading"], .trailing) { position: absolute; top: 50%; transform: translateY(-50%); margin: 0; }
+  :host([multiple]) [part="leading"] { left: ${px(d.padding)}; }
+  :host([multiple]) .trailing { right: ${px(d.padding - (d.iconTarget - d.icon) / 2)}; }
+  :host([multiple]) .control { flex: 1 1 64px; width: auto; min-width: 64px; }
+  [part="chips"] { display: contents; }
+  [part="chip"] {
+    display: inline-flex; align-items: center; gap: 2px; box-sizing: border-box; max-width: 100%; height: ${px(d.chipHeight)};
+    border-radius: ${px(d.chipRadius)}; cursor: pointer;
+  }
+  [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  [part="remove"] { flex: none; width: ${px(d.chipIcon)}; height: ${px(d.chipIcon)}; fill: currentColor; }
+`;
 
 /**
  * What the option field and the chip area share without a design (ARCH-framework-and-designs §5):
