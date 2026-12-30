@@ -1,6 +1,6 @@
 /**
- * The self-contained browser bundles and the typeface of each design (OPS-package-per-design).
- * Builds every bundle into a temporary folder.
+ * The self-contained browser bundles, one per design and one headless, and the typeface of each
+ * design (OPS-framework-and-design-packages). Builds every bundle into a temporary folder.
  */
 import { afterAll, beforeAll, expect, test } from 'bun:test';
 import { mkdtemp, rm } from 'node:fs/promises';
@@ -14,12 +14,14 @@ import { version } from '../package.json';
 const root = `${import.meta.dir}/..`;
 let tmp = '';
 const out = (design: string) => `${tmp}/${design}`;
+/** Every bundle: one per design, and the framework alone. */
+const BUNDLES = [...DESIGNS, 'headless'];
 const text = (design: string, file: string) => Bun.file(`${out(design)}/${file}`).text();
 const js = async (design: string) => (await files(out(design))).filter((f) => f.endsWith('.js'));
 
 beforeAll(async () => {
   tmp = await mkdtemp(`${tmpdir()}/facet-bundle-`);
-  await Promise.all(DESIGNS.map((d) => buildBrowser(d, out(d), root, version)));
+  await Promise.all(BUNDLES.map((d) => buildBrowser(d, out(d), root, version)));
 }, 60_000);
 afterAll(() => rm(tmp, { recursive: true, force: true }));
 
@@ -31,7 +33,7 @@ const specifiers = (code: string) => [
 
 // Verifies: OPS-package-per-design, OPS-framework-and-design-packages, G-7
 test('no file of a bundle imports a bare specifier: only relative imports', async () => {
-  for (const design of DESIGNS) for (const file of await js(design)) {
+  for (const design of BUNDLES) for (const file of await js(design)) {
     const bare = specifiers(await text(design, file)).filter((s) => !s.startsWith('./') && !s.startsWith('../'));
     expect({ design, file, bare }).toEqual({ design, file, bare: [] });
   }
@@ -39,7 +41,7 @@ test('no file of a bundle imports a bare specifier: only relative imports', asyn
 
 test('every component has an entry, and facet.js registers all of them', async () => {
   const components = entries(root, 'compact').map((r) => r.name);
-  for (const design of DESIGNS) {
+  for (const design of BUNDLES) {
     const entries = (await files(out(design))).filter((f) => f.endsWith('.js') && !f.includes('/')).map((f) => f.slice(0, -3)).sort();
     expect(entries).toEqual([...components, 'facet'].sort());
     expect(specifiers(await text(design, 'facet.js')).every((s) => s.startsWith('./'))).toBe(true);
@@ -47,7 +49,7 @@ test('every component has an entry, and facet.js registers all of them', async (
 });
 
 test('a tag is registered in one file and Lit is in one file, whichever entries a page loads', async () => {
-  for (const design of DESIGNS) {
+  for (const design of BUNDLES) {
     const defined: Record<string, string[]> = {}, lit: string[] = [];
     for (const file of await js(design)) {
       const code = await text(design, file);
@@ -89,7 +91,7 @@ function remote(code: string): string[] {
 }
 
 test('nothing of a bundle loads a file from another host', async () => {
-  for (const design of DESIGNS) for (const file of (await files(out(design))).filter((f) => /\.(js|css)$/.test(f))) {
+  for (const design of BUNDLES) for (const file of (await files(out(design))).filter((f) => /\.(js|css)$/.test(f))) {
     expect({ design, file, remote: remote(await text(design, file)) }).toEqual({ design, file, remote: [] });
   }
 });
@@ -129,7 +131,7 @@ test('the typeface is the one that the design asks for', async () => {
 });
 
 test('licences of facet and Lit are in every bundle, and SHA256SUMS covers every other file', async () => {
-  for (const design of DESIGNS) {
+  for (const design of BUNDLES) {
     const all = await files(out(design));
     expect(all).toEqual(expect.arrayContaining(['LICENSE', 'NOTICE', 'licenses/lit-LICENSE.txt', 'licenses/lit-reactive-element-LICENSE.txt']));
     const sums = (await text(design, 'SHA256SUMS')).trim().split('\n').map((line) => line.split('  ')[1]);
@@ -161,13 +163,18 @@ test('each bundle has the presets of its design in themes.css, and its README sa
   }
 });
 
-// Verifies: OPS-release-assets, G-6
-test('a release has per design the archive and the package file, each also without the version, and SHA256SUMS of them all', async () => {
-  const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`;
+// Verifies: OPS-release-assets, OPS-release-carries-framework-and-designs, OPS-framework-and-design-packages, G-6
+test('a release has per design the archive and the package file, headless with the framework\'s package, each also without the version, and SHA256SUMS of them all', async () => {
+  const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`, framework = `${tmp}/framework.tgz`;
   await Bun.write(pkg, 'package of compact');
-  const assets = await buildRelease(['compact'], root, version, { compact: pkg }, dir, `${tmp}/staging`);
-  expect(assets.sort()).toEqual([`facet-compact-${version}.tar.gz`, 'facet-compact.tar.gz', `hivevm-facet-compact-${version}.tgz`, 'hivevm-facet-compact.tgz'].sort());
+  await Bun.write(framework, 'package of the framework');
+  const assets = await buildRelease(['compact', 'headless'], root, version, { compact: pkg, headless: framework }, dir, `${tmp}/staging`);
+  expect(assets.sort()).toEqual([
+    `facet-compact-${version}.tar.gz`, 'facet-compact.tar.gz', `hivevm-facet-compact-${version}.tgz`, 'hivevm-facet-compact.tgz',
+    `facet-headless-${version}.tar.gz`, 'facet-headless.tar.gz', `hivevm-facet-${version}.tgz`, 'hivevm-facet.tgz',
+  ].sort());
   expect(await Bun.file(`${dir}/hivevm-facet-compact.tgz`).text()).toBe('package of compact');
+  expect(await Bun.file(`${dir}/hivevm-facet.tgz`).text()).toBe('package of the framework');
   const archive = await Bun.file(`${dir}/facet-compact-${version}.tar.gz`).bytes();
   expect(await Bun.file(`${dir}/facet-compact.tar.gz`).bytes()).toEqual(archive);
   const sums = (await Bun.file(`${dir}/SHA256SUMS`).text()).trim().split('\n').map((l) => l.split(/\s+\*?/));

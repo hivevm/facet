@@ -26,10 +26,8 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The framework has no package of its own. It ships inside each design's package, and a design
-  reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages"). The parts a
-  design of Facet imports, frames, `shared/css`, `shared/design` and types, are not entry points of
-  a package yet.
+- The catalog still installs its designs through `designs/<design>/plugin.ts`, and has no headless
+  pages.
 - The looks of a design are not entry points, so a design cannot be derived from another.
 - There are no layout components yet.
 
@@ -81,7 +79,7 @@ repository with a `package.json` of its own:
 | `<category>/<name>.md` | the description of its drawing, where it differs from the component's `<name>.md` |
 | `pickers/<picker>.json`, `pickers/<picker>.md` | the same for a picker, which has no category |
 | `css.ts`, `icons.ts`, `field.ts`, … | the looks that several components share, and the icons |
-| `design.ts`, `plugin.ts` | the design with all its entries, and the bridge that installs it |
+| `design.ts`, `plugin.ts` | the design with all its entries, and the bridge that installs it for the catalog |
 | `theme.css` | the colors |
 | `package.json` | the workspace `@hivevm/facet-<design>` |
 
@@ -95,7 +93,7 @@ its designs. `test/architecture.test.ts` checks every import:
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
 | Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `components/shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
 | Neutral look: `frame.ts`, `components/shared/css.ts` | neutral looks, Lit |
-| Design: `designs/<design>/` | the public parts of the framework: neutral looks, `components/shared/design.ts`, and types; and only its own design and specification. `plugin.ts` also imports the tags, as the bridge of "Packages". Nothing in `components/` imports it. |
+| Design: `designs/<design>/` | the public parts of the framework: neutral looks, `components/shared/design.ts`, and types; and only its own design and specification. `plugin.ts` also imports the tags, as the catalog's bridge. Nothing in `components/` imports it. |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
 
 ### What happens on a key press
@@ -119,15 +117,15 @@ the installed design gives its entry, and without one it renders headless.
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area, and the types its package entry exports, such as `MenuActionDetail` of the menu. Nothing else. |
 | `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
 | `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
-| `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
+| `designs/<design>/plugin.ts` | a bridge for the catalog: installs the design and exports the tags. Neither the packages nor the bundles contain it. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
 derived by spreading another one. An option that gives the look of `h5-button`s inside a component has
 one shape: `buttons: { <name>: { variant, size? } }`, as of the pickers, the snackbar and the theme
 editor. Headless, the theme editor has one palette and sets `--h5-accent` on its target, for the
-page's own CSS. Until the framework has a package of its own, only the headless
-browser bundle exports `install`: a design's package installs its design when a component on the
-plugin is imported. `test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
+page's own CSS. An application installs a design with `install` from `@hivevm/facet/design`,
+and the headless browser bundle exports it too; a design's browser bundle installs its design.
+`test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
 badge in every design, headless, with a design installed after it rendered and composed of
 entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
 button in every design and headless, and the defaults of a design installed later;
@@ -201,19 +199,26 @@ name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`
 
 ## Packages
 
-The build creates one package per design, with the framework, the entries of that design and its
-theme. Every one is named `@hivevm/facet` and registers the same tags, so a project chooses the
-design on installation and its code does not depend on it. See
-[OPS-package-per-design](adr/OPS-package-per-design.md).
+`build/packages.ts` builds the framework as the package `@hivevm/facet` and each design as
+`@hivevm/facet-<design>`, which names the framework as a peer dependency of its own version. Neither
+bundles Lit, and a design contains no part of the framework, so a page has one copy of each. See
+[OPS-framework-and-design-packages](adr/OPS-framework-and-design-packages.md).
 
-Every component is exported under its name, `@hivevm/facet/select`, as `designs/<design>/plugin.js`,
-which installs the design and registers the tags. Besides it, every package contains the parts
-without a design: `<name>/behavior`, `<name>/element` and, for date field and time field,
-`<name>/dialog`. They register no tag. Other projects build their own components on them, and their
-own designs as a `Design` of entries. `test/architecture.test.ts` checks that only the `tag.ts` of
-the framework registers tags, one for every component. `buildBrowser('headless', …)` makes a
-browser bundle with every component and `install`, no theme and no font. The browser tests use it; the release does
-not ship it yet.
+| Package | Entry points |
+|---|---|
+| `@hivevm/facet` | `<name>`, which registers the tag of the component, such as `@hivevm/facet/select`; `<name>/behavior`, `<name>/element`, `<name>/frame` and `<name>/view`, which register no tag; `pickers/<picker>/{behavior,frame,view}`; `shared/<file>`, the base classes and what several components share; `design` (`install`, `DesignEntry`, `Design`), `css`, `messages` and `picker-actions`. `frameworkEntry()` of `build/packages.ts` gives the rule. |
+| `@hivevm/facet-<design>` | the design as the main entry point, such as `compact`; `<name>`, its entry of a component; `looks/<look>`, the looks its entries share; `theme.css`, `themes.css`, `typeface.css` and `fonts/` |
+
+An application installs both and writes `install(compact)` once; without a design it installs the
+framework alone. Other projects build their own components on the bindings, and their own designs
+as a `Design` of entries on the frames. A design of Facet imports from the framework only what is
+an entry point of its package: the build fails otherwise, and `test/architecture.test.ts` checks
+that only the `tag.ts` of the framework registers tags, one for every component.
+`test/packages.test.ts` installs the package files in a project of its own, which type-checks,
+builds and renders in a browser, with the design and without.
+
+`build/browser.ts` makes a browser bundle per design and one headless, with every component and,
+headless, `install`; the release carries them all, and the package files.
 
 Every binding keeps its behavior in `protected behavior`. Subclasses read its state and call its
 actions, see "Extend a component" in the README.

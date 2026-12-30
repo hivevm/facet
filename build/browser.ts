@@ -1,6 +1,7 @@
 /**
- * Self-contained browser bundle of a design (OPS-package-per-design): ES modules with relative
- * imports only, Lit included, for pages without a package manager or a bundler. facet.js registers
+ * Self-contained browser bundle of a design, or of the framework alone, headless
+ * (OPS-framework-and-design-packages): ES modules with relative imports only, Lit included, for
+ * pages without a package manager or a bundler. facet.js registers
  * every component, <name>.js one; what they share, Lit among it, is in shared files under chunks/,
  * so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
  */
@@ -78,14 +79,15 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   });
   await rm(entries, { recursive: true, force: true });
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
-  if (headless) return;
 
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(design)}`).text()));
-  await Bun.write(`${out}/themes.css`, presetsCss(design));
-  await writeTypeface(design, out, root);
+  if (!headless) {
+    await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(design)}`).text()));
+    await Bun.write(`${out}/themes.css`, presetsCss(design));
+    await writeTypeface(design, out, root);
+  }
   await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;
   for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${await packageDir(root, name)}/LICENSE`));
-  await Bun.write(`${out}/README.md`, `# facet ${version}, ${design} design, for the browser
+  await Bun.write(`${out}/README.md`, headless ? headlessReadme(version) : `# facet ${version}, ${design} design, for the browser
 
 ES modules that a browser loads as they are, with Lit included. See "Without a bundler" in the README of facet.
 
@@ -106,12 +108,31 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
   await Bun.write(`${out}/SHA256SUMS`, await checksums(out, all));
 }
 
+/** The README of the headless bundle: the framework without a design, and how to install one. */
+const headlessReadme = (version: string) => `# facet ${version}, headless, for the browser
+
+ES modules that a browser loads as they are, with Lit included: the framework without a design. The components render
+headless, in the colors of the system. See "Without a bundler" in the README of facet.
+
+\`\`\`html
+<script type="module" src="facet.js"></script>
+\`\`\`
+
+\`facet.js\` registers every component and exports \`install\`, which installs a design; \`<name>.js\` registers one component,
+for example \`select.js\`. Do not load this bundle and the npm package on the same page: both register the same tags.
+\`SHA256SUMS\` has the checksum of every file: \`sha256sum -c SHA256SUMS\`.
+
+Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`.
+`;
+
 /**
- * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle
- * in a folder of the same name, and dist/release/SHA256SUMS over the archives. The archives do not
- * depend on the time or the user that builds them. With packages, the package file of each design:
- * hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there without the
- * version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
+ * The release of every design, and of headless if designs names it:
+ * dist/release/facet-<design>-<version>.tar.gz, each with the bundle in a folder of the same name,
+ * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user
+ * that builds them. With packages, the package file of each design,
+ * hivevm-facet-<design>-<version>.tgz, and with headless that of the framework,
+ * hivevm-facet-<version>.tgz. Then each archive and package file is also there without the version,
+ * facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
  * the latest release needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
  * The release goes to dist/release and the bundles to dist/browser of root, unless named.
  */
@@ -128,10 +149,11 @@ export async function buildRelease(
     await $`tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - -C ${staging} ${name} | gzip -n -9 > ${release}/${name}.tar.gz`;
     archives.push(`${name}.tar.gz`);
     if (!packages) continue;
-    const pkg = `hivevm-facet-${design}-${version}.tgz`;
+    // Headless goes with the framework's package, a design with its own.
+    const named = design === 'headless' ? 'hivevm-facet' : `hivevm-facet-${design}`, pkg = `${named}-${version}.tgz`;
     await Bun.write(`${release}/${pkg}`, Bun.file(packages[design]!));
     archives.push(pkg);
-    for (const [versioned, latest] of [[`${name}.tar.gz`, `facet-${design}.tar.gz`], [pkg, `hivevm-facet-${design}.tgz`]] as const) {
+    for (const [versioned, latest] of [[`${name}.tar.gz`, `facet-${design}.tar.gz`], [pkg, `${named}.tgz`]] as const) {
       await Bun.write(`${release}/${latest}`, Bun.file(`${release}/${versioned}`));
       archives.push(latest);
     }

@@ -26,9 +26,9 @@ design, Material 3, Compact, Carbon, a derived one or one of its own, which plug
 component. The application switches the theme of the design at run time. Without a design the
 components render headless.](docs/framework-and-designs.svg)
 
-> **Status:** this is the architecture Facet is moving to. Today each design is still a package
-> of its own with the framework inside, and the framework registers the tags. The sections below
-> describe today's packages. Parts of the code do not yet follow the split fully.
+> **Status:** this is the architecture Facet is moving to. The framework and each design are
+> packages of their own, and the framework registers the tags. The catalog does not yet show the
+> components without a design.
 
 Once the code has moved, you can:
 
@@ -64,14 +64,16 @@ The components are custom elements. They work in every application framework and
 import them once, set data as properties, listen to events.
 
 ### Install
-There is one package per design. Choose the design by the package file you install, everything else
-in your project is the same. Facet is not on npm yet. Each
-[release](https://github.com/hivevm/facet/releases) has the package file of every design,
-`hivevm-facet-<design>-<version>.tgz`, which npm and Bun install from its address:
+Install the framework, `@hivevm/facet`, and the package of one design, `@hivevm/facet-<design>`,
+of the same version: the design names the framework as a peer dependency. Facet is not on npm yet.
+Each [release](https://github.com/hivevm/facet/releases) has the package file of the framework,
+`hivevm-facet-<version>.tgz`, and of every design, `hivevm-facet-<design>-<version>.tgz`, which
+npm and Bun install from their addresses:
 
 ```sh
-bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
-# or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
+bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-0.1.0.tgz \
+  https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
+# or: npm install with the same two addresses
 ```
 
 Use the address of a version: the lock file of your project keeps the checksum of the file, and an
@@ -79,24 +81,29 @@ address that later serves another file fails the next install. To update, instal
 next version. Or build the files yourself:
 
 ```sh
-# in this repository: creates one file per design
+# in this repository: creates the file of the framework and one per design
 bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
-# or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
-# or: bun add ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
+bun add ../facet/hivevm-facet-0.1.0.tgz ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
+# or: … ../facet/hivevm-facet-compact-0.1.0.tgz
+# or: … ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
 ```
 
-Import the theme once, and every component that you use. The import registers its tag:
+Import the theme of the design once, install the design once, and import every component that you
+use. The import registers its tag:
 
 ```js
-import '@hivevm/facet/theme.css';
+import '@hivevm/facet-compact/theme.css';
+import { install } from '@hivevm/facet/design';
+import { compact } from '@hivevm/facet-compact';
 import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
+
+install(compact);
 ```
 
-All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the
-design, install the other file: it replaces the first one, and your code stays as it is. A project
+Every design has the same tags, properties and events. To change the design, install the package
+of another one and the line `install(…)` names it; the rest of your code stays as it is. A page
 has one design at a time.
 
 All designs accept the same values. Compact has fewer looks and shows the closest one:
@@ -131,7 +138,7 @@ host. A browser loads only the files of the scripts on a page, for example Latin
 
 `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface
 of your own, for example that of your brand. The files of the design are then not loaded. See
-[OPS-package-per-design](docs/adr/OPS-package-per-design.md).
+[OPS-framework-and-design-packages](docs/adr/OPS-framework-and-design-packages.md).
 
 ### Presets
 `theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle,
@@ -146,8 +153,8 @@ follows at once. Without the attribute, `theme.css` applies.
 | Carbon | `gray`, `purple`, `teal`, `magenta` |
 
 ```js
-import '@hivevm/facet/theme.css';
-import '@hivevm/facet/themes.css';
+import '@hivevm/facet-compact/theme.css';
+import '@hivevm/facet-compact/themes.css';
 document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the baseline
 ```
 
@@ -175,8 +182,9 @@ cd facet-compact-0.2.0 && sha256sum -c SHA256SUMS   # every file of the bundle
 <script type="module" src="facet-compact-0.2.0/dialog.js"></script>
 ```
 
-Each release also has its files without the version, `facet-<design>.tar.gz` and
-`hivevm-facet-<design>.tgz`, so that a script can fetch the newest one from an address that stays,
+Each release also has its files without the version, `facet-<design>.tar.gz`,
+`facet-headless.tar.gz`, `hivevm-facet.tgz` and `hivevm-facet-<design>.tgz`, so that a script can
+fetch the newest one from an address that stays,
 `https://github.com/hivevm/facet/releases/latest/download/facet-compact.tar.gz`. It points to the
 newest release that is not a pre-release (such as `v0.1.0-rc.1`): pre-releases only have the
 addresses of their version. Check what it fetched against the `SHA256SUMS` of the same address, and
