@@ -26,9 +26,6 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The catalog still installs its designs through `designs/<design>/plugin.ts`, and has no headless
-  pages.
-- The looks of a design are not entry points, so a design cannot be derived from another.
 - There are no layout components yet.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
@@ -79,7 +76,7 @@ repository with a `package.json` of its own:
 | `<category>/<name>.md` | the description of its drawing, where it differs from the component's `<name>.md` |
 | `pickers/<picker>.json`, `pickers/<picker>.md` | the same for a picker, which has no category |
 | `css.ts`, `icons.ts`, `field.ts`, … | the looks that several components share, and the icons |
-| `design.ts`, `plugin.ts` | the design with all its entries, and the bridge that installs it for the catalog |
+| `design.ts` | the design with all its entries |
 | `theme.css` | the colors |
 | `package.json` | the workspace `@hivevm/facet-<design>` |
 
@@ -93,7 +90,7 @@ its designs. `test/architecture.test.ts` checks every import:
 | Behavior: `behavior.ts` and every file that says "Without Lit, without DOM" | behaviors only, no package. It also has to compile without the DOM. |
 | Binding: `element.ts`, `tag.ts`, the bindings in `components/shared`, `components/shared/design.ts` | behaviors, bindings, neutral looks (the headless look of the frame), Lit |
 | Neutral look: `frame.ts`, `components/shared/css.ts` | neutral looks, Lit |
-| Design: `designs/<design>/` | the public parts of the framework: neutral looks, `components/shared/design.ts`, and types; and only its own design and specification. `plugin.ts` also imports the tags, as the catalog's bridge. Nothing in `components/` imports it. |
+| Design: `designs/<design>/` | the public parts of the framework: neutral looks, `components/shared/design.ts`, and types; and only its own design and specification. Nothing in `components/` imports it. |
 | Catalog: `catalog/`, `demo.ts` | everything. Nothing else imports it. |
 
 ### What happens on a key press
@@ -117,7 +114,6 @@ the installed design gives its entry, and without one it renders headless.
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area, and the types its package entry exports, such as `MenuActionDetail` of the menu. Nothing else. |
 | `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
 | `designs/<design>/design.ts` | the design, all its entries: for example `export const material: Design = { button, 'icon-button': iconButton, badge, … }`. |
-| `designs/<design>/plugin.ts` | a bridge for the catalog: installs the design and exports the tags. Neither the packages nor the bundles contain it. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
 derived by spreading another one. An option that gives the look of `h5-button`s inside a component has
@@ -215,7 +211,8 @@ as a `Design` of entries on the frames. A design of Facet imports from the frame
 an entry point of its package: the build fails otherwise, and `test/architecture.test.ts` checks
 that only the `tag.ts` of the framework registers tags, one for every component.
 `test/packages.test.ts` installs the package files in a project of its own, which type-checks,
-builds and renders in a browser, with the design and without.
+builds and renders in a browser, with the design and without, and type-checks the examples of the
+README there.
 
 `build/browser.ts` makes a browser bundle per design and one headless, with every component and,
 headless, `install`; the release carries them all, and the package files.
@@ -318,8 +315,8 @@ entry shows the closest one.
    `designs/<design>/icons.ts`. The file is the entry of the component, and the design adds
    it to its `design.ts`. It registers no tag; the framework does.
 3. Add the design to `DESIGNS` in `build/places.ts`, from which the build creates its package and
-   the tests check it, and in `test/browser/page.ts` and `test/screen-reader/items.ts`, and a list
-   of its components, `catalog/<design>.ts`.
+   the tests check it, and in `test/browser/page.ts` and `test/screen-reader/items.ts`, and its
+   catalog entry, `catalog/<design>.ts`, which imports `catalog/tags.ts` and installs the design.
 4. Add it to `LOOKS`, `NAMES`, `COLORS` and `THEME_FILES` in `catalog/generate.ts`, with its pages
    and a theme page, to `themes` in `catalog/shell.ts`, and its settings to `EDITORS` in
    `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
@@ -347,9 +344,9 @@ export const menu: DesignEntry = {
    ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
 4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
    and entry for every design.
-5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the imports in
-   `catalog/material.ts`, `catalog/compact.ts` and `catalog/carbon.ts`. The build finds the entry
-   points by itself.
+5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the import of
+   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. The build finds
+   the entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to
    200%, in every design.
@@ -369,5 +366,8 @@ each catalog page compares the rendered component with its specification.
 - **Components inside of components have the design that is installed.** The Material snackbar
   contains Material buttons, with the options its entry gives them.
 - **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and
-  `catalog/theme-page.ts` list them, see "Add a design". The switch in the app bar leads to the same
-  page in every design. The components themselves are not affected.
+  `catalog/theme-page.ts` list them, see "Add a design". Every page registers all tags,
+  `catalog/tags.ts`, and installs its design once, `catalog/<design>.ts`; a headless page installs
+  none, `catalog/headless.ts`, and has no theme, no pickers and no specification. The switch in the
+  app bar leads to the same page in every design and headless. The components themselves are not
+  affected.

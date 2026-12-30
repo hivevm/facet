@@ -53,7 +53,6 @@ test('a design names the framework as a peer dependency of its own version, and 
     // imports each of them, rather than containing it.
     const wanted = new Set<string>(), used = new Set<string>();
     for (const source of new Bun.Glob(`${designDir(name)}/**/*.ts`).scanSync({ cwd: root })) {
-      if (source.endsWith('/plugin.ts')) continue;
       for (const [, path] of (await Bun.file(`${root}/${source}`).text()).matchAll(/^import (?!type )[^;]*?from '(\.[^']+)'/gm)) {
         const entry = frameworkEntry(resolve('/', dirname(source), path!).slice(1));
         if (entry) wanted.add(entry);
@@ -100,11 +99,22 @@ test('every entry point of every package is there, with its type declarations', 
 });
 
 /**
+ * The code blocks in JavaScript and TypeScript of the README that import Facet, and nothing but Facet
+ * and Lit: what a project types after installing the package files.
+ */
+function readmeExamples(readme: string): string[] {
+  return [...readme.matchAll(/^```(?:js|ts)\n([\s\S]*?)^```$/gm)].map((m) => m[1]!)
+    .filter((code) => specifiers(code).some((s) => s.startsWith(FRAMEWORK)) && specifiers(code).every((s) => s.startsWith(FRAMEWORK) || s === 'lit'));
+}
+
+/**
  * A project of its own with the package files of the framework and of compact unpacked in its
  * node_modules, and Lit; main.ts imports a component and installs the design unless the address
  * says #headless.
  */
-async function project(): Promise<string> {
+let made: Promise<string> | undefined;
+const project = () => (made ??= scratch());
+async function scratch(): Promise<string> {
   const app = `${tmp}/app`, modules = `${app}/node_modules`;
   await mkdir(`${modules}/@hivevm`, { recursive: true });
   for (const [file, name] of [[tgz.headless!, 'facet'], [tgz.compact!, 'facet-compact']] as const) {
@@ -142,6 +152,17 @@ if (location.hash !== '#headless') install(compact);
     }));
   }
   await Bun.write(`${app}/package.json`, JSON.stringify({ name: 'app', type: 'module', private: true }));
+  // The examples of the README, each a module of its own, and what a bundler gives a stylesheet.
+  const examples = readmeExamples(await Bun.file(`${root}/README.md`).text());
+  for (const [i, code] of examples.entries()) await Bun.write(`${app}/readme/${i}.ts`, code);
+  await Bun.write(`${app}/readme/specifiers.json`, JSON.stringify(examples.flatMap(specifiers)));
+  await Bun.write(`${app}/readme/css.d.ts`, "declare module '*.css';\n");
+  for (const [name, module] of [['bundler', 'ESNext'], ['node16', 'Node16']]) {
+    await Bun.write(`${app}/tsconfig.readme-${name}.json`, JSON.stringify({
+      compilerOptions: { target: 'ES2022', module, moduleResolution: name, lib: ['ES2022', 'DOM', 'DOM.Iterable'], strict: true, noEmit: true, types: [] },
+      include: ['readme/*.ts'],
+    }));
+  }
   return app;
 }
 
@@ -179,5 +200,23 @@ test('a project that installs the framework and a design type-checks and builds;
   } finally {
     server.stop(true);
     await browser.close();
+  }
+}, 120_000);
+
+// Verifies: OPS-framework-and-design-packages
+test('the examples of the README type-check against the package files', async () => {
+  const app = await project();
+  const count = [...new Bun.Glob('readme/*.ts').scanSync({ cwd: app })].length - 1;
+  // tsc does not resolve an import for its side effect, such as of a tag or a stylesheet: every
+  // address must be an entry point of the installed packages.
+  const unresolved = (await Bun.file(`${app}/readme/specifiers.json`).json() as string[]).filter((s) => {
+    try { Bun.resolveSync(s, app); return false; } catch { return true; }
+  });
+  expect(unresolved).toEqual([]);
+  // Install, presets, languages, TypeScript, extending, replacing an entry, deriving a design, no design.
+  expect(count).toBeGreaterThanOrEqual(10);
+  for (const resolution of ['bundler', 'node16']) {
+    const checked = await $`bunx --bun tsc -p ${app}/tsconfig.readme-${resolution}.json`.cwd(root).nothrow().quiet();
+    expect({ resolution, tsc: checked.exitCode, out: checked.stdout.toString() }).toEqual({ resolution, tsc: 0, out: '' });
   }
 }, 120_000);
