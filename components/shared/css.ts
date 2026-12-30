@@ -90,12 +90,14 @@ export const panelForced = css`@media (forced-colors: active) { [part="panel"] {
 
 /**
  * The area of options of the checkbox and radio areas in forced colors, the same in every design:
- * the box each design draws around the options (box) outlined in the color of the text, the focused
- * option ringed in Highlight on its own, and once disabled, the options, label and supporting text
- * in GrayText at full opacity. To be put inside a forced-colors block.
+ * the box each design draws around the options (box) outlined in the color of the text, twice as
+ * thick with an error, the focused option ringed in Highlight on its own, and once disabled, the
+ * options, label and supporting text in GrayText at full opacity. To be put inside a forced-colors
+ * block.
  */
 export const optionAreaForced = (box: string) => css`
   ${unsafeCSS(box)} { outline: 1px solid CanvasText !important; outline-offset: -1px !important; }
+  .error ${unsafeCSS(box)}, ${unsafeCSS(box)}.error { outline-width: 2px !important; outline-offset: -2px !important; }
   [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   :host([disabled]), [part="option"]:disabled { opacity: 1 !important; }
   :host([disabled]) :is([part="option"], [part="label"], [part="support"]), [part="option"]:disabled { color: GrayText !important; }

@@ -33,9 +33,15 @@ export const menuForced = css`@media (forced-colors: active) { [part~="menu"] { 
 
 /**
  * The items of a menu in forced colors, the same in every design: the focused one ringed in
- * Highlight.
+ * Highlight, a disabled one in GrayText at full opacity.
  */
-export const menuItemForced = css`@media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+export const menuItemForced = css`
+  @media (forced-colors: active) {
+    [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
+    [part="option"][aria-disabled="true"] { color: GrayText !important; opacity: 1 !important; }
+    [part="option"][aria-disabled="true"] * { color: GrayText !important; }
+  }
+`;
 
 /**
  * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the

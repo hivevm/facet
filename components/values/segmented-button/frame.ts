@@ -50,7 +50,7 @@ export const segmentedButtonForced = css`
     button { outline: 1px solid ButtonText; outline-offset: -1px; }
     button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
     button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-    button:disabled { color: GrayText; opacity: 1 !important; }
+    button:disabled { color: GrayText !important; opacity: 1 !important; }
     button[aria-checked="true"]:disabled { outline-color: GrayText; }
   }
 `;

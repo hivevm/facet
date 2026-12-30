@@ -55,14 +55,16 @@ export const listHeadless = [labelSupportHeadless, markHeadless('[aria-selected=
 /**
  * The list in forced colors, the same in every design, where the colors of the design are replaced:
  * framed in the color of the text, a selected option ringed in Highlight, the focused one in the
- * color of the text, the marks of multiple outlined and the checks drawn in the color of the text;
- * a disabled list or option in GrayText at full opacity.
+ * color of the text, a focused selected one by a double ring in Highlight, the marks of multiple
+ * outlined and the checks drawn in the color of the text; a disabled list or option in GrayText at
+ * full opacity.
  */
 export const listForced = css`
   @media (forced-colors: active) {
     [part="list"] { border: 1px solid CanvasText; }
     [part="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
     [part="list"]:focus-visible [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
+    [part="list"]:focus-visible [part="option"].active[aria-selected="true"] { outline: 6px double Highlight; outline-offset: -6px; }
     :host([multiple]) [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
     [part="check"] { fill: CanvasText !important; }
     ${disabledForced('[part="option"][aria-disabled="true"]')}

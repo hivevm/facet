@@ -51,10 +51,11 @@ export const checkboxHeadless = [boxHeadless('.on', '.indeterminate'), css`
  * vanish: it keeps system colors, framed in the color of the text, filled with Highlight and its
  * icon in HighlightText once checked, its frame thicker with an error, in GrayText once disabled.
  * The icon of each design paints in currentColor. on: the selector of a checked box's ancestor;
- * disabled: those of a disabled one's. To be put inside a forced-colors block.
+ * disabled and disabledOn: those of a disabled one's, and of one both disabled and checked. To be
+ * put inside a forced-colors block.
  */
-export const boxForced = (on: string, disabled: string[]) => {
-  const off = (part: string, state = '') => unsafeCSS(disabled.map((d) => `${d} ${state}${part}`.replace('  ', ' ')).join(', '));
+export const boxForced = (on: string, disabled: string[], disabledOn: string[]) => {
+  const off = (part: string, of = disabled) => unsafeCSS(of.map((d) => `${d} ${part}`).join(', '));
   return css`
     [part="container"] {
       forced-color-adjust: none; border-color: CanvasText !important; background: Canvas !important; box-shadow: none !important;
@@ -64,7 +65,7 @@ export const boxForced = (on: string, disabled: string[]) => {
     .error [part="container"] { outline-width: 3px !important; outline-offset: -3px !important; }
     [part="icon"] { color: HighlightText !important; }
     ${off('[part="container"]')} { border-color: GrayText !important; outline-color: GrayText !important; }
-    ${off('[part="container"]', `${on} `)} { background: GrayText !important; }
+    ${off('[part="container"]', disabledOn)} { background: GrayText !important; }
     ${off('[part="icon"]')} { color: Canvas !important; }
   `;
 };
@@ -77,7 +78,7 @@ export const boxForced = (on: string, disabled: string[]) => {
 export const checkboxForced = css`
   @media (forced-colors: active) {
     :host([disabled]) { color: GrayText; opacity: 1 !important; }
-    ${boxForced('.on', [':host([disabled])'])}
+    ${boxForced('.on', [':host([disabled])'], [':host([disabled]) .on'])}
     :host(:focus-visible) [part="container"] { box-shadow: 0 0 0 2px Canvas, 0 0 0 4px Highlight !important; }
   }
 `;

@@ -53,12 +53,14 @@ export const areaCheckboxHeadless = [labelSupportHeadless, boxHeadless('[aria-ch
 
 /**
  * The checkbox area in forced colors, the same in every design: the area as optionAreaForced draws
- * it around the box each design draws (box), each checkbox as boxForced draws it. Each design puts
- * it last, as it overrides the look of every state.
+ * it around the box each design draws (box), each checkbox as boxForced draws it, without the state
+ * layer. Each design puts it last, as it overrides the look of every state.
  */
 export const areaCheckboxForced = (box: string) => css`
   @media (forced-colors: active) {
     ${optionAreaForced(box)}
-    ${boxForced('[aria-checked="true"]', ['[part="option"]:disabled', ':host([disabled])'])}
+    ${boxForced('[aria-checked="true"]', ['[part="option"]:disabled', ':host([disabled])'],
+      ['[part="option"][aria-checked="true"]:disabled', ':host([disabled]) [aria-checked="true"]'])}
+    [part="state"] { display: none; }
   }
 `;

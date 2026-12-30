@@ -14,12 +14,15 @@ export const optionListFrame = (d: { maxHeight: number }, fieldHeight: number) =
 
 /**
  * The list of options in forced colors, the same in every design, as the list draws it: a selected
- * option ringed in Highlight, the active one in the color of the text.
+ * option ringed in Highlight, the active one in the color of the text, both at once by a double
+ * ring in Highlight; a disabled option in GrayText at full opacity.
  */
 export const optionListForced = css`
   @media (forced-colors: active) {
     [part="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
     [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
+    [part="option"][aria-disabled="true"] { color: GrayText !important; opacity: 1 !important; }
+    [part="option"].active[aria-selected="true"] { outline: 6px double Highlight; outline-offset: -6px; }
   }
 `;
 
