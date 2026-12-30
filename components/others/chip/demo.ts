@@ -1,9 +1,9 @@
 import type { ChipElement } from './element';
 import type { SnackbarElement } from '../../others/snackbar/element';
-import { checked, create, demo } from '../../../catalog/demo';
+import { checked, create, demo, icon as find } from '../../../catalog/demo';
 
 const chip = create<ChipElement>();
-const icon = document.querySelector('#anatomy [slot="icon"]')!.cloneNode(true) as Element;
+const icon = find('#anatomy [slot="icon"]', 'icon');
 const notify = (message: string) => document.querySelector<SnackbarElement>('#snackbar')!.show(message);
 chip.append('Vegetarian');
 chip.addEventListener('remove', () => notify('Asked to be removed'));

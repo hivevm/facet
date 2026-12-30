@@ -36,3 +36,15 @@ export const dialogFrame = (d: DialogSize) => css`
   }
   @media (forced-colors: active) { [part="container"] { border: 1px solid CanvasText; } }
 `;
+
+/**
+ * The dialog without a design (ARCH-framework-and-designs §5): framed in the system colors, the
+ * headline bold.
+ */
+export const dialogHeadless = [dialogFrame({
+  padding: 16, radius: 0, minWidth: 280, maxWidth: 560, margin: 16, headlineSize: 20, headlineLineHeight: 28,
+  headlineGap: 8, fontSize: 16, lineHeight: 24, actionsGap: 16, gap: 8,
+}), css`
+  [part="container"] { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+  [part="headline"] { font-weight: bold; }
+`];

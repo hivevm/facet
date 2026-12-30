@@ -2,6 +2,7 @@
   "name": "@hivevm/facet",
   "version": "0.1.0",
   "private": true,
+  "workspaces": ["designs/*"],
   "license": "Apache-2.0",
   "author": "Markus Brigl (https://github.com/mbrigl)",
   "type": "module",

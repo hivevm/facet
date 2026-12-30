@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 640" width="1000" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Facet: a framework, and a design that the application loads as a plugin</title>
+  <desc id="desc">The application imports its components from the Facet framework, which registers the tags and holds, per component, behavior, binding, and frame, plus internal parts, what every component shares, and the headless rendering. Apart from the framework, the application loads one design: Material 3, Compact, Carbon, a derived design, or one of its own. The design plugs into every component with templates, styles, icons, and looks. Its theme sets the color roles, and the application can switch the theme's presets at any time at run time. Without a design the components render headless.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; fill: #1b1d22; }
+    .h { font-size: 17px; font-weight: 600; }
+    .t { font-size: 14px; font-weight: 600; }
+    .s { font-size: 12.5px; fill: #4a4f5a; }
+    .c { font-size: 12.5px; fill: #1b1d22; }
+    .m { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; fill: #1b1d22; }
+    .bg { fill: #ffffff; }
+    .app { fill: #f1f3f6; stroke: #9aa1ad; }
+    .framework { fill: #e8f0fc; stroke: #3d6fd1; }
+    .column { fill: #f6f9fe; stroke: #9db6e8; }
+    .part { fill: #ffffff; stroke: #3d6fd1; }
+    .design { fill: #fdf3e7; stroke: #d18a3c; stroke-width: 1.5; stroke-dasharray: 7 4; }
+    .theme { fill: #ffffff; stroke: #d18a3c; }
+    .plug { stroke: #d18a3c; stroke-width: 2; fill: none; }
+    .socket { fill: #fdf3e7; stroke: #d18a3c; stroke-width: 1.5; }
+    .line { stroke: #6b7280; stroke-width: 1.5; fill: none; }
+    .arrow { fill: #6b7280; }
+    @media (prefers-color-scheme: dark) {
+      text, .c, .m { fill: #e6e8ec; }
+      .s { fill: #aeb4bf; }
+      .bg { fill: #121317; }
+      .app { fill: #23262d; stroke: #5d6470; }
+      .framework { fill: #18253d; stroke: #6f9bf0; }
+      .column { fill: #1d2a42; stroke: #4a66a0; }
+      .part { fill: #1b1d22; stroke: #6f9bf0; }
+      .design { fill: #3a2c1c; stroke: #d9984f; }
+      .theme { fill: #1b1d22; stroke: #d9984f; }
+      .plug { stroke: #d9984f; }
+      .socket { fill: #3a2c1c; stroke: #d9984f; }
+      .line { stroke: #9aa1ad; }
+      .arrow { fill: #9aa1ad; }
+    }
+  </style>
+
+  <rect class="bg" width="1000" height="640" rx="12"/>
+
+  <!-- Application -->
+  <rect class="app" x="20" y="16" width="960" height="70" rx="10"/>
+  <text class="h" x="40" y="44">Application</text>
+  <text class="s" x="960" y="44" text-anchor="end">the same tags, properties, events, keys, and form values with every design</text>
+  <text class="m" x="40" y="68">import '@hivevm/facet/select';  install(material);  document.documentElement.dataset.h5Theme = 'teal';</text>
+
+  <!-- Framework -->
+  <rect class="framework" x="20" y="132" width="820" height="326" rx="10"/>
+  <text class="h" x="40" y="158">Facet framework: what a component does</text>
+  <text class="s" x="820" y="158" text-anchor="end">registers the tags h5-*</text>
+
+  <rect class="part" x="40" y="172" width="248" height="68" rx="8"/>
+  <text class="t" x="54" y="194">Internal parts</text>
+  <text class="s" x="54" y="214">pickers, internal components,</text>
+  <text class="s" x="54" y="230">built once and reused</text>
+  <rect class="part" x="300" y="172" width="248" height="68" rx="8"/>
+  <text class="t" x="314" y="194">Shared by every component</text>
+  <text class="s" x="314" y="214">keys, focus, ARIA, WCAG, texts,</text>
+  <text class="s" x="314" y="230">base classes, specification</text>
+  <rect class="part" x="560" y="172" width="260" height="68" rx="8"/>
+  <text class="t" x="574" y="194">Headless</text>
+  <text class="s" x="574" y="214">without a design: binding and</text>
+  <text class="s" x="574" y="230">frame, every part named</text>
+
+  <g>
+    <rect class="column" x="40" y="250" width="118" height="180" rx="8"/>
+    <text class="m" x="99" y="272" text-anchor="middle">h5-button</text>
+    <rect class="column" x="170" y="250" width="118" height="180" rx="8"/>
+    <text class="m" x="229" y="272" text-anchor="middle">h5-field-text</text>
+    <rect class="column" x="300" y="250" width="118" height="180" rx="8"/>
+    <text class="m" x="359" y="272" text-anchor="middle">h5-select</text>
+    <rect class="column" x="430" y="250" width="118" height="180" rx="8"/>
+    <text class="m" x="489" y="272" text-anchor="middle">h5-dialog</text>
+    <rect class="column" x="560" y="250" width="118" height="180" rx="8"/>
+    <text class="c" x="619" y="272" text-anchor="middle">layouts (planned)</text>
+    <rect class="column" x="690" y="250" width="130" height="180" rx="8"/>
+    <text class="c" x="755" y="272" text-anchor="middle">…</text>
+  </g>
+  <g>
+    <rect class="part" x="54" y="286" width="90" height="32" rx="6"/><text class="c" x="99" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="54" y="326" width="90" height="32" rx="6"/><text class="c" x="99" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="54" y="366" width="90" height="32" rx="6"/><text class="c" x="99" y="387" text-anchor="middle">frame</text>
+
+    <rect class="part" x="184" y="286" width="90" height="32" rx="6"/><text class="c" x="229" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="184" y="326" width="90" height="32" rx="6"/><text class="c" x="229" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="184" y="366" width="90" height="32" rx="6"/><text class="c" x="229" y="387" text-anchor="middle">frame</text>
+
+    <rect class="part" x="314" y="286" width="90" height="32" rx="6"/><text class="c" x="359" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="314" y="326" width="90" height="32" rx="6"/><text class="c" x="359" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="314" y="366" width="90" height="32" rx="6"/><text class="c" x="359" y="387" text-anchor="middle">frame</text>
+
+    <rect class="part" x="444" y="286" width="90" height="32" rx="6"/><text class="c" x="489" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="444" y="326" width="90" height="32" rx="6"/><text class="c" x="489" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="444" y="366" width="90" height="32" rx="6"/><text class="c" x="489" y="387" text-anchor="middle">frame</text>
+
+    <rect class="part" x="574" y="286" width="90" height="32" rx="6"/><text class="c" x="619" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="574" y="326" width="90" height="32" rx="6"/><text class="c" x="619" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="574" y="366" width="90" height="32" rx="6"/><text class="c" x="619" y="387" text-anchor="middle">frame</text>
+
+    <rect class="part" x="710" y="286" width="90" height="32" rx="6"/><text class="c" x="755" y="307" text-anchor="middle">behavior</text>
+    <rect class="part" x="710" y="326" width="90" height="32" rx="6"/><text class="c" x="755" y="347" text-anchor="middle">binding</text>
+    <rect class="part" x="710" y="366" width="90" height="32" rx="6"/><text class="c" x="755" y="387" text-anchor="middle">frame</text>
+  </g>
+
+  <!-- Design plugin, outside the framework -->
+  <rect class="design" x="20" y="494" width="960" height="130" rx="10"/>
+  <text class="h" x="40" y="520">Design plugin, loaded by the application</text>
+  <text class="s" x="40" y="542">Material 3 · Compact · Carbon · a derived design · your own</text>
+  <text class="s" x="40" y="562">per component: template, styles, icons, options · looks · no logic</text>
+  <text class="s" x="40" y="582">plugs into every component of the framework</text>
+  <text class="m" x="40" y="604">{ ...material, select: mySelect }</text>
+  <text class="s" x="335" y="604">replaces one component's look</text>
+
+  <rect class="theme" x="700" y="522" width="262" height="88" rx="8"/>
+  <text class="t" x="716" y="544">Theme of the design</text>
+  <text class="s" x="716" y="564">color roles, light and dark</text>
+  <text class="s" x="716" y="582">presets switch at any time:</text>
+  <text class="m" x="716" y="600">data-h5-theme</text>
+
+  <!-- Plugs: the design reaches into every component -->
+  <g>
+    <path class="plug" d="M99 494 V430"/><circle class="socket" cx="99" cy="430" r="5"/>
+    <path class="plug" d="M229 494 V430"/><circle class="socket" cx="229" cy="430" r="5"/>
+    <path class="plug" d="M359 494 V430"/><circle class="socket" cx="359" cy="430" r="5"/>
+    <path class="plug" d="M489 494 V430"/><circle class="socket" cx="489" cy="430" r="5"/>
+    <path class="plug" d="M619 494 V430"/><circle class="socket" cx="619" cy="430" r="5"/>
+    <path class="plug" d="M755 494 V430"/><circle class="socket" cx="755" cy="430" r="5"/>
+  </g>
+
+  <!-- Arrows from the application, drawn last -->
+  <path class="line" d="M190 86 V122"/>
+  <path class="arrow" d="M184 120 L190 130 L196 120 Z"/>
+  <text class="s" x="200" y="112">imports its components</text>
+
+  <path class="line" d="M870 86 V484"/>
+  <path class="arrow" d="M864 482 L870 492 L876 482 Z"/>
+  <text class="s" transform="translate(862 300) rotate(-90)" text-anchor="middle">loads and installs one design</text>
+
+  <path class="line" d="M940 86 V512"/>
+  <path class="arrow" d="M934 510 L940 520 L946 510 Z"/>
+  <text class="s" transform="translate(932 300) rotate(-90)" text-anchor="middle">switches the theme at run time</text>
+</svg>

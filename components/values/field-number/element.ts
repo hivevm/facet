@@ -1,12 +1,18 @@
 /**
  * Binding of the number field: adds limits, step, locale, keyboard and ARIA to the common part of
- * the fields. A renderer adds the look.
+ * the fields. The entry of the installed design draws it; without one, it renders headless.
  */
 import { type PropertyDeclarations } from 'lit';
 import { FieldNumberBehavior, type FieldNumberConfig, type FieldNumberState } from './behavior';
 import { TypedFieldElement, type InputAttributes } from '../../shared/field-element';
+import { fieldNumberHeadless } from './frame';
 
 export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberState> {
+  protected static readonly component = 'field-number';
+  /** Without a design: the headless number field. An entry of the installed design replaces it. */
+  static styles = fieldNumberHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     min: {},
     max: {},
@@ -27,8 +33,8 @@ export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberSt
 
   protected behavior = new FieldNumberBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: FieldNumberElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.min = '';
     this.max = '';
     this.step = 1;

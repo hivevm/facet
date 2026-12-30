@@ -1,13 +1,17 @@
 /**
- * Binding of the checkbox: adds indeterminate and required to the common part with the switch. A
- * renderer adds the look.
+ * Binding of the checkbox: adds indeterminate and required to the common part with the switch. The
+ * entry of the installed design draws it; without one, it renders headless.
  */
-import type { PropertyDeclarations } from 'lit';
+import { html, type PropertyDeclarations } from 'lit';
 import { CheckboxBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';
 import { Texts } from '../../shared/texts';
+import { checkboxHeadless } from './frame';
 
 export abstract class CheckboxElement extends ToggleElement {
+  protected static readonly component = 'checkbox';
+  /** Without a design: the headless checkbox. An entry of the installed design replaces it. */
+  static styles = checkboxHeadless;
   static properties: PropertyDeclarations = {
     indeterminate: { type: Boolean },
     required: { type: Boolean },
@@ -33,6 +37,15 @@ export abstract class CheckboxElement extends ToggleElement {
   protected pull() {
     super.pull();
     this.indeterminate = this.behavior.state.indeterminate;
+  }
+
+  /**
+   * Every part a design may draw: the target, the state layer, the box with the icon of the design,
+   * `check` or `indeterminate`, and the mark drawn headless. A design hides what it does not draw.
+   */
+  render() {
+    const on = this.checked || this.indeterminate;
+    return html`<div part="root" class="${on ? 'on' : ''} ${this.indeterminate ? 'indeterminate' : ''} ${this.behavior.state.error ? 'error' : ''}"><span part="target"></span><span part="state"></span><span part="container"><svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon(this.indeterminate ? 'indeterminate' : 'check')}</svg><span part="mark"></span></span></div>`;
   }
 
   updated() {

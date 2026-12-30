@@ -7,8 +7,8 @@ import { Hct, argbFromHex } from '@material/material-color-utilities';
 import { readCss } from '../catalog/themes/common';
 import { COMPACT_PRESETS, compactPalettes } from '../catalog/themes/compact';
 import { THEME_SYSTEMS, presetId, presetsCss, presetsOf } from '../build/themes';
+import { DESIGNS, themeFile } from '../build/places';
 
-const DESIGNS = ['material', 'compact', 'carbon'];
 /** The blocks of themes.css: id and declarations. */
 const blocks = (css: string) => [...css.matchAll(/^:root\[data-h5-theme="([a-z0-9-]+)"\] \{\n([\s\S]*?)^\}/gm)].map(([, id, body]) => ({ id: id!, body: body! }));
 
@@ -32,7 +32,7 @@ test('themes.css has every preset of the catalog, with the colors that its theme
 
 test('each preset sets every role of its design, and nothing outside its attribute: the baseline stays as it is', async () => {
   for (const design of DESIGNS) {
-    const roles = Object.keys(readCss(await Bun.file(`theme/${design}.css`).text())), css = presetsCss(design);
+    const roles = Object.keys(readCss(await Bun.file(themeFile(design)).text())), css = presetsCss(design);
     for (const { id, body } of blocks(css)) expect({ design, id, roles: Object.keys(readCss(body)) }).toEqual({ design, id, roles });
     // Every rule is scoped: the selectors of the file are the attributes alone.
     expect([...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{/g)].map((m) => m[1]!.trim()))

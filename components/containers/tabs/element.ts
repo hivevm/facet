@@ -1,16 +1,20 @@
 /**
- * Binding of the tabs: adds the panels to the common part with segmented button and radio area. A
- * renderer adds the look.
+ * Binding of the tabs: adds the panels to the common part with segmented button and radio area. The
+ * entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../../shared/choice-element';
 import type { AriaTarget } from '../../shared/aria';
+import { tabsHeadless } from './frame';
 
 /**
  * Reads its tabs from <option> children. The content of a tab has the value of the tab as its slot.
  */
 export abstract class TabsElement extends ChoiceElement {
+  protected static readonly component = 'tabs';
+  /** Without a design: the headless tabs. An entry of the installed design replaces it. */
+  static styles = tabsHeadless;
   static properties: PropertyDeclarations = { variant: { reflect: true } };
   /**
    * primary: for the main areas of a page. secondary: within such an area. A design may show both

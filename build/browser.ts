@@ -1,16 +1,31 @@
 /**
- * Self-contained browser bundle of a design (OPS-package-per-design): ES modules with relative
- * imports only, Lit included, for pages without a package manager or a bundler. facet.js registers
+ * Self-contained browser bundle of a design, or of the framework alone, headless
+ * (OPS-framework-and-design-packages): ES modules with relative imports only, Lit included, for
+ * pages without a package manager or a bundler. facet.js registers
  * every component, <name>.js one; what they share, Lit among it, is in shared files under chunks/,
  * so that a tag is registered once and Lit is loaded once, whichever entries a page loads.
  */
 import { $, Glob } from 'bun';
+import { existsSync, realpathSync } from 'node:fs';
 import { mkdir, readdir, rm, stat } from 'node:fs/promises';
+import { dirname } from 'node:path';
 import { writeTypeface, themeWithTypeface } from './typeface';
 import { presetsCss, presetsOf } from './themes';
+import { designDir, themeFile } from './places';
 
 /** Licences of the packages that the bundle contains, besides facet's own. */
 const BUNDLED = ['lit', 'lit-html', 'lit-element', '@lit/reactive-element'];
+
+/**
+ * The folder of a package that the bundle contains, as Lit resolves it: Lit's own packages need not
+ * lie flat in node_modules.
+ */
+async function packageDir(root: string, name: string): Promise<string> {
+  const lit = dirname(realpathSync(Bun.resolveSync('lit/package.json', root)));
+  let dir = dirname(realpathSync(Bun.resolveSync(name, lit)));
+  while (dir !== dirname(dir) && (!existsSync(`${dir}/package.json`) || (await Bun.file(`${dir}/package.json`).json()).name !== name)) dir = dirname(dir);
+  return dir;
+}
 
 const scan = (root: string, pattern: string) => [...new Glob(pattern).scanSync({ cwd: root })].sort();
 
@@ -35,16 +50,23 @@ export async function checksums(dir: string, names: string[]): Promise<string> {
 
 /** Builds the bundle of a design into out, which is emptied first. root: the repository. */
 export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
-  const renderers = scan(root, `components/*/*/renderers/${design}.ts`);
+  // Every component registers its tag in the framework (ARCH-framework-and-designs §5). Headless
+  // has no design installed, and exports the call that installs one.
+  const headless = design === 'headless';
+  const sources = scan(root, 'components/*/*/tag.ts').map((file) => ({ file, name: file.split('/')[2]! }));
   // A small module per component as entry point, so that the files are named after the components,
   // not after the design.
   const entries = `${out}.entries`;
   await rm(out, { recursive: true, force: true });
   await rm(entries, { recursive: true, force: true });
   await mkdir(entries, { recursive: true });
-  const names = renderers.map((file) => file.split('/')[2]!);
-  for (const [i, file] of renderers.entries()) await Bun.write(`${entries}/${names[i]}.ts`, `export * from '${root}/${file}';\n`);
-  await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n`);
+  const names = sources.map((source) => source.name);
+  // Installing the same design again does nothing, so each entry installs it.
+  const entry = ({ file }: { file: string }) => headless
+    ? `export * from '${root}/${file}';\n`
+    : `import { install } from '${root}/components/shared/design';\nimport { ${design} } from '${root}/${designDir(design)}/design';\ninstall(${design});\nexport * from '${root}/${file}';\n`;
+  for (const source of sources) await Bun.write(`${entries}/${source.name}.ts`, entry(source));
+  await Bun.write(`${entries}/facet.ts`, `/** Registers every component of facet, ${design} design. */\n${names.map((n) => `export * from './${n}';`).join('\n')}\n${headless ? `export * from '${root}/components/shared/design';\n` : ''}`);
   const result = await Bun.build({
     entrypoints: [...names, 'facet'].map((n) => `${entries}/${n}.ts`),
     root: entries, outdir: out, target: 'browser', format: 'esm', splitting: true,
@@ -58,12 +80,14 @@ export async function buildBrowser(design: string, out: string, root: string, ve
   await rm(entries, { recursive: true, force: true });
   if (!result.success) throw new AggregateError(result.logs, `browser bundle of ${design} failed`);
 
-  await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/theme/${design}.css`).text()));
-  await Bun.write(`${out}/themes.css`, presetsCss(design));
-  await writeTypeface(design, out, root);
+  if (!headless) {
+    await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(design)}`).text()));
+    await Bun.write(`${out}/themes.css`, presetsCss(design));
+    await writeTypeface(design, out, root);
+  }
   await $`cp ${root}/LICENSE ${root}/NOTICE ${out}`;
-  for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${root}/node_modules/${name}/LICENSE`));
-  await Bun.write(`${out}/README.md`, `# facet ${version}, ${design} design, for the browser
+  for (const name of BUNDLED) await Bun.write(`${out}/licenses/${name.replace('/', '-').replace('@', '')}-LICENSE.txt`, Bun.file(`${await packageDir(root, name)}/LICENSE`));
+  await Bun.write(`${out}/README.md`, headless ? headlessReadme(version) : `# facet ${version}, ${design} design, for the browser
 
 ES modules that a browser loads as they are, with Lit included. See "Without a bundler" in the README of facet.
 
@@ -84,12 +108,31 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`, the typefac
   await Bun.write(`${out}/SHA256SUMS`, await checksums(out, all));
 }
 
+/** The README of the headless bundle: the framework without a design, and how to install one. */
+const headlessReadme = (version: string) => `# facet ${version}, headless, for the browser
+
+ES modules that a browser loads as they are, with Lit included: the framework without a design. The components render
+headless, in the colors of the system. See "Without a bundler" in the README of facet.
+
+\`\`\`html
+<script type="module" src="facet.js"></script>
+\`\`\`
+
+\`facet.js\` registers every component and exports \`install\`, which installs a design; \`<name>.js\` registers one component,
+for example \`select.js\`. Do not load this bundle and the npm package on the same page: both register the same tags.
+\`SHA256SUMS\` has the checksum of every file: \`sha256sum -c SHA256SUMS\`.
+
+Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`.
+`;
+
 /**
- * The release of every design: dist/release/facet-<design>-<version>.tar.gz, each with the bundle
- * in a folder of the same name, and dist/release/SHA256SUMS over the archives. The archives do not
- * depend on the time or the user that builds them. With packages, the package file of each design:
- * hivevm-facet-<design>-<version>.tgz. Then each archive and package file is also there without the
- * version, facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
+ * The release of every design, and of headless if designs names it:
+ * dist/release/facet-<design>-<version>.tar.gz, each with the bundle in a folder of the same name,
+ * and dist/release/SHA256SUMS over the archives. The archives do not depend on the time or the user
+ * that builds them. With packages, the package file of each design,
+ * hivevm-facet-<design>-<version>.tgz, and with headless that of the framework,
+ * hivevm-facet-<version>.tgz. Then each archive and package file is also there without the version,
+ * facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
  * the latest release needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
  * The release goes to dist/release and the bundles to dist/browser of root, unless named.
  */
@@ -106,10 +149,11 @@ export async function buildRelease(
     await $`tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner -cf - -C ${staging} ${name} | gzip -n -9 > ${release}/${name}.tar.gz`;
     archives.push(`${name}.tar.gz`);
     if (!packages) continue;
-    const pkg = `hivevm-facet-${design}-${version}.tgz`;
+    // Headless goes with the framework's package, a design with its own.
+    const named = design === 'headless' ? 'hivevm-facet' : `hivevm-facet-${design}`, pkg = `${named}-${version}.tgz`;
     await Bun.write(`${release}/${pkg}`, Bun.file(packages[design]!));
     archives.push(pkg);
-    for (const [versioned, latest] of [[`${name}.tar.gz`, `facet-${design}.tar.gz`], [pkg, `hivevm-facet-${design}.tgz`]] as const) {
+    for (const [versioned, latest] of [[`${name}.tar.gz`, `facet-${design}.tar.gz`], [pkg, `${named}.tgz`]] as const) {
       await Bun.write(`${release}/${latest}`, Bun.file(`${release}/${versioned}`));
       archives.push(latest);
     }

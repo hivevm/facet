@@ -1,0 +1,10 @@
+{
+  "name": "@hivevm/facet-carbon",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "The Carbon design of facet: its looks, entries, specifications, and theme.",
+  "dependencies": {
+    "lit": "^3"
+  }
+}

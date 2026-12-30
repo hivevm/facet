@@ -50,7 +50,7 @@ const statusRole = (role: string) => {
 };
 const statusPalette = (name: Status) => TonalPalette.fromHueAndChroma(STATUS[name][0], STATUS[name][1]);
 
-/** All color roles, in the order of theme/material.css. */
+/** All color roles, in the order of designs/material/theme.css. */
 export const ROLES: string[] = [
   ...['primary', 'secondary', 'tertiary', 'error', 'success', 'warning'].flatMap(accent),
   'surface', 'surface-dim', 'surface-bright',
@@ -146,7 +146,7 @@ export function palettes(config?: ThemeConfig): Record<Palette, (tone: number) =
   })) as Record<Palette, (tone: number) => string>;
 }
 
-/** A complete theme file in the format of theme/material.css. */
+/** A complete theme file in the format of designs/material/theme.css. */
 export function toCss(config: ThemeConfig): string {
   const { source, style, contrast } = config;
   const extra = Object.entries(config.overrides).map(([k, v]) => `, ${k} ${v}`).join('');

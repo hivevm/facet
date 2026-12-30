@@ -1,15 +1,21 @@
 /**
  * Binding of the text area: the markup, everything else comes from the common part with the text
  * field. As the only area it has the clear button of the fields (CMP-fields-share-anatomy), beside
- * its first line. A renderer adds the look.
+ * its first line. The entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { trailing } from '../../shared/field-parts';
 import { AreaTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 import type { AriaTarget } from '../../shared/aria';
+import { areaTextHeadless } from './frame';
 
 export abstract class AreaTextElement extends TextElement {
+  protected static readonly component = 'area-text';
+  /** Without a design: the headless text area. An entry of the installed design replaces it. */
+  static styles = areaTextHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     rows: { type: Number },
     maxRows: { type: Number, attribute: 'max-rows' },
@@ -21,8 +27,8 @@ export abstract class AreaTextElement extends TextElement {
 
   protected behavior = new AreaTextBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: AreaTextElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.rows = 3;
     this.maxRows = 10;
   }

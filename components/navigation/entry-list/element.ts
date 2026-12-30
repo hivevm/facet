@@ -1,10 +1,14 @@
 /**
  * Binding of the entry list: entries, groups, events, keyboard, ARIA and the markup that carries
- * them. A renderer adds the look.
+ * them. The entry of the installed design draws each of the three elements; without one, they
+ * render headless. Icon of the design by its meaning: chevron before the heading of a group that
+ * folds, pointing down, turned when folded.
  */
-import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues, type SVGTemplateResult } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
 import { EntryListBehavior, STEPS, depth, readCurrent, type CurrentToken } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import { iconOr } from '../../shared/icon';
+import { entryGroupHeadless, entryHeadless, entryListHeadless } from './frame';
 
 export interface EntryActionDetail { value: string }
 export type { CurrentToken };
@@ -22,6 +26,9 @@ const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean 
  * entry in place of the one that had the focus, the focus goes to it.
  */
 export abstract class EntryListElement extends FacetElement {
+  protected static readonly component = 'entry-list';
+  /** Without a design: the headless list. An entry of the installed design replaces it. */
+  static styles = entryListHeadless;
   static properties: PropertyDeclarations = { label: {} };
   /** The name of the list for screen readers. Or aria-label or aria-labelledby of the page. */
   declare label: string;
@@ -115,6 +122,9 @@ export abstract class EntryListElement extends FacetElement {
  * follows unless it is cancelled.
  */
 export abstract class EntryElement extends FacetElement {
+  protected static readonly component = 'entry';
+  /** Without a design: the headless entry. An entry of the installed design replaces it. */
+  static styles = entryHeadless;
   /** The focus of the element goes to its main part, also by a click beside it. */
   static shadowRootOptions: ShadowRootInit = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties: PropertyDeclarations = {
@@ -199,6 +209,9 @@ export abstract class EntryElement extends FacetElement {
  * itself.
  */
 export abstract class EntryGroupElement extends FacetElement {
+  protected static readonly component = 'entry-group';
+  /** Without a design: the headless group. An entry of the installed design replaces it. */
+  static styles = entryGroupHeadless;
   static properties: PropertyDeclarations = {
     label: {},
     foldable: { type: Boolean, reflect: true },
@@ -216,12 +229,6 @@ export abstract class EntryGroupElement extends FacetElement {
   declare open: boolean;
   /** Whether an entry of the group is the current one. */
   declare protected holding: boolean;
-
-  /**
-   * The icon before the heading of a group that folds, in a box of 24 × 24: pointing down, turned
-   * when folded.
-   */
-  protected abstract readonly chevron: SVGTemplateResult;
 
   private observer = new MutationObserver(() => this.watch());
 
@@ -280,7 +287,7 @@ export abstract class EntryGroupElement extends FacetElement {
     const marked = this.folded && this.holding;
     return html`<button part=${marked ? 'heading current' : 'heading'} id="heading" type="button" aria-expanded=${String(this.open)}
         aria-controls="entries" aria-current=${marked ? 'true' : nothing} @click=${this.onToggle}>
-        <svg part="chevron" viewBox="0 0 24 24" aria-hidden="true">${this.chevron}</svg><span part="label" id="label">${this.label}</span>${count}</button>
+        <svg part="chevron" viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('chevron'), '▾')}</svg><span part="label" id="label">${this.label}</span>${count}</button>
       <div part="entries" id="entries" role="list" aria-labelledby="label" ?hidden=${this.folded}><slot></slot></div>`;
   }
 }

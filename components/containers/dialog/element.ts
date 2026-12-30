@@ -1,14 +1,18 @@
 /**
  * Binding of the dialog: properties, methods, events, focus, ARIA and the markup that carries them.
- * A renderer adds the look.
+ * The entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { DialogBehavior } from './behavior';
 import { isOutside } from '../../shared/outside';
 import { FacetElement } from '../../shared/facet-element';
+import { dialogHeadless } from './frame';
 
 /** The native <dialog> keeps the focus inside, blocks the page behind it and returns the focus. */
 export abstract class DialogElement extends FacetElement {
+  protected static readonly component = 'dialog';
+  /** Without a design: the headless dialog. An entry of the installed design replaces it. */
+  static styles = dialogHeadless;
   static properties: PropertyDeclarations = {
     headline: {},
     alert: { type: Boolean },

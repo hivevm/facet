@@ -24,8 +24,8 @@ export const COMPACT_PALETTES = ['accent', 'neutral', 'error', 'success', 'warni
 type Palette = (typeof COMPACT_PALETTES)[number];
 
 /**
- * Palette and tone of every role in light and dark, in the order of theme/compact.css. Steps of
- * ten, except the three surfaces and the lines and controls that stand out from them
+ * Palette and tone of every role in light and dark, in the order of designs/compact/theme.css.
+ * Steps of ten, except the three surfaces and the lines and controls that stand out from them
  * (DSGN-compact-for-workspaces). The same in all themes, so contrasts are kept: white text needs
  * tone 40 or less, at 50 it has a contrast of 4.48 only.
  */
@@ -58,7 +58,7 @@ const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> =
 };
 export const COMPACT_ROLES = Object.keys(SOURCES);
 
-/** The settings of theme/compact.css. */
+/** The settings of designs/compact/theme.css. */
 export const COMPACT_BASELINE: CompactTheme = { name: BASELINE, accent: '#c15f3c', neutral: 'warm' };
 
 const preset = (name: string, accent: string, neutral: Neutral): CompactTheme => ({ name, accent, neutral });

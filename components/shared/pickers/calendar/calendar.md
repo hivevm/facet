@@ -16,4 +16,4 @@ The calendar chooses a day from the days of a month.
 `CalendarView` in `shared/pickers/calendar/view.ts`, with the behavior `CalendarBehavior` in
 `behavior.ts`. The field creates the view, passes value, limits and locale with every render, and
 gets the chosen day with a callback. The look, with the panel and the dialog, comes from
-`shared/material/calendar.ts` and `shared/compact/calendar.ts`.
+`designs/material/calendar.ts` and `designs/compact/calendar.ts`.

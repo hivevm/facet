@@ -1,174 +1,175 @@
 /** Generates the catalog pages. Structure modeled after https://material-web.dev */
 import { rm } from 'node:fs/promises';
-import buttonDesign from '../components/actions/button/spec/design.json';
-import buttonCompact from '../components/actions/button/spec/design.compact.json';
+import buttonDesign from '../designs/material/actions/button.json';
+import buttonCompact from '../designs/compact/actions/button.json';
 import buttonBehavior from '../components/actions/button/spec/behavior.json';
-import fieldDesign from '../components/values/field-text/spec/design.json';
-import fieldCompact from '../components/values/field-text/spec/design.compact.json';
+import fieldDesign from '../designs/material/values/field-text.json';
+import fieldCompact from '../designs/compact/values/field-text.json';
 import fieldBehavior from '../components/values/field-text/spec/behavior.json';
-import checkboxDesign from '../components/values/checkbox/spec/design.json';
-import checkboxCompact from '../components/values/checkbox/spec/design.compact.json';
+import checkboxDesign from '../designs/material/values/checkbox.json';
+import checkboxCompact from '../designs/compact/values/checkbox.json';
 import checkboxBehavior from '../components/values/checkbox/spec/behavior.json';
-import switchDesign from '../components/values/switch/spec/design.json';
-import switchCompact from '../components/values/switch/spec/design.compact.json';
+import switchDesign from '../designs/material/values/switch.json';
+import switchCompact from '../designs/compact/values/switch.json';
 import switchBehavior from '../components/values/switch/spec/behavior.json';
-import selectDesign from '../components/values/select/spec/design.json';
-import selectCompact from '../components/values/select/spec/design.compact.json';
+import selectDesign from '../designs/material/values/select.json';
+import selectCompact from '../designs/compact/values/select.json';
 import selectBehavior from '../components/values/select/spec/behavior.json';
-import iconDesign from '../components/actions/icon-button/spec/design.json';
-import iconCompact from '../components/actions/icon-button/spec/design.compact.json';
+import iconDesign from '../designs/material/actions/icon-button.json';
+import iconCompact from '../designs/compact/actions/icon-button.json';
 import iconBehavior from '../components/actions/icon-button/spec/behavior.json';
-import segmentedDesign from '../components/values/segmented-button/spec/design.json';
-import segmentedCompact from '../components/values/segmented-button/spec/design.compact.json';
+import segmentedDesign from '../designs/material/values/segmented-button.json';
+import segmentedCompact from '../designs/compact/values/segmented-button.json';
 import segmentedBehavior from '../components/values/segmented-button/spec/behavior.json';
-import colorDesign from '../components/values/field-color/spec/design.json';
-import colorCompact from '../components/values/field-color/spec/design.compact.json';
+import colorDesign from '../designs/material/values/field-color.json';
+import colorCompact from '../designs/compact/values/field-color.json';
 import colorBehavior from '../components/values/field-color/spec/behavior.json';
-import calendarDesign from '../components/shared/pickers/calendar/spec/design.json';
-import calendarCompact from '../components/shared/pickers/calendar/spec/design.compact.json';
+import calendarDesign from '../designs/material/pickers/calendar.json';
+import calendarCompact from '../designs/compact/pickers/calendar.json';
 import calendarBehavior from '../components/shared/pickers/calendar/spec/behavior.json';
-import dateRangePickerDesign from '../components/shared/pickers/date-range/spec/design.json';
-import dateRangePickerCompact from '../components/shared/pickers/date-range/spec/design.compact.json';
+import dateRangePickerDesign from '../designs/material/pickers/date-range.json';
+import dateRangePickerCompact from '../designs/compact/pickers/date-range.json';
 import dateRangePickerBehavior from '../components/shared/pickers/date-range/spec/behavior.json';
-import timePickerDesign from '../components/shared/pickers/time-picker/spec/design.json';
-import timePickerCompact from '../components/shared/pickers/time-picker/spec/design.compact.json';
+import timePickerDesign from '../designs/material/pickers/time-picker.json';
+import timePickerCompact from '../designs/compact/pickers/time-picker.json';
 import timePickerBehavior from '../components/shared/pickers/time-picker/spec/behavior.json';
-import colorPickerDesign from '../components/shared/pickers/color-picker/spec/design.json';
-import colorPickerCompact from '../components/shared/pickers/color-picker/spec/design.compact.json';
+import colorPickerDesign from '../designs/material/pickers/color-picker.json';
+import colorPickerCompact from '../designs/compact/pickers/color-picker.json';
 import colorPickerBehavior from '../components/shared/pickers/color-picker/spec/behavior.json';
-import optionListDesign from '../components/shared/pickers/option-list/spec/design.json';
-import optionListCompact from '../components/shared/pickers/option-list/spec/design.compact.json';
+import optionListDesign from '../designs/material/pickers/option-list.json';
+import optionListCompact from '../designs/compact/pickers/option-list.json';
 import optionListBehavior from '../components/shared/pickers/option-list/spec/behavior.json';
-import snackbarDesign from '../components/others/snackbar/spec/design.json';
-import snackbarCompact from '../components/others/snackbar/spec/design.compact.json';
+import snackbarDesign from '../designs/material/others/snackbar.json';
+import snackbarCompact from '../designs/compact/others/snackbar.json';
 import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
-import dialogDesign from '../components/containers/dialog/spec/design.json';
-import dialogCompact from '../components/containers/dialog/spec/design.compact.json';
+import dialogDesign from '../designs/material/containers/dialog.json';
+import dialogCompact from '../designs/compact/containers/dialog.json';
 import dialogBehavior from '../components/containers/dialog/spec/behavior.json';
-import menuDesign from '../components/others/menu/spec/design.json';
-import menuCompact from '../components/others/menu/spec/design.compact.json';
+import menuDesign from '../designs/material/others/menu.json';
+import menuCompact from '../designs/compact/others/menu.json';
 import menuBehavior from '../components/others/menu/spec/behavior.json';
-import radioDesign from '../components/values/area-radio/spec/design.json';
-import radioCompact from '../components/values/area-radio/spec/design.compact.json';
+import radioDesign from '../designs/material/values/area-radio.json';
+import radioCompact from '../designs/compact/values/area-radio.json';
 import radioBehavior from '../components/values/area-radio/spec/behavior.json';
-import areaDesign from '../components/values/area-text/spec/design.json';
-import areaCompact from '../components/values/area-text/spec/design.compact.json';
+import areaDesign from '../designs/material/values/area-text.json';
+import areaCompact from '../designs/compact/values/area-text.json';
 import areaBehavior from '../components/values/area-text/spec/behavior.json';
-import tabsDesign from '../components/containers/tabs/spec/design.json';
-import tabsCompact from '../components/containers/tabs/spec/design.compact.json';
+import tabsDesign from '../designs/material/containers/tabs.json';
+import tabsCompact from '../designs/compact/containers/tabs.json';
 import tabsBehavior from '../components/containers/tabs/spec/behavior.json';
-import breadcrumbsDesign from '../components/navigation/breadcrumbs/spec/design.json';
-import breadcrumbsCompact from '../components/navigation/breadcrumbs/spec/design.compact.json';
+import breadcrumbsDesign from '../designs/material/navigation/breadcrumbs.json';
+import breadcrumbsCompact from '../designs/compact/navigation/breadcrumbs.json';
 import breadcrumbsBehavior from '../components/navigation/breadcrumbs/spec/behavior.json';
-import entryListDesign from '../components/navigation/entry-list/spec/design.json';
-import entryListCompact from '../components/navigation/entry-list/spec/design.compact.json';
+import entryListDesign from '../designs/material/navigation/entry-list.json';
+import entryListCompact from '../designs/compact/navigation/entry-list.json';
 import entryListBehavior from '../components/navigation/entry-list/spec/behavior.json';
-import tooltipDesign from '../components/others/tooltip/spec/design.json';
-import tooltipCompact from '../components/others/tooltip/spec/design.compact.json';
+import tooltipDesign from '../designs/material/others/tooltip.json';
+import tooltipCompact from '../designs/compact/others/tooltip.json';
 import tooltipBehavior from '../components/others/tooltip/spec/behavior.json';
-import progressDesign from '../components/values/progress/spec/design.json';
-import progressCompact from '../components/values/progress/spec/design.compact.json';
+import progressDesign from '../designs/material/values/progress.json';
+import progressCompact from '../designs/compact/values/progress.json';
 import progressBehavior from '../components/values/progress/spec/behavior.json';
-import badgeDesign from '../components/others/badge/spec/design.json';
-import badgeCompact from '../components/others/badge/spec/design.compact.json';
+import badgeDesign from '../designs/material/others/badge.json';
+import badgeCompact from '../designs/compact/others/badge.json';
 import badgeBehavior from '../components/others/badge/spec/behavior.json';
-import tagDesign from '../components/others/tag/spec/design.json';
-import tagCompact from '../components/others/tag/spec/design.compact.json';
+import tagDesign from '../designs/material/others/tag.json';
+import tagCompact from '../designs/compact/others/tag.json';
 import tagBehavior from '../components/others/tag/spec/behavior.json';
 import { TAG_TONES } from '../components/others/tag/behavior';
-import sliderDesign from '../components/values/slider/spec/design.json';
-import sliderCompact from '../components/values/slider/spec/design.compact.json';
+import sliderDesign from '../designs/material/values/slider.json';
+import sliderCompact from '../designs/compact/values/slider.json';
 import sliderBehavior from '../components/values/slider/spec/behavior.json';
-import rangeSliderDesign from '../components/values/range-slider/spec/design.json';
-import rangeSliderCompact from '../components/values/range-slider/spec/design.compact.json';
+import rangeSliderDesign from '../designs/material/values/range-slider.json';
+import rangeSliderCompact from '../designs/compact/values/range-slider.json';
 import rangeSliderBehavior from '../components/values/range-slider/spec/behavior.json';
-import chipDesign from '../components/others/chip/spec/design.json';
-import chipCompact from '../components/others/chip/spec/design.compact.json';
+import chipDesign from '../designs/material/others/chip.json';
+import chipCompact from '../designs/compact/others/chip.json';
 import chipBehavior from '../components/others/chip/spec/behavior.json';
-import dateDesign from '../components/values/field-date/spec/design.json';
-import dateCompact from '../components/values/field-date/spec/design.compact.json';
+import dateDesign from '../designs/material/values/field-date.json';
+import dateCompact from '../designs/compact/values/field-date.json';
 import dateBehavior from '../components/values/field-date/spec/behavior.json';
-import dateRangeDesign from '../components/values/field-date-range/spec/design.json';
-import dateRangeCompact from '../components/values/field-date-range/spec/design.compact.json';
+import dateRangeDesign from '../designs/material/values/field-date-range.json';
+import dateRangeCompact from '../designs/compact/values/field-date-range.json';
 import dateRangeBehavior from '../components/values/field-date-range/spec/behavior.json';
-import timeDesign from '../components/values/field-time/spec/design.json';
-import timeCompact from '../components/values/field-time/spec/design.compact.json';
+import timeDesign from '../designs/material/values/field-time.json';
+import timeCompact from '../designs/compact/values/field-time.json';
 import timeBehavior from '../components/values/field-time/spec/behavior.json';
-import fieldOptionDesign from '../components/values/field-option/spec/design.json';
-import fieldOptionCompact from '../components/values/field-option/spec/design.compact.json';
+import fieldOptionDesign from '../designs/material/values/field-option.json';
+import fieldOptionCompact from '../designs/compact/values/field-option.json';
 import fieldOptionBehavior from '../components/values/field-option/spec/behavior.json';
-import numberDesign from '../components/values/field-number/spec/design.json';
-import numberCompact from '../components/values/field-number/spec/design.compact.json';
+import numberDesign from '../designs/material/values/field-number.json';
+import numberCompact from '../designs/compact/values/field-number.json';
 import numberBehavior from '../components/values/field-number/spec/behavior.json';
-import areaCheckboxDesign from '../components/values/area-checkbox/spec/design.json';
-import areaCheckboxCompact from '../components/values/area-checkbox/spec/design.compact.json';
+import areaCheckboxDesign from '../designs/material/values/area-checkbox.json';
+import areaCheckboxCompact from '../designs/compact/values/area-checkbox.json';
 import areaCheckboxBehavior from '../components/values/area-checkbox/spec/behavior.json';
-import areaChipDesign from '../components/values/area-chip/spec/design.json';
-import areaChipCompact from '../components/values/area-chip/spec/design.compact.json';
+import areaChipDesign from '../designs/material/values/area-chip.json';
+import areaChipCompact from '../designs/compact/values/area-chip.json';
 import areaChipBehavior from '../components/values/area-chip/spec/behavior.json';
-import fieldFileDesign from '../components/values/field-file/spec/design.json';
-import fieldFileCompact from '../components/values/field-file/spec/design.compact.json';
+import fieldFileDesign from '../designs/material/values/field-file.json';
+import fieldFileCompact from '../designs/compact/values/field-file.json';
 import fieldFileBehavior from '../components/values/field-file/spec/behavior.json';
-import fileDesign from '../components/values/area-file/spec/design.json';
-import fileCompact from '../components/values/area-file/spec/design.compact.json';
+import fileDesign from '../designs/material/values/area-file.json';
+import fileCompact from '../designs/compact/values/area-file.json';
 import fileBehavior from '../components/values/area-file/spec/behavior.json';
-import listDesign from '../components/views/list/spec/design.json';
-import listCompact from '../components/views/list/spec/design.compact.json';
+import listDesign from '../designs/material/views/list.json';
+import listCompact from '../designs/compact/views/list.json';
 import listBehavior from '../components/views/list/spec/behavior.json';
-import treeDesign from '../components/views/tree/spec/design.json';
-import treeCompact from '../components/views/tree/spec/design.compact.json';
+import treeDesign from '../designs/material/views/tree.json';
+import treeCompact from '../designs/compact/views/tree.json';
 import treeBehavior from '../components/views/tree/spec/behavior.json';
-import tableDesign from '../components/views/data-table/spec/design.json';
-import tableCompact from '../components/views/data-table/spec/design.compact.json';
+import tableDesign from '../designs/material/views/data-table.json';
+import tableCompact from '../designs/compact/views/data-table.json';
 import tableBehavior from '../components/views/data-table/spec/behavior.json';
-import themeEditorDesign from '../components/others/theme-editor/spec/design.json';
-import themeEditorCompact from '../components/others/theme-editor/spec/design.compact.json';
+import themeEditorDesign from '../designs/material/others/theme-editor.json';
+import themeEditorCompact from '../designs/compact/others/theme-editor.json';
 import themeEditorBehavior from '../components/others/theme-editor/spec/behavior.json';
-import carbonButton from '../components/actions/button/spec/design.carbon.json';
-import carbonIconButton from '../components/actions/icon-button/spec/design.carbon.json';
-import carbonDialog from '../components/containers/dialog/spec/design.carbon.json';
-import carbonChip from '../components/others/chip/spec/design.carbon.json';
-import carbonMenu from '../components/others/menu/spec/design.carbon.json';
-import carbonSnackbar from '../components/others/snackbar/spec/design.carbon.json';
-import carbonTooltip from '../components/others/tooltip/spec/design.carbon.json';
-import carbonAreaCheckbox from '../components/values/area-checkbox/spec/design.carbon.json';
-import carbonAreaChip from '../components/values/area-chip/spec/design.carbon.json';
-import carbonAreaFile from '../components/values/area-file/spec/design.carbon.json';
-import carbonAreaRadio from '../components/values/area-radio/spec/design.carbon.json';
-import carbonAreaText from '../components/values/area-text/spec/design.carbon.json';
-import carbonCheckbox from '../components/values/checkbox/spec/design.carbon.json';
-import carbonFieldColor from '../components/values/field-color/spec/design.carbon.json';
-import carbonFieldDateRange from '../components/values/field-date-range/spec/design.carbon.json';
-import carbonFieldDate from '../components/values/field-date/spec/design.carbon.json';
-import carbonFieldFile from '../components/values/field-file/spec/design.carbon.json';
-import carbonFieldNumber from '../components/values/field-number/spec/design.carbon.json';
-import carbonFieldOption from '../components/values/field-option/spec/design.carbon.json';
-import carbonFieldText from '../components/values/field-text/spec/design.carbon.json';
-import carbonFieldTime from '../components/values/field-time/spec/design.carbon.json';
-import carbonSegmentedButton from '../components/values/segmented-button/spec/design.carbon.json';
-import carbonSelect from '../components/values/select/spec/design.carbon.json';
-import carbonSwitch from '../components/values/switch/spec/design.carbon.json';
-import carbonCalendarPicker from '../components/shared/pickers/calendar/spec/design.carbon.json';
-import carbonColorPickerPicker from '../components/shared/pickers/color-picker/spec/design.carbon.json';
-import carbonDateRangePicker from '../components/shared/pickers/date-range/spec/design.carbon.json';
-import carbonOptionListPicker from '../components/shared/pickers/option-list/spec/design.carbon.json';
-import carbonTimePickerPicker from '../components/shared/pickers/time-picker/spec/design.carbon.json';
-import carbonBadge from '../components/others/badge/spec/design.carbon.json';
-import carbonTag from '../components/others/tag/spec/design.carbon.json';
-import carbonDataTable from '../components/views/data-table/spec/design.carbon.json';
-import carbonList from '../components/views/list/spec/design.carbon.json';
-import carbonProgress from '../components/values/progress/spec/design.carbon.json';
-import carbonRangeSlider from '../components/values/range-slider/spec/design.carbon.json';
-import carbonSlider from '../components/values/slider/spec/design.carbon.json';
-import carbonTabs from '../components/containers/tabs/spec/design.carbon.json';
-import carbonBreadcrumbs from '../components/navigation/breadcrumbs/spec/design.carbon.json';
-import carbonEntryList from '../components/navigation/entry-list/spec/design.carbon.json';
-import carbonThemeEditor from '../components/others/theme-editor/spec/design.carbon.json';
-import carbonTree from '../components/views/tree/spec/design.carbon.json';
+import carbonButton from '../designs/carbon/actions/button.json';
+import carbonIconButton from '../designs/carbon/actions/icon-button.json';
+import carbonDialog from '../designs/carbon/containers/dialog.json';
+import carbonChip from '../designs/carbon/others/chip.json';
+import carbonMenu from '../designs/carbon/others/menu.json';
+import carbonSnackbar from '../designs/carbon/others/snackbar.json';
+import carbonTooltip from '../designs/carbon/others/tooltip.json';
+import carbonAreaCheckbox from '../designs/carbon/values/area-checkbox.json';
+import carbonAreaChip from '../designs/carbon/values/area-chip.json';
+import carbonAreaFile from '../designs/carbon/values/area-file.json';
+import carbonAreaRadio from '../designs/carbon/values/area-radio.json';
+import carbonAreaText from '../designs/carbon/values/area-text.json';
+import carbonCheckbox from '../designs/carbon/values/checkbox.json';
+import carbonFieldColor from '../designs/carbon/values/field-color.json';
+import carbonFieldDateRange from '../designs/carbon/values/field-date-range.json';
+import carbonFieldDate from '../designs/carbon/values/field-date.json';
+import carbonFieldFile from '../designs/carbon/values/field-file.json';
+import carbonFieldNumber from '../designs/carbon/values/field-number.json';
+import carbonFieldOption from '../designs/carbon/values/field-option.json';
+import carbonFieldText from '../designs/carbon/values/field-text.json';
+import carbonFieldTime from '../designs/carbon/values/field-time.json';
+import carbonSegmentedButton from '../designs/carbon/values/segmented-button.json';
+import carbonSelect from '../designs/carbon/values/select.json';
+import carbonSwitch from '../designs/carbon/values/switch.json';
+import carbonCalendarPicker from '../designs/carbon/pickers/calendar.json';
+import carbonColorPickerPicker from '../designs/carbon/pickers/color-picker.json';
+import carbonDateRangePicker from '../designs/carbon/pickers/date-range.json';
+import carbonOptionListPicker from '../designs/carbon/pickers/option-list.json';
+import carbonTimePickerPicker from '../designs/carbon/pickers/time-picker.json';
+import carbonBadge from '../designs/carbon/others/badge.json';
+import carbonTag from '../designs/carbon/others/tag.json';
+import carbonDataTable from '../designs/carbon/views/data-table.json';
+import carbonList from '../designs/carbon/views/list.json';
+import carbonProgress from '../designs/carbon/values/progress.json';
+import carbonRangeSlider from '../designs/carbon/values/range-slider.json';
+import carbonSlider from '../designs/carbon/values/slider.json';
+import carbonTabs from '../designs/carbon/containers/tabs.json';
+import carbonBreadcrumbs from '../designs/carbon/navigation/breadcrumbs.json';
+import carbonEntryList from '../designs/carbon/navigation/entry-list.json';
+import carbonThemeEditor from '../designs/carbon/others/theme-editor.json';
+import carbonTree from '../designs/carbon/views/tree.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { ACCENTS, CARBON_PALETTES, PAIRINGS, carbonThemes } from './themes/carbon';
 import { COMPACT_PALETTES, NEUTRALS } from './themes/compact';
 import { label } from './themes/common';
+import { drawingFile, themeFile } from '../build/places';
 
 interface Behavior {
   state: Record<string, string>;
@@ -193,16 +194,25 @@ const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
 
 /**
  * Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another
- * page, `…/<page>.md` or `<page>.compact.md`, leads to that page of the catalog, `<page>.html`.
+ * page, `…/<page>.md` beside a component or in a design, leads to that page of the catalog,
+ * `<page>.html`.
  */
 const markdown = (text: string) =>
   Bun.markdown.html(text)
-    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, 'href="$1.html$2"');
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
-/** Pages of Material have no prefix, those of the other designs their name. */
-const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${look}-${file}`);
+/**
+ * The pages without a design: every component headless (ARCH-framework-and-designs §5), in the
+ * colors and controls of the system. They have no theme, no pickers and no specification.
+ */
+const HEADLESS = 'headless';
+/** A design, or none. */
+type Face = Look | typeof HEADLESS;
+const FACES = [...LOOKS, HEADLESS] as const;
+/** Pages of Material have no prefix, those of the other designs and headless their name. */
+const prefixed = (look: Face, file: string) => (look === 'material' ? file : `${look}-${file}`);
 /** The categories of components/<category>/<name>, in the order of the navigation. */
 const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
@@ -232,12 +242,12 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
   return [...groups, { pages: own.filter((p) => !inGroup.has(p)) }].filter((g) => g.pages.length);
 }
 /** Page of a group in a design. */
-const groupFile = (look: Look, group: Group) => prefixed(look, `${group.id}.html`);
+const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
-const categoryFile = (look: Look, category: Category) => prefixed(look, `${category}.html`);
+const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon' };
+const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon', headless: 'Headless' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
 interface Section { id: string; title: string; html: string }
@@ -815,6 +825,15 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
     'Fields and buttons are 40 px high, the size medium of Carbon.'),
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
+/**
+ * The headless page of a component: that of Compact, whose markup and controls hold no variant of
+ * Material, without what a design specifies.
+ */
+const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.component}.html`) }));
+/** The headless page of a component. */
+const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
+/** The component pages of a design, or the headless ones. */
+const listed = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
 
 /**
  * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page has no
@@ -887,20 +906,20 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
     const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
     return !variant || !(variant in page(component).design.variants) || variant in design.variants;
   }).join('\n'));
-  const file = (name: string) => Bun.file(new URL(`../${folder(component)}/${name}.md`, import.meta.url));
-  const own = file(`${component}.${look}`);
+  const own = drawingFile(ROOT, look, CATEGORY[component]!, component);
   // A design has its own description only where the usage differs.
-  return split(await own.exists() ? await own.text() : translate(await file(component).text()), look);
+  return split(own ? await Bun.file(`${ROOT}${own}`).text() : translate(await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text()), look);
 }
 
 /**
  * A description in Markdown: the first section becomes the introduction, the others remain
  * sections.
  */
-function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
+function split(text: string, look: Face = 'material'): { intro: string; sections: Section[] } {
   // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
-  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)(?:\.compact)?\.md(#[^)]*)?\)/g,
-    (_m, page: string, hash = '') => `](${look === 'material' ? '' : `${look}-`}${page}.html${hash})`);
+  // Without a design there are no picker pages: such a link goes to that of Material.
+  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
+    (_m, page: string, hash = '') => `](${prefixed(look === HEADLESS && pickerPages.material.some((p) => p.picker === page) ? 'material' : look, `${page}.html`)}${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -912,7 +931,7 @@ function split(text: string, look: Look = 'material'): { intro: string; sections
 
 /** Every class of the components to the class it extends. */
 const PARENTS = new Map<string, string>();
-for (const path of new Bun.Glob('components/**/*.ts').scanSync({ cwd: ROOT })) {
+for (const path of new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: ROOT })) {
   for (const [, name, base] of (await Bun.file(`${ROOT}${path}`).text()).matchAll(/class (\w+)(?:<[^>{]*>)? extends (\w+)/g)) PARENTS.set(name!, base!);
 }
 
@@ -945,9 +964,9 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
 /**
  * Page of a category: its description, and the components in it with what they build on, by group.
  */
-async function overview(look: Look, category: Category): Promise<string> {
+async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
-  const groups = grouped(pages[look], category), named = groups.some((g) => g.group);
+  const groups = grouped(listed(look), category), named = groups.some((g) => g.group);
   const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
     if (!named) return componentTable(list);
     const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : '<h3>Others</h3>';
@@ -961,9 +980,9 @@ async function overview(look: Look, category: Category): Promise<string> {
 }
 
 /** Page of a group: what its components have in common, and the components. */
-async function groupPage(look: Look, category: Category, group: Group): Promise<string> {
+async function groupPage(look: Face, category: Category, group: Group): Promise<string> {
   const { intro, sections } = split(await groupText(category, group), look);
-  const list = grouped(pages[look], category).find((g) => g.group === group)?.pages ?? [];
+  const list = grouped(listed(look), category).find((g) => g.group === group)?.pages ?? [];
   return frame({
     look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
     intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
@@ -1017,7 +1036,7 @@ async function component(page: Page): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}.
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
@@ -1053,11 +1072,54 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
   ];
 
   return frame({
-    look, file: page.file, other: (l) => pages[l].find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
+    look, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
+  });
+}
+
+/**
+ * Headless page of a component: its demo, description, keyboard and API, without what a design
+ * specifies, such as variants, anatomy, colors and measurements.
+ */
+async function headlessPage(page: Page): Promise<string> {
+  const { behavior, design } = page;
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), HEADLESS);
+  const sections: Section[] = [
+    {
+      id: 'demo', title: 'Interactive demo',
+      html: `<div class="controls">
+  ${page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')}
+  ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
+</div>
+<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
+    },
+    ...usage,
+    ...(page.extra ?? []),
+    ...(design.picker ? [{
+      id: 'picker', title: 'Picker',
+      html: `<p>The field opens the ${pickerLink('material', design.picker)}. Its behavior and keyboard are described on its page, in Material 3; here the picker is without a design too.</p>`,
+    }] : []),
+    {
+      id: 'accessibility', title: 'Accessibility',
+      html: '<p>Target size: at least 24 px (WCAG 2.5.8). Colors and focus come from the system, also in forced colors.</p>'
+        + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+    },
+    {
+      id: 'api', title: 'API',
+      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
+<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
+<h3>Reactions</h3>${entries(['Name', 'Description'], behavior.reactions)}
+<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
+    },
+  ];
+  return frame({
+    look: HEADLESS, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
+    title: page.title, sections,
+    intro: `<p>${code(`<${page.tag}>`)} without a design: the frame of the framework, in the colors and controls of the system. Variants and sizes are a design's, so they look alike here.</p>\n${intro}`,
+    scripts: ['../headless.ts', '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }
 
@@ -1072,9 +1134,8 @@ function pickerLink(look: Look, picker: string): string {
  */
 async function pickerPage(page: PickerPage): Promise<string> {
   const { behavior, design, look, picker } = page;
-  const file = (name: string) => Bun.file(`${ROOT}${pickerFolder(picker)}/${name}.md`);
-  const own = file(`${picker}.${look}`);
-  const { intro, sections: usage } = split(await (await own.exists() ? own : file(picker)).text(), look);
+  const own = drawingFile(ROOT, look, 'pickers', picker) ?? `${pickerFolder(picker)}/${picker}.md`;
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${own}`).text(), look);
   const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
   const sections: Section[] = [
     ...usage,
@@ -1085,7 +1146,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(`theme/${look}.css`)}, also for the panel or dialog around it.</p>` +
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
           ...colorRows(look, 'All variants', design.colors ?? {}),
@@ -1110,7 +1171,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
 <h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
     },
   ];
-  const other = (l: Look) => pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l);
+  const other = (l: Face) => (l === HEADLESS ? headlessOf(usedBy('material', picker)[0]!.component) : pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l));
   return frame({
     look, file: page.file, other, title: page.title, sections,
     intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
@@ -1128,7 +1189,7 @@ async function pickerOverview(look: Look): Promise<string> {
     return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
-    look, file: pickersFile(look), other: pickersFile, title: 'Pickers',
+    look, file: pickersFile(look), other: (l) => (l === HEADLESS ? categoryFile(l, 'values') : pickersFile(l)), title: 'Pickers',
     intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1159,9 +1220,9 @@ interface ThemePage {
 }
 /** What the theme pages of all designs have in common. */
 async function theme(look: Look, { intro, fields, samples, scheme, palettes, about, scale = 'A tone is the lightness of a color, from 0 (black) to 100 (white).' }: ThemePage): Promise<string> {
-  const css = await Bun.file(new URL(`../theme/${look}.css`, import.meta.url)).text();
+  const css = await Bun.file(`${ROOT}${themeFile(look)}`).text();
   return frame({
-    look, file: THEME_FILES[look], other: (l) => THEME_FILES[l], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
+    look, file: THEME_FILES[look], other: (l) => (l === HEADLESS ? headlessOf('theme-editor') : THEME_FILES[l]), title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
   <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
   <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
@@ -1195,7 +1256,7 @@ ${
       },
       {
         id: 'css', title: 'CSS export',
-        html: `<p>To make a theme available to everyone, replace ${code(`theme/${look}.css`)} with this file.</p>
+        html: `<p>To make a theme available to everyone, replace ${code(themeFile(look))} with this file.</p>
 <div class="controls"><h5-menu id="export-menu"><h5-button slot="trigger" variant="outlined">Export</h5-button>
   <option value="copy">Copy CSS</option><option value="download">Download ${look}.css</option></h5-menu></div>
 <pre id="export" tabindex="0">${esc(css)}</pre>`,
@@ -1322,13 +1383,13 @@ const START = `<!doctype html>
 <script>
   let design;
   try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
-  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}' }[design] || '${material[0]!.file}');
+  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}', headless: '${headless[0]!.file}' }[design] || '${material[0]!.file}');
 </script></head><body><a href="${material[0]!.file}">HiveVM Facet</a></body></html>`;
 
 interface Frame {
-  look: Look; data?: string; file: string;
+  look: Face; data?: string; file: string;
   /** The same page in a design, or the page that comes closest. */
-  other: (look: Look) => string;
+  other: (look: Face) => string;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
@@ -1338,18 +1399,17 @@ function frame({ look, data = '', file, other, title, intro, sections, scripts }
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../theme/${look}.css">
-<link rel="stylesheet" href="../style.css">
+${look === HEADLESS ? '' : `<link rel="stylesheet" href="../../${themeFile(look)}">\n`}<link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
-  <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
-  <h5-segmented-button id="design-switch" label="Design" ${LOOKS.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
+  <a class="brand" href="${listed(look)[0]!.file}">HiveVM Facet</a>
+  <h5-segmented-button id="design-switch" label="Design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
-  <h5-select id="theme" variant="outlined" label="Theme"></h5-select>
+  ${look === HEADLESS ? '' : '<h5-select id="theme" variant="outlined" label="Theme"></h5-select>'}
   <h5-segmented-button id="mode" label="Color mode">
     <option value="light">Light</option><option value="dark">Dark</option><option value="light dark">System</option>
   </h5-segmented-button>
@@ -1359,17 +1419,16 @@ ${EARLY}
     ${(Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => `<div class="category" data-category="${category}">
       <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
-      <ul id="nav-${category}">${grouped(pages[look], category).map(({ group, pages: list }) => (group
+      <ul id="nav-${category}">${grouped(listed(look), category).map(({ group, pages: list }) => (group
         ? `<li class="group">${anchor({ file: groupFile(look, group), title: group.title }).replace('<a ', `<a class="group-title" id="nav-${group.id}" `)}<ul aria-labelledby="nav-${group.id}">${list.map(link).join('')}</ul></li>`
         : list.map(link).join(''))).join('')}</ul></div>`).join('\n    ')}
-
-    <div class="category" data-category="pickers">
+    ${look === HEADLESS ? '' : `<div class="category" data-category="pickers">
       <div class="category-head"><h2>${anchor({ file: pickersFile(look), title: 'Pickers' })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-pickers" aria-label="Pages in Pickers"></button></div>
-      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>
+      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>`}
     ${COLLAPSED}
-    <h2>Theming</h2>
-    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
+    ${look === HEADLESS ? '' : `<h2>Theming</h2>
+    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>`}
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
@@ -1389,21 +1448,27 @@ ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n'
 </body></html>`;
 }
 
-const files: Record<string, string> = {
+/** Every page of the catalog, by file name. */
+export const files: Record<string, string> = {
   'index.html': START,
   [THEME_FILES.material]: await theme('material', materialTheme()),
   [THEME_FILES.compact]: await theme('compact', compactTheme()),
   [THEME_FILES.carbon]: await theme('carbon', carbonTheme()),
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
+for (const page of headless) files[page.file] = await headlessPage(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const look of LOOKS) files[pickersFile(look)] = await pickerOverview(look);
-for (const look of LOOKS) for (const category of Object.keys(CATEGORIES) as Category[]) {
+for (const look of FACES) for (const category of Object.keys(CATEGORIES) as Category[]) {
   files[categoryFile(look, category)] = await overview(look, category);
   for (const group of GROUPS[category] ?? []) files[groupFile(look, group)] = await groupPage(look, category, group);
 }
-// Pages of earlier versions would end up in the demo build.
-await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
-for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
-
 export const fileNames = Object.keys(files);
+
+/** Writes the pages to catalog/.out/, for the build and the dev server; a test only reads them. */
+export async function write() {
+  // Pages of earlier versions would end up in the demo build.
+  await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
+  for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
+}
+if (import.meta.main) await write();

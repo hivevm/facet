@@ -1,16 +1,17 @@
 /**
- * Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the data table: properties, events, keyboard, ARIA and the markup that carries them.
+ * The entry of the installed design draws it; without one, it renders headless. Icons of the design
+ * by their meaning: sortAscending on a sortable column, sortDescending on one sorted descending,
+ * previous and next on the buttons of the pages, check marks a selected row.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { DataTableBehavior, toColumn, type Column, type DataTableConfig, type Direction, type Reaction, type Row, type Selection } from './behavior';
 import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
+import { iconOr } from '../../shared/icon';
+import { dataTableHeadless } from './frame';
 
 export type { Column, Row, Selection, Direction };
-
-/** Icons of the design, in a box of 24 × 24. */
-export interface DataTableIcons { sortAscending: SVGTemplateResult; sortDescending: SVGTemplateResult; previous: SVGTemplateResult; next: SVGTemplateResult; check: SVGTemplateResult }
 
 /**
  * A table of rows and columns, as an ARIA grid: sorting, selection of one or several rows and
@@ -18,6 +19,9 @@ export interface DataTableIcons { sortAscending: SVGTemplateResult; sortDescendi
  * sorts and pages (events sort and page).
  */
 export abstract class DataTableElement extends ViewElement {
+  protected static readonly component = 'data-table';
+  /** Without a design: the headless data table. An entry of the installed design replaces it. */
+  static styles = dataTableHeadless;
   static properties: PropertyDeclarations = {
     columns: { type: Array },
     rows: { type: Array },
@@ -52,13 +56,15 @@ export abstract class DataTableElement extends ViewElement {
   /** The application sorts and pages: rows are the current page. */
   declare manual: boolean;
 
-  /** Icons of the design, see DataTableIcons. */
-  protected abstract readonly icons: DataTableIcons;
   /**
-   * Button of the design for the previous or next page, with part="previous" or "next", an
-   * aria-label and the icon.
+   * The button for the previous or next page, with part="previous" or "next", an aria-label and the
+   * icon of the design, a glyph without one.
    */
-  protected abstract pageButton(direction: 'previous' | 'next', label: string, disabled: boolean): TemplateResult;
+  private pageButton(direction: 'previous' | 'next', label: string, disabled: boolean) {
+    return html`<h5-icon-button part=${direction} aria-label=${label} ?disabled=${disabled}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon(direction), direction === 'previous' ? '‹' : '›')}</svg>
+    </h5-icon-button>`;
+  }
 
   protected behavior = new DataTableBehavior((reaction) => this.react(reaction));
   /** The focus follows the active cell, after it was moved by keys or the pointer. */
@@ -149,18 +155,18 @@ export abstract class DataTableElement extends ViewElement {
         <thead><tr part="header" aria-rowindex="1">
           ${multiple ? html`<th part="heading select" aria-colindex="1" @click=${() => this.act(-1, 0, () => b.selectAll())}>
             <span part="mark" class=${all === 'mixed' ? 'mixed' : ''} role="checkbox" aria-checked=${String(all)} aria-label=${m.selectAll}
-              tabindex=${focus(-1, 0)}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.icons.check}</svg></span></th>` : nothing}
+              tabindex=${focus(-1, 0)}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('check')}</svg></span></th>` : nothing}
           ${columns.map((column, i) => html`<th part="heading" class="${column.align} ${column.sortable ? 'sortable' : ''}" scope="col"
             aria-colindex=${i + 1 + b.offset} aria-sort=${direction(column)} tabindex=${focus(-1, i + b.offset)}
             @click=${() => this.act(-1, i + b.offset, () => b.sortBy(column.key))}>
             <span part="heading-content"><span part="heading-text">${column.label}</span>${column.sortable ? html`<svg part="sort" class=${sort?.key === column.key ? 'on' : ''} viewBox="0 0 24 24" aria-hidden="true">${
-              sort?.key === column.key && sort.direction === 'descending' ? this.icons.sortDescending : this.icons.sortAscending}</svg>` : nothing}</span></th>`)}
+              this.designIcon(sort?.key === column.key && sort.direction === 'descending' ? 'sortDescending' : 'sortAscending')}</svg>` : nothing}</span></th>`)}
         </tr></thead>
         <tbody>${rows.length ? rows.map((row, r) => {
           const selected = b.checked(row);
           return html`<tr part="row" class=${selected ? 'selected' : ''} aria-rowindex=${first + r + 2}
             aria-selected=${selectable === 'none' ? nothing : selected} @click=${(e: Event) => this.onRow(e, r)}>
-            ${multiple ? html`<td part="cell select" aria-colindex="1" tabindex=${focus(r, 0)}><span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.icons.check}</svg></span></td>` : nothing}
+            ${multiple ? html`<td part="cell select" aria-colindex="1" tabindex=${focus(r, 0)}><span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.designIcon('check')}</svg></span></td>` : nothing}
             ${columns.map((column, c) => html`<td part="cell" class=${column.align} aria-colindex=${c + 1 + b.offset} tabindex=${focus(r, c + b.offset)}>${this.cell(row, column)}</td>`)}
           </tr>`;
         }) : html`<tr part="row"><td part="empty" colspan=${b.columnCount} tabindex=${focus(0, 0)}>${m.noRows}</td></tr>`}</tbody>

@@ -1,16 +1,15 @@
 /**
- * Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the list: properties, events, form, keyboard, ARIA and the markup that carries them.
+ * The entry of the installed design draws it; without one, it renders headless. Icon of the design
+ * by its meaning: check marks a selected option.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { ListBoxBehavior, type ListBoxConfig, type ListItem, type Reaction } from './behavior';
 import { reveal } from '../../shared/reveal';
 import { readOptions } from '../../shared/options';
 import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
-
-/** Icons of the design, in a box of 24 × 24. check: marks a selected option. */
-export interface ListIcons { check: SVGTemplateResult }
+import { listHeadless } from './frame';
 
 /**
  * A list of options that is always visible, to select one or, with multiple, several. Reads its
@@ -18,6 +17,9 @@ export interface ListIcons { check: SVGTemplateResult }
  * attribute data-supporting of an option is its second line.
  */
 export abstract class ListElement extends ViewElement {
+  protected static readonly component = 'list';
+  /** Without a design: the headless list. An entry of the installed design replaces it. */
+  static styles = listHeadless;
   static formAssociated = true;
   static properties: PropertyDeclarations = {
     supporting: {},
@@ -32,9 +34,6 @@ export abstract class ListElement extends ViewElement {
   declare multiple: boolean;
   /** At least one option has to be selected. */
   declare required: boolean;
-
-  /** Icons of the design, see ListIcons. */
-  protected abstract readonly icons: ListIcons;
 
   protected behavior = new ListBoxBehavior((reaction) => this.react(reaction));
   private observer?: MutationObserver;
@@ -138,7 +137,7 @@ export abstract class ListElement extends ViewElement {
       aria-selected=${selected} aria-disabled=${option.disabled} @mousedown=${(e: Event) => e.preventDefault()}
       @click=${() => this.act(() => { this.find('list').focus(); this.behavior.select(index); })}>
       <span part="text"><span part="headline">${option.label}</span>${option.supporting ? html`<span part="supporting">${option.supporting}</span>` : nothing}</span>
-      <span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.icons.check}</svg></span>
+      <span part="mark" aria-hidden="true"><svg part="check" viewBox="0 0 24 24">${this.designIcon('check')}</svg></span>
     </div>`;
   }
 

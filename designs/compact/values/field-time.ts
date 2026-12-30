@@ -1,0 +1,16 @@
+import design from './field-time.json';
+import type { DesignEntry } from '../../../components/shared/design';
+import { icons } from '../icons';
+import { compactFieldStyles, compactSideStyles } from '../field';
+import { compactPickerFieldStyles } from '../picker-field';
+import { compactTimePickerIcons, compactTimePickerStyles } from '../time-picker';
+import { compactPickerButtons } from '../panel';
+
+const d = design.sizes.default;
+
+export const fieldTime: DesignEntry = {
+  icons: { open: icons.clock, clear: icons.close, ...compactTimePickerIcons },
+  options: { buttons: compactPickerButtons },
+  styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), ...compactTimePickerStyles],
+};
+

@@ -1,38 +1,34 @@
 /**
  * Binding of the option field: the input that filters, the chips with multiple, its keyboard and
- * ARIA. Options, form and menu: shared/options-field-element.ts. A renderer adds the look.
+ * ARIA. Options, form and menu: shared/options-field-element.ts. The entry of the installed design
+ * draws it; without one, it renders headless. Icons of the design by their meaning: expand opens
+ * the list, collapse closes it, remove is on a chosen value with multiple, clear on the clear
+ * button.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { FieldOptionBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
-
-/**
- * Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it, remove: on
- * a chosen value with multiple.
- */
-export interface FieldOptionIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult; remove: SVGTemplateResult }
+import { fieldOptionHeadless } from './frame';
 
 /**
  * An input that filters its options while typing. Reads them from <option> and <optgroup> children.
  */
 export abstract class FieldOptionElement extends OptionsFieldElement {
+  protected static readonly component: string = 'field-option';
+  /** Without a design: the headless option field. An entry of the installed design replaces it. */
+  static styles = fieldOptionHeadless;
   static properties: PropertyDeclarations = {
     free: { type: Boolean },
   };
   /** Also accepts a text that is none of the options; then it is the value. */
   declare free: boolean;
 
-  /** Icons of the design, see FieldOptionIcons. */
-  protected abstract readonly icons: FieldOptionIcons;
-  /** Icon of the clear button, from the design. */
-  protected abstract readonly clearIcon: SVGTemplateResult;
-
   protected behavior = new FieldOptionBehavior((reaction) => this.react(reaction));
 
-  constructor(variant: FieldOptionElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.free = false;
   }
 
@@ -54,9 +50,9 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     const { error, open, active, text, values } = this.behavior.state;
     const chosen = this.multiple && values.length > 0;
     const clear = this.clearable
-      ? [clearButton(this.texts.messages.clear, this.clearIcon, () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
+      ? [clearButton(this.texts.messages.clear, this.designIcon('clear'), () => { this.find('input').focus(); this.act(() => this.behavior.empty()); })] : [];
     const buttons = [...clear, html`<span part="button" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()} @click=${this.onButton}>
-          <svg part="icon" viewBox="0 0 24 24">${open ? this.icons.collapse : this.icons.expand}</svg></span>`];
+          <svg part="icon" viewBox="0 0 24 24">${this.designIcon(open ? 'collapse' : 'expand')}</svg></span>`];
     const side = sides(this, buttons.length);
     return html`
       <div part="field" class="${error ? 'error' : ''} ${text || chosen ? 'populated' : ''} ${side.classes}" style=${side.style}>
@@ -84,7 +80,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     const { values } = this.behavior.state, { labels } = this.behavior, m = this.texts.messages;
     return html`<span part="chips" aria-hidden="true" @mousedown=${(e: Event) => e.preventDefault()}>${values.map((value, i) => html`
       <span part="chip" title=${m.remove(labels[i]!)} @click=${(e: Event) => { e.stopPropagation(); this.act(() => this.behavior.remove(value)); }}>
-        <span part="chip-label">${labels[i]}</span><svg part="remove" viewBox="0 0 24 24">${this.icons.remove}</svg></span>`)}</span>
+        <span part="chip-label">${labels[i]}</span><svg part="remove" viewBox="0 0 24 24">${this.designIcon('remove')}</svg></span>`)}</span>
       <span id="chosen" hidden>${labels.length ? m.chosen(labels.join(', ')) : ''}</span>`;
   }
 

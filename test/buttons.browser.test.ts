@@ -5,7 +5,7 @@
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
-import { DESIGNS, browser, browsers, open, type Design } from './browser/page';
+import { DESIGNS, LOOKS, browser, browsers, open, type Design } from './browser/page';
 
 const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg>';
 const settle = (page: Page) => page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve))));
@@ -55,8 +55,8 @@ const look = (page: Page, selector: string) => page.evaluate((selector) => {
 }, selector);
 
 // Verifies: CMP-buttons-and-toggles
-test.skipIf(!browser)('a button with toggle is read with its state, flips on a press and fires change, which can keep it, in every design', async () => {
-  for (const design of DESIGNS) {
+test.skipIf(!browser)('a button with toggle is read with its state, flips on a press and fires change, which can keep it, in every design and headless', async () => {
+  for (const design of LOOKS) {
     const page = await open(design, `<h5-button id="b" toggle>Remote</h5-button><h5-button id="p">Plain</h5-button>`);
     const state = () => page.evaluate(() => {
       const b = document.querySelector('#b') as HTMLElement & { pressed: boolean };

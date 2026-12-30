@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { px } from '../../shared/css';
+import { fieldHeadless, px } from '../../shared/css';
+import { tooltipHeadless } from '../../others/tooltip/frame';
 
 /**
  * Turns the frame of a text field into one that grows with the text. The padding above and below is
@@ -15,3 +16,17 @@ export const areaTextFrame = (d: { padding: number; lineHeight: number }) => css
   .below { display: flex; }
   [part="support"] { flex: 1; min-width: 0; }
 `;
+
+/**
+ * The text area without a design (ARCH-framework-and-designs §5): the frame of every field, the
+ * input as high as its lines, the clear button beside the first one.
+ */
+export const areaTextHeadless = [tooltipHeadless, fieldHeadless, css`
+  [part="field"] { align-items: start; cursor: text; }
+  .control {
+    display: block; resize: none; overflow-y: auto; line-height: 1.25;
+    /* Where it is not supported, the attribute rows decides. */
+    field-sizing: content; min-height: calc(var(--rows) * 1.25em + 8px); max-height: calc(max(var(--rows), var(--max-rows)) * 1.25em + 8px);
+  }
+  .trailing { margin-top: 2px; }
+`];

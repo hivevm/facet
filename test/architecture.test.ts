@@ -5,22 +5,65 @@
 import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
+import * as ts from 'typescript';
+import { DESIGNS, designDir, entries } from '../build/places';
 
 const root = resolve(import.meta.dir, '..');
-const DESIGNS = ['material', 'compact', 'carbon'];
 /** components/<category>/<name>, besides components/shared. */
 const CATEGORIES = ['actions', 'values', 'views', 'containers', 'navigation', 'others'];
-const files = [...new Bun.Glob('components/**/*.ts').scanSync({ cwd: root })].sort();
+const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: root })].sort();
+/**
+ * The tag of a component in the framework, components/<category>/<name>/tag.ts, not the entry of
+ * the component "tag" in a design, designs/<design>/others/tag.ts.
+ */
+const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
+
+/**
+ * Every module a source names, from the syntax tree of TypeScript: imports and re-exports, of types
+ * too, `export * as`, side effects, `require()` and `import x = require()`, and `import()` of
+ * code or of a type, also with a template string without substitutions.
+ */
+function allImports(source: string): string[] {
+  const found: string[] = [];
+  const visit = (node: ts.Node) => {
+    if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier && ts.isStringLiteral(node.moduleSpecifier)) {
+      found.push(node.moduleSpecifier.text);
+    } else if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference) && ts.isStringLiteral(node.moduleReference.expression)) {
+      found.push(node.moduleReference.expression.text);
+    } else if (ts.isCallExpression(node) && (node.expression.kind === ts.SyntaxKind.ImportKeyword || (ts.isIdentifier(node.expression) && node.expression.text === 'require'))
+      && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+      found.push(node.arguments[0].text);
+    } else if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteral(node.argument.literal)) {
+      found.push(node.argument.literal.text);
+    }
+    ts.forEachChild(node, visit);
+  };
+  visit(ts.createSourceFile('source.ts', source, ts.ScriptTarget.Latest, true));
+  return found;
+}
+const transpiler = new Bun.Transpiler({ loader: 'ts' });
+/**
+ * The modules a source imports as code, read by the parser of Bun. `import type`, `export type`,
+ * `import { type X }` and a type of `import()` name no code; an `import { X }` of a type without
+ * `type` counts as code, which is stricter than needed.
+ */
+const valueImports = (source: string) => transpiler.scanImports(source).map((i) => i.path);
 
 /** Relative imports as paths from the root (without extension for .ts), and packages. */
 function imports(file: string) {
   const local: string[] = [], packages: string[] = [];
-  for (const [, spec] of sources[file]!.matchAll(/(?:from |import\(?)\s*['"]([^'"]+)['"]/g)) {
-    if (spec!.startsWith('.')) local.push(relative(root, resolve(root, dirname(file), spec!)));
-    else packages.push(spec!);
+  for (const spec of allImports(sources[file]!)) {
+    if (spec.startsWith('.')) local.push(relative(root, resolve(root, dirname(file), spec)));
+    else packages.push(spec);
   }
   return { local, packages };
+}
+/** The source of a file of the framework and of every file of the framework it imports. */
+function rendered(path: string, seen = new Set<string>()): string {
+  if (seen.has(path) || !sources[`${path}.ts`]) return '';
+  seen.add(path);
+  return sources[`${path}.ts`]! + imports(`${path}.ts`).local.filter((i) => i.startsWith('components/')).map((i) => rendered(i, seen)).join('');
 }
 const tsFile = (path: string) => (path.endsWith('.json') ? path : `${path}.ts`);
 
@@ -38,43 +81,43 @@ for (const file of files) if (file.endsWith('/behavior.ts') || sources[file]!.in
 
 type Layer = 'behavior' | 'binding' | 'look' | `design:${string}` | `spec:${string}` | 'catalog';
 function layer(path: string): Layer {
+  // designs/<design>/…: a specification is JSON, everything else draws
+  // (ARCH-framework-and-designs §9)
+  const design = /^designs\/(\w+)\//.exec(path)?.[1];
+  if (design) return path.endsWith('.json') ? `spec:${design}` : `design:${design}`;
   // components/shared/<file>, components/shared/pickers/<picker>/<file>
   // (ARCH-views-render-into-host) or components/<category>/<component>/<file>
   const [top, ...parts] = path.split('/');
   const picker = parts[0] === 'shared' && parts[1] === 'pickers' && parts.length > 3;
-  const [component, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
+  const [, ...rest] = picker ? parts.slice(2) : parts[0] === 'shared' ? parts : parts.slice(1);
   const name = rest.join('/');
   if (top !== 'components' || name === 'demo.ts') return 'catalog';
-  if (name === 'spec/design.json') return 'spec:material';
-  const spec = /^spec\/design\.(\w+)\.json$/.exec(name);
-  if (spec) return `spec:${spec[1]}`;
   if (name === 'spec/behavior.json') return 'spec:behavior';
-  const renderer = /^renderers\/(\w+)\.ts$/.exec(name);
-  if (renderer) return `design:${renderer[1]}`;
-  if (component === 'shared' && DESIGNS.includes(rest[0]!)) return `design:${rest[0]}`;
   if (behaviors.has(path)) return 'behavior';
   if (name === 'frame.ts' || path === 'components/shared/css.ts') return 'look';
   return 'binding';
 }
 
 /**
- * What each layer may import. Dependencies point one way: behavior ← binding ← renderer of a
+ * What each layer may import. Dependencies point one way: behavior ← binding ← entry of a
  * design.
  */
 const allowed = (from: Layer): Layer[] => {
   if (from === 'behavior') return ['behavior'];
-  if (from === 'binding') return ['behavior', 'binding'];
+  // Frames are part of the framework: a binding takes its headless rendering from them
+  // (ARCH-framework-and-designs §5).
+  if (from === 'binding') return ['behavior', 'binding', 'look'];
   if (from === 'look') return ['look'];
   if (from.startsWith('design:')) { const d = from.slice(7); return ['behavior', 'binding', 'look', `design:${d}`, `spec:${d}`]; }
   return ['behavior', 'binding', 'look', 'catalog', ...DESIGNS.flatMap((d) => [`design:${d}`, `spec:${d}`] as Layer[]), 'spec:behavior'];
 };
 
 test('every design is known to this test', () => {
-  const found = new Set(files.map((f) => /\/renderers\/(\w+)\.ts$/.exec(f)?.[1]).filter(Boolean));
+  const found = new Set(files.map((f) => /^designs\/(\w+)\//.exec(f)?.[1]).filter(Boolean));
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
-// Verifies: ARCH-behavior-apart-from-looks, Q-2
+// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs, Q-2
 test('every import follows the direction of the layers', () => {
   const wrong: string[] = [];
   for (const file of files) {
@@ -85,6 +128,21 @@ test('every import follows the direction of the layers', () => {
     }
   }
   expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
+test('every file of a design is in its package, designs/<design>/, and the framework imports none', async () => {
+  const all = [...new Bun.Glob('{components,theme}/**/*').scanSync({ cwd: root })];
+  const outside = all.filter((f) => f.startsWith('theme/') || /\/renderers\/|\/spec\/design[^/]*\.json$/.test(f)
+    || DESIGNS.some((d) => f.startsWith(`components/shared/${d}/`) || f.endsWith(`.${d}.md`)));
+  expect(outside).toEqual([]);
+  const wrong = files.filter((f) => f.startsWith('components/')).flatMap((f) => imports(f).local.filter((path) => path.startsWith('designs/')).map((path) => `${f} imports ${path}`));
+  expect(wrong).toEqual([]);
+  for (const design of DESIGNS) {
+    for (const file of ['design.ts', 'icons.ts', 'css.ts', 'theme.css', 'package.json']) expect(await Bun.file(`${root}/designs/${design}/${file}`).exists()).toBe(true);
+    const pkg = await Bun.file(`${root}/designs/${design}/package.json`).json();
+    expect(pkg.name).toBe(`@hivevm/facet-${design}`);
+  }
 });
 
 // Verifies: OPS-bun-typescript-and-lit
@@ -98,12 +156,134 @@ test('behaviors use no package, only bindings and looks use Lit', () => {
   expect(wrong).toEqual([]);
 });
 
-test('only renderers register tags, so behaviors and bindings can be imported on their own', () => {
-  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && sources[f]!.includes('customElements.define'));
+// Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
+test('only the framework registers tags, and it registers every component', () => {
+  // customElements.define, also as customElements['define'], or Lit's decorator customElement().
+  const wrong = files.filter((f) => /customElements\s*(?:\.|\[\s*['"])define|\bcustomElement\s*\(/.test(sources[f]!) && !isTag(f));
+  expect(wrong).toEqual([]);
+  // Every component folder with a binding has its tag.
+  const elements = files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f) && !f.startsWith('components/shared/'));
+  expect(elements.filter((e) => !files.includes(e.replace(/element\.ts$/, 'tag.ts')))).toEqual([]);
+});
+
+// Verifies: ARCH-framework-and-designs
+/**
+ * What a file of a design imports of the framework as code, beyond its public parts: frames,
+ * shared/css and shared/design. A type is no code.
+ */
+function closedParts(file: string, source: string): string[] {
+  return valueImports(source).filter((path) => path.startsWith('.'))
+    .map((path) => relative(root, resolve(root, dirname(file), path)))
+    .filter((target) => target.startsWith('components/')
+      && !(/\/frame$/.test(target) || target === 'components/shared/css' || target === 'components/shared/design'));
+}
+
+test('a design reaches the framework only through its public parts: frames, shared/css, shared/design and types', () => {
+  const wrong = files.filter((f) => f.startsWith('designs/')).flatMap((f) => closedParts(f, sources[f]!).map((target) => `${f}: ${target}`));
   expect(wrong).toEqual([]);
 });
 
-// Verifies: DSGN-same-tags-every-design
+// Verifies: ARCH-framework-and-designs
+test('the layer test finds every form of an import, and lets types pass', () => {
+  const file = 'designs/compact/actions/button.ts';
+  const forms = `import { css } from 'lit';
+export { ButtonElement } from '../../../components/actions/button/element';
+const later = import('../../../components/actions/button/behavior');
+const template = import(\`../../../components/shared/facet-element\`);
+import typeX from '../../../components/shared/texts';
+export type Size = 's' | 'm'
+import { emit } from '../../../components/shared/aria'
+import type { ButtonVariant } from '../../../components/actions/button/element';
+export type { ButtonBehavior } from '../../../components/actions/button/behavior';
+type Lazy = import('../../../components/shared/list').ListBehavior;
+import { buttonFrame } from '../../../components/actions/button/frame';
+const quote = /\`/;
+const sync = require('../../../components/shared/reveal');
+export * as views from '../../../components/shared/view-element';
+`;
+  expect(closedParts(file, forms)).toEqual([
+    'components/actions/button/element', 'components/actions/button/behavior', 'components/shared/facet-element',
+    'components/shared/texts', 'components/shared/aria', 'components/shared/reveal', 'components/shared/view-element',
+  ]);
+  // The layers read types too: a behavior must not know its element, not even by a type.
+  expect(allImports(forms)).toEqual(['lit', ...[
+    'actions/button/element', 'actions/button/behavior', 'shared/facet-element', 'shared/texts', 'shared/aria',
+    'actions/button/element', 'actions/button/behavior', 'shared/list', 'actions/button/frame', 'shared/reveal', 'shared/view-element',
+  ].map((path) => `../../../components/${path}`)]);
+});
+
+// Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design
+// Verifies: DSGN-designs-share-one-interface
+// Verifies: G-1, CMP-field-and-area-names
+test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it and for nothing else, and the catalog registers it', async () => {
+  const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
+  for (const tag of files.filter(isTag)) {
+    const dir = tag.slice(0, -'/tag.ts'.length);
+    // Besides its element, the tags of the components its element renders in its shadow root, also
+    // through the views it imports, such as the buttons of a picker.
+    const element = rendered(`${dir}/element`);
+    expect([...new Set(imports(tag).local)].filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
+      .toEqual([`${dir}/element`]);
+    // Its tag is the name of its folder, the class H5 and that name in capitals, the same whatever
+    // the design: h5-field-date-range, H5FieldDateRange.
+    const folder = dir.split('/')[2]!, pascal = folder.split('-').map((w) => w[0]!.toUpperCase() + w.slice(1)).join('');
+    expect({ dir, defines: sources[tag]!.includes(`customElements.define('h5-${folder}', H5${pascal});`) }).toEqual({ dir, defines: true });
+    // Of its element it exports only types, for its package entry.
+    expect({ tag, values: /^export\s*[{*]/m.test(sources[tag]!) }).toEqual({ tag, values: false });
+    const name = sources[`${dir}/element.ts`]!.match(/static readonly component(?:: string)? = '([\w-]+)'/)?.[1];
+    expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
+    for (const design of DESIGNS) {
+      const at = designDir(design);
+      const installed = (await import(`../${at}/design`))[design] as Record<string, { styles?: unknown }>;
+      expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
+    }
+    // The catalog shows every component.
+    expect({ dir, catalog: valueImports(catalogTags).includes(`../${dir}/tag`) }).toEqual({ dir, catalog: true });
+  }
+  // And the other way: a design has an entry only for a component, or its package would ship one
+  // for a component that does not exist.
+  const components = files.filter(isTag).map((tag) => tag.split('/').slice(1, 3).join('/'));
+  for (const design of DESIGNS) {
+    expect({ design, entries: entries(root, design).map((p) => `${p.category}/${p.name}`) }).toEqual({ design, entries: components });
+  }
+});
+
+// Verifies: ARCH-design-entry-shape
+test('a binding reads its entry of the design only through the hooks of FacetElement', () => {
+  const readers = files.filter((f) => f.startsWith('components/') && f !== 'components/shared/facet-element.ts' && f !== 'components/shared/design.ts')
+    .filter((f) => /\bdesigns\s*\.\s*(?:entry|onInstall)\b|\bDesignRegistry\b/.test(sources[f]!));
+  expect(readers).toEqual([]);
+});
+
+// Verifies: ARCH-design-entry-shape
+test('a frame exports the headless styles of its component, and frames named after the tags of its folder', () => {
+  const camel = (name: string) => name.replace(/-(.)/g, (_, c: string) => c.toUpperCase());
+  for (const frame of files.filter((f) => /^components\/\w+\/[\w-]+\/frame\.ts$/.test(f))) {
+    const dir = frame.slice(0, -'/frame.ts'.length), folder = dir.split('/')[2]!;
+    const tags = [...(sources[`${dir}/tag.ts`] ?? '').matchAll(/customElements\.define\('h5-([\w-]+)'/g)].map((m) => camel(m[1]!));
+    const exported = [...sources[frame]!.matchAll(/^export (?:const|function) (\w+)/gm)].map((m) => m[1]!);
+    expect({ frame, headless: exported.includes(`${camel(folder)}Headless`) }).toEqual({ frame, headless: true });
+    expect({ frame, frames: exported.filter((e) => e.endsWith('Frame') && !tags.includes(e.slice(0, -'Frame'.length))) }).toEqual({ frame, frames: [] });
+  }
+});
+
+// Verifies: ARCH-framework-and-designs
+test('the entry of a component holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
+  // A selector may read a state, [aria-checked="true"]; markup must not set one.
+  const logic = /\bhtml`|(?<!\[)\baria-[a-z]+=|(?<!\[)\brole=|\s@[a-z]+=|\btabindex=|\.focus\(|customElements\s*(?:\.|\[\s*['"])define|\bcustomElement\s*\(|addEventListener|\bclass \w+ extends/;
+  const wrong: string[] = [];
+  for (const tag of files.filter(isTag)) {
+    const [, category, name] = tag.split('/');
+    for (const design of DESIGNS) {
+      const entry = `designs/${design}/${category}/${name}.ts`;
+      for (const line of sources[entry]?.split('\n') ?? []) if (logic.test(line)) wrong.push(`${entry}: ${line.trim()}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+// Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
+// Verifies: ARCH-framework-and-designs
 test('icons and breakpoints belong to the designs', () => {
   const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);
@@ -124,7 +304,7 @@ test('every binding gives subclasses access to its behavior', () => {
   expect(wrong).toEqual([]);
 });
 
-// Verifies: ARCH-behavior-apart-from-looks
+// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs
 test('behaviors compile without the DOM', async () => {
   const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
   // Timers are not part of ECMAScript, but every runtime has them.
@@ -140,7 +320,7 @@ test('behaviors compile without the DOM', async () => {
 
 // Verifies: CMP-component-categories
 test('every component is in a category', () => {
-  const folders = new Set(files.map((f) => f.split('/')[1]!));
+  const folders = new Set(files.filter((f) => f.startsWith('components/')).map((f) => f.split('/')[1]!));
   expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
   const wrong = files.filter((f) => f.endsWith('/element.ts') && !(f.split('/').length === 4 && CATEGORIES.includes(f.split('/')[1]!)));
   expect(wrong).toEqual([]);
@@ -162,4 +342,30 @@ test('every binding builds on FacetElement, every view on ViewElement', () => {
     if (!bases.includes(needed) || bases.at(-1) !== 'LitElement') wrong.push(`${file}: ${bases.join(' → ')}`);
   }
   expect(wrong).toEqual([]);
+});
+
+// Verifies: NUC-documents-are-fixed
+test('the overview names every shared part of the framework', async () => {
+  const overview = await Bun.file(`${root}/docs/ARCHITECTURE.md`).text();
+  // The rows of the table in "Shared parts": a design's own files share some of the names.
+  const section = overview.split('\n## Shared parts\n')[1]?.split('\n## ')[0] ?? '';
+  expect({ section: section.length > 0 }).toEqual({ section: true });
+  const rows = section.split('\n').filter((line) => line.startsWith('| `')).map((row) => row.split(' | '));
+  const cells = rows.map((cell) => cell[0]!).join('\n');
+  const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // Every file of components/shared/ but those of a picker's folder: by a path that ends in
+  // shared/<file>, or by its path below shared/ in the first cell of a row, such as `toggle.ts`.
+  const files = [...new Bun.Glob('components/shared/**/*.ts').scanSync({ cwd: root })];
+  // A picker's folder, whatever files it has: the date range has no code of its own.
+  const pickers = [...new Set([...new Bun.Glob('components/shared/pickers/*/**').scanSync({ cwd: root })].map((f) => f.split('/')[3]!))];
+  const shared = files.filter((f) => !/^components\/shared\/pickers\/[\w-]+\//.test(f));
+  expect({ shared: shared.length > 20, pickers: pickers.length > 0 }).toEqual({ shared: true, pickers: true });
+  const named = (file: string) => {
+    const tail = file.slice('components/shared/'.length);
+    return new RegExp(`\`(?:components/)?shared/${escape(tail)}\``).test(overview) || new RegExp(`\`${escape(tail)}\``).test(cells);
+  };
+  expect(shared.filter((file) => !named(file)).sort()).toEqual([]);
+  // Each picker, by its name in what the row of pickers/<picker>/ says it contains.
+  const contains = rows.find((cell) => cell[0] === '| `pickers/<picker>/`')?.[2] ?? '';
+  expect(pickers.filter((picker) => !contains.includes(picker.replaceAll('-', ' '))).sort()).toEqual([]);
 });

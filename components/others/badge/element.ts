@@ -1,13 +1,18 @@
 /**
- * Binding of the badge: properties, semantics and the markup that carries them. A renderer adds the
- * look.
+ * Binding of the badge: properties, semantics and the markup that carries them. The entry of the
+ * installed design adds the look; without one, the badge renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { BadgeBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import { badgeHeadless } from './frame';
 
 /** Surrounds the element it belongs to, usually an icon. Without one, it stands in the text. */
 export abstract class BadgeElement extends FacetElement {
+  protected static readonly component = 'badge';
+  /** Without a design: the headless badge. An entry of the installed design replaces it. */
+  static styles = badgeHeadless;
+
   static properties: PropertyDeclarations = {
     value: {},
     max: { type: Number },

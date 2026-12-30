@@ -13,6 +13,9 @@ import { version } from '../../package.json';
 
 export const DESIGNS = ['material', 'compact', 'carbon'] as const;
 export type Design = (typeof DESIGNS)[number];
+/** Every design, and the page without one, on which every component renders headless. */
+export const LOOKS = [...DESIGNS, 'headless'] as const;
+export type Look = (typeof LOOKS)[number];
 
 export const ENGINES = ['chromium', 'firefox', 'webkit'] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -41,7 +44,7 @@ function serve() {
   return served ??= (async () => {
     const tmp = `${tmpdir()}/facet-browser-tests`, root = `${import.meta.dir}/../..`;
     await rm(tmp, { recursive: true, force: true });
-    await Promise.all(DESIGNS.map((d) => buildBrowser(d, `${tmp}/${d}`, root, version)));
+    await Promise.all([...DESIGNS, 'headless'].map((d) => buildBrowser(d, `${tmp}/${d}`, root, version)));
     const server = Bun.serve({ port: 0, async fetch(req) {
       const path = decodeURIComponent(new URL(req.url).pathname), file = Bun.file(`${tmp}${path}`);
       return (await file.exists()) ? new Response(file) : new Response('', { status: 404 });
@@ -52,16 +55,17 @@ function serve() {
 }
 
 /**
- * A page with every component of a design and the given body. Requests to another host fail, errors
- * of the page fail the test.
+ * A page with every component of a design and the given body. Headless: every component, with no
+ * design installed (ARCH-framework-and-designs §5). Requests to another host
+ * fail, errors of the page fail the test.
  */
-export async function open(design: Design, body: string, engine: Engine = 'chromium'): Promise<Page> {
+export async function open(design: Look, body: string, engine: Engine = 'chromium'): Promise<Page> {
   const server = await serve(), page = await browsers[engine]!.newPage(), base = `http://localhost:${server.port}`;
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.route((url) => !url.href.startsWith(base), (r) => r.abort());
   await page.route(`${base}/test.html`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en"><head>
-    <link rel="stylesheet" href="/${design}/theme.css"><script type="module" src="/${design}/facet.js"></script></head><body>${body}</body></html>` }));
+    ${design === 'headless' ? '' : `<link rel="stylesheet" href="/${design}/theme.css">`}<script type="module" src="/${design}/facet.js"></script></head><body>${body}</body></html>` }));
   await page.goto(`${base}/test.html`);
   await page.waitForFunction(() => customElements.get('h5-field-text'));
   await page.evaluate(() => Promise.all([...document.querySelectorAll('*')].map((e) => (e as Element & { updateComplete?: Promise<unknown> }).updateComplete)));

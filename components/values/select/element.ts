@@ -1,22 +1,23 @@
 /**
  * Binding of the select: the field without an input, its keyboard and ARIA. Options, form and menu:
- * shared/options-field-element.ts. A renderer adds the look.
+ * shared/options-field-element.ts. The entry of the installed design draws it; without one, it
+ * renders headless. Icons of the design by their meaning: expand opens the list, collapse closes
+ * it.
  */
-import { html, nothing, type SVGTemplateResult } from 'lit';
+import { html, nothing } from 'lit';
 import { SelectBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
 import type { AriaTarget } from '../../shared/aria';
-
-/** Icons of the design, in a box of 24 × 24. expand: opens the list, collapse: closes it. */
-export interface SelectIcons { expand: SVGTemplateResult; collapse: SVGTemplateResult }
+import { selectHeadless } from './frame';
 
 /**
  * Reads its options from <option> and <optgroup> children. With multiple, <option selected> are
  * selected at first.
  */
 export abstract class SelectElement extends OptionsFieldElement {
-  /** Icons of the design, see SelectIcons. */
-  protected abstract readonly icons: SelectIcons;
+  protected static readonly component = 'select';
+  /** Without a design: the headless select. An entry of the installed design replaces it. */
+  static styles = selectHeadless;
 
   protected behavior = new SelectBehavior((reaction) => this.react(reaction));
 
@@ -42,7 +43,7 @@ export abstract class SelectElement extends OptionsFieldElement {
           aria-labelledby=${this.label ? 'label' : nothing} aria-describedby="support" aria-required=${this.required} aria-invalid=${!!error} aria-disabled=${this.disabled}
           @keydown=${this.onKey} @blur=${() => this.behavior.commit()}><span>${text}</span></div>
         <span part="label" id="label">${this.labelContent}</span>
-        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${open ? this.icons.collapse : this.icons.expand}</svg>
+        <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon(open ? 'collapse' : 'expand')}</svg>
       </div>
       ${this.menu(options.map((_, i) => i))}
       ${this.supportText(error, this.required)}`;

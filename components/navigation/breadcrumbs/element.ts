@@ -1,12 +1,16 @@
 /**
- * Binding of the breadcrumbs: parts, folding, events, ARIA and the markup that carries them. A
- * renderer adds the look.
+ * Binding of the breadcrumbs: parts, folding, events, ARIA and the markup that carries them. The
+ * entry of the installed design draws it; without one, it renders headless. Icons of the design by
+ * their meaning: separator between two parts, without one the text "/"; more on the button that
+ * shows the folded parts. Option: moreSize, the size of that button where the design has several.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { BreadcrumbsBehavior, type Part } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { Texts } from '../../shared/texts';
 import type { AriaTarget } from '../../shared/aria';
+import { iconOr } from '../../shared/icon';
+import { breadcrumbsHeadless } from './frame';
 
 export interface BreadcrumbsActionDetail { value: string; index: number }
 export type { Part };
@@ -30,19 +34,15 @@ export function readParts(host: Element): Part[] {
  * that does not fit its row folds the parts after the first into a menu.
  */
 export abstract class BreadcrumbsElement extends FacetElement {
+  protected static readonly component = 'breadcrumbs';
+  /** Without a design: the headless breadcrumbs. An entry of the installed design replaces it. */
+  static styles = breadcrumbsHeadless;
   static properties: PropertyDeclarations = { label: {} };
   /**
    * The name of the navigation. Without one, aria-label or aria-labelledby of the page, or
    * "Breadcrumbs".
    */
   declare label: string;
-
-  /** The separator of the design between two parts, hidden from screen readers. */
-  protected abstract readonly separator: TemplateResult | string;
-  /** The icon of the button that shows the folded parts, in a box of 24 × 24. */
-  protected abstract readonly more: SVGTemplateResult;
-  /** The size of that button, where the design has several. */
-  protected readonly moreSize: string | null = null;
 
   protected behavior = new BreadcrumbsBehavior();
   protected texts = new Texts(this);
@@ -74,6 +74,11 @@ export abstract class BreadcrumbsElement extends FacetElement {
     this.behavior.configure({ parts: readParts(this) });
     this.measuring = true;
     this.requestUpdate();
+  }
+
+  /** A design draws the parts in other sizes: the path folds anew. */
+  protected designAdopted() {
+    this.measuring = true;
   }
 
   /** Only when the width changed: the parts do not change the width of the element. */
@@ -125,7 +130,10 @@ export abstract class BreadcrumbsElement extends FacetElement {
   }
 
   private separate(index: number) {
-    return index > 0 ? html`<span part="separator" aria-hidden="true">${this.separator}</span>` : nothing;
+    if (index === 0) return nothing;
+    // The icon of the design, or the text of a design that has none, such as Carbon's slash.
+    const icon = this.designIcon('separator');
+    return html`<span part="separator" aria-hidden="true">${icon === nothing ? '/' : html`<svg viewBox="0 0 24 24">${icon}</svg>`}</span>`;
   }
 
   render() {
@@ -135,7 +143,7 @@ export abstract class BreadcrumbsElement extends FacetElement {
       ${parts.map((part, i) => {
         if (i === first || (this.measuring && i === 1)) {
           const more = html`<li part="item more">${this.separate(1)}<h5-menu @action=${this.onMenu}>
-            <h5-icon-button slot="trigger" size=${this.moreSize ?? nothing} aria-label=${m.morePath}><svg viewBox="0 0 24 24" aria-hidden="true">${this.more}</svg></h5-icon-button>
+            <h5-icon-button slot="trigger" size=${this.option<string | null>('moreSize', null) ?? nothing} aria-label=${m.morePath}><svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('more'), '…')}</svg></h5-icon-button>
             ${folded.map((f) => html`<option value=${f}>${parts[f]!.label}</option>`)}</h5-menu></li>`;
           if (i === first) return more;
           return html`${more}<li part=${i === parts.length - 1 ? 'item last' : 'item'}>${this.separate(i)}${this.link(part, i)}</li>`;

@@ -4,26 +4,28 @@
  * ARIA. Plain: the days of a month. With confirm: menus for month and year, and Cancel and OK; when
  * modal the layout of a dialog. The look comes from the field's design.
  */
-import { html, nothing, type ReactiveController, type ReactiveControllerHost, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type ReactiveController, type ReactiveControllerHost, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import { CalendarBehavior, type CalendarConfig, type Choice, type Day, type View } from './behavior';
 import type { Messages } from '../../messages';
 import type { Texts } from '../../texts';
+import { pickerActions, type PickerButtons } from '../actions';
+import { iconOr } from '../../icon';
 
 /**
  * Icons of the design, in a box of 24 × 24. previous and next: to the month or year before and
  * after. menu: on the buttons for month and year, chosen: at the selected month or year.
  */
-export interface CalendarIcons { previous: SVGTemplateResult; next: SVGTemplateResult; menu: SVGTemplateResult; chosen: SVGTemplateResult }
+export interface CalendarIcons { previous: unknown; next: unknown; menu: unknown; chosen: unknown }
 
 /**
  * What the design adds. confirms: whether it confirms a choice at all; without, confirm has no
- * effect. actions: Cancel and OK.
+ * effect. buttons: the look of Cancel and OK, which the framework renders (pickers/actions.ts).
  */
 export interface CalendarLook {
   icons: CalendarIcons;
   confirms: boolean;
-  actions(m: Messages, cancel: () => void, confirm: () => void, canConfirm: boolean): TemplateResult;
+  buttons: PickerButtons;
 }
 
 export interface CalendarHost extends ReactiveControllerHost {
@@ -132,7 +134,7 @@ export class CalendarView implements ReactiveController {
           <div class="group">${this.page(-12, m.previousYear)}${this.menu('years', b.year)}${this.page(12, m.nextYear)}</div>`}
       </div>
       ${view === 'days' ? this.days(draft, !modal) : this.list(view, view === 'months' ? b.months : b.years)}
-      ${view === 'days' || modal ? this.look.actions(m, () => b.cancel(), () => b.accept(), b.canConfirm) : nothing}`;
+      ${view === 'days' || modal ? pickerActions(m, this.look.buttons, () => b.cancel(), () => b.accept(), b.canConfirm) : nothing}`;
   }
 
   /**
@@ -168,7 +170,7 @@ export class CalendarView implements ReactiveController {
    * the focus would be lost.
    */
   private page(months: number, name: string) {
-    const icon = months < 0 ? this.look.icons.previous : this.look.icons.next;
+    const icon = months < 0 ? iconOr(this.look.icons.previous, '‹') : iconOr(this.look.icons.next, '›');
     return html`<button part="month" type="button" aria-label=${name} data-tooltip=${name} aria-disabled=${!this.behavior.canMove(months)}
       @click=${() => { if (this.behavior.canMove(months)) this.behavior.moveMonths(months); }}><svg viewBox="0 0 24 24" aria-hidden="true">${icon}</svg></button>`;
   }
@@ -178,14 +180,14 @@ export class CalendarView implements ReactiveController {
     const b = this.behavior, expanded = b.state.view === view;
     return html`<button part="menu-button" type="button" data-view=${view} aria-label=${`${this.viewName(view)}: ${text}`} aria-expanded=${expanded} aria-controls="choices"
       ?disabled=${b.state.view !== 'days' && !expanded} @click=${() => { if (expanded) this.back(); else { b.show(view); this.follow = SELECTED; } }}>${text}
-      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">${this.look.icons.menu}</svg></button>`;
+      <svg part="arrow" viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.look.icons.menu, '▾')}</svg></button>`;
   }
 
   private list(view: Exclude<View, 'days'>, choices: Choice[]) {
     return html`<div part="choices" id="choices" class=${view} role="listbox" aria-label=${this.viewName(view)} @keydown=${(e: KeyboardEvent) => this.onListKey(e)}>
       ${choices.map(({ value, label, selected, disabled }) => html`<button part="choice ${selected ? 'chosen' : ''}" type="button" role="option"
         aria-selected=${selected} tabindex=${selected ? 0 : -1} ?disabled=${disabled}
-        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${this.look.icons.chosen}</svg>${label}</button>`)}</div>`;
+        @click=${() => { this.back(() => this.behavior.jump(value)); }}><svg part="check" viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.look.icons.chosen, '✓')}</svg>${label}</button>`)}</div>`;
   }
 
   private viewName(view: Exclude<View, 'days'>) { return view === 'months' ? this.texts.messages.month : this.texts.messages.year; }

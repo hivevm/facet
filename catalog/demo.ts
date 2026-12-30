@@ -23,3 +23,16 @@ export function demo(el: Demo, apply: (changed?: EventTarget | null) => void = (
   document.querySelector('#demo')!.addEventListener('change', update);
   update();
 }
+
+const PEN = 'M3 17.25V21h3.75L17.8 9.94l-3.75-3.75L3 17.25zM20.7 7.04a1 1 0 0 0 0-1.41l-2.34-2.34a1 1 0 0 0-1.41 0l-1.83 1.83 3.75 3.75z';
+/**
+ * A copy of the icon that the selector finds on the page, such as in the anatomy. A page without a
+ * design has none, so it gets a pen, in the slot of the one it would have found.
+ */
+export function icon(selector: string, slot?: string): Element {
+  const found = document.querySelector(selector);
+  if (found) return found.cloneNode(true) as Element;
+  const template = document.createElement('template');
+  template.innerHTML = `<svg${slot ? ` slot="${slot}"` : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="${PEN}"/></svg>`;
+  return template.content.firstElementChild!;
+}

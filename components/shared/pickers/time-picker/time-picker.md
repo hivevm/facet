@@ -17,4 +17,4 @@ The time picker chooses a time of day on a clock, or typed in two inputs.
 
 ## In the code
 `TimePickerView` in `shared/pickers/time-picker/view.ts`, with the behavior `TimePickerBehavior` in
-`behavior.ts`. The look comes from `shared/material/time-picker.ts`.
+`behavior.ts`. The look comes from `designs/material/time-picker.ts`.

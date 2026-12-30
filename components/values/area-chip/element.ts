@@ -1,20 +1,25 @@
 /**
  * Binding of the chip area: an option field with multiple whose chosen values are chips in the
  * field, before the input, each with a button that removes it. Typing, the list, the keyboard and
- * the form: field-option/element.ts. A renderer adds the look and registers h5-chip of its design.
+ * the form: field-option/element.ts. The entry of the installed design draws it, and the chip;
+ * without one, it renders headless.
  */
 import { html } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { AreaChipBehavior } from './behavior';
 import { FieldOptionElement } from '../field-option/element';
+import { areaChipHeadless } from './frame';
 
 export abstract class AreaChipElement extends FieldOptionElement {
+  protected static readonly component = 'area-chip';
+  /** Without a design: the headless chip area. An entry of the installed design replaces it. */
+  static styles = areaChipHeadless;
   protected behavior = new AreaChipBehavior((reaction) => this.react(reaction));
   /** Index of the removed chip, whose place gets the focus after the next update. -1: none. */
   private follow = -1;
 
-  constructor(variant: AreaChipElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     this.multiple = true;
   }
 

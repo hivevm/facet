@@ -7,13 +7,43 @@
 > For agent instructions, see [`AGENTS.md`](AGENTS.md), the single source of truth for all coding
 > agents.
 
-Button, icon button, segmented button, chip, text field, text area, number field, select, option
-field, date field, date range field, time field, color field, file field, checkbox, checkbox area,
-file area, chip area, switch, radio area, slider, range slider, list, tree, data table, tabs,
-breadcrumbs, entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor, in
-Material 3 and in a compact design. A third design shows them all in
-[Carbon](https://carbondesignsystem.com)
-([DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md)).
+Facet is a framework of accessible web components. A design plugs into it and gives every
+component its look ([ARCH-framework-and-designs](docs/adr/ARCH-framework-and-designs.md)):
+
+- **The framework defines what a component does.** It registers the tags `h5-*` and holds the
+  behavior and state, the binding to properties, events, the form, the keyboard, focus and ARIA,
+  and the presentation that is the same in every design: the shape and arrangement of the parts,
+  containers and layouts among them. Parts that several components need, such as the pickers,
+  are built once and reused, also where no application uses them on their own.
+- **A design defines how it looks.** It is a plugin that the application loads apart from the
+  framework and installs once, across all components: per component its styles, icons and
+  options, the design's specification of sizes and states, and its theme, a stylesheet of its color
+  roles. The application switches the presets of the theme at any time at run time. A design holds
+  no logic.
+
+![An application imports its components from the Facet framework, which registers the tags and
+holds behavior, binding, frames and internal parts. Apart from it, the application loads one
+design, Material 3, Compact, Carbon, a derived one or one of its own, which plugs into every
+component. The application switches the theme of the design at run time. Without a design the
+components render headless.](docs/framework-and-designs.svg)
+
+You can:
+
+- use one of the three designs: Material 3, a compact design for workspaces, or
+  [Carbon](https://carbondesignsystem.com), see [Install](#install);
+- give a single component a look of its own, or derive a design from one of them, see
+  [Replace an entry](#replace-an-entry) and [Derive a design](#derive-a-design);
+- build a design of your own outside Facet, see [A design of your own](#a-design-of-your-own);
+- use no design at all: the components then render headless, with every part named for
+  `::part()`, and you bring the styles and colors, see [Without a design](#without-a-design).
+
+Every design has the same components, with the same tags, properties and events
+([DSGN-designs-share-one-interface](docs/adr/DSGN-designs-share-one-interface.md)): button, icon
+button, segmented button, chip, text field, text area, number field, select, option field, date
+field, date range field, time field, color field, file field, checkbox, checkbox area, file area,
+chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
+entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor. To change the
+design, you install another one. The rest of your code stays the same.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -28,18 +58,20 @@ Note: There are other projects named Facet, including a web component library by
 The name is therefore always used together with HiveVM. A trademark check is still pending.
 
 ## Using Facet
-The components are custom elements. They work in every framework and without one: import them once,
-set data as properties, listen to events.
+The components are custom elements. They work in every application framework and without one:
+import them once, set data as properties, listen to events.
 
 ### Install
-There is one package per design. Choose the design by the package file you install, everything else
-in your project is the same. Facet is not on npm yet. Each
-[release](https://github.com/hivevm/facet/releases) has the package file of every design,
-`hivevm-facet-<design>-<version>.tgz`, which npm and Bun install from its address:
+Install the framework, `@hivevm/facet`, and the package of one design, `@hivevm/facet-<design>`,
+of the same version: the design names the framework as a peer dependency. Facet is not on npm yet.
+Each [release](https://github.com/hivevm/facet/releases) has the package file of the framework,
+`hivevm-facet-<version>.tgz`, and of every design, `hivevm-facet-<design>-<version>.tgz`, which
+npm and Bun install from their addresses:
 
 ```sh
-bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
-# or: npm install https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
+bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-0.1.0.tgz \
+  https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
+# or: npm install with the same two addresses
 ```
 
 Use the address of a version: the lock file of your project keeps the checksum of the file, and an
@@ -47,24 +79,29 @@ address that later serves another file fails the next install. To update, instal
 next version. Or build the files yourself:
 
 ```sh
-# in this repository: creates one file per design
+# in this repository: creates the file of the framework and one per design
 bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
-# or: bun add ../facet/hivevm-facet-compact-0.1.0.tgz
-# or: bun add ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
+bun add ../facet/hivevm-facet-0.1.0.tgz ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
+# or: … ../facet/hivevm-facet-compact-0.1.0.tgz
+# or: … ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
 ```
 
-Import the theme once, and every component that you use. The import registers its tag:
+Import the theme of the design once, install the design once, and import every component that you
+use. The import registers its tag:
 
 ```js
-import '@hivevm/facet/theme.css';
+import '@hivevm/facet-compact/theme.css';
+import { install } from '@hivevm/facet/design';
+import { compact } from '@hivevm/facet-compact';
 import '@hivevm/facet/field-text';   // <h5-field-text>
 import '@hivevm/facet/select';       // <h5-select>
+
+install(compact);
 ```
 
-All packages are named `@hivevm/facet` and have the same tags, properties and events. To change the
-design, install the other file: it replaces the first one, and your code stays as it is. A project
+Every design has the same tags, properties and events. To change the design, install the package
+of another one and the line `install(…)` names it; the rest of your code stays as it is. A page
 has one design at a time.
 
 All designs accept the same values. Compact has fewer looks and shows the closest one:
@@ -99,7 +136,7 @@ host. A browser loads only the files of the scripts on a page, for example Latin
 
 `--h5-compact-typeface`, `--h5-carbon-typeface` and `--md-ref-typeface-plain` remain for a typeface
 of your own, for example that of your brand. The files of the design are then not loaded. See
-[OPS-package-per-design](docs/adr/OPS-package-per-design.md).
+[OPS-framework-and-design-packages](docs/adr/OPS-framework-and-design-packages.md).
 
 ### Presets
 `theme.css` is the baseline of the design. `themes.css`, in the package and in the browser bundle,
@@ -114,14 +151,112 @@ follows at once. Without the attribute, `theme.css` applies.
 | Carbon | `gray`, `purple`, `teal`, `magenta` |
 
 ```js
-import '@hivevm/facet/theme.css';
-import '@hivevm/facet/themes.css';
+import '@hivevm/facet-compact/theme.css';
+import '@hivevm/facet-compact/themes.css';
 document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the baseline
 ```
 
 The names stay from release to release, so a page may store the choice of its user. The colors are
 those of the theme page of the catalog. See
 [DSGN-themes-and-presets](docs/adr/DSGN-themes-and-presets.md).
+
+### Replace an entry
+A design is an object with an entry per component: its `styles`, and where it needs them the
+`defaults` of properties the page does not set, the `icons` the component names by their meaning,
+and `options` (the type `DesignEntry` of `@hivevm/facet/design`). Every design package exports its
+entries one by one, `@hivevm/facet-<design>/<name>`; the three of the entry list come from
+`<design>/entry-list`. To change one component on every page, install a copy of the design with
+that entry replaced, here with rounder buttons:
+
+```ts
+import { css } from 'lit';
+import { install } from '@hivevm/facet/design';
+import { compact } from '@hivevm/facet-compact';
+import { button } from '@hivevm/facet-compact/button';
+
+install({
+  ...compact,
+  button: { ...button, styles: [button.styles, css`button { border-radius: 16px; }`] },
+});
+```
+
+For a look that does not start from the design, build the entry on the frame of the component,
+`@hivevm/facet/<name>/frame`, the structure that every design shares. The entry then has to meet
+WCAG 2.2 AA itself (focus, states, contrast, a target of at least 24 px, forced colors); the tests
+of Facet check only its own designs:
+
+```ts
+import { css } from 'lit';
+import type { DesignEntry } from '@hivevm/facet/design';
+import { buttonFrame } from '@hivevm/facet/button/frame';
+
+export const button: DesignEntry = {
+  styles: [buttonFrame, css`
+    button { justify-content: center; gap: 8px; min-height: 32px; padding: 0 16px; border: 0;
+      border-radius: 16px; background: #00658f; color: white; font: inherit; }
+    button:focus-visible { outline: 2px solid #00658f; outline-offset: 2px; }
+    :host([disabled]) button { opacity: .45; }
+    @media (forced-colors: active) { button { border: 1px solid ButtonText; } }
+  `],
+};
+```
+
+### Derive a design
+A derived design is such a composition in a module of its own. The looks that several entries of a
+design share are entry points too, `@hivevm/facet-<design>/looks/<look>`, such as the color roles of
+Compact in `looks/css`:
+
+```ts
+import { css } from 'lit';
+import type { Design } from '@hivevm/facet/design';
+import { compact } from '@hivevm/facet-compact';
+import { badge } from '@hivevm/facet-compact/badge';
+import { button } from '@hivevm/facet-compact/button';
+import { color } from '@hivevm/facet-compact/looks/css';
+
+/** Compact, with filled, round buttons and badges in its warning color. */
+export const brand: Design = {
+  ...compact,
+  button: { ...button, defaults: { variant: 'filled' }, styles: [button.styles, css`button { border-radius: 16px; }`] },
+  badge: { ...badge, styles: [badge.styles, css`[part~="small"] { background: ${color('warning')}; }`] },
+};
+```
+
+The application installs it as any other, `install(brand)`, and loads the theme of Compact. Its own
+colors are set after it, for example `:root { --h5-compact-accent: #00658f; }`, or chosen with a
+[preset](#presets).
+
+### A design of your own
+A design of your own is a package of its own that exports a `Design`: an entry per component, under
+the name its binding gives as `static component`, mostly the name of its folder, such as `badge` or
+`field-text`; the entry list has three, `entry-list`, `entry` and `entry-group`. Each entry builds
+on the frame of its component and on `@hivevm/facet/css`. A component without an entry renders
+headless. The package names `@hivevm/facet` as a peer dependency of the version it was built for,
+and Lit. The designs of Facet, in `designs/`, are built that way: `designs/compact/design.ts` lists
+every entry.
+
+### Without a design
+Import the components and install nothing. Each one renders headless, as the framework draws it:
+the controls and colors of the system (`Canvas`, `CanvasText`, `Highlight`, …), light or dark as the
+`color-scheme` of the page, at least 24 px high, also in forced colors. A state that a design shows
+with an icon, such as a checked checkbox, is shown by shape. Every part is named for `::part()`, so
+your CSS gives the look:
+
+```js
+import '@hivevm/facet/button';
+import '@hivevm/facet/select';
+```
+
+```css
+h5-button::part(button) { border-radius: 4px; }
+h5-button::part(button):focus-visible { outline: 2px solid #00658f; }
+```
+
+The parts of a component are named in the markup of its binding,
+`components/<category>/<name>/element.ts`; under "Headless" the catalog shows every component
+without a design. Headless, the theme editor has one palette and sets `--h5-accent` on its target,
+for your CSS to use. The release has a browser bundle without a design too,
+`facet-headless-<version>.tar.gz`.
 
 ### Without a bundler
 Each release has, per design, a self-contained browser bundle: ES modules that a browser loads as
@@ -143,8 +278,9 @@ cd facet-compact-0.2.0 && sha256sum -c SHA256SUMS   # every file of the bundle
 <script type="module" src="facet-compact-0.2.0/dialog.js"></script>
 ```
 
-Each release also has its files without the version, `facet-<design>.tar.gz` and
-`hivevm-facet-<design>.tgz`, so that a script can fetch the newest one from an address that stays,
+Each release also has its files without the version, `facet-<design>.tar.gz`,
+`facet-headless.tar.gz`, `hivevm-facet.tgz` and `hivevm-facet-<design>.tgz`, so that a script can
+fetch the newest one from an address that stays,
 `https://github.com/hivevm/facet/releases/latest/download/facet-compact.tar.gz`. It points to the
 newest release that is not a pre-release (such as `v0.1.0-rc.1`): pre-releases only have the
 addresses of their version. Check what it fetched against the `SHA256SUMS` of the same address, and
@@ -344,8 +480,9 @@ theme under "Themes" below. The pickers that fields open (calendar, date range, 
 picker, option list) have their own pages under "Pickers".
 
 ### Extend a component
-For other colors, override the variables of the theme in your CSS. For your own behavior or look,
-extend the class and register it with a tag of your own:
+For other colors, override the variables of the theme in your CSS. For another look of every
+`h5-<name>` of the page, replace its entry in the design, see [Replace an entry](#replace-an-entry).
+For your own behavior or look under a tag of your own, extend the class and register it:
 
 ```ts
 import { H5FieldText } from '@hivevm/facet/field-text';
@@ -392,8 +529,9 @@ export class CountrySelect extends H5Select {
 ```
 
 For a look of your own, which does not start from the design you installed, extend the binding
-`<name>/element`. It has the behavior, properties, events, form, keyboard, ARIA and markup, but no
-styles and no icons. Unlike `@hivevm/facet/select`, it does not register `h5-select`:
+`<name>/element`. It has the behavior, properties, events, form, keyboard, ARIA and markup, and its
+headless look as its styles, but no icons. Unlike `@hivevm/facet/select`, it does not register
+`h5-select`:
 
 ```ts
 import { css, svg } from 'lit';
@@ -401,9 +539,10 @@ import { SelectElement } from '@hivevm/facet/select/element';
 
 export class MySelect extends SelectElement {
   static styles = [css`[part="field"] { border: 1px solid; }`];
-  // Drawn in a box of 24 × 24. The type names the icons a binding needs, here SelectIcons.
-  protected readonly icons = { expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` };
-  constructor() { super('outlined'); } // the default variant
+  // The icons the binding names by their meaning, drawn in a box of 24 × 24.
+  protected designIcon(name: string): unknown {
+    return ({ expand: svg`<path d="M7 10l5 5 5-5z"/>`, collapse: svg`<path d="M7 14l5-5 5 5z"/>` } as Record<string, unknown>)[name];
+  }
 }
 customElements.define('my-select', MySelect);
 ```
@@ -415,8 +554,8 @@ The behavior alone is in `<name>/behavior`, without Lit and without the DOM, for
   Everything else marked `protected` or `private` can change with any version.
 - Errors of a behavior are codes, for example `{ code: 'required' }`. `this.texts.problem(error)`
   writes them in the language of the page, `this.texts.messages` has every other text.
-- Your own styles depend on the design, because the parts inside a component can differ. Check them
-  again after changing the design.
+- Your own styles come after those of the design, whose selectors and sizes differ from design to
+  design. Check them again after changing the design.
 
 ## Developing Facet
 Prerequisites: Docker or Podman and an editor with dev container support.
@@ -468,20 +607,20 @@ How the parts work together, and how to add a design or a component:
   see [CMP-component-categories](docs/adr/CMP-component-categories.md) and
   [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`,
   areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
-- components/<category>/<name>/spec: behavior.json and design.json (anatomy, colors, states,
-  measurements)
+- components/<category>/<name>/spec/behavior.json: the specification of the behavior
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties,
   events, form, keyboard)
-- components/<category>/<name>/renderers/material.ts: rendering with Lit
-- components/<category>/<name>/renderers/compact.ts, spec/design.compact.json: second design;
-  renderers/carbon.ts, spec/design.carbon.json: third design
 - components/shared: the base classes of the categories and common parts of similar components, for
-  example of select and menu; shared/material, shared/compact and shared/carbon: looks of one design
+  example of select and menu
+- designs/material, designs/compact, designs/carbon: the package of each design, a workspace of the
+  repository: per component `<category>/<name>.ts` (rendering with Lit) and `<category>/<name>.json`
+  (anatomy, colors, states, measurements), the looks that its components share, its icons, and
+  `theme.css`
 - build.ts: builds one package per design, including its package.json; build/: the browser bundles
   and the typeface of each design
-- theme/material.css, theme/compact.css, theme/carbon.css: the only places with color values
-  (Material 3 baseline, compact design, Carbon White and Gray 100)
+- designs/<design>/theme.css: the only places with color values (Material 3 baseline, compact
+  design, Carbon White and Gray 100)
 - catalog/themes: computes further themes for each design, demo only
 - docs/adr: architecture decisions
 
@@ -503,8 +642,8 @@ shows which one, and the CSS names it behind each color:
 ```
 
 The presets are also in the packages and bundles, as `themes.css`, see Presets above. Saved themes
-stay in the browser. To ship one, replace `theme/material.css`, `theme/compact.css` or
-`theme/carbon.css` with the exported CSS.
+stay in the browser. To ship one, replace `designs/material/theme.css`, `designs/compact/theme.css`
+or `designs/carbon/theme.css` with the exported CSS.
 
 In an application, `<h5-theme-editor>` lets people change the colors themselves: one color per
 palette of the design, eight in Material, five in compact and five in Carbon. It keeps the tones (in

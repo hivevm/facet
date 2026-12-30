@@ -1,13 +1,17 @@
 /**
- * Binding of the tooltip: pointer, focus, description and the markup that carries them. A renderer
- * adds the look.
+ * Binding of the tooltip: pointer, focus, description and the markup that carries them. The entry
+ * of the installed design draws it; without one, it renders headless.
  */
 import { html, type PropertyDeclarations } from 'lit';
 import { TooltipBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import { tooltipElementHeadless } from './frame';
 
 /** Surrounds the element it explains. */
 export abstract class TooltipElement extends FacetElement {
+  protected static readonly component = 'tooltip';
+  /** Without a design: the headless tooltip. An entry of the installed design replaces it. */
+  static styles = tooltipElementHeadless;
   static properties: PropertyDeclarations = { text: {} };
   declare text: string;
 

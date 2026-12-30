@@ -1,13 +1,25 @@
 /**
  * Binding of the snackbar: properties, methods, events, focus, live region and the markup that
- * carries them. A renderer adds the look.
+ * carries them. The entry of the installed design draws it; without one, it renders headless. Icon
+ * of the design by its meaning: close on the close button. Option: buttons, the look of the action
+ * button, as `buttons: { action: { variant, size } }`, the shape of the pickers' option.
  */
-import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { DURATION, SnackbarBehavior } from './behavior';
 import { Texts } from '../../shared/texts';
 import { FacetElement } from '../../shared/facet-element';
+import { iconOr } from '../../shared/icon';
+import { snackbarHeadless } from './frame';
+
+/** The look of a button of the snackbar: the variant and size of h5-button, its own where none. */
+export interface SnackbarButton { variant?: string; size?: string }
+/** The looks of the buttons of the snackbar: the action. */
+export interface SnackbarButtons { action?: SnackbarButton }
 
 export abstract class SnackbarElement extends FacetElement {
+  protected static readonly component = 'snackbar';
+  /** Without a design: the headless snackbar. An entry of the installed design replaces it. */
+  static styles = snackbarHeadless;
   static properties: PropertyDeclarations = {
     message: {},
     action: {},
@@ -33,12 +45,18 @@ export abstract class SnackbarElement extends FacetElement {
     this.duration = DURATION;
   }
 
-  /**
-   * Buttons of the same design. With part="action" and the label from the property action, and with
-   * part="close" and an aria-label.
-   */
-  protected abstract actionButton(): TemplateResult;
-  protected abstract closeButton(): TemplateResult;
+  /** The button of the action, with the label from the property action. */
+  private actionButton() {
+    const { variant, size } = this.option<SnackbarButtons>('buttons', {}).action ?? {};
+    return html`<h5-button part="action" variant=${variant ?? nothing} size=${size ?? nothing}>${this.action}</h5-button>`;
+  }
+
+  /** The close button, named by its aria-label; a glyph without a design. */
+  private closeButton() {
+    return html`<h5-icon-button part="close" aria-label=${this.texts.messages.close}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('close'), '×')}</svg>
+    </h5-icon-button>`;
+  }
 
   get open() { return this.behavior.state.open; }
 

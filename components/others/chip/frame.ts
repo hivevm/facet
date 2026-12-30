@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { px } from '../../shared/css';
+import { tooltipHeadless } from '../tooltip/frame';
 
 interface ChipSize { height: number; padding: number; iconPadding: number; gap: number; icon: number; radius: number; outline: number; fontSize: number }
 
@@ -32,3 +33,22 @@ export const chipFrame = (d: ChipSize) => css`
     .selected { outline: 2px solid Highlight; outline-offset: -2px; }
   }
 `;
+
+/**
+ * The chip without a design (ARCH-framework-and-designs §5): a frame in the color of the text,
+ * 28 px high at least, in the font of the page. Selected shows by a check before the label and a
+ * bolder frame, the button that removes it by a cross, since there are no icons without a design.
+ * The button that removes it is named by aria-label, so the cross stays out of its name.
+ */
+export const chipHeadless = [tooltipHeadless, chipFrame({ height: 28, padding: 8, iconPadding: 4, gap: 4, icon: 18, radius: 4, outline: 1, fontSize: 14 }), css`
+  /* As high as its text, in the font size of the page. */
+  [part="container"] { height: auto; min-height: 28px; border: 1px solid currentColor; }
+  [part="container"].selected { border-width: 2px; }
+  [part="action"], [part="remove"] { font-size: inherit; }
+  svg[part="icon"], [part="remove"] svg { display: none; }
+  /* A check drawn by its shape, not as text, which would join the name of the button. */
+  .selected [part="action"]::before { content: ""; flex: none; width: 4px; height: 9px; margin: 0 3px 3px; border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
+  [part="remove"]::before { content: "×"; font-size: 1.25em; line-height: 1; }
+  button:focus-visible { outline: 2px solid Highlight; outline-offset: 1px; }
+  :host([disabled]) { color: GrayText; }
+`];

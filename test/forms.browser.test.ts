@@ -3,7 +3,7 @@
  * once, as with a native control.
  */
 import { expect, test } from 'bun:test';
-import { DESIGNS, engines, open } from './browser/page';
+import { LOOKS, engines, open } from './browser/page';
 
 const FORM = `<form>
   <h5-field-text name="name" label="Name" required></h5-field-text>
@@ -17,8 +17,8 @@ const FORM = `<form>
 </form>`;
 
 // Verifies: ARCH-form-value-at-once, G-2, Q-3
-test.skipIf(!engines.length)('a value set by a script is valid and sent in the same task, in every design and browser', async () => {
-  for (const engine of engines) for (const design of DESIGNS) {
+test.skipIf(!engines.length)('a value set by a script is valid and sent in the same task, in every design, headless and browser', async () => {
+  for (const engine of engines) for (const design of LOOKS) {
     const page = await open(design, FORM, engine);
     const result = await page.evaluate(() => {
       const form = document.querySelector('form')!, sent: string[][][] = [];
@@ -58,7 +58,7 @@ test.skipIf(!engines.length)('an element made by a script, with its value set be
 
 // Verifies: CMP-read-only-and-hints
 test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design and browser (CMP-read-only-and-hints)', async () => {
-  for (const engine of engines) for (const design of DESIGNS) {
+  for (const engine of engines) for (const design of LOOKS) {
     const page = await open(design, `<form><h5-field-text name="key" label="Key" readonly value="k-1"></h5-field-text>
       <h5-field-text name="empty" label="Empty" readonly required></h5-field-text><h5-field-date name="day" label="Day" readonly value="2026-12-28"></h5-field-date>
       <h5-area-text name="notes" label="Notes" readonly value="Text"></h5-area-text></form>`, engine);

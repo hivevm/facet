@@ -1,23 +1,30 @@
 /**
  * Binding of the date range field: properties, events, form, keyboard, ARIA and the markup that
- * carries them. A renderer adds the look.
+ * carries them. The entry of the installed design draws it, with its icons; without one, it renders
+ * headless.
  */
-import { html, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, type PropertyDeclarations } from 'lit';
 import { FieldDateRangeBehavior, type FieldDateRangeConfig, type Reaction } from './behavior';
 import { CalendarView, type CalendarLook } from '../../shared/pickers/calendar/view';
 import { FieldElement } from '../../shared/control-element';
 import { holds } from '../../shared/field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
-
-/** Icons of the design, in a box of 24 × 24. open: on the button that opens the calendar. */
-export interface FieldDateRangeIcons { open: SVGTemplateResult }
+import { headlessPickerButtons } from '../../shared/pickers/actions';
+import { fieldDateRangeHeadless } from './frame';
 
 /**
  * Two dates, typed or chosen in one calendar with range (shared/pickers/calendar/view.ts): first
  * the start, then the end.
  */
 export abstract class FieldDateRangeElement extends FieldElement {
+  protected static readonly component = 'field-date-range';
+  /**
+   * Without a design: the headless date range field. An entry of the installed design replaces it.
+   */
+  static styles = fieldDateRangeHeadless;
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     start: {},
@@ -44,12 +51,11 @@ export abstract class FieldDateRangeElement extends FieldElement {
   /** Both dates are needed. */
   declare required: boolean;
 
-  /** Icons of the design, see FieldDateRangeIcons. */
-  protected abstract readonly icons: FieldDateRangeIcons;
-  /** Icon of the clear button, from the design. */
-  protected abstract readonly clearIcon: SVGTemplateResult;
-  /** The look of the calendar. From the design. */
-  protected abstract readonly calendar: CalendarLook;
+  /** The look of the calendar: the icons of the design. A range is taken at once, without OK. */
+  protected get calendar(): CalendarLook {
+    const icon = (name: string) => this.designIcon(name);
+    return { icons: { previous: icon('previous'), next: icon('next'), menu: icon('menu'), chosen: icon('chosen') }, confirms: false, buttons: headlessPickerButtons };
+  }
 
   protected behavior = new FieldDateRangeBehavior((reaction) => this.react(reaction));
   /** Whether the calendar gets the focus after the next update. */
@@ -61,9 +67,8 @@ export abstract class FieldDateRangeElement extends FieldElement {
   });
   private wasOpen = false;
 
-  constructor(variant: FieldDateRangeElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.start = '';
     this.end = '';
     this.min = '';
@@ -139,10 +144,10 @@ export abstract class FieldDateRangeElement extends FieldElement {
   render() {
     const { error, startText, endText, open } = this.behavior.state, m = this.texts.messages;
     const clear = !this.required && this.behavior.canClear
-      ? [clearButton(m.clear, this.clearIcon, () => { this.find('start').focus(); this.act(() => this.behavior.clear()); })] : [];
+      ? [clearButton(m.clear, this.designIcon('clear'), () => { this.find('start').focus(); this.act(() => this.behavior.clear()); })] : [];
     const buttons = this.readOnly ? clear : [...clear, html`<button part="button" type="button" aria-label=${m.chooseDates} data-tooltip=${m.chooseDates} aria-haspopup="dialog" aria-expanded=${open}
       aria-controls="popup" ?disabled=${this.disabled} @click=${this.onButton} @keydown=${this.onEscape}>
-      <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.open}</svg></button>`];
+      <svg part="icon" viewBox="0 0 24 24" aria-hidden="true">${this.designIcon('open')}</svg></button>`];
     const side = sides(this, buttons.length);
     return html`
       <div part="field" class="${error ? 'error' : ''} ${startText || endText ? 'populated' : ''} ${side.classes}" style=${side.style}>

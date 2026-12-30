@@ -34,3 +34,17 @@ export const tooltipFrame = css`
   [part="anchor"] { display: inline-flex; min-width: 0; anchor-name: --anchor; }
   [part="tooltip"] { position-anchor: --anchor; }
 `;
+
+/** The sizes without a design, those of Material 3. */
+export const headlessTooltipSize: TooltipSize = { padding: 8, paddingBlock: 4, radius: 4, maxWidth: 200, fontSize: 12, lineHeight: 16, gap: 4 };
+
+/**
+ * The tooltip without a design (ARCH-framework-and-designs §5), as a part of another component:
+ * the box in the system colors, in the font of the page.
+ */
+export const tooltipHeadless = [tooltipBox(headlessTooltipSize), css`
+  [part="tooltip"] { background: Canvas; color: CanvasText; border: 1px solid CanvasText; font-family: inherit; }
+`];
+
+/** The element h5-tooltip without a design: around the element it explains, the box above it. */
+export const tooltipElementHeadless = [tooltipHeadless, tooltipFrame];

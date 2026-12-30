@@ -1,11 +1,18 @@
-/** Binding of the icon button: properties, events, form and semantics. A renderer adds the look. */
+/**
+ * Binding of the icon button: properties, events, form and semantics. The installed design adds the
+ * look; without one, the icon button renders headless.
+ */
 import { html, LitElement, type PropertyDeclarations } from 'lit';
 import { IconButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
+import { iconButtonHeadless } from './frame';
 
 /** The element itself is the button, so that aria attributes on it can refer to the page. */
 export abstract class IconButtonElement extends ControlElement {
   static shadowRootOptions = LitElement.shadowRootOptions;
+  protected static readonly component = 'icon-button';
+  protected static readonly defaults = { variant: 'standard' };
+  static styles = iconButtonHeadless;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     size: { reflect: true },
@@ -40,9 +47,8 @@ export abstract class IconButtonElement extends ControlElement {
     else this.internals.form?.reset();
   });
 
-  constructor(variant: IconButtonElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.size = 's';
     this.type = 'button';
     this.tone = null;
@@ -72,12 +78,12 @@ export abstract class IconButtonElement extends ControlElement {
   }
 
   /**
-   * The icon, and in its place the one of the slot pressed while the toggle is on, if there is one.
-   * Renderers put it in their part icon.
+   * The touch target, which a design may make larger than the container, and the container with the
+   * icon: in its place the one of the slot pressed while the toggle is on, if there is one.
    */
-  protected icon() {
+  render() {
     const swap = this.toggle && this.pressed && this.hasPressedIcon;
-    return html`<slot ?hidden=${swap}></slot><slot name="pressed" ?hidden=${!swap} @slotchange=${this.onPressedIcon}></slot>`;
+    return html`<span part="target"></span><span part="container"><span part="icon"><slot ?hidden=${swap}></slot><slot name="pressed" ?hidden=${!swap} @slotchange=${this.onPressedIcon}></slot></span></span>`;
   }
 
   private onPressedIcon(e: Event) {

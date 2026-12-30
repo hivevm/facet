@@ -34,3 +34,17 @@ export const progressFrame = (d: ProgressSize) => css`
     circle[part="active"] { stroke: Highlight !important; }
   }
 `;
+
+/** The sizes without a design, those of Material 3. */
+export const headlessProgressSize = { thickness: 4, gap: 4, diameter: 40, circleThickness: 4 };
+
+/**
+ * The progress indicator without a design (ARCH-framework-and-designs §5): the part done in the
+ * color of the text, the rest outlined.
+ */
+export const progressHeadless = [progressFrame(headlessProgressSize), css`
+  div[part="active"] { background: currentColor; }
+  div[part="track"] { box-sizing: border-box; border: 1px solid currentColor; }
+  circle[part="active"] { stroke: currentColor; }
+  circle[part="track"] { stroke: currentColor; stroke-opacity: .3; }
+`];

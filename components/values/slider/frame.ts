@@ -42,3 +42,24 @@ export const sliderFrame = (d: SliderSize) => css`
     :host([disabled]) [part="track"] { border-color: GrayText; }
   }
 `;
+
+/** The sizes without a design: a target of 24 px, thin lines. */
+export const headlessSliderSize: SliderSize = { height: 24, track: 4, handle: 20, handleWidth: 4, gap: 4, valueHeight: 24, valuePadding: 8, valueGap: 4, fontSize: 12 };
+
+/**
+ * The colors of a slider without a design (ARCH-framework-and-designs §5): the active part and the
+ * handle in the color of the text, the rest of the track outlined. For the slider and the range
+ * slider.
+ */
+export const sliderColorsHeadless = css`
+  [part~="active"], [part~="handle"] { background: currentColor; }
+  [part~="track"] { box-sizing: border-box; border: 1px solid currentColor; }
+  [part~="value"] { background: Canvas; color: CanvasText; outline: 1px solid CanvasText; font-family: inherit; }
+  [part="input"]:focus-visible ~ [part="handle"],
+  [part~="input"][part~="start"]:focus-visible ~ [part~="handle"][part~="start"],
+  [part~="input"][part~="end"]:focus-visible ~ [part~="handle"][part~="end"] { outline: 2px solid Highlight; outline-offset: 2px; }
+  :host([disabled]) { color: GrayText; }
+`;
+
+/** The slider without a design (ARCH-framework-and-designs §5). */
+export const sliderHeadless = [sliderFrame(headlessSliderSize), sliderColorsHeadless];

@@ -1,26 +1,25 @@
 /**
  * Binding of the file area: properties, events, form, drag and drop, ARIA and the markup that
- * carries them. The chosen files are chips in the area, above the button. A renderer adds the look
- * and registers h5-chip of its design.
+ * carries them. The chosen files are chips in the area, above the button. The entry of the
+ * installed design draws it, with its icons `upload` and `file` in a box of 24 × 24; without one,
+ * it renders headless. Its tag registers h5-chip as well.
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
 import { AreaFileBehavior, formatSize, type AreaFileConfig, type Reaction } from './behavior';
 import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
-
-/**
- * Icons of the design, in a box of 24 × 24. upload: in the area for dropping while it is empty,
- * file: in the chip of every chosen file.
- */
-export interface AreaFileIcons { upload: SVGTemplateResult; file: SVGTemplateResult }
+import { areaFileHeadless } from './frame';
 
 /**
  * Files chosen with a button or dropped onto the field. The native file input opens the choice of
  * the system and stays hidden.
  */
 export abstract class AreaFileElement extends FieldElement {
+  protected static readonly component = 'area-file';
+  /** Without a design: the headless file area. An entry of the installed design replaces it. */
+  static styles = areaFileHeadless;
   static properties: PropertyDeclarations = {
     accept: {},
     multiple: { type: Boolean },
@@ -34,9 +33,6 @@ export abstract class AreaFileElement extends FieldElement {
   declare maxSize: number;
   /** The chosen files. */
   declare files: File[];
-
-  /** Icons of the design, see AreaFileIcons. */
-  protected abstract readonly icons: AreaFileIcons;
 
   protected behavior = new AreaFileBehavior<File>((reaction) => this.react(reaction));
   /**
@@ -101,15 +97,17 @@ export abstract class AreaFileElement extends FieldElement {
 
   render() {
     const { error, files, locale } = this.behavior.state, m = this.texts.messages;
+    // Without the icon of a design, the chips have none: an empty one would leave its room.
+    const fileIcon = this.designIcon('file');
     return html`
       <div part="field" class="${error ? 'error' : ''} ${this.dragging ? 'dragging' : ''} ${files.length ? 'with-files' : ''}" role="group" aria-labelledby=${this.label ? 'label' : nothing}
         @dragenter=${this.onDrag} @dragover=${this.onDrag} @dragleave=${this.onLeave} @drop=${this.onDrop}>
         <span part="label" id="label">${this.labelContent}</span>
         <div part="zone" @click=${this.onZone}>
           <span part="files" role="group" aria-label=${m.chosenFiles} ?hidden=${!files.length}>${repeat(files, (file) => file, (file, i) => html`
-            <h5-chip part="file" removable ?disabled=${this.disabled} @remove=${(e: Event) => this.removeFile(e, i)}><svg slot="icon" part="file-icon" viewBox="0 0 24 24"
-              aria-hidden="true">${this.icons.file}</svg><span part="name">${file.name}</span> <span part="size">${formatSize(file.size, locale)}</span></h5-chip>`)}</span>
-          <svg part="icon" viewBox="0 0 24 24" aria-hidden="true" ?hidden=${files.length > 0}>${this.icons.upload}</svg>
+            <h5-chip part="file" removable ?disabled=${this.disabled} @remove=${(e: Event) => this.removeFile(e, i)}>${fileIcon === nothing ? nothing : html`<svg slot="icon"
+              part="file-icon" viewBox="0 0 24 24" aria-hidden="true">${fileIcon}</svg>`}<span part="name">${file.name}</span> <span part="size">${formatSize(file.size, locale)}</span></h5-chip>`)}</span>
+          <svg part="icon" viewBox="0 0 24 24" aria-hidden="true" ?hidden=${files.length > 0}>${this.designIcon('upload')}</svg>
           <span part="choose">
             <button part="button" type="button" aria-describedby="label support" ?disabled=${this.disabled}
               @click=${this.choose}>${this.multiple ? m.chooseFiles : m.chooseFile}</button>

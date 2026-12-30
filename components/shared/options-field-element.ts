@@ -60,9 +60,11 @@ export abstract class OptionsFieldElement extends FieldElement {
   private observer?: MutationObserver;
   private started = false;
 
-  constructor(variant: OptionsFieldElement['variant']) {
+  /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
+  protected static readonly defaults = { variant: 'outlined' };
+
+  constructor() {
     super();
-    this.variant = variant;
     this.value = '';
     this.values = [];
     this.multiple = false;

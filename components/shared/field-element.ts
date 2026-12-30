@@ -5,7 +5,7 @@
  * input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens
  * beside the input (group B).
  */
-import { html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
 import { isOutside } from './outside';
 import type { FieldBehavior, FieldState, Reaction } from './field';
 import type { PickerFieldState } from './picker';
@@ -57,12 +57,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare readOnly: boolean;
 
   protected abstract behavior: FieldBehavior<S>;
-  /** Icon of the clear button, from the design. Without it, the field has none. */
-  protected readonly clearIcon?: SVGTemplateResult;
-
-  constructor(variant: TypedFieldElement['variant']) {
+  constructor() {
     super();
-    this.variant = variant;
     this.value = '';
     this.readOnly = false;
   }
@@ -175,10 +171,10 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
    * field with a picker adds its button.
    */
   protected buttons(): TemplateResult[] {
-    return this.clearable ? [clearButton(this.texts.messages.clear, this.clearIcon!, () => this.onClear())] : [];
+    return this.clearable ? [clearButton(this.texts.messages.clear, this.designIcon('clear'), () => this.onClear())] : [];
   }
   /** Whether the field offers to clear its value. */
-  protected get clearable() { return !!this.clearIcon && !this.required && this.behavior.canClear; }
+  protected get clearable() { return !this.required && this.behavior.canClear; }
   /** The focus stays in the input. */
   protected onClear() {
     this.input.focus();
@@ -227,8 +223,8 @@ export abstract class PickerFieldElement<S extends PickerFieldState = PickerFiel
   /** Whether the current press started outside of the dialog. */
   private outside = false;
 
-  constructor(variant: PickerFieldElement['variant']) {
-    super(variant);
+  constructor() {
+    super();
     // Only fires here when the focus leaves the whole component.
     this.addEventListener('focusout', (e) => {
       // The page behind a modal dialog cannot get the focus, only another window.
