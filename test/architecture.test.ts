@@ -6,7 +6,7 @@ import { expect, test } from 'bun:test';
 import { dirname, relative, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import * as ts from 'typescript';
-import { DESIGNS, designDir } from '../build/places';
+import { DESIGNS, designDir, entries } from '../build/places';
 
 const root = resolve(import.meta.dir, '..');
 /** components/<category>/<name>, besides components/shared. */
@@ -213,7 +213,7 @@ export * as views from '../../../components/shared/view-element';
 
 // Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design, DSGN-designs-share-one-interface
 // Verifies: G-1, CMP-field-and-area-names
-test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry, and the catalog registers it', async () => {
+test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it and for nothing else, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
@@ -237,6 +237,12 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
     }
     // The catalog shows every component.
     expect({ dir, catalog: valueImports(catalogTags).includes(`../${dir}/tag`) }).toEqual({ dir, catalog: true });
+  }
+  // And the other way: a design has an entry only for a component, or its package would ship one
+  // for a component that does not exist.
+  const components = files.filter(isTag).map((tag) => tag.split('/').slice(1, 3).join('/'));
+  for (const design of DESIGNS) {
+    expect({ design, entries: entries(root, design).map((p) => `${p.category}/${p.name}`) }).toEqual({ design, entries: components });
   }
 });
 
