@@ -1,4 +1,20 @@
 import { css } from 'lit';
+import { px } from '../../shared/css';
+
+interface SwitchSize { width: number; height: number; handle: number }
+
+/**
+ * Lays out the switch: its track, round at both ends, and the round handle. The same in every
+ * design: the host is a pointer, unless disabled, and draws no outline of its own; the track
+ * changes its color with a short transition. The place and motion of the handle, the target, the
+ * state layer, the colors, the focus, the dimming and forced colors are the design's.
+ */
+export const switchFrame = (d: SwitchSize) => css`
+  :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+  :host([disabled]) { cursor: default; }
+  [part="track"] { position: relative; box-sizing: border-box; width: ${px(d.width)}; height: ${px(d.height)}; border-radius: ${px(d.height / 2)}; transition: background .15s; }
+  [part="handle"] { width: ${px(d.handle)}; height: ${px(d.handle)}; border-radius: 50%; }
+`;
 
 /**
  * The switch without a design (ARCH-framework-and-designs §5): a track in the color of the text

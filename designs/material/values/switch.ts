@@ -1,6 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './switch.json';
 import type { DesignEntry } from '../../../components/shared/design';
+import { switchFrame } from '../../../components/values/switch/frame';
 import { toggleStyles } from '../toggle';
 
 const d = design.sizes.default;
@@ -9,12 +10,8 @@ const color = (role: string) => unsafeCSS(`var(--md-sys-color-${role})`);
 const px = (n: number) => unsafeCSS(`${n}px`);
 
 export const toggleSwitch: DesignEntry = {
-  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), css`
-    [part="track"] {
-      position: relative; box-sizing: border-box; width: ${px(d.width)}; height: ${px(d.height)};
-      border-radius: ${px(d.height / 2)}; background: ${color(off.track)};
-      box-shadow: inset 0 0 0 ${px(d.outline)} ${color(off.outline)}; transition: background .15s;
-    }
+  styles: [toggleStyles(d.stateLayer, design.minTouchTarget), switchFrame(d), css`
+    [part="track"] { background: ${color(off.track)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(off.outline)}; }
     .on[part="track"] { background: ${color(on.track)}; box-shadow: none; }
     :host(:focus-visible) [part="track"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 
@@ -25,7 +22,7 @@ export const toggleSwitch: DesignEntry = {
     }
     .on [part="position"] { left: ${px(d.width - d.height)}; }
     [part="handle"] {
-      position: relative; width: ${px(d.handle)}; height: ${px(d.handle)}; border-radius: 50%;
+      position: relative;
       background: ${color(off.handle)}; transition: width .15s, height .15s, background .15s;
     }
     .on [part="handle"] { width: ${px(d.handleSelected)}; height: ${px(d.handleSelected)}; background: ${color(on.handle)}; }
