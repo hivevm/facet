@@ -1,7 +1,7 @@
 import { css, svg } from 'lit';
 import design from './checkbox.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { checkboxFrame } from '../../../components/values/checkbox/frame';
+import { checkboxForced, checkboxFrame } from '../../../components/values/checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
 
@@ -14,20 +14,17 @@ export const checkbox: DesignEntry = {
     [part="container"] { position: relative;
       background: ${color(unselected.container)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(unselected.outline)}; }
     [part="target"] { position: absolute; top: 50%; left: 50%; width: ${px(design.minTouchTarget)}; height: ${px(design.minTouchTarget)}; transform: translate(-50%, -50%); }
-    [part="icon"] { position: absolute; inset: 0; fill: none; stroke: ${color(selected.icon)}; stroke-width: 2; pointer-events: none; }
+    [part="icon"] { position: absolute; inset: 0; fill: none; color: ${color(selected.icon)}; stroke: currentColor; stroke-width: 2; pointer-events: none; }
     .on [part="container"] { background: ${color(selected.container)}; box-shadow: none; }
     .error [part="container"] { box-shadow: inset 0 0 0 ${px(d.outline)} ${color(error.outline)}; }
     .error.on [part="container"] { background: ${color(error.container)}; }
-    .error [part="icon"] { stroke: ${color(error.icon)}; }
+    .error [part="icon"] { color: ${color(error.icon)}; }
     :host(:hover) [part="container"] { filter: brightness(.94); }
     :host(:active) [part="container"] { filter: brightness(.88); }
     :host(:focus-visible) [part="container"] { ${focusRing} }
     :host([disabled]) { opacity: .45; }
     :host([disabled]) [part="container"] { filter: none; }
-    @media (forced-colors: active) {
-      [part="container"] { border: 1px solid; }
-      [part="icon"] { inset: -1px; stroke: CanvasText; }
-    }
+    ${checkboxForced}
   `],
   // In the box of the design, 16 × 16, within the 24 × 24 of the binding.
   icons: {

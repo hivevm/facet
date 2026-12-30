@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './switch.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { switchFrame } from '../../../components/values/switch/frame';
+import { switchForced, switchFrame } from '../../../components/values/switch/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
 
@@ -23,11 +23,7 @@ export const toggleSwitch: DesignEntry = {
     :host(:focus-visible) [part="track"] { ${focusRing} }
     :host([disabled]) { opacity: .45; }
     :host([disabled]) [part="track"] { filter: none; }
-    @media (forced-colors: active) {
-      [part="track"] { outline: 1px solid; }
-      [part="handle"] { forced-color-adjust: none; background: ButtonText; }
-      .on [part="handle"] { background: Highlight; }
-    }
+    ${switchForced}
     @media (prefers-reduced-motion: reduce) { [part="track"], [part="handle"] { transition: none; } }
   `],
 };

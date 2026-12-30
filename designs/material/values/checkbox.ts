@@ -1,7 +1,7 @@
 import { css, svg } from 'lit';
 import design from './checkbox.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { checkboxFrame } from '../../../components/values/checkbox/frame';
+import { checkboxForced, checkboxFrame } from '../../../components/values/checkbox/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { toggleStyles } from '../toggle';
@@ -15,30 +15,19 @@ export const checkbox: DesignEntry = {
     [part="container"] {
       border: ${px(d.outline)} solid ${color(unselected.outline)}; pointer-events: none;
     }
-    [part="icon"] { display: block; fill: ${color(selected.icon)}; }
+    [part="icon"] { display: block; color: ${color(selected.icon)}; fill: currentColor; }
     .on [part="container"] { border: 0; background: ${color(selected.container)}; }
     :host(:focus-visible) [part="container"] { outline: 3px solid var(--md-sys-color-secondary); outline-offset: 2px; }
 
     .error [part="container"] { border-color: ${color(error.outline)}; }
     .error [part="state"] { background: ${color(error.container)}; }
     .error.on [part="container"] { background: ${color(error.container)}; }
-    .error.on [part="icon"] { fill: ${color(error.icon)}; }
+    .error.on [part="icon"] { color: ${color(error.icon)}; }
 
     :host([disabled]) [part="container"] { border-color: var(--md-sys-color-on-surface); opacity: .38; }
     :host([disabled]) .on [part="container"] { background: var(--md-sys-color-on-surface); }
-    :host([disabled]) [part="icon"] { fill: var(--md-sys-color-surface); }
-    /*
-     * The colors of the design are replaced there: a checked box would vanish. It keeps system
-     * colors, GrayText when disabled.
-     */
-    @media (forced-colors: active) {
-      [part="container"] { forced-color-adjust: none; border-color: CanvasText; }
-      .on [part="container"] { background: Highlight; }
-      .on [part="icon"] { fill: HighlightText; }
-      :host([disabled]) [part="container"] { border-color: GrayText; opacity: 1; }
-      :host([disabled]) .on [part="container"] { background: GrayText; }
-      :host([disabled]) [part="icon"] { fill: Canvas; }
-    }
+    :host([disabled]) [part="icon"] { color: var(--md-sys-color-surface); }
+    ${checkboxForced}
   `],
   // In the box of the design, 18 × 18, within the 24 × 24 of the binding.
   icons: {

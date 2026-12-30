@@ -45,3 +45,26 @@ export const checkboxHeadless = [boxHeadless('.on', '.indeterminate'), css`
   .error [part="container"] { border-style: double; border-width: 3px; }
   :host(:focus-visible) [part="container"] { outline: 2px solid Highlight; outline-offset: 2px; }
 `];
+
+/**
+ * The checkbox in forced colors, the same in every design, where the colors of the design are
+ * replaced and a checked box would vanish: the box keeps system colors, framed in the color of the
+ * text, filled with Highlight and its icon in HighlightText once checked, ringed in Highlight while
+ * it holds the focus, in GrayText once disabled. The icon of each design paints in currentColor.
+ * Each design puts it last, as it overrides the look of every state.
+ */
+export const checkboxForced = css`
+  @media (forced-colors: active) {
+    :host([disabled]) { color: GrayText; opacity: 1 !important; }
+    [part="container"] {
+      forced-color-adjust: none; border: 0 !important; background: Canvas !important;
+      box-shadow: inset 0 0 0 2px CanvasText !important; outline-color: CanvasText !important; filter: none !important; opacity: 1 !important;
+    }
+    .on [part="container"] { background: Highlight !important; box-shadow: none !important; }
+    [part="icon"] { color: HighlightText !important; }
+    :host(:focus-visible) [part="container"] { outline-color: Highlight !important; }
+    :host([disabled]) [part="container"] { box-shadow: inset 0 0 0 2px GrayText !important; }
+    :host([disabled]) .on [part="container"] { background: GrayText !important; box-shadow: none !important; }
+    :host([disabled]) [part="icon"] { color: Canvas !important; }
+  }
+`;

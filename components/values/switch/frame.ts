@@ -32,3 +32,29 @@ export const switchHeadless = css`
   .on [part="handle"] { left: 18px; background: currentColor; }
   :host(:focus-visible) [part="track"] { outline: 2px solid Highlight; outline-offset: 2px; }
 `;
+
+/**
+ * The switch in forced colors, the same in every design, where the colors of the design are
+ * replaced and the handle would vanish: track and handle keep system colors, the track framed and
+ * the handle in the color of the text; once on, the track filled with Highlight and the handle in
+ * HighlightText; ringed in Highlight while it holds the focus, in GrayText once disabled. Each
+ * design puts it last, as it overrides the look of every state.
+ */
+export const switchForced = css`
+  @media (forced-colors: active) {
+    :host([disabled]) { color: GrayText; opacity: 1 !important; }
+    [part="state"] { display: none; }
+    [part="track"] {
+      forced-color-adjust: none; background: Canvas !important; box-shadow: inset 0 0 0 2px CanvasText !important;
+      filter: none !important; opacity: 1 !important;
+    }
+    [part="handle"] { forced-color-adjust: none; background: CanvasText !important; box-shadow: none !important; }
+    .on[part="track"] { background: Highlight !important; box-shadow: none !important; }
+    .on [part="handle"] { background: HighlightText !important; }
+    :host(:focus-visible) [part="track"] { outline: 2px solid Highlight !important; outline-offset: 2px !important; }
+    :host([disabled]) [part="track"] { box-shadow: inset 0 0 0 2px GrayText !important; }
+    :host([disabled]) [part="handle"] { background: GrayText !important; }
+    :host([disabled]) .on[part="track"] { background: GrayText !important; box-shadow: none !important; }
+    :host([disabled]) .on [part="handle"] { background: Canvas !important; }
+  }
+`;

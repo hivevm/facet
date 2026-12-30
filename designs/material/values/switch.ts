@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './switch.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { switchFrame } from '../../../components/values/switch/frame';
+import { switchForced, switchFrame } from '../../../components/values/switch/frame';
 import { toggleStyles } from '../toggle';
 
 const d = design.sizes.default;
@@ -39,21 +39,7 @@ export const toggleSwitch: DesignEntry = {
     }
     :host([disabled]) [part="handle"] { background: color-mix(in srgb, var(--md-sys-color-on-surface) 38%, transparent); }
     :host([disabled]) .on [part="handle"] { background: var(--md-sys-color-surface); }
-    /*
-     * System colors instead of the theme, in every state. The outline is on top of the track, the
-     * focus ring stays around it.
-     */
-    @media (forced-colors: active) {
-      [part="track"] { --line: ButtonText; forced-color-adjust: none; background: Canvas !important; box-shadow: none !important; outline-color: Highlight !important; }
-      [part="track"]::before { content: ""; position: absolute; inset: 0; border: ${px(d.outline)} solid var(--line); border-radius: inherit; }
-      [part="handle"] { background: var(--line) !important; }
-      .on[part="track"] { --line: Highlight; background: Highlight !important; }
-      .on [part="handle"] { background: HighlightText !important; }
-      :host([disabled]) [part="track"] { --line: GrayText; }
-      :host([disabled]) .on[part="track"] { background: GrayText !important; }
-      :host([disabled]) .on [part="handle"] { background: Canvas !important; }
-      [part="state"] { display: none; }
-    }
+    ${switchForced}
     @media (prefers-reduced-motion: reduce) { [part="track"], [part="position"], [part="handle"] { transition: none; } }
   `],
 };
