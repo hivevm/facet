@@ -1,5 +1,6 @@
 import { css } from 'lit';
-import { dropdown, px } from '../../components/shared/css';
+import { px } from '../../components/shared/css';
+import { colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
 import { color } from './css';
 import design from './pickers/color-picker.json';
 
@@ -12,19 +13,16 @@ const c = design.variants.picker;
  * the window beside the field.
  */
 export const colorPickerStyles = (fieldHeight: number) => css`
+  ${colorPickerFrame(d, fieldHeight)}
   [part="panel"] {
-    ${dropdown} padding: 0;
-    width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(fieldHeight / 2 + 4)});
-    border-radius: ${px(d.panelRadius)}; background: ${color(c.container)}; color: ${color(c.label)};
+    background: ${color(c.container)}; color: ${color(c.label)};
     box-shadow: 0 1px 2px rgb(0 0 0 / .3), 0 2px 6px 2px rgb(0 0 0 / .15); font-size: ${px(d.labelSize)};
   }
   @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; color: ${color(c.label)}; font-size: ${px(d.labelSize)}; }
+  [part="picker"] { color: ${color(c.label)}; font-size: ${px(d.labelSize)}; }
   [part="picker"].disabled { opacity: .38; }
-  [part="models"] { display: flex; margin-bottom: ${px(d.modelGap)}; }
   [part~="model"] {
-    flex: 1; position: relative; box-sizing: border-box; height: ${px(d.modelHeight)}; margin: 0; padding: 0; border: 1px solid ${color(c.modelOutline)};
-    background: transparent; color: ${color(c.model)}; font: inherit; font-size: ${px(d.modelSize)}; font-weight: 500; cursor: pointer;
+    position: relative; height: ${px(d.modelHeight)}; border: 1px solid ${color(c.modelOutline)}; color: ${color(c.model)};
   }
   [part~="model"] + [part~="model"] { margin-left: -1px; }
   [part~="model"]:first-child { border-radius: ${px(d.modelHeight / 2)} 0 0 ${px(d.modelHeight / 2)}; }
@@ -35,22 +33,15 @@ export const colorPickerStyles = (fieldHeight: number) => css`
   [part~="model"]:not(:disabled):hover::after { opacity: .08; }
   [part~="model"]:not(:disabled):active::after { opacity: .1; }
   [part~="model"]:focus-visible { z-index: 1; outline: 3px solid var(--md-sys-color-secondary); outline-offset: 1px; }
-  .slider { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .number { display: flex; align-items: center; gap: 4px; }
   [part="number"] {
-    box-sizing: border-box; width: ${px(d.numberWidth)}; height: ${px(d.numberHeight)}; margin: 0; padding: 0 8px; border: 1px solid ${color(c.numberOutline)};
-    border-radius: 4px; background: transparent; color: ${color(c.number)}; font: inherit; font-size: ${px(d.numberSize)}; text-align: end; outline: none; -moz-appearance: textfield;
+    padding: 0 8px; border: 1px solid ${color(c.numberOutline)}; border-radius: 4px; color: ${color(c.number)}; font-size: ${px(d.numberSize)};
   }
-  [part="number"]::-webkit-inner-spin-button { margin: 0; }
   [part="number"]:focus { border-color: ${color(c.numberFocus)}; box-shadow: inset 0 0 0 1px ${color(c.numberFocus)}; }
-  [part="footer"] { display: flex; align-items: center; gap: ${px(d.footerGap)}; margin-top: ${px(d.footerGap)}; }
-  [part="preview"] { flex: none; box-sizing: border-box; width: ${px(d.preview)}; height: ${px(d.preview)}; border-radius: 50%; border: 1px solid ${color(c.previewOutline)}; forced-color-adjust: none; }
+  [part="preview"] { border-radius: 50%; border: 1px solid ${color(c.previewOutline)}; forced-color-adjust: none; }
   [part="preview"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(c.previewOutline)} 50%, transparent calc(50% + 1px)); }
-  [part="hex"] { font-variant-numeric: tabular-nums; }
-  [part="actions"] { display: flex; align-items: center; gap: 8px; margin-left: auto; }
   @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
   [part="slider"] {
-    appearance: none; box-sizing: border-box; width: 100%; height: ${px(d.handle)}; margin: 0; cursor: pointer; outline: none;
+    box-sizing: border-box; height: ${px(d.handle)};
     background: var(--track) center / 100% ${px(d.track)} no-repeat; forced-color-adjust: none;
   }
   /* The handle has a gap to the track on both sides. */

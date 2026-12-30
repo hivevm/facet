@@ -1,4 +1,43 @@
 import { css } from 'lit';
+import { dropdown, px } from '../../css';
+
+interface ColorPickerSize {
+  panelWidth: number; panelRadius: number; padding: number; modelGap: number; modelSize: number; numberWidth: number; numberHeight: number;
+  footerGap: number; preview: number;
+}
+
+/**
+ * Lays out the color picker in its panel beside the field, the same in every design: the panel at
+ * most half the window high beside the field; the models side by side, as wide as each other, in
+ * medium weight; each slider with its number on a line; the footer with the preview, the hex value
+ * and the actions. The models' and numbers' lines and corners, the sliders' tracks and handles, the
+ * type of the panel and the numbers, colors, the focus and the dimming are the design's.
+ * fieldHeight: the height of the field.
+ */
+export const colorPickerFrame = (d: ColorPickerSize, fieldHeight: number) => css`
+  [part="panel"] {
+    ${dropdown} padding: 0;
+    width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(fieldHeight / 2 + 4)}); border-radius: ${px(d.panelRadius)};
+  }
+  [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; }
+  [part="models"] { display: flex; margin-bottom: ${px(d.modelGap)}; }
+  [part~="model"] {
+    flex: 1; box-sizing: border-box; margin: 0; padding: 0; background: transparent; font: inherit; font-size: ${px(d.modelSize)}; font-weight: 500;
+    cursor: pointer;
+  }
+  .slider { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .number { display: flex; align-items: center; gap: 4px; }
+  [part="number"] {
+    box-sizing: border-box; width: ${px(d.numberWidth)}; height: ${px(d.numberHeight)}; margin: 0; background: transparent; font: inherit;
+    text-align: end; outline: none; -moz-appearance: textfield;
+  }
+  [part="number"]::-webkit-inner-spin-button { margin: 0; }
+  [part="footer"] { display: flex; align-items: center; gap: ${px(d.footerGap)}; margin-top: ${px(d.footerGap)}; }
+  [part="preview"] { flex: none; box-sizing: border-box; width: ${px(d.preview)}; height: ${px(d.preview)}; }
+  [part="hex"] { font-variant-numeric: tabular-nums; }
+  [part="actions"] { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+  [part="slider"] { appearance: none; width: 100%; margin: 0; cursor: pointer; outline: none; }
+`;
 
 /**
  * The color picker without a design (ARCH-framework-and-designs §5): the models as native buttons,
