@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './data-table.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { dataTableFrame } from '../../../components/views/data-table/frame';
+import { dataTableForced, dataTableFrame } from '../../../components/views/data-table/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
@@ -35,12 +35,6 @@ export const dataTable: DesignEntry = {
 
     [part="footer"] { color: ${color(c.footer)}; }
     :host([disabled]) { opacity: .38; }
-    @media (forced-colors: active) {
-      [part="scroll"] { border: 1px solid CanvasText; }
-      [part="row"].selected > * { outline: 2px solid Highlight; outline-offset: -2px; }
-      [part~="heading"]:focus-visible, [part~="cell"]:focus-visible { outline-color: CanvasText; }
-      [part="mark"] { border-color: CanvasText !important; }
-      [part="check"], [part="sort"] { fill: CanvasText !important; }
-    }
+    ${dataTableForced}
   `],
 };

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './list.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { listFrame } from '../../../components/views/list/frame';
+import { listForced, listFrame } from '../../../components/views/list/frame';
 import { px } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
 import { color } from '../css';
@@ -46,12 +46,6 @@ export const list: DesignEntry = {
     [part="support"] { color: ${color(c.supporting)}; }
     [part="support"].error { color: ${color(c.error)}; }
     :host([disabled]) { opacity: .38; }
-    @media (forced-colors: active) {
-      [part="list"] { border: 1px solid CanvasText; }
-      [part="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
-      [part="list"]:focus-visible [part="option"].active { outline-color: CanvasText; }
-      :host([multiple]) [part="mark"] { border-color: CanvasText !important; }
-      [part="check"] { fill: CanvasText !important; }
-    }
+    ${listForced}
   `],
 };

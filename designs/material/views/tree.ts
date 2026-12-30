@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './tree.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { treeFrame } from '../../../components/views/tree/frame';
+import { treeForced, treeFrame } from '../../../components/views/tree/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
@@ -49,13 +49,6 @@ export const tree: DesignEntry = {
     [part="support"] { color: ${color(c.supporting)}; }
     [part="support"].error { color: ${color(c.error)}; }
     :host([disabled]) { opacity: .38; }
-    @media (forced-colors: active) {
-      [part="tree"] { border: 1px solid CanvasText; }
-      [aria-selected="true"] > [part="item"] { outline: 2px solid Highlight; outline-offset: -2px; }
-      [part="tree"]:focus-visible [part="item"].active { outline-color: CanvasText; }
-      [part="toggle"] svg { fill: CanvasText !important; }
-      :host([multiple]) [part="mark"] { border-color: CanvasText !important; }
-      [part="check"] { fill: CanvasText !important; }
-    }
+    ${treeForced}
   `],
 };

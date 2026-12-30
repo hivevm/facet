@@ -55,3 +55,18 @@ export const treeHeadless = [labelSupportHeadless, markHeadless('[aria-selected=
   :host([disabled]) { color: GrayText; }
   :host([disabled]) [part="item"] { pointer-events: none; }
 `];
+
+/**
+ * The tree in forced colors, the same in every design, where the colors of the design are replaced:
+ * framed in the color of the text, a selected item ringed in Highlight, the focused one in the
+ * color of the text, the marks of multiple outlined, toggles and checks in the color of the text.
+ */
+export const treeForced = css`
+  @media (forced-colors: active) {
+    [part="tree"] { border: 1px solid CanvasText; }
+    [aria-selected="true"] > [part="item"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [part="tree"]:focus-visible [part="item"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
+    [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    [part="toggle"] svg, [part="check"] { fill: CanvasText !important; }
+  }
+`;
