@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { px } from '../../components/shared/css';
+import { fieldForced, px } from '../../components/shared/css';
 import { tooltipLook } from './tooltip';
 import { color } from './css';
 
@@ -61,10 +61,7 @@ export const fieldStyles = (d: FieldSize, { filled, outlined }: FieldVariants, c
   :host([readonly]) [part="field"]:not(:focus-within) { --line: ${color('outline-variant')}; --width: ${px(d.outline)}; }
   :host([readonly]) [part="field"] { box-shadow: inset 0 0 0 var(--width) var(--line); }
   /* Backgrounds and shadows are not shown there. */
-  @media (forced-colors: active) {
-    [part="field"] { outline: ${px(d.outline)} solid CanvasText; outline-offset: ${px(-d.outline)}; }
-    [part="field"]:focus-within { outline: ${px(d.outlineFocus)} solid Highlight; outline-offset: ${px(-d.outlineFocus)}; }
-  }
+  ${fieldForced}
 `;
 
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }

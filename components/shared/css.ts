@@ -71,6 +71,20 @@ export const fieldHeadless = css`
 `;
 
 /**
+ * Every field in forced colors, the same in every design, where the colors of the design are
+ * replaced: outlined in the color of the text, ringed in Highlight while it holds the focus; once
+ * disabled, the field, its label, its content and its supporting text in GrayText.
+ */
+export const fieldForced = css`
+  @media (forced-colors: active) {
+    [part="field"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    [part="field"]:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
+    :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: GrayText; }
+    :host([disabled]) [part="field"] { border-color: GrayText; outline-color: GrayText; }
+  }
+`;
+
+/**
  * The button of a field that opens a picker, without a design: a glyph in place of the icon,
  * which its aria-label keeps out of its name.
  */
