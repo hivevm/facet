@@ -211,8 +211,9 @@ export * as views from '../../../components/shared/view-element';
   ].map((path) => `../../../components/${path}`)]);
 });
 
-// Verifies: ARCH-framework-and-designs
-test('the tag of a component registers it and the components it renders, nothing else; every design has an entry, and the catalog registers it', async () => {
+// Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design, DSGN-designs-share-one-interface
+// Verifies: G-1, CMP-field-and-area-names
+test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
@@ -221,6 +222,10 @@ test('the tag of a component registers it and the components it renders, nothing
     const element = rendered(`${dir}/element`);
     expect([...new Set(imports(tag).local)].filter((i) => !(i !== `${dir}/tag` && /^components\/\w+\/[\w-]+\/tag$/.test(i) && new RegExp(`<h5-${i.split('/')[2]}[\\s>]`).test(element))))
       .toEqual([`${dir}/element`]);
+    // Its tag is the name of its folder, the class H5 and that name in capitals, the same whatever
+    // the design: h5-field-date-range, H5FieldDateRange.
+    const folder = dir.split('/')[2]!, pascal = folder.split('-').map((w) => w[0]!.toUpperCase() + w.slice(1)).join('');
+    expect({ dir, defines: sources[tag]!.includes(`customElements.define('h5-${folder}', H5${pascal});`) }).toEqual({ dir, defines: true });
     // Of its element it exports only types, for its package entry.
     expect({ tag, values: /^export\s*[{*]/m.test(sources[tag]!) }).toEqual({ tag, values: false });
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component(?:: string)? = '([\w-]+)'/)?.[1];

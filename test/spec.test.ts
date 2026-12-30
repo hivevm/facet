@@ -40,25 +40,6 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everyw
   }
 });
 
-// Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface, G-1
-// Verifies: CMP-field-and-area-names
-test('every design has all components, with the same tags and class names', async () => {
-  // Every component is registered by the framework, the same for every design
-  // (ARCH-framework-and-designs): each design has an entry for each tag.
-  const registered = async (design: string) => {
-    const found: Record<string, string> = {};
-    for (const { category, name } of entries('.', design)) {
-      const source = await Bun.file(`components/${category}/${name}/tag.ts`).text();
-      found[name] = /customElements\.define\((.*?)\)/.exec(source)![1]!;
-    }
-    return found;
-  };
-  const material = await registered('material');
-  expect(Object.keys(material)).toHaveLength([...new Bun.Glob('components/*/*/element.ts').scanSync()].length);
-  expect(await registered('compact')).toEqual(material);
-  expect(await registered('carbon')).toEqual(material);
-});
-
 test('every component has a headless page in the catalog, which installs no design; every other page installs one', async () => {
   const { files } = await import('../catalog/generate');
   const names = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => f.split('/')[2]!);
