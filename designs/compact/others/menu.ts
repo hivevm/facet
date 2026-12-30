@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './menu.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { menuFrame } from '../../../components/others/menu/frame';
+import { menuFrame, menuItemForced } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
 import { px } from '../../../components/shared/css';
@@ -23,6 +23,6 @@ export const menu: DesignEntry = {
     [part="supporting"] { color: ${color(m.supporting)}; }
     /* An action that destroys (DSGN-tones-by-meaning): its label and icon. */
     [part="option"][data-tone="error"] { color: ${color(m.error)}; }
-    @media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }
+    ${menuItemForced}
   `],
 };

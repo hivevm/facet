@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { px } from '../../components/shared/css';
-import { optionListFrame } from '../../components/shared/pickers/option-list/frame';
+import { optionListForced, optionListFrame } from '../../components/shared/pickers/option-list/frame';
 import { color } from './css';
 import { compactMenuStyles } from './menu';
 import design from './pickers/option-list.json';
@@ -21,5 +21,5 @@ export const compactOptionListStyles = (fieldHeight: number) => [compactMenuStyl
   }
   [part="option"][aria-selected="true"]::after { visibility: visible; }
   [part="option"].active { background: ${color(c.active)}; }
-  @media (forced-colors: active) { [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${optionListForced}
 `];

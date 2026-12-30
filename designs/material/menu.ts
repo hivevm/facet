@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
+import { menuForced } from '../../components/others/menu/frame';
 import { color } from './css';
 
 interface MenuSize { radius: number; menuPadding: number; itemHeight: number; itemPadding: number; itemFontSize: number; labelSize: number }
@@ -22,5 +23,5 @@ export const menuStyles = (d: MenuSize, c: MenuColors) => css`
   [part="option"][aria-disabled="true"] { cursor: default; opacity: .38; }
   [part="option"]::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; }
   [part="option"]:not([aria-disabled="true"]):hover::after { opacity: .08; }
-  @media (forced-colors: active) { [part~="menu"] { border: 1px solid CanvasText; } }
+  ${menuForced}
 `;

@@ -28,6 +28,15 @@ export const menuFrame = (d: ItemSize) => css`
   }
 `;
 
+/** The menu in forced colors, the same in every design: framed in the color of the text. */
+export const menuForced = css`@media (forced-colors: active) { [part~="menu"] { border: 1px solid CanvasText; } }`;
+
+/**
+ * The items of a menu in forced colors, the same in every design: the focused one ringed in
+ * Highlight.
+ */
+export const menuItemForced = css`@media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+
 /**
  * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the
  * system colors; items of 24 px at least, the focused one ringed in Highlight, the one whose

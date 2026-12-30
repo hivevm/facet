@@ -13,6 +13,12 @@ export const optionListFrame = (d: { maxHeight: number }, fieldHeight: number) =
 `;
 
 /**
+ * The list of options in forced colors, the same in every design: the active option ringed in
+ * Highlight.
+ */
+export const optionListForced = css`@media (forced-colors: active) { [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+
+/**
  * The list of options of select, option field and chip area without a design
  * (ARCH-framework-and-designs §5), for the options view.ts renders: below its field, framed in the
  * system colors; options of 24 px at least, the active one ringed in Highlight, a chosen one

@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './menu.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { menuFrame } from '../../../components/others/menu/frame';
+import { menuFrame, menuItemForced } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
 import { px } from '../../../components/shared/css';
@@ -25,5 +25,6 @@ export const menu: DesignEntry = {
     [part="option"][data-tone="error"] { color: ${color(design.variants.menu.error)}; }
     /* An item whose submenu is open keeps the state layer of the focus. */
     [part="option"][aria-expanded="true"]::after { opacity: .1; }
+    ${menuItemForced}
   `],
 };
