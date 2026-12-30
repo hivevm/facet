@@ -4,6 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { treeFrame } from '../../../components/views/tree/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 
 const d = design.sizes.default;
@@ -11,7 +12,7 @@ const { single, multiple } = design.variants;
 const c = design.colors;
 
 export const tree: DesignEntry = {
-  icons: { expand: icons.next, collapse: icons.chevronDown, check: icons.check },
+  icons: { expand: icons.next, collapse: icons.chevronDown, ...iconRoles('check') },
   styles: [treeFrame(d), css`
     :host { width: 320px; font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="label"] { font-weight: 500; color: ${color(c.label)}; }

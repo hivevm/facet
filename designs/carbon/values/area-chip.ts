@@ -4,7 +4,7 @@ import chipDesign from '../others/chip.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { areaChipFrame } from '../../../components/values/area-chip/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 import { carbonOptionListStyles } from '../option-list';
 
@@ -13,7 +13,7 @@ const d = design.sizes.default;
 const chip = chipDesign.sizes.default.height, top = (d.height - chip) / 2, bottom = (d.height - chip) / 2;
 
 export const areaChip: DesignEntry = {
-  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.close },
+  icons: iconRoles('expand', 'collapse', 'remove', 'clear'),
   styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), areaChipFrame({ ...d, chip, top, bottom }), css`
     [part="field"] { padding: ${px(top)} var(--end) ${px(bottom)} calc(${px((d.height - chip) / 2)} + var(--leading)); }
     :host [part="field"] > .control { padding: 0 0 0 ${px(d.padding - (d.height - chip) / 2)}; }

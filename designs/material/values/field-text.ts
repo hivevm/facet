@@ -4,7 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { fieldTextFrame } from '../../../components/values/field-text/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
@@ -12,7 +12,7 @@ const d = design.sizes.default;
 export const fieldText: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { clear: icons.cancel },
+  icons: iconRoles('clear'),
   styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), fieldTextFrame(d), css`
     /* Without a value, the label is in their place. */
     .affix {

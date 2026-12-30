@@ -3,7 +3,7 @@ import design from './field-option.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldOptionFrame } from '../../../components/values/field-option/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactOptionListStyles } from '../option-list';
@@ -11,7 +11,7 @@ import { compactOptionListStyles } from '../option-list';
 const d = design.sizes.default;
 
 export const fieldOption: DesignEntry = {
-  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.close },
+  icons: iconRoles('expand', 'collapse', 'remove', 'clear'),
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldOptionFrame(d), css`
     /* With multiple: the spaces of the field and the input. */
     :host([multiple]) [part="field"] {

@@ -4,6 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { dataTableFrame } from '../../../components/views/data-table/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 
 const d = design.sizes.default;
@@ -11,7 +12,7 @@ const { single, multiple } = design.variants;
 const c = design.colors;
 
 export const dataTable: DesignEntry = {
-  icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, check: icons.check },
+  icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, ...iconRoles('check') },
   styles: [dataTableFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="label"] { font-weight: 500; color: ${color(c.label)}; }

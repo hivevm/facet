@@ -3,7 +3,7 @@ import design from './list.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { listFrame } from '../../../components/views/list/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color, font, tint } from '../css';
 
 const d = design.sizes.default;
@@ -11,7 +11,7 @@ const { list: v } = design.variants;
 const c = design.colors;
 
 export const list: DesignEntry = {
-  icons: { check: icons.check },
+  icons: iconRoles('check'),
   styles: [listFrame(d), css`
     :host { width: 240px; font-family: ${font}; }
     [part="label"] { font-weight: 400; letter-spacing: .32px; color: ${color(c.label)}; }

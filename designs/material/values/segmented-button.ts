@@ -5,7 +5,7 @@ import { segmentedButtonFrame } from '../../../components/values/segmented-butto
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 
 const d = design.sizes.default;
 const { selected, unselected } = design.variants;
@@ -44,6 +44,6 @@ export const segmentedButton: DesignEntry = {
       button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
     }
   `],
-  icons: { check: icons.check },
+  icons: iconRoles('check'),
 };
 

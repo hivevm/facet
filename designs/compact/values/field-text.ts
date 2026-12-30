@@ -4,13 +4,13 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { fieldTextFrame } from '../../../components/values/field-text/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { compactFieldStyles, compactSideStyles } from '../field';
 
 const d = design.sizes.default;
 
 export const fieldText: DesignEntry = {
-  icons: { clear: icons.close },
+  icons: iconRoles('clear'),
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldTextFrame(d), css`
 
     .affix { color: ${color(design.colors.affix)}; }

@@ -4,6 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import type { ThemeScheme } from '../../../components/others/theme-editor/behavior';
 import { themeEditorFrame } from '../../../components/others/theme-editor/frame';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 
 const d = design.sizes.default;
@@ -11,7 +12,7 @@ const { editor } = design.variants;
 const c = design.colors;
 
 export const themeEditor: DesignEntry = {
-  icons: { reset: icons.reset, image: icons.image, check: icons.check },
+  icons: { reset: icons.reset, image: icons.image, ...iconRoles('check') },
   options: {
     // Checked by test/theme-editor.test.ts against the theme file.
     scheme: design.scheme as unknown as ThemeScheme,

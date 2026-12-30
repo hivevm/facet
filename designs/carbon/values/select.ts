@@ -3,7 +3,7 @@ import design from './select.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { selectFrame } from '../../../components/values/select/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { carbonFieldStyles } from '../field';
 import { carbonOptionListStyles } from '../option-list';
@@ -11,7 +11,7 @@ import { carbonOptionListStyles } from '../option-list';
 const d = design.sizes.default;
 
 export const select: DesignEntry = {
-  icons: { expand: icons.arrowDown, collapse: icons.arrowUp },
+  icons: iconRoles('expand', 'collapse'),
   styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), selectFrame(d), css`
     .control { padding-right: ${px(d.iconGap)}; }
     /* A press on the label only moves the focus, as with a native select. */

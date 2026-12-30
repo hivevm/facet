@@ -3,7 +3,7 @@ import design from './field-color.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldColorFrame } from '../../../components/values/field-color/frame';
 import { color } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { fieldStyles, sideStyles } from '../field';
 import { colorPickerStyles } from '../color-picker';
 import { pickerButtons } from '../picker-dialog';
@@ -13,7 +13,7 @@ const d = design.sizes.default;
 export const fieldColor: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { clear: icons.cancel },
+  icons: iconRoles('clear'),
   options: { buttons: pickerButtons },
   styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), fieldColorFrame(d), css`
     /* The focus ring around the swatch. */

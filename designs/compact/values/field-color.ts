@@ -4,7 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { fieldColorFrame } from '../../../components/values/field-color/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactColorPickerStyles } from '../color-picker';
 import { compactPickerButtons } from '../panel';
@@ -12,7 +12,7 @@ import { compactPickerButtons } from '../panel';
 const d = design.sizes.default;
 
 export const fieldColor: DesignEntry = {
-  icons: { clear: icons.close },
+  icons: iconRoles('clear'),
   options: { buttons: compactPickerButtons },
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), fieldColorFrame(d), css`
     /* The corners of button and swatch, the focus ring around the swatch. */

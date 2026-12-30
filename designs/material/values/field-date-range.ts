@@ -3,6 +3,7 @@ import design from './field-date-range.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldDateRangeFrame } from '../../../components/values/field-date-range/frame';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
 import { pickerFieldStyles } from '../picker-field';
@@ -14,7 +15,7 @@ const d = design.sizes.default;
 export const fieldDateRange: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { open: icons.calendar, clear: icons.cancel, ...calendarIcons },
+  icons: { open: icons.calendar, ...iconRoles('clear'), ...calendarIcons },
   styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), pickerFieldStyles(design.colors), fieldDateRangeFrame(d), css`
     :host { width: 320px; }
     .control { align-items: baseline; }

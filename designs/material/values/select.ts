@@ -3,7 +3,7 @@ import design from './select.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { selectFrame } from '../../../components/values/select/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { fieldStyles } from '../field';
 import { optionListStyles } from '../option-list';
@@ -13,7 +13,7 @@ const d = design.sizes.default;
 export const select: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { expand: icons.arrowDown, collapse: icons.arrowUp },
+  icons: iconRoles('expand', 'collapse'),
   styles: [fieldStyles(d, design.variants, design.colors), selectFrame(d), css`
     /* No caret shows the focus here. */
     :host([variant="filled"]) .control:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }

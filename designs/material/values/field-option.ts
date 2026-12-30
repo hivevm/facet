@@ -3,7 +3,7 @@ import design from './field-option.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldOptionFrame } from '../../../components/values/field-option/frame';
 import { px } from '../../../components/shared/css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
 import { optionListStyles } from '../option-list';
@@ -13,7 +13,7 @@ const d = design.sizes.default;
 export const fieldOption: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { expand: icons.arrowDown, collapse: icons.arrowUp, remove: icons.close, clear: icons.cancel },
+  icons: iconRoles('expand', 'collapse', 'remove', 'clear'),
   styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), fieldOptionFrame(d), css`
     [part="support"].empty { display: none; }
 

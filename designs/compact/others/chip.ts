@@ -5,13 +5,14 @@ import { chipFrame } from '../../../components/others/chip/frame';
 import { tooltipLook } from '../tooltip';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color, focusRing, font, tint } from '../css';
 
 const d = design.sizes.default;
 const { colors: c, variants: { outlined } } = design;
 
 export const chip: DesignEntry = {
-  icons: { selected: icons.check, remove: icons.close },
+  icons: { selected: icons.check, ...iconRoles('remove') },
   styles: [tooltipLook, chipFrame(d), css`
     :host { font-family: ${font}; }
     [part="container"] { color: ${color(c.label)}; box-shadow: inset 0 0 0 ${px(d.outline)} ${color(outlined.outline)}; }

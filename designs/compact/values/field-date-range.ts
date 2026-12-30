@@ -3,6 +3,7 @@ import design from './field-date-range.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldDateRangeFrame } from '../../../components/values/field-date-range/frame';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { compactFieldStyles, compactSideStyles } from '../field';
 import { compactPickerFieldStyles } from '../picker-field';
@@ -12,7 +13,7 @@ import { compactCalendarIcons } from '../calendar';
 const d = design.sizes.default;
 
 export const fieldDateRange: DesignEntry = {
-  icons: { open: icons.calendar, clear: icons.close, ...compactCalendarIcons },
+  icons: { open: icons.calendar, ...iconRoles('clear'), ...compactCalendarIcons },
   styles: [compactFieldStyles(d, { ...design.colors, ...design.variants.outlined }), compactSideStyles(d, design.colors), compactPickerFieldStyles(design.colors), fieldDateRangeFrame(d), css`
     :host { width: 260px; }
     .control { align-items: center; }

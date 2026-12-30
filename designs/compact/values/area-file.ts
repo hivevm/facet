@@ -4,6 +4,7 @@ import type { DesignEntry } from '../../../components/shared/design';
 import { areaFileFrame } from '../../../components/values/area-file/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color, focusRing, font, tint } from '../css';
 
 const d = design.sizes.default;
@@ -11,7 +12,7 @@ const { zone, dragging, file } = design.variants;
 const c = design.colors;
 
 export const areaFile: DesignEntry = {
-  icons: { upload: icons.upload, file: icons.file },
+  icons: { upload: icons.upload, ...iconRoles('file') },
   styles: [areaFileFrame(d), css`
     :host { width: 320px; font-family: ${font}; }
     [part="label"] { font-weight: 500; color: ${color(c.label)}; }

@@ -3,6 +3,7 @@ import design from './menu.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { menuFrame } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
 import { carbonMenuStyles } from '../menu';
@@ -11,7 +12,7 @@ const d = design.sizes.default;
 const { menu: m } = design.variants;
 
 export const menu: DesignEntry = {
-  icons: { check: icons.check, submenu: icons.next },
+  icons: { submenu: icons.next, ...iconRoles('check') },
   styles: [carbonMenuStyles(d, m), menuFrame(d), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }
     [part="trigger"] { display: inline-flex; anchor-name: --field; }
