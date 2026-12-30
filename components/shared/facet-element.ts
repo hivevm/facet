@@ -38,9 +38,9 @@ export abstract class FacetElement extends LitElement {
   private ariaObserver = new MutationObserver(() => this.requestUpdate());
   private pageObserver?: MutationObserver;
   /**
-   * The name of the component in a design, such as `badge`, for a component that has moved to the
-   * design plugin (ARCH-framework-and-designs). Its styles are then those of its entry in the
-   * installed design; without one, the static styles of the binding, its headless rendering.
+   * The name of the component's entry in a design (ARCH-framework-and-designs), such as `badge`.
+   * Its styles are then those of its entry in the installed design; without one, the static styles
+   * of the binding, its headless rendering.
    */
   protected static readonly component?: string;
   /**

@@ -203,8 +203,16 @@ const markdown = (text: string) =>
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
-/** Pages of Material have no prefix, those of the other designs their name. */
-const prefixed = (look: Look, file: string) => (look === 'material' ? file : `${look}-${file}`);
+/**
+ * The pages without a design: every component headless (ARCH-framework-and-designs §5), in the
+ * colors and controls of the system. They have no theme, no pickers and no specification.
+ */
+const HEADLESS = 'headless';
+/** A design, or none. */
+type Face = Look | typeof HEADLESS;
+const FACES = [...LOOKS, HEADLESS] as const;
+/** Pages of Material have no prefix, those of the other designs and headless their name. */
+const prefixed = (look: Face, file: string) => (look === 'material' ? file : `${look}-${file}`);
 /** The categories of components/<category>/<name>, in the order of the navigation. */
 const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
 type Category = keyof typeof CATEGORIES;
@@ -234,12 +242,12 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
   return [...groups, { pages: own.filter((p) => !inGroup.has(p)) }].filter((g) => g.pages.length);
 }
 /** Page of a group in a design. */
-const groupFile = (look: Look, group: Group) => prefixed(look, `${group.id}.html`);
+const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
-const categoryFile = (look: Look, category: Category) => prefixed(look, `${category}.html`);
+const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon' };
+const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon', headless: 'Headless' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
 interface Section { id: string; title: string; html: string }
@@ -817,6 +825,15 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
     'Fields and buttons are 40 px high, the size medium of Carbon.'),
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
+/**
+ * The headless page of a component: that of Compact, whose markup and controls hold no variant of
+ * Material, without what a design specifies.
+ */
+const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.component}.html`) }));
+/** The headless page of a component. */
+const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
+/** The component pages of a design, or the headless ones. */
+const listed = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
 
 /**
  * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page has no
@@ -898,10 +915,11 @@ async function describe({ component, look, design }: Page): Promise<{ intro: str
  * A description in Markdown: the first section becomes the introduction, the others remain
  * sections.
  */
-function split(text: string, look: Look = 'material'): { intro: string; sections: Section[] } {
+function split(text: string, look: Face = 'material'): { intro: string; sections: Section[] } {
   // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
+  // Without a design there are no picker pages: such a link goes to that of Material.
   text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
-    (_m, page: string, hash = '') => `](${look === 'material' ? '' : `${look}-`}${page}.html${hash})`);
+    (_m, page: string, hash = '') => `](${prefixed(look === HEADLESS && pickerPages.material.some((p) => p.picker === page) ? 'material' : look, `${page}.html`)}${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -946,9 +964,9 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
 /**
  * Page of a category: its description, and the components in it with what they build on, by group.
  */
-async function overview(look: Look, category: Category): Promise<string> {
+async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
-  const groups = grouped(pages[look], category), named = groups.some((g) => g.group);
+  const groups = grouped(listed(look), category), named = groups.some((g) => g.group);
   const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
     if (!named) return componentTable(list);
     const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : '<h3>Others</h3>';
@@ -962,9 +980,9 @@ async function overview(look: Look, category: Category): Promise<string> {
 }
 
 /** Page of a group: what its components have in common, and the components. */
-async function groupPage(look: Look, category: Category, group: Group): Promise<string> {
+async function groupPage(look: Face, category: Category, group: Group): Promise<string> {
   const { intro, sections } = split(await groupText(category, group), look);
-  const list = grouped(pages[look], category).find((g) => g.group === group)?.pages ?? [];
+  const list = grouped(listed(look), category).find((g) => g.group === group)?.pages ?? [];
   return frame({
     look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
     intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
@@ -1054,11 +1072,54 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
   ];
 
   return frame({
-    look, file: page.file, other: (l) => pages[l].find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
+    look, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
     title: page.title, sections,
     intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
+  });
+}
+
+/**
+ * Headless page of a component: its demo, description, keyboard and API, without what a design
+ * specifies, such as variants, anatomy, colors and measurements.
+ */
+async function headlessPage(page: Page): Promise<string> {
+  const { behavior, design } = page;
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), HEADLESS);
+  const sections: Section[] = [
+    {
+      id: 'demo', title: 'Interactive demo',
+      html: `<div class="controls">
+  ${page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')}
+  ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
+</div>
+<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
+    },
+    ...usage,
+    ...(page.extra ?? []),
+    ...(design.picker ? [{
+      id: 'picker', title: 'Picker',
+      html: `<p>The field opens the ${pickerLink('material', design.picker)}. Its behavior and keyboard are described on its page, in Material 3; here the picker is without a design too.</p>`,
+    }] : []),
+    {
+      id: 'accessibility', title: 'Accessibility',
+      html: '<p>Target size: at least 24 px (WCAG 2.5.8). Colors and focus come from the system, also in forced colors.</p>'
+        + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+    },
+    {
+      id: 'api', title: 'API',
+      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
+<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
+<h3>Reactions</h3>${entries(['Name', 'Description'], behavior.reactions)}
+<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
+    },
+  ];
+  return frame({
+    look: HEADLESS, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
+    title: page.title, sections,
+    intro: `<p>${code(`<${page.tag}>`)} without a design: the frame of the framework, in the colors and controls of the system. Variants and sizes are a design's, so they look alike here.</p>\n${intro}`,
+    scripts: ['../headless.ts', '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }
 
@@ -1110,7 +1171,7 @@ async function pickerPage(page: PickerPage): Promise<string> {
 <h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
     },
   ];
-  const other = (l: Look) => pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l);
+  const other = (l: Face) => (l === HEADLESS ? headlessOf(usedBy('material', picker)[0]!.component) : pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l));
   return frame({
     look, file: page.file, other, title: page.title, sections,
     intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
@@ -1128,7 +1189,7 @@ async function pickerOverview(look: Look): Promise<string> {
     return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
-    look, file: pickersFile(look), other: pickersFile, title: 'Pickers',
+    look, file: pickersFile(look), other: (l) => (l === HEADLESS ? categoryFile(l, 'values') : pickersFile(l)), title: 'Pickers',
     intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1161,7 +1222,7 @@ interface ThemePage {
 async function theme(look: Look, { intro, fields, samples, scheme, palettes, about, scale = 'A tone is the lightness of a color, from 0 (black) to 100 (white).' }: ThemePage): Promise<string> {
   const css = await Bun.file(`${ROOT}${themeFile(look)}`).text();
   return frame({
-    look, file: THEME_FILES[look], other: (l) => THEME_FILES[l], title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
+    look, file: THEME_FILES[look], other: (l) => (l === HEADLESS ? headlessOf('theme-editor') : THEME_FILES[l]), title: 'Theme', scripts: [`../${look}.ts`, '../theme-page.ts'],
     data: `<h5-dialog id="confirm-delete" alert headline="Delete theme?">
   <p>The theme "<span id="delete-name"></span>" is removed from this browser. This cannot be undone.</p>
   <h5-button slot="actions" variant="text" value="" autofocus>Cancel</h5-button>
@@ -1322,13 +1383,13 @@ const START = `<!doctype html>
 <script>
   let design;
   try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
-  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}' }[design] || '${material[0]!.file}');
+  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}', headless: '${headless[0]!.file}' }[design] || '${material[0]!.file}');
 </script></head><body><a href="${material[0]!.file}">HiveVM Facet</a></body></html>`;
 
 interface Frame {
-  look: Look; data?: string; file: string;
+  look: Face; data?: string; file: string;
   /** The same page in a design, or the page that comes closest. */
-  other: (look: Look) => string;
+  other: (look: Face) => string;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
@@ -1338,18 +1399,17 @@ function frame({ look, data = '', file, other, title, intro, sections, scripts }
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>h5 catalog: ${title} (${NAMES[look]})</title>
-<link rel="stylesheet" href="../../${themeFile(look)}">
-<link rel="stylesheet" href="../style.css">
+${look === HEADLESS ? '' : `<link rel="stylesheet" href="../../${themeFile(look)}">\n`}<link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
-  <a class="brand" href="${pages[look][0]!.file}">HiveVM Facet</a>
-  <h5-segmented-button id="design-switch" label="Design" ${LOOKS.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
+  <a class="brand" href="${listed(look)[0]!.file}">HiveVM Facet</a>
+  <h5-segmented-button id="design-switch" label="Design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
-  <h5-select id="theme" variant="outlined" label="Theme"></h5-select>
+  ${look === HEADLESS ? '' : '<h5-select id="theme" variant="outlined" label="Theme"></h5-select>'}
   <h5-segmented-button id="mode" label="Color mode">
     <option value="light">Light</option><option value="dark">Dark</option><option value="light dark">System</option>
   </h5-segmented-button>
@@ -1359,17 +1419,16 @@ ${EARLY}
     ${(Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => `<div class="category" data-category="${category}">
       <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
-      <ul id="nav-${category}">${grouped(pages[look], category).map(({ group, pages: list }) => (group
+      <ul id="nav-${category}">${grouped(listed(look), category).map(({ group, pages: list }) => (group
         ? `<li class="group">${anchor({ file: groupFile(look, group), title: group.title }).replace('<a ', `<a class="group-title" id="nav-${group.id}" `)}<ul aria-labelledby="nav-${group.id}">${list.map(link).join('')}</ul></li>`
         : list.map(link).join(''))).join('')}</ul></div>`).join('\n    ')}
-
-    <div class="category" data-category="pickers">
+    ${look === HEADLESS ? '' : `<div class="category" data-category="pickers">
       <div class="category-head"><h2>${anchor({ file: pickersFile(look), title: 'Pickers' })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-pickers" aria-label="Pages in Pickers"></button></div>
-      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>
+      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>`}
     ${COLLAPSED}
-    <h2>Theming</h2>
-    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
+    ${look === HEADLESS ? '' : `<h2>Theming</h2>
+    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>`}
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
@@ -1389,21 +1448,27 @@ ${scripts.map((src) => `<script type="module" src="${src}"></script>`).join('\n'
 </body></html>`;
 }
 
-const files: Record<string, string> = {
+/** Every page of the catalog, by file name. */
+export const files: Record<string, string> = {
   'index.html': START,
   [THEME_FILES.material]: await theme('material', materialTheme()),
   [THEME_FILES.compact]: await theme('compact', compactTheme()),
   [THEME_FILES.carbon]: await theme('carbon', carbonTheme()),
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
+for (const page of headless) files[page.file] = await headlessPage(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const look of LOOKS) files[pickersFile(look)] = await pickerOverview(look);
-for (const look of LOOKS) for (const category of Object.keys(CATEGORIES) as Category[]) {
+for (const look of FACES) for (const category of Object.keys(CATEGORIES) as Category[]) {
   files[categoryFile(look, category)] = await overview(look, category);
   for (const group of GROUPS[category] ?? []) files[groupFile(look, group)] = await groupPage(look, category, group);
 }
-// Pages of earlier versions would end up in the demo build.
-await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
-for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
-
 export const fileNames = Object.keys(files);
+
+/** Writes the pages to catalog/.out/, for the build and the dev server; a test only reads them. */
+export async function write() {
+  // Pages of earlier versions would end up in the demo build.
+  await rm(new URL('.out/', import.meta.url), { recursive: true, force: true });
+  for (const [file, html] of Object.entries(files)) await Bun.write(new URL(`./.out/${file}`, import.meta.url), html);
+}
+if (import.meta.main) await write();

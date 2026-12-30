@@ -10,10 +10,12 @@ import { carbonThemes } from './themes/carbon';
 import { compactThemes } from './themes/compact';
 import { materialThemes } from './themes/material';
 
-/** Design of this page. Every page exists once per design, the frame included. */
-export const design = document.documentElement.dataset.design as 'material' | 'compact' | 'carbon';
+/** Design of this page, or none. Every page exists once per design, the frame included. */
+export const design = document.documentElement.dataset.design as 'material' | 'compact' | 'carbon' | 'headless';
+/** No design has no themes: the system gives the colors. */
+const NONE: ThemeSystem<NamedTheme> = { file: '', presets: [], parse: () => undefined, toCss: () => '', palettes: () => ({}) };
 /** Themes belong to a design: they have their own roles, settings and presets. */
-export const themes: ThemeSystem<NamedTheme> = { material: materialThemes, compact: compactThemes, carbon: carbonThemes }[design] as ThemeSystem<any>;
+export const themes: ThemeSystem<NamedTheme> = { material: materialThemes, compact: compactThemes, carbon: carbonThemes, headless: NONE }[design] as ThemeSystem<any>;
 
 const menu = document.querySelector<HTMLElement>('#menu')!;
 
@@ -62,7 +64,8 @@ function load(): State {
 }
 
 let state = load();
-const picker = document.querySelector<SelectElement>('#theme')!;
+/** None without a design. */
+const picker = document.querySelector<SelectElement>('#theme');
 const mode = document.querySelector<SegmentedButtonElement>('#mode')!;
 const designs = document.querySelector<SegmentedButtonElement>('#design-switch')!;
 const listeners: (() => void)[] = [];
@@ -94,9 +97,9 @@ function render() {
     el.append(...themes.map((name) => new Option(name, name)));
     return el;
   };
-  picker.replaceChildren(group('Presets', [BASELINE, ...themes.presets.map((t) => t.name)]));
-  if (state.saved.length) picker.append(group('Saved', state.saved.map((t) => t.name)));
-  picker.value = state.selected;
+  picker?.replaceChildren(group('Presets', [BASELINE, ...themes.presets.map((t) => t.name)]));
+  if (state.saved.length) picker?.append(group('Saved', state.saved.map((t) => t.name)));
+  if (picker) picker.value = state.selected;
   document.documentElement.style.colorScheme = state.mode;
   mode.value = state.mode;
   designs.value = design;
@@ -122,7 +125,7 @@ export function deleteTheme(name: string) {
   change({ saved: state.saved.filter((t) => t.name !== name), selected: BASELINE });
 }
 
-picker.addEventListener('change', () => change({ selected: picker.value }));
+picker?.addEventListener('change', () => change({ selected: picker.value }));
 mode.addEventListener('change', () => change({ mode: mode.value }));
 /** Section at the top of the content. Empty at the start of the page. */
 function currentSection(): string {

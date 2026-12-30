@@ -7,8 +7,7 @@
  * - designs/<design>/<category>/<name>.json: its specification (ARCH-spec-beside-its-code)
  * - designs/<design>/<category>/<name>.md: the description of its drawing, where it differs
  * - designs/<design>/pickers/<picker>.json|.md: the same for a picker
- * - designs/<design>/*.ts: the looks that several components share, the icons, the design and its
- *   plugin
+ * - designs/<design>/*.ts: the looks that several components share, the icons, and the design
  * - designs/<design>/theme.css: the colors
  */
 import { existsSync } from 'node:fs';
@@ -33,7 +32,7 @@ function scan(root: string, design: string, extension: string): Place[] {
   });
 }
 
-/** The folder of a design: its looks, its icons, the design, and its plugin. */
+/** The folder of a design: its looks, its icons, and the design. */
 export const designDir = (design: string) => `designs/${design}`;
 
 /** The theme of a design, its colors. */

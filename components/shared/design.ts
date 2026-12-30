@@ -1,7 +1,7 @@
 /**
  * The design plugin (ARCH-framework-and-designs): an application installs one design once, and every
- * component that has moved to the plugin takes its entry from that design. Without a design, or
- * without an entry, a component renders headless, with the styles of its binding.
+ * component takes its entry from that design. Without a design, or without an entry, a component
+ * renders headless, with the styles of its binding.
  */
 import type { CSSResultGroup } from 'lit';
 

@@ -106,7 +106,7 @@ test('every file of a design is in its package, designs/<design>/, and the frame
   const wrong = files.filter((f) => f.startsWith('components/')).flatMap((f) => imports(f).local.filter((path) => path.startsWith('designs/')).map((path) => `${f} imports ${path}`));
   expect(wrong).toEqual([]);
   for (const design of DESIGNS) {
-    for (const file of ['design.ts', 'plugin.ts', 'icons.ts', 'css.ts', 'theme.css', 'package.json']) expect(await Bun.file(`${root}/designs/${design}/${file}`).exists()).toBe(true);
+    for (const file of ['design.ts', 'icons.ts', 'css.ts', 'theme.css', 'package.json']) expect(await Bun.file(`${root}/designs/${design}/${file}`).exists()).toBe(true);
     const pkg = await Bun.file(`${root}/designs/${design}/package.json`).json();
     expect(pkg.name).toBe(`@hivevm/facet-${design}`);
   }
@@ -144,10 +144,9 @@ test('a design reaches the framework only through its public parts: frames, shar
       if (!path.startsWith('.')) continue;
       const target = relative(root, resolve(root, dirname(f), path));
       if (!target.startsWith('components/')) continue;
-      // A type is no code; plugin.ts is the bridge that registers the tags until the framework has a
-      // package of its own.
+      // A type is no code.
       const open = /\/frame$/.test(target) || target === 'components/shared/css' || target === 'components/shared/design'
-        || /^(?:import|export)\s+type\s/.test(statement) || f.endsWith('/plugin.ts');
+        || /^(?:import|export)\s+type\s/.test(statement);
       if (!open) wrong.push(`${f}: ${target}`);
     }
   }
@@ -155,7 +154,8 @@ test('a design reaches the framework only through its public parts: frames, shar
 });
 
 // Verifies: ARCH-framework-and-designs
-test('the tag of a component registers it and the components it renders, nothing else, and every design has an entry', async () => {
+test('the tag of a component registers it and the components it renders, nothing else; every design has an entry, and the catalog registers it', async () => {
+  const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
     // Besides its element, the tags of the components its element renders in its shadow root, also
@@ -171,8 +171,9 @@ test('the tag of a component registers it and the components it renders, nothing
       const at = designDir(design);
       const installed = (await import(`../${at}/design`))[design] as Record<string, { styles?: unknown }>;
       expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
-      expect(sources[`${at}/plugin.ts`]).toContain(`'${relative(at, dir)}/tag'`);
     }
+    // The catalog shows every component.
+    expect({ dir, catalog: catalogTags.includes(`import '../${dir}/tag';`) }).toEqual({ dir, catalog: true });
   }
 });
 

@@ -1,5 +1,9 @@
 /**
- * All components in the compact design. A page loads one design only, because the tags are the
- * same.
+ * The catalog in Compact: every component, and the design installed once. A page shows one
+ * design only, because the tags are the same in every design.
  */
-import '../designs/compact/plugin';
+import './tags';
+import { install } from '../components/shared/design';
+import { compact } from '../designs/compact/design';
+
+install(compact);

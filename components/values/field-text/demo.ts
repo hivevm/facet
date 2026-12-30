@@ -1,5 +1,5 @@
 import type { FieldTextElement } from './element';
-import { checked, create, demo } from '../../../catalog/demo';
+import { checked, create, demo, icon as find } from '../../../catalog/demo';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 
@@ -29,7 +29,7 @@ build($('#interplay'), [
   { type: 'button', id: 'save', props: { size: 's' }, text: 'Save', visibleWhenFilled: 'name' },
 ]);
 
-const icon = $('#anatomy [slot="leading-icon"]').cloneNode(true) as Element;
+const icon = find('#anatomy [slot="leading-icon"]', 'leading-icon');
 Object.assign(field, { label: 'Address', value: 'facet', supporting: 'Address of your page', required: true });
 demo(field, () => {
   field.error = checked('error') ? 'This address is already taken' : '';

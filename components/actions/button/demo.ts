@@ -1,8 +1,8 @@
 import type { LitElement } from 'lit';
-import { checked, create, demo } from '../../../catalog/demo';
+import { checked, create, demo, icon as find } from '../../../catalog/demo';
 
 const button = create<LitElement & { tone: string | null; toggle: boolean }>();
-const icon = document.querySelector('#anatomy [slot="icon"]')!.cloneNode(true) as Element;
+const icon = find('#anatomy [slot="icon"]', 'icon');
 button.append('Save');
 demo(button, () => {
   if (checked('icon')) button.prepend(icon); else icon.remove();

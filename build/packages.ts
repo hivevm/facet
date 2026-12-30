@@ -123,7 +123,7 @@ const toFramework = (root: string): BunPlugin => ({
 export async function buildDesign(design: string, root: string, out: string): Promise<void> {
   root = resolve(root);
   const dir = designDir(design);
-  const looks = scan(root, `${dir}/*.ts`).filter((f) => !/\/(design|plugin)\.ts$/.test(f));
+  const looks = scan(root, `${dir}/*.ts`).filter((f) => !/\/design\.ts$/.test(f));
   const components = entries(root, design);
   const sources = [`${dir}/design.ts`, ...looks, ...components.map((c) => c.file)];
   await rm(out, { recursive: true, force: true });

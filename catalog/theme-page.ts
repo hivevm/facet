@@ -83,7 +83,8 @@ function carbonEditor(): Editor<CarbonTheme> {
 }
 
 const EDITORS = { material: materialEditor, compact: compactEditor, carbon: carbonEditor };
-const editor = EDITORS[design]() as Editor<any>;
+// The theme page exists in a design only.
+const editor = EDITORS[design as keyof typeof EDITORS]() as Editor<any>;
 const read = (): NamedTheme => editor.read(name.value.trim());
 
 /** Unsaved changes, and the selected theme they started from. */

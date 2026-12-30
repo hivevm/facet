@@ -59,11 +59,29 @@ test('every design has all components, with the same tags and class names', asyn
   expect(await registered('carbon')).toEqual(material);
 });
 
-test('the catalog loads every component of a design', async () => {
+test('every component has a headless page in the catalog, which installs no design; every other page installs one', async () => {
+  const { files } = await import('../catalog/generate');
+  const names = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => f.split('/')[2]!);
+  expect(names.length).toBeGreaterThan(30);
+  expect(names.filter((name) => !(`headless-${name}.html` in files))).toEqual([]);
+  const wrong = Object.entries(files).filter(([file]) => file !== 'index.html').flatMap(([file, html]) => {
+    const loaded = [...html.matchAll(/<script type="module" src="\.\.\/(material|compact|carbon|headless)\.ts">/g)].map((m) => m[1]);
+    const want = file.startsWith('headless-') ? 'headless' : (/^(compact|carbon)-/.exec(file)?.[1] ?? 'material');
+    return loaded.length === 1 && loaded[0] === want ? [] : [`${file}: ${loaded.join(', ') || 'none'}`];
+  });
+  expect(wrong).toEqual([]);
+});
+
+test('a page of the catalog registers every component and installs its design once, a headless page none', async () => {
+  // catalog/tags.ts registers every tag, see test/architecture.test.ts.
   for (const design of DESIGNS) {
     const source = await Bun.file(`catalog/${design}.ts`).text();
-    expect(source).toContain(`${designDir(design)}/plugin`);
+    expect({ design, tags: source.includes("import './tags';"), from: source.includes(`'../${designDir(design)}/design'`), installs: source.match(/\binstall\(/g)?.length })
+      .toEqual({ design, tags: true, from: true, installs: 1 });
+    expect(source).toContain(`install(${design});`);
   }
+  const headless = await Bun.file('catalog/headless.ts').text();
+  expect({ tags: headless.includes("import './tags';"), installs: /\binstall\b/.test(headless) }).toEqual({ tags: true, installs: false });
 });
 
 test('styles are a list in every design entry, so that projects can add their own', async () => {
