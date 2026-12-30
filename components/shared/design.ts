@@ -30,7 +30,9 @@ export interface DesignEntry {
 }
 
 /**
- * A design: an entry per component, by the name of its folder, such as `badge`. An application
+ * A design: an entry per component, by the name its binding gives as `static component`, mostly the
+ * name of its folder, such as `badge`; the entry list gives three, `entry-list`, `entry` and
+ * `entry-group`. An application
  * replaces an entry by composing a new object, as `{ ...material, badge: myBadge }`.
  */
 export type Design = Readonly<Record<string, DesignEntry>>;

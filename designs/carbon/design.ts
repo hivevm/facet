@@ -31,5 +31,9 @@ import { menu } from './others/menu';
 import { list } from './views/list';
 import { tree } from './views/tree';
 import { dataTable } from './views/data-table';
+import { dialog } from './containers/dialog';
+import { tabs } from './containers/tabs';
+import { breadcrumbs } from './navigation/breadcrumbs';
+import { entry, entryGroup, entryList } from './navigation/entry-list';
 
-export const carbon: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip, 'field-date': fieldDate, 'field-time': fieldTime, 'field-color': fieldColor, 'field-date-range': fieldDateRange, select, 'field-option': fieldOption, 'area-chip': areaChip, menu, list, tree, 'data-table': dataTable };
+export const carbon: Design = { button, 'icon-button': iconButton, badge, checkbox, switch: toggleSwitch, 'segmented-button': segmentedButton, 'area-checkbox': areaCheckbox, 'area-radio': areaRadio, slider, 'range-slider': rangeSlider, progress, 'field-text': fieldText, 'area-text': areaText, 'field-number': fieldNumber, 'field-file': fieldFile, 'area-file': areaFile, chip, 'field-date': fieldDate, 'field-time': fieldTime, 'field-color': fieldColor, 'field-date-range': fieldDateRange, select, 'field-option': fieldOption, 'area-chip': areaChip, menu, list, tree, 'data-table': dataTable, dialog, tabs, breadcrumbs, 'entry-list': entryList, entry, 'entry-group': entryGroup };

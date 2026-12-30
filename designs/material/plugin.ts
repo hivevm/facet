@@ -34,5 +34,9 @@ export * from '../../components/others/menu/tag';
 export * from '../../components/views/list/tag';
 export * from '../../components/views/tree/tag';
 export * from '../../components/views/data-table/tag';
+export * from '../../components/containers/dialog/tag';
+export * from '../../components/containers/tabs/tag';
+export * from '../../components/navigation/breadcrumbs/tag';
+export * from '../../components/navigation/entry-list/tag';
 
 install(material);

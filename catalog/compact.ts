@@ -4,10 +4,6 @@
  */
 import '../designs/compact/plugin';
 import '../designs/compact/others/tag';
-import '../designs/compact/containers/dialog';
 import '../designs/compact/others/snackbar';
-import '../designs/compact/containers/tabs';
-import '../designs/compact/navigation/breadcrumbs';
-import '../designs/compact/navigation/entry-list';
 import '../designs/compact/others/theme-editor';
 import '../designs/compact/others/tooltip';

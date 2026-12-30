@@ -44,18 +44,23 @@ in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
 ```mermaid
 flowchart BT
   behavior["Behavior<br>behavior.ts<br>state, actions, reactions"]
-  element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA"]
-  material["Material renderer<br>&lt;h5-dialog&gt;"]
-  compact["Compact renderer<br>&lt;h5-dialog&gt;"]
-  carbon["Carbon renderer<br>&lt;h5-dialog&gt;"]
+  element["Binding<br>element.ts<br>properties, events, form, keyboard, ARIA, markup,<br>the headless look of frame.ts"]
+  tag["Tag<br>tag.ts<br>&lt;h5-dialog&gt;"]
+  material["Material entry<br>designs/material/containers/dialog.ts"]
+  compact["Compact entry<br>designs/compact/containers/dialog.ts"]
+  carbon["Carbon entry<br>designs/carbon/containers/dialog.ts"]
   element -->|uses| behavior
-  material -->|extends| element
-  compact -->|extends| element
-  carbon -->|extends| element
+  tag -->|extends| element
+  material -.->|draws| element
+  compact -.->|draws| element
+  carbon -.->|draws| element
   materialSpec["designs/material/containers/dialog.json<br>+ designs/material/theme.css"] -.-> material
   compactSpec["designs/compact/containers/dialog.json<br>+ designs/compact/theme.css"] -.-> compact
   carbonSpec["designs/carbon/containers/dialog.json<br>+ designs/carbon/theme.css"] -.-> carbon
 ```
+
+The framework registers the tag; the one design the application installs gives the entry that draws
+it (see "Design plugin").
 
 | Layer | File | Knows | Shared by all designs |
 |---|---|---|---|
@@ -106,8 +111,9 @@ The badge, the button, the icon button, and the toggles, choices, sliders and pr
 values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
 progress), the text, number and file fields and areas (text field, text area, number field, file
 field, file area), the chip, the fields with a picker (date field, date range field, time field,
-color field), the choices of options (select, option field, chip area), the menu, and the views
-(list, tree, data table) are on the design plugin of
+color field), the choices of options (select, option field, chip area), the menu, the views (list,
+tree, data table), the containers (dialog, tabs) and the navigation (breadcrumbs, entry list) are on
+the design plugin of
 [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
 `docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
 a button, a chip or the menu of the breadcrumbs, imports the plugin of its design,
@@ -116,7 +122,7 @@ a button, a chip or the menu of the breadcrumbs, imports the plugin of its desig
 | File | Contains |
 |---|---|
 | `components/shared/design.ts` | `DesignEntry` (the `styles` of one component; the `defaults` of its properties where the design's differ; `icons`, the icons the binding names by their meaning, such as `check` of the checkbox, as the content of an `<svg>` of 24 × 24 that the binding renders; `options`, choices the binding asks for by name, such as `circle` of the progress), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
-| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. `designAdopted()` is called when the entry is adopted, also later; a binding that measures what it renders measures again there, as the breadcrumbs do. |
 | `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup: every part that any design draws, such as the touch target of the icon button and the state layer of the checkbox, which only Material draws, and the mark that only headless draws. A design hides the parts it does not draw. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area, and the types its package entry exports, such as `MenuActionDetail` of the menu. Nothing else. |
@@ -135,9 +141,11 @@ button in every design and headless, and the defaults of a design installed late
 icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
-chooses by its options; `test/options.browser.test.ts` select, option field, chip area and
-menu headless; `test/views.browser.test.ts` list, tree and data table headless. `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the
-entry of a component on the plugin.
+chooses by its options; `test/options.browser.test.ts` select, option field, chip area and menu
+headless; `test/views.browser.test.ts` list, tree and data table headless;
+`test/containers.browser.test.ts` dialog, tabs, breadcrumbs and entry list headless.
+`test/architecture.test.ts` fails on a role, ARIA, an event or focus in the entry of a component on
+the plugin.
 
 ## Categories
 

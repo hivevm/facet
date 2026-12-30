@@ -86,6 +86,7 @@ export abstract class FacetElement extends LitElement {
     adoptStyles(root, [...[entry.styles].flat(Infinity as 1) as CSSResultOrNative[], ...extra]);
     this.adopted = entry;
     this.takeDefaults(entry);
+    this.designAdopted();
     // The icons and options of the entry take effect, also when the design comes later.
     this.requestUpdate();
     return true;
@@ -128,6 +129,12 @@ export abstract class FacetElement extends LitElement {
       this.adoptDesign(root, name, extra);
     });
   }
+
+  /**
+   * Called when the element adopts the entry of a design, also one installed later: a binding that
+   * measures what it renders measures again here.
+   */
+  protected designAdopted(): void {}
 
   /** An icon of the installed design by its meaning, or nothing headless and where it has none. */
   protected designIcon(name: string): unknown {

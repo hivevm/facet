@@ -3,10 +3,6 @@
  */
 import '../designs/carbon/plugin';
 import '../designs/carbon/others/tag';
-import '../designs/carbon/containers/dialog';
 import '../designs/carbon/others/snackbar';
-import '../designs/carbon/containers/tabs';
-import '../designs/carbon/navigation/breadcrumbs';
-import '../designs/carbon/navigation/entry-list';
 import '../designs/carbon/others/theme-editor';
 import '../designs/carbon/others/tooltip';

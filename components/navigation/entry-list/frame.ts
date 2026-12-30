@@ -101,3 +101,32 @@ export const entryFrame = (d: EntrySize, c: EntryColors, color: Color) => css`
     [part~="entry"]:has([part="main"]:focus-visible) { outline-color: Highlight; }
   }
 `;
+
+/** The colors of the headless entry list: the color of the page's text, the focus in Highlight. */
+const headlessColors = {
+  title: 'currentColor', supporting: 'currentColor', figures: 'currentColor', current: 'transparent', onCurrent: 'currentColor', indicator: 'currentColor',
+  focus: 'Highlight', heading: 'currentColor',
+};
+const headlessSize = { paddingBlock: 4, radius: 0, indicator: 4 };
+
+/** The entry list without a design (ARCH-framework-and-designs §5): its entries 2 px apart. */
+export const entryListHeadless = [entryListFrame(2)];
+
+/**
+ * An entry without a design: in the color of the text, the current one bold with a bar of 4 px at
+ * its start, the focus ringed in Highlight.
+ */
+export const entryHeadless = [entryFrame({
+  ...headlessSize, paddingInline: 8, lineGap: 2, tagGap: 8, actionsGap: 4, indent: 16,
+  titleSize: 16, titleLine: 24, supportingSize: 14, supportingLine: 20, figuresSize: 14, figuresLine: 20,
+}, headlessColors, unsafeCSS), css`
+  [part~="current"] [part="title"] { font-weight: bold; }
+`];
+
+/**
+ * A group without a design: its heading bold, "▾" drawn in place of the icon of a group that folds,
+ * turned while folded; folded with the current entry in it, a bar of 4 px at its start.
+ */
+export const entryGroupHeadless = [entryGroupFrame({ ...headlessSize, headingSize: 14, headingLine: 24, headingPadding: 8, gap: 2, chevron: 16 }, headlessColors, unsafeCSS), css`
+  [part~="heading"] { font-weight: bold; }
+`];
