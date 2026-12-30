@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './field-date-range.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { px } from '../../../components/shared/css';
+import { fieldDateRangeFrame } from '../../../components/values/field-date-range/frame';
 import { icons } from '../icons';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
@@ -15,16 +15,13 @@ export const fieldDateRange: DesignEntry = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
   icons: { open: icons.calendar, clear: icons.cancel, ...calendarIcons },
-  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), pickerFieldStyles(design.colors), css`
+  styles: [fieldStyles(d, design.variants, design.colors), sideStyles(d, design.colors), pickerFieldStyles(design.colors), fieldDateRangeFrame(d), css`
     :host { width: 320px; }
-    .control { display: flex; align-items: baseline; }
-    .control input {
-      flex: 1; width: 0; min-width: 0; margin: 0; padding: 0; border: 0; outline: 0; background: transparent;
-      font: inherit; line-height: inherit; color: inherit; caret-color: inherit;
-    }
+    .control { align-items: baseline; }
+    .control input { caret-color: inherit; }
     .control input::placeholder { color: ${color(design.colors.label)}; opacity: 0; }
     .control:focus-within input::placeholder { opacity: 1; }
-    [part="separator"] { flex: none; padding: 0 ${px(d.separatorGap)}; visibility: hidden; }
+    [part="separator"] { visibility: hidden; }
     :is(.control:focus-within, .populated) [part="separator"] { visibility: visible; }
     .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   `, ...dateRangeStyles],
