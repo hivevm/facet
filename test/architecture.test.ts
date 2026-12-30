@@ -282,6 +282,26 @@ test('the entry of a component holds no logic and no markup: no template, role, 
   expect(wrong).toEqual([]);
 });
 
+// Verifies: ACC-wcag-in-the-framework, ARCH-framework-and-designs
+test('the entry of a component draws no forced colors of its own, unless for a part no other design draws', () => {
+  // Forced colors replace every color of a design, so what a component looks like there is the
+  // frame's.
+  const forced = /@media\s*\(forced-colors:\s*active\)\s*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g;
+  const wrong: string[] = [];
+  for (const tag of files.filter(isTag)) {
+    const [, category, name] = tag.split('/');
+    const entry = (design: string) => sources[`designs/${design}/${category}/${name}.ts`] ?? '';
+    for (const design of DESIGNS) {
+      for (const [block] of entry(design).matchAll(forced)) {
+        const parts = [...block.matchAll(/\[part~?="([\w-]+)"\]/g)].map((m) => m[1]!);
+        const shared = parts.filter((part) => DESIGNS.some((other) => other !== design && entry(other).includes(`"${part}"`)));
+        if (!parts.length || shared.length) wrong.push(`designs/${design}/${category}/${name}.ts: ${block.replace(/\s+/g, ' ').slice(0, 80)}`);
+      }
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
 // Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
 // Verifies: ARCH-framework-and-designs
 test('icons and breakpoints belong to the designs', () => {

@@ -27,11 +27,13 @@ const PAIRS: [name: string, a: string, b: string][] = [
   ['range slider disabled', '<h5-range-slider label="S" start="20" end="60" disabled></h5-range-slider>', '<h5-range-slider label="S" start="20" end="60"></h5-range-slider>'],
   ['text field disabled', '<h5-field-text label="T" value="Ada" disabled></h5-field-text>', '<h5-field-text label="T" value="Ada"></h5-field-text>'],
   ['select disabled', `<h5-select label="S" value="a" disabled>${O}</h5-select>`, `<h5-select label="S" value="a">${O}</h5-select>`],
+  // Which option is selected: alike when the selection is drawn by a color alone.
+  ['list option selected', `<h5-list label="L" value="a">${O}</h5-list>`, `<h5-list label="L" value="b">${O}</h5-list>`],
   ['radio area disabled', `<h5-area-radio label="R" value="a" disabled>${O}</h5-area-radio>`, `<h5-area-radio label="R" value="a">${O}</h5-area-radio>`],
 ];
 
 // Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
-test.skipIf(!engines.length)('in forced colors, checked, on and disabled stay visible and distinct, in every design and headless, in Chromium and Firefox', async () => {
+test.skipIf(!engines.length)('in forced colors, checked, on, selected and disabled stay visible and distinct, in every design and headless, in Chromium and Firefox', async () => {
   const same: string[] = [];
   for (const engine of engines) for (const design of LOOKS) {
     // Each state also beside itself hidden: a state that vanishes looks like nothing.
