@@ -283,20 +283,31 @@ test('the entry of a component holds no logic and no markup: no template, role, 
 });
 
 // Verifies: ACC-wcag-in-the-framework, ARCH-framework-and-designs
-test('the entry of a component draws no forced colors of its own, unless for a part no other design draws', () => {
+test('no file of a design draws forced colors of its own, unless for a part no other design draws', () => {
   // Forced colors replace every color of a design, so what a component looks like there is the
-  // frame's.
-  const forced = /@media\s*\(forced-colors:\s*active\)\s*\{([^{}]*\{[^{}]*\})*[^{}]*\}/g;
+  // frame's. Each block is read by its braces, whatever else its media query asks.
+  const blocks = (source: string) => {
+    const found: string[] = [];
+    for (let at = source.indexOf('forced-colors'); at >= 0; at = source.indexOf('forced-colors', at + 1)) {
+      const media = source.lastIndexOf('@media', at), open = source.indexOf('{', at);
+      if (media < 0 || open < 0 || source.slice(media, at).includes('}')) continue;
+      let depth = 1, i = open + 1;
+      while (depth && i < source.length) { if (source[i] === '{') depth++; else if (source[i] === '}') depth--; i++; }
+      found.push(source.slice(media, i));
+    }
+    return found;
+  };
+  const design = (d: string) => files.filter((f) => f.startsWith(`designs/${d}/`)).map((f) => sources[f]).join('\n');
   const wrong: string[] = [];
-  for (const tag of files.filter(isTag)) {
-    const [, category, name] = tag.split('/');
-    const entry = (design: string) => sources[`designs/${design}/${category}/${name}.ts`] ?? '';
-    for (const design of DESIGNS) {
-      for (const [block] of entry(design).matchAll(forced)) {
-        const parts = [...block.matchAll(/\[part~?="([\w-]+)"\]/g)].map((m) => m[1]!);
-        const shared = parts.filter((part) => DESIGNS.some((other) => other !== design && entry(other).includes(`"${part}"`)));
-        if (!parts.length || shared.length) wrong.push(`designs/${design}/${category}/${name}.ts: ${block.replace(/\s+/g, ' ').slice(0, 80)}`);
-      }
+  for (const d of DESIGNS) for (const file of files.filter((f) => f.startsWith(`designs/${d}/`))) {
+    for (const block of blocks(sources[file]!)) {
+      // Every rule of the block has to name a part, and no other design may name it.
+      const rules = block.slice(block.indexOf('{') + 1, -1).split('}').map((r) => r.split('{')[0]!.trim()).filter(Boolean);
+      const own = rules.every((rule) => {
+        const parts = [...rule.matchAll(/\[part~?="([\w-]+)"\]/g)].map((m) => m[1]!);
+        return parts.length && parts.every((part) => DESIGNS.every((o) => o === d || !design(o).includes(`"${part}"`)));
+      });
+      if (!own) wrong.push(`${file}: ${block.replace(/\s+/g, ' ').slice(0, 80)}`);
     }
   }
   expect(wrong).toEqual([]);

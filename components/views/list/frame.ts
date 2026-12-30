@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { labelSupportHeadless, markHeadless, px } from '../../shared/css';
+import { disabledForced, labelSupportHeadless, markHeadless, px } from '../../shared/css';
 
 interface ListSize {
   labelGap: number; labelSize: number; labelLineHeight: number; radius: number; groupHeight: number; groupSize: number; padding: number;
@@ -12,7 +12,8 @@ interface ListSize {
  * and supporting line, and the support below. The same in every design: an option is at least as
  * high as the design asks, two lines higher; a disabled option shows no pointer, and the options of
  * a disabled list take none. The width, sizes, type, colors, the padding of list and options, the
- * mark of a selected option, the focus, the dimming and forced colors are the design's.
+ * mark of a selected option, the focus and the dimming are the design's; forced colors are the
+ * frame's.
  */
 export const listFrame = (d: ListSize) => css`
   :host { display: inline-flex; flex-direction: column; vertical-align: top; }
@@ -54,14 +55,16 @@ export const listHeadless = [labelSupportHeadless, markHeadless('[aria-selected=
 /**
  * The list in forced colors, the same in every design, where the colors of the design are replaced:
  * framed in the color of the text, a selected option ringed in Highlight, the focused one in the
- * color of the text, the marks of multiple outlined and the checks drawn in the color of the text.
+ * color of the text, the marks of multiple outlined and the checks drawn in the color of the text;
+ * a disabled list or option in GrayText at full opacity.
  */
 export const listForced = css`
   @media (forced-colors: active) {
     [part="list"] { border: 1px solid CanvasText; }
     [part="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
     [part="list"]:focus-visible [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
-    [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    :host([multiple]) [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
     [part="check"] { fill: CanvasText !important; }
+    ${disabledForced('[part="option"][aria-disabled="true"]')}
   }
 `;

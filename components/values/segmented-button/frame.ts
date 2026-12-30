@@ -8,8 +8,8 @@ interface SegmentedButtonSize { gap: number; fontSize: number; icon: number }
  * Lays out the segments: each a button on one line, its icon and label centred in its height, the
  * icon at the size the design asks, the label at its font size; a disabled segment shows no
  * pointer. The same in every design. The width and height of a segment, its padding, corners and
- * lines, the check mark, the font family and weight, colors, the focus, the dimming and forced
- * colors are the design's.
+ * lines, the check mark, the font family and weight, colors, the focus and the dimming are the
+ * design's; forced colors are the frame's.
  */
 export const segmentedButtonFrame = (d: SegmentedButtonSize) => css`
   :host { display: inline-block; vertical-align: middle; }
@@ -42,14 +42,15 @@ export const segmentedButtonHeadless = [tooltipHeadless, css`
 /**
  * The segmented button in forced colors, the same in every design, where the colors of the design
  * are replaced: each segment outlined on its own in the color of a button's text, a chosen one
- * ringed in Highlight unless it holds the focus, a disabled one in GrayText. Each design puts it
- * after its own focus ring.
+ * ringed in Highlight unless it holds the focus, the focused one ringed in Highlight too, a
+ * disabled one in GrayText at full opacity. Each design puts it after its own focus ring.
  */
 export const segmentedButtonForced = css`
   @media (forced-colors: active) {
     button { outline: 1px solid ButtonText; outline-offset: -1px; }
+    button:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
     button[aria-checked="true"]:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
-    button:disabled { color: GrayText; }
+    button:disabled { color: GrayText; opacity: 1 !important; }
     button[aria-checked="true"]:disabled { outline-color: GrayText; }
   }
 `;

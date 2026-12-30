@@ -13,10 +13,15 @@ export const optionListFrame = (d: { maxHeight: number }, fieldHeight: number) =
 `;
 
 /**
- * The list of options in forced colors, the same in every design: the active option ringed in
- * Highlight.
+ * The list of options in forced colors, the same in every design, as the list draws it: a selected
+ * option ringed in Highlight, the active one in the color of the text.
  */
-export const optionListForced = css`@media (forced-colors: active) { [part="option"].active { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+export const optionListForced = css`
+  @media (forced-colors: active) {
+    [part="option"][aria-selected="true"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
+  }
+`;
 
 /**
  * The list of options of select, option field and chip area without a design

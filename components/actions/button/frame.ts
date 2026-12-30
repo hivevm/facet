@@ -33,7 +33,7 @@ export const buttonHeadless = [buttonFrame, css`
 export const buttonForced = css`
   @media (forced-colors: active) {
     button { outline: 1px solid ButtonText; outline-offset: -1px; }
-    :host([disabled]) button { color: GrayText; outline-color: GrayText; opacity: 1; }
+    :host([disabled]) button { color: GrayText !important; outline-color: GrayText; opacity: 1; }
     :host button:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
     :host([toggle][pressed]:not([disabled])) button:not(:focus-visible) { outline: 2px solid Highlight; outline-offset: -2px; }
     :host([toggle][pressed][disabled]) button { outline: 2px solid GrayText; outline-offset: -2px; }

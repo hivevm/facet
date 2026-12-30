@@ -7,7 +7,8 @@ interface SwitchSize { width: number; height: number; handle: number }
  * Lays out the switch: its track, round at both ends, and the round handle. The same in every
  * design: the host is a pointer, unless disabled, and draws no outline of its own; the track
  * changes its color with a short transition. The place and motion of the handle, the target, the
- * state layer, the colors, the focus, the dimming and forced colors are the design's.
+ * state layer, the colors, the focus and the dimming are the design's; forced colors are the
+ * frame's.
  */
 export const switchFrame = (d: SwitchSize) => css`
   :host { display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }

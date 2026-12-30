@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { labelSupportHeadless, px } from '../../shared/css';
+import { disabledForced, labelSupportHeadless, px } from '../../shared/css';
 
 interface AreaFileSize {
   labelGap: number; labelSize: number; labelLineHeight: number; padding: number; radius: number; outline: number; outlineDrag: number;
@@ -68,8 +68,9 @@ export const areaFileHeadless = [labelSupportHeadless, css`
 
 /**
  * The file area in forced colors, the same in every design: the zone outlined in the color of the
- * text, in Highlight while a file is dragged over it; the button framed in the color of a
- * button's text and the icons in the color of the text. Each design puts it after its own fills.
+ * text, in Highlight while a file is dragged over it; the button framed in the color of a button's
+ * text and the icons in the color of the text; a disabled area in GrayText at full opacity. Each
+ * design puts it after its own fills.
  */
 export const areaFileForced = css`
   @media (forced-colors: active) {
@@ -77,5 +78,6 @@ export const areaFileForced = css`
     .dragging [part="zone"] { outline-color: Highlight; }
     [part="button"] { border: 1px solid ButtonText; }
     :is([part="icon"], [part="file-icon"]) { fill: CanvasText; }
+    ${disabledForced()}
   }
 `;

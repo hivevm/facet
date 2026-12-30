@@ -71,6 +71,18 @@ export const fieldHeadless = css`
 `;
 
 /**
+ * A disabled component in forced colors, where the dimming of the design would fade the system
+ * colors: in GrayText at full opacity, its lines and icons too. item: the selector of a disabled
+ * item within it, or none. To be put inside a forced-colors block.
+ */
+export const disabledForced = (item = '') => css`
+  :host([disabled])${unsafeCSS(item && `, ${item}`)} { opacity: 1 !important; }
+  :host([disabled]) *${unsafeCSS(item && `, ${item}, ${item} *`)} {
+    color: GrayText !important; fill: GrayText !important; border-color: GrayText !important; outline-color: GrayText !important;
+  }
+`;
+
+/**
  * A panel beside its field in forced colors, the same in every design, where its shadow is not
  * shown: framed in the color of the text.
  */
@@ -80,10 +92,10 @@ export const panelForced = css`@media (forced-colors: active) { [part="panel"] {
  * The area of options of the checkbox and radio areas in forced colors, the same in every design:
  * the box each design draws around the options (box) outlined in the color of the text, the focused
  * option ringed in Highlight on its own, and once disabled, the options, label and supporting text
- * in GrayText at full opacity.
+ * in GrayText at full opacity. To be put inside a forced-colors block.
  */
 export const optionAreaForced = (box: string) => css`
-  ${unsafeCSS(box)} { outline: 1px solid CanvasText; outline-offset: -1px; }
+  ${unsafeCSS(box)} { outline: 1px solid CanvasText !important; outline-offset: -1px !important; }
   [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: 2px; }
   :host([disabled]), [part="option"]:disabled { opacity: 1 !important; }
   :host([disabled]) :is([part="option"], [part="label"], [part="support"]), [part="option"]:disabled { color: GrayText !important; }
@@ -97,15 +109,18 @@ export const valueChipForced = css`@media (forced-colors: active) { [part="chip"
 
 /**
  * Every field in forced colors, the same in every design, where the colors of the design are
- * replaced: outlined in the color of the text, ringed in Highlight while it holds the focus; once
- * disabled, the field, its label, its content and its supporting text in GrayText.
+ * replaced: outlined in the color of the text, twice as thick with an error, ringed in Highlight
+ * while it holds the focus; once disabled, the field, its label, its content and its supporting
+ * text in GrayText at full opacity.
  */
 export const fieldForced = css`
   @media (forced-colors: active) {
     [part="field"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    [part="field"].error { outline: 2px solid CanvasText; outline-offset: -2px; }
     [part="field"]:focus-within { outline: 2px solid Highlight; outline-offset: -2px; }
     :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: GrayText; }
     :host([disabled]) [part="field"] { border-color: GrayText; outline-color: GrayText; }
+    :host([disabled]) { opacity: 1 !important; }
   }
 `;
 

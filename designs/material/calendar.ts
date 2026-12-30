@@ -77,7 +77,6 @@ export const calendarStyles = [pickerDialogStyles(d, c), css`
   .modal [part="check"] { display: none; }
 
   [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; height: ${px(d.actions)}; }
-  @media (forced-colors: active) { .modal [part~="chosen"] { outline: 2px solid Highlight; outline-offset: -2px; } }
 `];
 
 /** Media query of the windows in which the calendar opens as a modal dialog. */

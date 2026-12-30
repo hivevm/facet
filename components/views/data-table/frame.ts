@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { markHeadless, px } from '../../shared/css';
+import { disabledForced, markHeadless, px } from '../../shared/css';
 
 interface DataTableSize {
   labelGap: number; labelSize: number; labelLineHeight: number; radius: number; fontSize: number; lineHeight: number; padding: number;
@@ -89,7 +89,8 @@ export const dataTableHeadless = [markHeadless('.selected', '', '[aria-checked="
  * The data table in forced colors, the same in every design, where the colors of the design are
  * replaced: its scroll box framed in the color of the text, the cells of a selected row ringed in
  * Highlight, the focused cell in the color of the text, the marks outlined and checks and sort
- * arrows drawn in the color of the text. Each design puts it after its own focus ring.
+ * arrows drawn in the color of the text; a disabled table in GrayText at full opacity. Each design
+ * puts it after its own focus ring.
  */
 export const dataTableForced = css`
   @media (forced-colors: active) {
@@ -98,5 +99,6 @@ export const dataTableForced = css`
     [part~="heading"]:focus-visible, [part~="cell"]:focus-visible { outline-color: CanvasText; }
     [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
     [part="check"], [part="sort"] { fill: CanvasText !important; }
+    ${disabledForced()}
   }
 `;

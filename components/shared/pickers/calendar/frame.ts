@@ -51,9 +51,12 @@ export const calendarHeadless = css`
 `;
 
 /**
- * The calendar in forced colors, the same in every design: the selected day ringed in Highlight.
+ * The calendar in forced colors, the same in every design: the selected day and the chosen month or
+ * year ringed in Highlight.
  */
-export const calendarForced = css`@media (forced-colors: active) { [part~="selected"] { outline: 2px solid Highlight; outline-offset: -2px; } }`;
+export const calendarForced = css`
+  @media (forced-colors: active) { :is([part~="selected"], [part~="chosen"]) { outline: 2px solid Highlight; outline-offset: -2px; } }
+`;
 
 /**
  * The band of a date range in forced colors, the same in every design, where its fill is replaced:

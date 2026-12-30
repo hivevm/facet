@@ -11,8 +11,8 @@ interface AreaRadioSize {
  * support below. The same in every design: an option is at least as high as the design asks, its
  * text centred in it; the circle keeps its size and holds the dot in its middle, which shows only
  * when the option is selected; a disabled option shows no pointer. Type, colors, the padding of
- * area and support, the line of circle and dot, the state layer, the focus, the dimming and forced
- * colors are the design's.
+ * area and support, the line of circle and dot, the state layer, the focus and the dimming are the
+ * design's; forced colors are the frame's.
  */
 export const areaRadioFrame = (d: AreaRadioSize) => css`
   :host { display: inline-block; vertical-align: top; }
@@ -65,6 +65,7 @@ export const areaRadioForced = (box: string) => css`
   @media (forced-colors: active) {
     ${optionAreaForced(box)}
     [part="container"] { filter: none !important; }
+    [part="option"]:focus-visible [part="container"] { outline: none !important; }
     :is([part="container"], [part="dot"]) { border-color: CanvasText !important; }
     [aria-checked="true"] :is([part="container"], [part="dot"]) { border-color: Highlight !important; }
     [part="option"]:disabled :is([part="container"], [part="dot"]), :host([disabled]) :is([part="container"], [part="dot"]) {

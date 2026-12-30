@@ -13,7 +13,8 @@ interface AreaCheckboxSize {
  * centred in it; the box keeps its size and holds the check, which shows only when the option is
  * checked, while the mark drawn without a design stays hidden; a disabled option shows no pointer.
  * Type, colors, the padding of the area and the support, the frame of the box, the place of the
- * check in it, the state layer, the focus, the dimming and forced colors are the design's.
+ * check in it, the state layer, the focus and the dimming are the design's; forced colors are the
+ * frame's.
  */
 export const areaCheckboxFrame = (d: AreaCheckboxSize) => css`
   :host { display: inline-block; vertical-align: top; }
