@@ -1,23 +1,16 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import design from './snackbar.json';
-import { SnackbarElement } from '../../../components/others/snackbar/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { snackbarFrame } from '../../../components/others/snackbar/frame';
 import { color, font } from '../css';
 import { icons } from '../icons';
-import '../plugin';
 
 const { container, outline, text } = design.variants.message;
 
-export class H5Snackbar extends SnackbarElement {
-  protected actionButton() { return html`<h5-button part="action" variant="text">${this.action}</h5-button>`; }
-
-  protected closeButton() {
-    return html`<h5-icon-button part="close" aria-label=${this.texts.messages.close}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${icons.close}</svg>
-    </h5-icon-button>`;
-  }
-
-  static styles = [snackbarFrame(design.sizes.default), css`
+export const snackbar: DesignEntry = {
+  icons: { close: icons.close },
+  options: { buttons: { action: { variant: 'text' } } },
+  styles: [snackbarFrame(design.sizes.default), css`
     [part="container"] {
       background: ${color(container)}; color: ${color(text)}; font-family: ${font};
       /* The toast of Carbon: a bar in the accent color at the start. */
@@ -27,7 +20,5 @@ export class H5Snackbar extends SnackbarElement {
     [part="action"]::part(button) { color: ${color(text)}; border-color: ${color(text)}; }
     [part="action"]::part(button):hover { color: ${color(text)}; }
     [part="close"]::part(container) { color: ${color(text)}; }
-  `];
-}
-
-customElements.define('h5-snackbar', H5Snackbar);
+  `],
+};

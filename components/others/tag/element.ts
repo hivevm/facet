@@ -1,15 +1,19 @@
 /**
- * Binding of the tag: properties, semantics and the markup that carries them. A renderer adds the
- * look.
+ * Binding of the tag: properties, semantics and the markup that carries them. The entry of the
+ * installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TagBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
+import { tagHeadless } from './frame';
 
 /**
  * A short label, fully rounded, with a dot of color for a state. Not a control: no focus, no role.
  */
 export abstract class TagElement extends FacetElement {
+  protected static readonly component = 'tag';
+  /** Without a design: the headless tag. An entry of the installed design replaces it. */
+  static styles = tagHeadless;
   static properties: PropertyDeclarations = {
     tone: { reflect: true },
     active: { type: Boolean, reflect: true },

@@ -1,27 +1,38 @@
 /**
- * Binding of the theme editor: properties, events, ARIA and the markup that carries them. A
- * renderer adds the look and its fields.
+ * Binding of the theme editor: properties, events, ARIA and the markup that carries them. The entry
+ * of the installed design draws it; without one, it renders headless, with a scheme of one palette,
+ * accent: it sets `--h5-accent` on the target, for the page's own CSS, as no headless component has
+ * colors of its own.
+ * Icons of the design by their meaning: reset gives a palette the colors of the theme again, image
+ * chooses colors from an image, check marks the suggestion in use. Options: scheme, the palettes and
+ * roles of the design from its specification; field, the look of the color fields, as
+ * `{ variant }`; buttons, those of reset all and image, as `{ resetAll: { variant }, … }`, the shape
+ * of the pickers' option.
  */
-import { LitElement, html, nothing, type PropertyDeclarations, type SVGTemplateResult, type TemplateResult } from 'lit';
+import { LitElement, html, nothing, type PropertyDeclarations } from 'lit';
 import { ThemeEditorBehavior, type Reaction, type ThemeScheme } from './behavior';
 import { tonalPalette, tone } from '../../shared/tones';
 import { imageColors } from '../../shared/image-colors';
 import { Texts } from '../../shared/texts';
 import { FacetElement } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
+import { iconOr } from '../../shared/icon';
+import { themeEditorHeadless } from './frame';
 
-/**
- * Icons of the design, in a box of 24 × 24. reset: the colors of the theme again, image: colors
- * from an image, check: the suggestion in use.
- */
-export interface ThemeEditorIcons { reset: SVGTemplateResult; image: SVGTemplateResult; check: SVGTemplateResult }
+/** The look of a field or button of the editor: the variant of h5-field-color or h5-button, its own where none. */
+export interface ThemeEditorLook { variant?: string }
+/** The looks of the buttons of the editor. */
+export interface ThemeEditorButtons { resetAll?: ThemeEditorLook; image?: ThemeEditorLook }
+
+/** The scheme without a design: one palette, accent, which the source color derives. */
+const HEADLESS_SCHEME: ThemeScheme = { prefix: '--h5-', palettes: { accent: { key: 'accent', derive: {} } }, roles: { accent: ['accent', 40, 80] } };
 
 /** Tone of the color that stands for a palette without an own color. */
 const KEY_TONE = 40;
 /** Width and height in pixels to which an image is reduced before its colors are counted. */
 const IMAGE_SIZE = 128;
 
-/** What the renderer needs to draw the color field of a palette. */
+/** What the color field of a palette is drawn from. */
 export interface PaletteField {
   /** field for a palette, source for the source color. */
   part: 'field' | 'source';
@@ -34,7 +45,7 @@ export interface PaletteField {
   onInput: (e: Event) => void;
   onChange: (e: Event) => void;
 }
-/** What the renderer needs to draw a button. */
+/** What a button of the editor is drawn from. */
 export interface EditorButton { label: string; disabled: boolean; onClick: () => void }
 
 const same = (a: Record<string, string>, b: Record<string, string>) =>
@@ -48,6 +59,9 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
  * storage, css as a file.
  */
 export abstract class ThemeEditorElement extends FacetElement {
+  protected static readonly component = 'theme-editor';
+  /** Without a design: the headless theme editor. An entry of the installed design replaces it. */
+  static styles = themeEditorHeadless;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
   static properties: PropertyDeclarations = {
     label: {},
@@ -69,21 +83,38 @@ export abstract class ThemeEditorElement extends FacetElement {
   declare target: HTMLElement | null | undefined;
   declare disabled: boolean;
 
-  /** Palettes and roles of the design, from its specification. */
-  protected abstract readonly scheme: ThemeScheme;
-  /** Icons of the design, see ThemeEditorIcons. */
-  protected abstract readonly icons: ThemeEditorIcons;
-  /** Color field of the design for one palette. Must pass on its events input and change. */
-  protected abstract colorField(field: PaletteField): TemplateResult;
-  /**
-   * Button that gives a palette the colors of the theme again, with part="reset" and its label as
-   * aria-label.
-   */
-  protected abstract resetButton(button: EditorButton): TemplateResult;
-  /** Button that resets all palettes, with part="reset-all". */
-  protected abstract resetAllButton(button: EditorButton): TemplateResult;
-  /** Button that chooses an image to take colors from, with part="image" and the icon image. */
-  protected abstract imageButton(button: EditorButton): TemplateResult;
+  /** Palettes and roles of the design, from its specification (test/theme-editor.test.ts). */
+  private get scheme(): ThemeScheme { return this.option('scheme', HEADLESS_SCHEME); }
+
+  private get field() { return this.option<ThemeEditorLook>('field', {}); }
+
+  private get buttons() { return this.option<ThemeEditorButtons>('buttons', {}); }
+
+  /** The color field of one palette, which passes on its events input and change. */
+  private colorField(f: PaletteField) {
+    return html`<h5-field-color part=${f.part} variant=${this.field.variant ?? nothing} label=${f.label} supporting=${f.supporting} .value=${f.value}
+      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-field-color>`;
+  }
+
+  /** The button that gives a palette the colors of the theme again, named by its aria-label. */
+  private resetButton(b: EditorButton) {
+    return html`<h5-icon-button part="reset" aria-label=${b.label} ?disabled=${b.disabled} @click=${b.onClick}>
+      <svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('reset'), '↺')}</svg>
+    </h5-icon-button>`;
+  }
+
+  /** The button that resets all palettes. */
+  private resetAllButton(b: EditorButton) {
+    return html`<h5-button part="reset-all" variant=${this.buttons.resetAll?.variant ?? nothing} ?disabled=${b.disabled} @click=${b.onClick}>${b.label}</h5-button>`;
+  }
+
+  /** The button that chooses an image to take colors from, with the icon of the design if it has one. */
+  private imageButton(b: EditorButton) {
+    const icon = this.designIcon('image');
+    return html`<h5-button part="image" variant=${this.buttons.image?.variant ?? nothing} ?disabled=${b.disabled} @click=${b.onClick}>
+      ${icon === nothing ? nothing : html`<svg slot="icon" viewBox="0 0 24 24" aria-hidden="true">${icon}</svg>`}${b.label}
+    </h5-button>`;
+  }
 
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
@@ -243,7 +274,7 @@ export abstract class ThemeEditorElement extends FacetElement {
         <button part="suggestion" type="button" aria-pressed=${String(color === source)} aria-label=${color} title=${color}
           ?disabled=${this.disabled} style=${`background:${color};color:${tone(color) > 60 ? '#000' : '#fff'}`}
           @click=${() => this.act(() => b.derive(color, true))}>
-          <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.check}</svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true">${iconOr(this.designIcon('check'), '✓')}</svg>
         </button>`)}</div>` : nothing}
       <div part="status" role="status">${this.status}</div>
     </div>`;

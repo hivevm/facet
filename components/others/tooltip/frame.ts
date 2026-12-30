@@ -45,3 +45,6 @@ export const headlessTooltipSize: TooltipSize = { padding: 8, paddingBlock: 4, r
 export const tooltipHeadless = [tooltipBox(headlessTooltipSize), css`
   [part="tooltip"] { background: Canvas; color: CanvasText; border: 1px solid CanvasText; font-family: inherit; }
 `];
+
+/** The element h5-tooltip without a design: around the element it explains, the box above it. */
+export const tooltipElementHeadless = [tooltipHeadless, tooltipFrame];

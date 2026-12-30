@@ -38,5 +38,9 @@ export * from '../../components/containers/dialog/tag';
 export * from '../../components/containers/tabs/tag';
 export * from '../../components/navigation/breadcrumbs/tag';
 export * from '../../components/navigation/entry-list/tag';
+export * from '../../components/others/tooltip/tag';
+export * from '../../components/others/tag/tag';
+export * from '../../components/others/snackbar/tag';
+export * from '../../components/others/theme-editor/tag';
 
 install(material);

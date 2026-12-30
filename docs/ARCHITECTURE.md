@@ -25,9 +25,6 @@ components render headless.](framework-and-designs.svg)
 
 Where the code stands apart from the target today:
 
-- The design is on top for every component that is not on the design plugin yet: its renderer
-  subclasses the binding and registers the tag (see "Layers"). Those listed in "Design plugin" are
-  on it already and render headless without a design.
 - The framework has no package of its own. It ships inside each design's package, and a design
   reaches only `<name>/behavior` and `<name>/element` from outside (see "Packages").
 - Only some components have a `frame.ts`. Others repeat their structure in each renderer.
@@ -107,17 +104,9 @@ its designs. `test/architecture.test.ts` checks every import:
 
 ## Design plugin
 
-The badge, the button, the icon button, and the toggles, choices, sliders and progress of the
-values (checkbox, switch, segmented button, checkbox area, radio area, slider, range slider,
-progress), the text, number and file fields and areas (text field, text area, number field, file
-field, file area), the chip, the fields with a picker (date field, date range field, time field,
-color field), the choices of options (select, option field, chip area), the menu, the views (list,
-tree, data table), the containers (dialog, tabs) and the navigation (breadcrumbs, entry list) are on
-the design plugin of
-[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md). The others follow, see
-`docs/plan/design-plugin/`. A renderer that is not on it yet and shows a component that is, such as
-a button, a chip or the menu of the breadcrumbs, imports the plugin of its design,
-`designs/<design>/plugin`, which registers it; the layer test checks it.
+Every component is on the design plugin of
+[ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md): the framework registers its tag,
+the installed design gives its entry, and without one it renders headless.
 
 | File | Contains |
 |---|---|
@@ -131,7 +120,10 @@ a button, a chip or the menu of the breadcrumbs, imports the plugin of its desig
 | `designs/<design>/plugin.ts` | a bridge until the framework has a package of its own: installs the design and exports the tags, for the catalog, the packages and the bundles of a design. |
 
 An entry can be replaced by composition, `install({ ...material, badge: mine })`, and a design
-derived by spreading another one. Until the framework has a package of its own, only the headless
+derived by spreading another one. An option that gives the look of `h5-button`s inside a component has
+one shape: `buttons: { <name>: { variant, size? } }`, as of the pickers, the snackbar and the theme
+editor. Headless, the theme editor has one palette and sets `--h5-accent` on its target, for the
+page's own CSS. Until the framework has a package of its own, only the headless
 browser bundle exports `install`: a design's package installs its design when a component on the
 plugin is imported. `test/design.test.ts` checks the registry, `test/badge.browser.test.ts` the
 badge in every design, headless, with a design installed after it rendered and composed of
@@ -143,7 +135,9 @@ icons and options of a design installed later, and the variant of each design.
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
 chooses by its options; `test/options.browser.test.ts` select, option field, chip area and menu
 headless; `test/views.browser.test.ts` list, tree and data table headless;
-`test/containers.browser.test.ts` dialog, tabs, breadcrumbs and entry list headless.
+`test/containers.browser.test.ts` dialog, tabs, breadcrumbs and entry list headless;
+`test/others.browser.test.ts` tooltip, snackbar, tag and theme editor headless, and the options
+of a design reaching them.
 `test/architecture.test.ts` fails on a role, ARIA, an event or focus in the entry of a component on
 the plugin.
 

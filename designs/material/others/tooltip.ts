@@ -1,9 +1,7 @@
-import { TooltipElement } from '../../../components/others/tooltip/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import { tooltipFrame } from '../../../components/others/tooltip/frame';
 import { tooltipLook } from '../tooltip';
 
-export class H5Tooltip extends TooltipElement {
-  static styles = [tooltipLook, tooltipFrame];
-}
-
-customElements.define('h5-tooltip', H5Tooltip);
+export const tooltip: DesignEntry = {
+  styles: [tooltipLook, tooltipFrame],
+};

@@ -1,43 +1,22 @@
-import { css, html } from 'lit';
+import { css } from 'lit';
 import design from './theme-editor.json';
-import { ThemeEditorElement, type EditorButton, type PaletteField } from '../../../components/others/theme-editor/element';
+import type { DesignEntry } from '../../../components/shared/design';
 import type { ThemeScheme } from '../../../components/others/theme-editor/behavior';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { color, focusRing, font } from '../css';
-import '../plugin';
 
 const d = design.sizes.default;
 const { editor } = design.variants;
 const c = design.colors;
 
-export class H5ThemeEditor extends ThemeEditorElement {
-  // Checked by test/theme-editor.test.ts against the theme file.
-  protected readonly scheme: ThemeScheme = design.scheme as unknown as ThemeScheme;
-  protected readonly icons = { reset: icons.reset, image: icons.image, check: icons.check };
-
-  protected colorField(f: PaletteField) {
-    return html`<h5-field-color part=${f.part} label=${f.label} supporting=${f.supporting} .value=${f.value}
-      ?disabled=${f.disabled} @input=${f.onInput} @change=${f.onChange}></h5-field-color>`;
-  }
-
-  protected resetButton(b: EditorButton) {
-    return html`<h5-icon-button part="reset" aria-label=${b.label} ?disabled=${b.disabled} @click=${b.onClick}>
-      <svg viewBox="0 0 24 24" aria-hidden="true">${this.icons.reset}</svg>
-    </h5-icon-button>`;
-  }
-
-  protected resetAllButton(b: EditorButton) {
-    return html`<h5-button part="reset-all" ?disabled=${b.disabled} @click=${b.onClick}>${b.label}</h5-button>`;
-  }
-
-  protected imageButton(b: EditorButton) {
-    return html`<h5-button part="image" ?disabled=${b.disabled} @click=${b.onClick}>
-      <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true">${this.icons.image}</svg>${b.label}
-    </h5-button>`;
-  }
-
-  static styles = [css`
+export const themeEditor: DesignEntry = {
+  icons: { reset: icons.reset, image: icons.image, check: icons.check },
+  options: {
+    // Checked by test/theme-editor.test.ts against the theme file.
+    scheme: design.scheme as unknown as ThemeScheme,
+  },
+  styles: [css`
     :host { display: block; max-width: ${px(d.width)}; color: ${color(editor.text)}; font-family: ${font}; }
     [part="label"] { margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; font-weight: 400; color: ${color(c.label)}; }
     [part="label"]:empty { display: none; }
@@ -74,7 +53,5 @@ export class H5ThemeEditor extends ThemeEditorElement {
       [part="tones"], [part="suggestion"] { border: 1px solid CanvasText; forced-color-adjust: none; }
       [part="suggestion"]:focus-visible { outline-color: Highlight; }
     }
-  `];
-}
-
-customElements.define('h5-theme-editor', H5ThemeEditor);
+  `],
+};

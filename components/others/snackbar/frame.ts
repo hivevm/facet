@@ -30,3 +30,13 @@ export const snackbarFrame = (d: SnackbarSize) => css`
   }
   @media (forced-colors: active) { [part="container"] { border: 1px solid CanvasText; } }
 `;
+
+/**
+ * The snackbar without a design (ARCH-framework-and-designs §5): at the foot of the window, framed in
+ * the system colors.
+ */
+export const snackbarHeadless = [snackbarFrame({
+  height: 48, padding: 16, paddingClose: 8, fontSize: 14, lineHeight: 20, radius: 0, gap: 8, minWidth: 288, maxWidth: 560, margin: 16,
+}), css`
+  [part="container"] { border: 1px solid CanvasText; background: Canvas; color: CanvasText; }
+`];

@@ -32,3 +32,12 @@ export const tagFrame = (d: TagSize, variants: Colors, color: (role: string) => 
   [part~="${unsafeCSS(name)}"] { background: ${color(v.container)}; color: ${color(v.text)};${v.border ? css` border-color: ${color(v.border)};` : css``} }
   ${v.dot ? css`[part~="${unsafeCSS(name)}"] [part~="dot"] { background: ${color(v.dot)}; }` : css``}
 `)];
+
+/**
+ * The tag without a design (ARCH-framework-and-designs §5): framed in the color of the text, the dot
+ * in it; its label says the tone. It has no tones of its own: no variants, and so no color roles to
+ * resolve.
+ */
+export const tagHeadless = [...tagFrame({ height: 24, padding: 8, dot: 8, gap: 6, fontSize: 14, border: 1 }, {}, () => unsafeCSS('')), css`
+  [part~="tag"] { border-color: currentColor; }
+`];
