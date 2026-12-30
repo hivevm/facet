@@ -1,5 +1,35 @@
 import { css } from 'lit';
-import { labelSupportHeadless, markHeadless } from '../../shared/css';
+import { labelSupportHeadless, markHeadless, px } from '../../shared/css';
+
+interface ListSize {
+  labelGap: number; labelSize: number; labelLineHeight: number; radius: number; groupHeight: number; groupSize: number; padding: number;
+  gap: number; height: number; twoLineHeight: number; lineHeight: number; supportingSize: number; supportingLineHeight: number;
+  supportGap: number; supportSize: number; supportLineHeight: number;
+}
+
+/**
+ * Lays out the label, the list that scrolls, its groups and its options with their text, headline
+ * and supporting line, and the support below. The same in every design: an option is at least as
+ * high as the design asks, two lines higher; a disabled option shows no pointer, and the options of
+ * a disabled list take none. The width, sizes, type, colors, the padding of list and options, the
+ * mark of a selected option, the focus, the dimming and forced colors are the design's.
+ */
+export const listFrame = (d: ListSize) => css`
+  :host { display: inline-flex; flex-direction: column; vertical-align: top; }
+  [part="label"] { margin-bottom: ${px(d.labelGap)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; cursor: default; }
+  [part="label"]:empty { display: none; }
+  [part="list"] { flex: 1 1 auto; min-height: 0; overflow-y: auto; border-radius: ${px(d.radius)}; outline: none; }
+  [part="group"] { display: flex; align-items: center; height: ${px(d.groupHeight)}; padding: 0 ${px(d.padding)}; font-size: ${px(d.groupSize)}; }
+  [part="option"] { display: flex; align-items: center; gap: ${px(d.gap)}; box-sizing: border-box; min-height: ${px(d.height)}; cursor: pointer; }
+  [part="option"].two-line { min-height: ${px(d.twoLineHeight)}; }
+  [part="option"][aria-disabled="true"] { cursor: default; }
+  [part="text"] { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+  [part="headline"] { line-height: ${px(d.lineHeight)}; }
+  [part="supporting"] { font-size: ${px(d.supportingSize)}; line-height: ${px(d.supportingLineHeight)}; }
+  [part="support"] { padding-top: ${px(d.supportGap)}; font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; }
+  [part="support"].empty { display: none; }
+  :host([disabled]) [part="option"] { pointer-events: none; }
+`;
 
 /**
  * The list without a design (ARCH-framework-and-designs §5): its options framed in the color of the
