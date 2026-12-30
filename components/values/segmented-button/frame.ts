@@ -1,5 +1,26 @@
 import { css } from 'lit';
+import { px } from '../../shared/css';
 import { tooltipHeadless } from '../../others/tooltip/frame';
+
+interface SegmentedButtonSize { gap: number; fontSize: number; icon: number }
+
+/**
+ * Lays out the segments: each a button on one line, its icon and label centred in its height, the
+ * icon at the size the design asks, the label at its font size; a disabled segment shows no
+ * pointer. The same in every design. The width and height of a segment, its padding, corners and
+ * lines, the check mark, the font family and weight, colors, the focus, the dimming and forced
+ * colors are the design's.
+ */
+export const segmentedButtonFrame = (d: SegmentedButtonSize) => css`
+  :host { display: inline-block; vertical-align: middle; }
+  button {
+    display: flex; align-items: center; gap: ${px(d.gap)}; box-sizing: border-box; margin: 0; border: 0; background: transparent;
+    font-size: ${px(d.fontSize)}; white-space: nowrap; cursor: pointer;
+  }
+  [part="icon"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; fill: currentColor; }
+  [part="icon"] > * { width: 100%; height: 100%; }
+  button:disabled { cursor: default; }
+`;
 
 /**
  * The segmented button without a design (ARCH-framework-and-designs §5): a row of native buttons in
