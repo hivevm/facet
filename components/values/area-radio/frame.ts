@@ -1,5 +1,40 @@
 import { css } from 'lit';
-import { labelSupportHeadless } from '../../shared/css';
+import { labelSupportHeadless, px } from '../../shared/css';
+
+interface AreaRadioSize {
+  labelSize: number; labelLineHeight: number; gap: number; height: number; lineHeight: number; fontSize: number;
+  container: number; dot: number; supportSize: number; supportLineHeight: number;
+}
+
+/**
+ * Lays out the label, the area with its column of options, each a circle and its text, and the
+ * support below. The same in every design: an option is at least as high as the design asks, its
+ * text centred in it; the circle keeps its size and holds the dot in its middle, which shows only
+ * when the option is selected; a disabled option shows no pointer. Type, colors, the padding of
+ * area and support, the line of circle and dot, the state layer, the focus, the dimming and forced
+ * colors are the design's.
+ */
+export const areaRadioFrame = (d: AreaRadioSize) => css`
+  :host { display: inline-block; vertical-align: top; }
+  [part="group"] { display: flex; flex-direction: column; align-items: stretch; }
+  [part="area"] { display: flex; flex-direction: column; align-items: start; }
+  [part="label"] { font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; cursor: default; }
+  [part="label"]:empty { display: none; }
+  [part="option"] {
+    display: flex; align-items: center; gap: ${px(d.gap)}; min-height: ${px(d.height)}; margin: 0; padding: ${px((d.height - d.lineHeight) / 2)} 0; border: 0;
+    background: transparent; outline: none; cursor: pointer; text-align: left;
+    font: inherit; font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; -webkit-tap-highlight-color: transparent;
+  }
+  [part="container"] {
+    flex: none; display: flex; align-items: center; justify-content: center; box-sizing: border-box;
+    width: ${px(d.container)}; height: ${px(d.container)}; border-radius: 50%;
+  }
+  [part="dot"] { box-sizing: border-box; width: ${px(d.dot)}; height: ${px(d.dot)}; border-radius: 50%; visibility: hidden; }
+  [aria-checked="true"] [part="dot"] { visibility: visible; }
+  [part="support"] { font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; }
+  [part="support"].empty { display: none; }
+  [part="option"]:disabled { cursor: default; }
+`;
 
 /**
  * The radio area without a design (ARCH-framework-and-designs §5): its label, a column of options
