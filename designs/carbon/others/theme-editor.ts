@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from './theme-editor.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import type { ThemeScheme } from '../../../components/others/theme-editor/behavior';
-import { themeEditorFrame } from '../../../components/others/theme-editor/frame';
+import { themeEditorForced, themeEditorFrame } from '../../../components/others/theme-editor/frame';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
 import { color, focusRing, font } from '../css';
@@ -27,9 +27,6 @@ export const themeEditor: DesignEntry = {
     [part="suggestion"]:disabled { opacity: .38; }
     [part="status"] { color: ${color(editor.status)}; }
     [part="tones"] { box-shadow: inset 0 0 0 1px ${color(editor['tone-outline'])}; }
-    @media (forced-colors: active) {
-      [part="tones"], [part="suggestion"] { border: 1px solid CanvasText; forced-color-adjust: none; }
-      [part="suggestion"]:focus-visible { outline-color: Highlight; }
-    }
+    ${themeEditorForced}
   `],
 };

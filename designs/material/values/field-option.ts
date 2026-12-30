@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from './field-option.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldOptionFrame } from '../../../components/values/field-option/frame';
-import { px } from '../../../components/shared/css';
+import { px, valueChipForced } from '../../../components/shared/css';
 import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
@@ -27,6 +27,6 @@ export const fieldOption: DesignEntry = {
       font-size: 14px; line-height: 20px; font-weight: 500;
     }
     [part="chip"]:hover { background: color-mix(in srgb, ${color(design.colors.chipText)} 8%, transparent); }
-    @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
+    ${valueChipForced}
   `, optionListStyles(d.height)],
 };

@@ -65,3 +65,17 @@ export const areaFileHeadless = [labelSupportHeadless, css`
   :host([disabled]) { color: GrayText; }
   :host([disabled]) [part="zone"] { pointer-events: none; }
 `];
+
+/**
+ * The file area in forced colors, the same in every design: the zone outlined in the color of the
+ * text, in Highlight while a file is dragged over it; the button framed in the color of a
+ * button's text and the icons in the color of the text. Each design puts it after its own fills.
+ */
+export const areaFileForced = css`
+  @media (forced-colors: active) {
+    [part="zone"] { outline-color: CanvasText; }
+    .dragging [part="zone"] { outline-color: Highlight; }
+    [part="button"] { border: 1px solid ButtonText; }
+    :is([part="icon"], [part="file-icon"]) { fill: CanvasText; }
+  }
+`;

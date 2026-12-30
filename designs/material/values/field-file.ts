@@ -2,7 +2,7 @@ import { css } from 'lit';
 import design from './field-file.json';
 import type { DesignEntry } from '../../../components/shared/design';
 import { fieldFileFrame } from '../../../components/values/field-file/frame';
-import { px } from '../../../components/shared/css';
+import { px, valueChipForced } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
 import { color } from '../css';
@@ -25,7 +25,7 @@ export const fieldFile: DesignEntry = {
     }
     [part="field"].dragging { --line: ${color(c.focus)}; --width: ${px(d.outlineFocus)}; --layer: 10%; }
     [part="support"].empty { display: none; }
-    @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
+    ${valueChipForced}
   `],
 };
 

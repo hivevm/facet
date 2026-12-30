@@ -1,7 +1,7 @@
 import { css } from 'lit';
 import design from './area-file.json';
 import type { DesignEntry } from '../../../components/shared/design';
-import { areaFileFrame } from '../../../components/values/area-file/frame';
+import { areaFileForced, areaFileFrame } from '../../../components/values/area-file/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
 import { iconRoles } from '../icon-roles';
@@ -39,11 +39,6 @@ export const areaFile: DesignEntry = {
     [part="support"] { padding-top: ${px(d.supportGap)}; color: ${color(c.supporting)}; }
     [part="support"].error { color: ${color(c.error)}; }
     :host([disabled]) { opacity: .45; }
-    @media (forced-colors: active) {
-      [part="zone"] { outline-color: CanvasText; }
-      .dragging [part="zone"] { outline-color: Highlight; }
-      [part="button"] { border: 1px solid ButtonText; }
-      :is([part="icon"], [part="file-icon"]) { fill: CanvasText; }
-    }
+    ${areaFileForced}
   `],
 };

@@ -72,3 +72,15 @@ export const themeEditorHeadless = css`
   [part="reset"] { flex: none; }
   [part="actions"] { margin-top: 12px; }
 `;
+
+/**
+ * The theme editor in forced colors, the same in every design: the tones and the suggestions keep
+ * their colors, as they show them, framed in the color of the text; a focused suggestion ringed in
+ * Highlight. Each design puts it after its own focus ring.
+ */
+export const themeEditorForced = css`
+  @media (forced-colors: active) {
+    [part="tones"], [part="suggestion"] { border: 1px solid CanvasText; forced-color-adjust: none; }
+    [part="suggestion"]:focus-visible { outline-color: Highlight; }
+  }
+`;

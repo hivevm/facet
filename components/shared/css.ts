@@ -90,6 +90,12 @@ export const optionAreaForced = (box: string) => css`
 `;
 
 /**
+ * The chips of the chosen values in a field in forced colors, the same in every design, where their
+ * fill is replaced: each outlined in the color of the text.
+ */
+export const valueChipForced = css`@media (forced-colors: active) { [part="chip"] { outline: 1px solid CanvasText; outline-offset: -1px; } }`;
+
+/**
  * Every field in forced colors, the same in every design, where the colors of the design are
  * replaced: outlined in the color of the text, ringed in Highlight while it holds the focus; once
  * disabled, the field, its label, its content and its supporting text in GrayText.
