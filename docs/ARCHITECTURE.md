@@ -254,6 +254,11 @@ Components that behave alike share a base class:
 | `choice-field.ts` | segmented button, radio area | adds the form to a choice |
 | `list.ts` | select, menu, option field, list, tree | open list: active option, moving, searching by typing. The tree moves among its visible nodes, the menu has one for itself and each open submenu ([CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
 | `option.ts`, `options.ts` | select, option field, menu, segmented button, radio area, checkbox area, list, tree, tabs | an option, and reading it from `<option>` children. The menu reads its items, submenus and checkable groups itself (`readMenu`, [CMP-menu-nests-and-hovers](adr/CMP-menu-nests-and-hovers.md)) |
+| `aria.ts` | every binding with a control in its shadow root | names and descriptions from the page reach that control ([ACC-names-from-page](adr/ACC-names-from-page.md)) |
+| `texts.ts` | every binding with texts | `Texts`, the texts of `messages.ts` in the language of the page, see "Texts" |
+| `icon.ts` | calendar, time picker, data table, snackbar, breadcrumbs, entry list, theme editor | `iconOr()`: the icon of the design, or headless a glyph in its place |
+| `reveal.ts`, `outside.ts` | list, tree; dialog | scrolling an item into view without scrolling the page; a press beside a dialog |
+| `image-colors.ts` | theme editor | the colors of an image that suit as a source color |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |
 
 Where designs choose a value in different ways, the framework holds each flow, and the entry of a
@@ -275,8 +280,8 @@ the pickers `calendar.ts`, `date-range.ts`, `time-picker.ts`, `color-picker.ts` 
 `calendar.ts` and `time-picker.ts` also give its icons, such as `calendarIcons` and
 `timePickerIcons`. `picker-dialog.ts` (Material) and `panel.ts` (compact, Carbon) give the look
 of Cancel and OK, such as `pickerButtons`. `components/shared/css.ts` has what every design uses,
-such as `px()`. Where only the sizes differ between designs, a component has a `frame.ts`, for
-example dialog, slider and chip. The date range field reuses the date field: two of its behaviors
+such as `px()`. Every component has a `frame.ts`: what every design draws the same, with the sizes
+as parameters, and its headless look. The date range field reuses the date field: two of its behaviors
 for the inputs, and the calendar with `range`. Its looks use `field.ts` and `picker-field.ts`.
 
 Icons and breakpoints belong to the design. A binding names the icons it needs by their meaning, for
