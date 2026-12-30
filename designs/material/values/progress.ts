@@ -9,8 +9,6 @@ const d = design.sizes.default;
 const { linear, circular } = design.variants;
 
 export const progress: Entry<'progress'> = {
-  // The measurements the circle is drawn with.
-  options: { circle: d },
   styles: [progressFrame(d), css`
     div[part="active"] { background: ${color(linear.active)}; }
     div[part="track"] { background: ${color(linear.track)}; }

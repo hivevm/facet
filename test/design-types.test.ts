@@ -32,6 +32,7 @@ const CASES: Record<string, [source: string, compiles: boolean]> = {
   'a binding that reads an option as another type': ['import { FieldDateElement } from \'../components/values/field-date/element\';\nexport abstract class X extends FieldDateElement { f() { return this.option(\'confirms\', \'no\'); } }', false],
   'a binding that reads an icon its component lacks': ['import { CheckboxElement } from \'../components/values/checkbox/element\';\nexport abstract class X extends CheckboxElement { f() { return this.designIcon(\'chek\'); } }', false],
   'a binding whose component lacks an icon the class it extends reads': ['import { FieldTextElement } from \'../components/values/field-text/element\';\ndeclare module \'../components/shared/design\' { interface Components { \'test-only-field\': { icons: \'z\' } } }\nexport abstract class X extends FieldTextElement { declare protected readonly designIcon: DesignIcon<\'test-only-field\'>; }', false],
+  'an option of the progress, whose circle is the frame\'s': ['export const e: Entry<\'progress\'> = { styles: [], options: { circle: { diameter: 48, circleThickness: 6, gap: 0 } } };', false],
   'a field no entry has': ['export const e: Entry<\'badge\'> = { styles: [], sizes: {} };', false],
 };
 

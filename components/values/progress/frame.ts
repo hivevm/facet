@@ -1,16 +1,26 @@
 import { css } from 'lit';
 import { px } from '../../shared/css';
 
-interface ProgressSize { thickness: number; gap: number; diameter: number }
+interface ProgressSize { thickness: number; gap: number; diameter: number; circleThickness: number }
 
-/** Bar and circle. The same in every design, only sizes and colors differ. */
+/**
+ * Bar and circle. The same in every design, only sizes and colors differ. The circle's diameter,
+ * the width of its line and the gap are custom properties of the host, in pixels without the unit,
+ * so that the binding draws the circle in the sizes of the design (ARCH-design-entry-shape §7).
+ * They are the frame's: the binding reads them when it is connected or takes a design, not later.
+ */
 export const progressFrame = (d: ProgressSize) => css`
-  :host { display: block; min-width: 40px; }
+  :host {
+    display: block; min-width: 40px;
+    --h5-progress-diameter: ${d.diameter}; --h5-progress-circle-thickness: ${d.circleThickness}; --h5-progress-gap: ${d.gap};
+  }
   :host([variant="circular"]) { display: inline-block; min-width: 0; vertical-align: middle; }
   [part="bar"] { position: relative; display: flex; gap: ${px(d.gap)}; height: ${px(d.thickness)}; border-radius: ${px(d.thickness / 2)}; overflow: hidden; }
   [part="active"], [part="track"] { flex: 0 1 0; min-width: 0; border-radius: ${px(d.thickness / 2)}; }
   .empty [part="active"], .complete [part="track"] { display: none; }
-  [part="circle"] { display: block; width: ${px(d.diameter)}; height: ${px(d.diameter)}; transform: rotate(-90deg); }
+  [part="circle"] {
+    display: block; width: calc(var(--h5-progress-diameter) * 1px); height: calc(var(--h5-progress-diameter) * 1px); transform: rotate(-90deg);
+  }
   @media (prefers-reduced-motion: no-preference) {
     [part="bar"]:not(.indeterminate) > * { transition: flex-grow .2s; }
     circle { transition: stroke-dasharray .2s, stroke-dashoffset .2s; }

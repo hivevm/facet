@@ -90,7 +90,7 @@ test.skipIf(!browser)('without a design the toggles, choices, sliders and progre
 }, 120_000);
 
 // Verifies: ARCH-framework-and-designs
-test.skipIf(!browser)('the icons and options of a design installed later take effect, the state stays', async () => {
+test.skipIf(!browser)('the icons and sizes of a design installed later take effect, the state stays', async () => {
   const page = await open('headless', '<h5-checkbox id="c" checked aria-label="A"></h5-checkbox><h5-progress id="p" variant="circular" value="50" aria-label="B"></h5-progress>');
   const got = await page.evaluate(async () => {
     type Facet = Element & { updateComplete: Promise<unknown>; checked?: boolean };
@@ -100,9 +100,12 @@ test.skipIf(!browser)('the icons and options of a design installed later take ef
       circle: document.querySelector('#p')!.shadowRoot!.querySelector('svg')!.getAttribute('viewBox'),
     });
     const before = view();
+    // The circle takes its sizes from the frame of the design, as custom properties of the host.
+    const circle = new CSSStyleSheet();
+    circle.replaceSync(':host { --h5-progress-diameter: 48; --h5-progress-circle-thickness: 6; --h5-progress-gap: 0; }');
     install({
       checkbox: { styles: [], icons: { check: 'drawn' } },
-      progress: { styles: [], options: { circle: { diameter: 48, circleThickness: 6, gap: 0 } } },
+      progress: { styles: [circle] },
     });
     await Promise.all([...document.querySelectorAll<Facet>('#c, #p')].map((e) => e.updateComplete));
     return { before, after: view(), checked: (document.querySelector('#c') as Facet).checked };

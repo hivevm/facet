@@ -8,8 +8,6 @@ const d = design.sizes.default;
 const { linear, circular } = design.variants;
 
 export const progress: Entry<'progress'> = {
-  // The measurements the circle is drawn with.
-  options: { circle: d },
   styles: [progressFrame(d), css`
     /* Without a gap, the track goes on below the round end of the active indicator. */
     [part="bar"] { background: ${color(linear.track)}; }
