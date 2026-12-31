@@ -139,3 +139,24 @@ test.skipIf(!browser)('the values take the variant of the installed design, or t
     await page.close();
   }
 }, 60_000);
+
+// Verifies: ARCH-design-entry-shape
+test.skipIf(!browser)('a circular progress keeps the circle of its design when it renders while detached', async () => {
+  // Compact draws a circle of 20 px, headless one of 40 px.
+  const page = await open('compact', '<div id="home"><h5-progress id="p" variant="circular" value="30" aria-label="Sync"></h5-progress></div>');
+  const got = await page.evaluate(async () => {
+    type Facet = HTMLElement & { updateComplete: Promise<unknown>; value: number };
+    const progress = document.querySelector<Facet>('#p')!, svg = () => progress.shadowRoot!.querySelector('svg')!;
+    const before = svg().getAttribute('viewBox');
+    progress.remove();
+    progress.value = 70;
+    await progress.updateComplete;
+    // It rendered the new value while detached, and drew that render in the circle of the design.
+    const detached = { box: svg().getAttribute('viewBox'), dasharray: svg().querySelector('[part="active"]')!.getAttribute('stroke-dasharray') };
+    document.querySelector('#home')!.append(progress);
+    await progress.updateComplete;
+    return { before, detached, after: svg().getAttribute('viewBox') };
+  });
+  expect(got).toEqual({ before: '0 0 20 20', detached: { box: '0 0 20 20', dasharray: '70 100' }, after: '0 0 20 20' });
+  await page.close();
+}, 60_000);
