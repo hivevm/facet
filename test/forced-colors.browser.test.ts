@@ -183,3 +183,36 @@ test.skipIf(!engines.length)('in forced colors, the option marked in a list of c
   }
   expect(wrong).toEqual([]);
 }, 120_000);
+
+// Verifies: CMP-toggles-and-filled-icon-buttons, ACC-wcag-in-the-framework
+test.skipIf(!engines.length)('in forced colors, a toggle that is on is ringed inside in Highlight, 2 px, one that is off not, a disabled one that is on in GrayText, the button and the icon button, in every design, in Chromium and Firefox', async () => {
+  const wrong: string[] = [];
+  for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
+    const page = await open(design, `<h5-button id="b1" toggle pressed>On</h5-button><h5-button id="b0" toggle>Off</h5-button>
+      <h5-button id="bd" toggle pressed disabled>On</h5-button>
+      <h5-icon-button id="i1" toggle pressed aria-label="Pin">${SVG}</h5-icon-button><h5-icon-button id="i0" toggle aria-label="Pin">${SVG}</h5-icon-button>
+      <h5-icon-button id="f1" variant="filled" toggle pressed aria-label="Pin">${SVG}</h5-icon-button>
+      <h5-icon-button id="id" toggle pressed disabled aria-label="Pin">${SVG}</h5-icon-button>
+      <span id="Highlight" style="color: Highlight">x</span><span id="GrayText" style="color: GrayText">x</span>`, engine);
+    await page.emulateMedia({ forcedColors: 'active' });
+    const got = await page.evaluate(() => {
+      const system = (name: string) => getComputedStyle(document.querySelector(`#${name}`)!).color;
+      const ring = (id: string) => {
+        const host = document.querySelector(`#${id}`)!, part = host.shadowRoot!.querySelector(host.localName === 'h5-button' ? 'button' : '[part="container"]')!;
+        const style = getComputedStyle(part);
+        const color = style.outlineColor === system('Highlight') ? 'Highlight' : style.outlineColor === system('GrayText') ? 'GrayText' : 'other';
+        return `${style.outlineStyle} ${style.outlineWidth} ${color} ${parseFloat(style.outlineOffset) < 0 ? 'inside' : 'outside'}`;
+      };
+      return Object.fromEntries(['b1', 'b0', 'bd', 'i1', 'i0', 'f1', 'id'].map((id) => [id, ring(id)]));
+    });
+    const on = 'solid 2px Highlight inside', off = (s: string) => !s.includes('Highlight') && !s.includes('GrayText');
+    const fails = [
+      ...['b1', 'i1', 'f1'].filter((id) => got[id] !== on),
+      ...['b0', 'i0'].filter((id) => !off(got[id]!)),
+      ...['bd', 'id'].filter((id) => got[id] !== 'solid 2px GrayText inside'),
+    ];
+    if (fails.length) wrong.push(`${engine} ${design}: ${fails.map((id) => `${id} ${got[id]}`).join(', ')}`);
+    await page.close();
+  }
+  expect(wrong).toEqual([]);
+}, 120_000);
