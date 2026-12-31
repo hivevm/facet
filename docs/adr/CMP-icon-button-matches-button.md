@@ -72,7 +72,7 @@ None.
 - [Material 3, icon buttons](https://m3.material.io/components/icon-buttons/specs) and
   [buttons](https://m3.material.io/components/buttons/specs): sizes, the disabled colors, and the
   `standard` icon button.
-- [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md): native elements first.
+- [ACC-wcag-in-the-framework §2](ACC-wcag-in-the-framework.md): native elements first.
 
 ## Consequences
 

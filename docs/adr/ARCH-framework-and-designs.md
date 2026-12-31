@@ -226,7 +226,9 @@ tags (clause 2), with the first component that moves. The same change adds a tes
 the component without a design (clause 5). The decision on the packages adds a test that a design
 imports the framework only through its public entry points (clause 10).
 
-**Not mechanically decidable:**
+**Not mechanically decidable:** each judgement below asks, at least in part, what code is for or
+what a design from outside needs. The tests above see what code imports, contains, compiles
+against, or renders, but not what it is for, so the review decides these:
 
 - that a design holds no logic and no structure that every design draws the same (clause 8);
 - that a design applies the forced-colors styles of the frame to the parts they are meant for,
