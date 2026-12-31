@@ -152,3 +152,38 @@ test.skipIf(!browser)('the breadcrumbs fold anew when a design is installed afte
   expect({ before, more: after > before }).toEqual({ before, more: true });
   await page.close();
 }, 60_000);
+
+// Issue #55: the browser fires the close event of the native dialog as a task of its own, after
+// the closing. A dialog shown again before it arrives stays open.
+test.skipIf(!browser)('a dialog shown again at once stays open after the close event of its earlier closing, in every browser', async () => {
+  const left: string[] = [];
+  for (const engine of engines) {
+    const page = await open('headless', '<h5-dialog id="d" headline="Delete?"><p>For good.</p><button slot="actions" value="ok">OK</button></h5-dialog>', engine);
+    const got = await page.evaluate(async () => {
+      type Dialog = HTMLElement & { show(): void; close(value?: string): void; open: boolean; returnValue: string; updateComplete: Promise<unknown> };
+      const d = document.querySelector<Dialog>('#d')!;
+      await d.updateComplete;
+      const box = d.shadowRoot!.querySelector('dialog')!;
+      // The close event of the native dialog, or after a second at most, so that a lost one fails.
+      const late = () => new Promise<boolean>((r) => { box.addEventListener('close', () => r(true), { once: true }); setTimeout(() => r(false), 1000); });
+      const closed: string[] = [];
+      d.addEventListener('closed', () => closed.push(d.returnValue));
+      const runs: string[] = [];
+      for (let i = 0; i < 10; i++) {
+        d.show(); d.close('ok'); d.show();
+        if (!(await late())) runs.push(`run ${i}: no close event`);
+        if (!d.open || !box.open) runs.push(`run ${i}: open ${d.open}, native ${box.open}`);
+        d.close();
+        if (!(await late())) runs.push(`run ${i}: no close event at its end`);
+      }
+      return { runs, closed };
+    });
+    // Each run reports closed once per closing, with its value: 'ok', then '' for the close() at
+    // its end. The late event adds none and overwrites no value.
+    const each = Array.from({ length: 20 }, (_, i) => (i % 2 ? '' : 'ok'));
+    const closed = JSON.stringify(got.closed) === JSON.stringify(each) ? '' : ` closed ${JSON.stringify(got.closed)}`;
+    if (got.runs.length || closed) left.push(`${engine}: ${got.runs.join('; ')}${closed}`);
+    await page.close();
+  }
+  expect(left).toEqual([]);
+}, 60_000);
