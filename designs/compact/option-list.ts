@@ -20,6 +20,8 @@ export const compactOptionListStyles = (fieldHeight: number) => [compactMenuStyl
     transform: rotate(45deg); visibility: hidden;
   }
   [part="option"][aria-selected="true"]::after { visibility: visible; }
+  /* The option marked in a list of completions is no value chosen (CMP-text-completions). */
+  [part="menu"].completions [part="option"]::after { visibility: hidden; }
   [part="option"].active { background: ${color(c.active)}; }
   ${optionListForced}
 `];

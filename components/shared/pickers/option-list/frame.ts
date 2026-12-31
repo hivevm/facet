@@ -13,6 +13,14 @@ export const optionListFrame = (d: { maxHeight: number }, fieldHeight: number) =
 `;
 
 /**
+ * The list of completions of a text field or area without a design (CMP-text-completions): the
+ * option marked is selected for screen readers, but it is no value chosen, so it has no check mark.
+ */
+export const completionListHeadless = css`
+  [part="menu"].completions [part="option"][aria-selected="true"]::after { visibility: hidden; }
+`;
+
+/**
  * The list of options in forced colors, the same in every design, as the list draws it: a selected
  * option ringed in Highlight, the active one in the color of the text, both at once by a double
  * ring in Highlight; a disabled option in GrayText at full opacity.

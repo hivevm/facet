@@ -2,7 +2,9 @@ import { css } from 'lit';
 import design from './area-text.json';
 import type { Entry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
+import { color } from '../css';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
+import { carbonOptionListStyles } from '../option-list';
 import { iconRoles } from '../icon-roles';
 import { areaTextFrame } from '../../../components/values/area-text/frame';
 
@@ -17,6 +19,8 @@ export const areaText: Entry<'area-text'> = {
     [part="field"] { padding: ${px(d.paddingBlock)} 0; }
     .below { gap: ${px(d.counterGap)}; }
     [part="counter"] { flex: none; }
-  `],
+    /* The suggestion in the color of the supporting text (CMP-text-suggestion). */
+    .control::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
+  `, carbonOptionListStyles(d.height)],
 };
 

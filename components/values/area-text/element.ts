@@ -39,15 +39,20 @@ export abstract class AreaTextElement extends TextElement {
     return [{ control: this.renderRoot.querySelector<HTMLElement>('.control'), named: !!this.label }];
   }
 
+  /** Enter makes a new line; only the suggestion and the completions take keys. */
+  protected onKey(e: KeyboardEvent) { this.offer(e); }
+
   render() {
-    const { error } = this.behavior.state, buttons = this.buttons(), h = this.hints();
+    const { error } = this.behavior.state, buttons = this.buttons(), h = this.hints(), o = this.offers();
     return html`
-      <div part="field" class="${error ? 'error' : ''} ${this.value ? 'populated' : ''} ${buttons.length ? 'with-trailing' : ''}"
+      <div part="field" class="${error ? 'error' : ''} ${this.value || this.offered ? 'populated' : ''} ${buttons.length ? 'with-trailing' : ''}"
         style="--rows: ${this.rows}; --max-rows: ${this.maxRows}; --buttons: ${buttons.length}">
         <textarea part="input" id="input" class="control" rows=${this.rows} .value=${this.value} ?disabled=${this.disabled} ?readonly=${this.readOnly}
           spellcheck=${h.spellcheck ?? nothing} autocapitalize=${h.autocapitalize ?? nothing} autocomplete=${h.autocomplete ?? nothing} inputmode=${h.inputmode ?? nothing}
-          ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter"
-          @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @blur=${() => this.behavior.commit()}></textarea>
+          ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter${o.describedby}"
+          placeholder=${o.placeholder || nothing} aria-autocomplete=${o.controls ? 'list' : nothing} aria-controls=${o.controls ?? nothing}
+          aria-activedescendant=${o.activedescendant || nothing}
+          @input=${this.onInput} @change=${(e: Event) => e.stopPropagation()} @focus=${this.onFocus} @blur=${this.onBlur} @keydown=${this.onKey}></textarea>
         ${trailing(buttons, this.tooltip)}
         ${this.labelText()}
       </div>

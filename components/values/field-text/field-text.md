@@ -12,12 +12,21 @@ A text field accepts a single line of input.
 - `prefix-text` and `suffix-text` show a currency or a unit, for example. They are visible as soon
   as the field has the focus or a value.
 - `maxlength` also shows a character counter.
+- A **suggestion** shows in the empty field, muted: Tab or the right arrow takes it as the text, and
+  typing drops it. It is no placeholder: it is a value offered, see
+  [CMP-text-suggestion](../../../docs/adr/CMP-text-suggestion.md).
+- With **completions**, the `<option>` children show in a list under the field once one types in
+  it. The page sets them as the text changes, for example the commands after a `/`. The arrows
+  mark one, Enter or Tab takes it and fires `completion` with its value in `detail.value`; unless
+  the page cancels the event, the text becomes the value. Escape closes the list. See
+  [CMP-text-completions](../../../docs/adr/CMP-text-completions.md).
 
 ## Attributes
-`value`, `maxlength`, `pattern`, `prefix-text`, `suffix-text` and `readonly`, besides `name`,
-`label`, `supporting`, `error`, `required`, `disabled` and `variant`. A value that does not match
-`pattern` is an error, and `title` explains the format in its message. `spellcheck`,
-`autocapitalize`, `autocomplete` and `inputmode` on the element reach its input. See
-[Fields](../fields.md) and [CMP-read-only-and-hints](../../../docs/adr/CMP-read-only-and-hints.md).
+`value`, `maxlength`, `pattern`, `prefix-text`, `suffix-text`, `suggestion`, `completions` and
+`readonly`, besides `name`, `label`, `supporting`, `error`, `required`, `disabled` and `variant`.
+A value that does not match `pattern` is an error, and `title` explains the format in its
+message. `spellcheck`, `autocapitalize`, `autocomplete` and `inputmode` on the element reach its
+input. See [Fields](../fields.md) and
+[CMP-read-only-and-hints](../../../docs/adr/CMP-read-only-and-hints.md).
 
 The measurements are **preliminary** until a specification drawing is available.

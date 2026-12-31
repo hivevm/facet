@@ -403,8 +403,9 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     anatomy: F.map((v) => ({ variant: v, html: `<h5-area-text variant="${v}" label="Label" value="Input" supporting="Supporting text" maxlength="99"></h5-area-text>` })),
     controls: `${variants(Object.keys(areaDesign.variants))}
   ${toggle('h5-checkbox', 'counter', 'Character counter')}
-  ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>Supporting text and character counter are read with the field. The counter is not announced while typing.</p>',
+  ${toggle('h5-checkbox', 'error', 'Own error')}
+  ${toggle('h5-checkbox', 'composer', 'Suggestion and commands')}`,
+    accessibility: '<p>Supporting text and character counter are read with the field. The counter is not announced while typing. A suggestion is read as a description; Tab takes it. The commands after a / are a list the focus stays beside: the option marked is announced through the text, Enter or Tab takes it, Escape closes the list.</p>',
   },
   {
     file: 'select.html', component: 'select', title: 'Select', tag: 'h5-select',
