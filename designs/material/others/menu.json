@@ -1,7 +1,7 @@
 {
-  "sizes": { "default": { "height": 48, "padding": 16, "radius": 12, "menuPadding": 8, "menuMaxHeight": 320, "minWidth": 112, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14, "labelSize": 12, "iconSize": 24, "gap": 12, "supportingSize": 12 } },
+  "sizes": { "default": { "height": 48, "padding": 16, "radius": 12, "menuPadding": 8, "menuMaxHeight": 320, "minWidth": 112, "itemHeight": 48, "itemPadding": 16, "itemFontSize": 14, "labelSize": 12, "iconSize": 24, "gap": 12, "supportingSize": 12, "dividerGap": 8 } },
   "variants": {
-    "menu": { "container": "surface-container", "text": "on-surface", "group": "on-surface-variant", "supporting": "on-surface-variant", "error": "error" }
+    "menu": { "container": "surface-container", "text": "on-surface", "group": "on-surface-variant", "supporting": "on-surface-variant", "error": "error", "divider": "outline-variant" }
   },
   "anatomy": [
     { "name": "Container", "part": "menu", "side": "left", "ring": true, "at": 0.75 },
@@ -10,7 +10,11 @@
     { "name": "Leading icon (optional)", "part": "icon", "side": "left" },
     { "name": "Supporting text (optional)", "part": "supporting", "side": "bottom" },
     { "name": "Check mark of a checkable item", "part": "check", "side": "left" },
-    { "name": "Arrow of an item with a submenu", "part": "arrow", "side": "right" }
+    { "name": "Arrow of an item with a submenu", "part": "arrow", "side": "right" },
+    { "name": "End text (optional)", "part": "end", "side": "right" },
+    { "name": "Shortcut (optional)", "part": "shortcut", "side": "right" },
+    { "name": "Line of text (optional)", "part": "line", "side": "left" },
+    { "name": "Separator (optional)", "part": "separator", "side": "left" }
   ],
   "measurements": [
     { "name": "Top padding", "size": "menuPadding", "from": "menu.top", "to": "group|option.top", "side": "left", "zone": true, "across": "menu" },
@@ -22,7 +26,8 @@
     { "name": "Icon to text", "size": "gap", "from": "icon.right", "to": "text.left", "side": "top", "zone": true },
     { "name": "Supporting text font size", "size": "supportingSize", "part": "supporting", "style": "font-size" },
     { "name": "Item font size", "size": "itemFontSize", "part": "option", "style": "font-size" },
-    { "name": "Group label font size", "size": "labelSize", "part": "group", "style": "font-size" }
+    { "name": "Group label font size", "size": "labelSize", "part": "group", "style": "font-size" },
+    { "name": "Separator, top margin", "size": "dividerGap", "part": "separator", "style": "margin-top" }
   ],
   "states": {
     "enabled": "Default appearance. Same look as the list of a select. A disabled item at 38 % opacity. A checked item shows a check mark, an item with a submenu an arrow at the end",

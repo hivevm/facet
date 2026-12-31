@@ -17,6 +17,26 @@ export const menuFrame = (d: ItemSize) => css`
   [part="label"], [part="supporting"] { overflow: hidden; text-overflow: ellipsis; }
   [part="supporting"] { font-size: ${px(d.supportingSize)}; font-weight: 400; }
   [part="arrow"] { margin-inline-start: auto; }
+  /* The end text and the shortcut keep their width at the end of the line, the label is cut. */
+  [part="end"], [part="shortcut"] { flex: none; white-space: nowrap; }
+  /*
+   * On the first line of an item of two: an empty second line, as high as the supporting one,
+   * centers them as the label (CMP-menu-end-text §1).
+   */
+  .two-line :is([part="end"], [part="shortcut"]) { display: flex; flex-direction: column; }
+  .two-line :is([part="end"], [part="shortcut"])::after { content: ""; height: 1lh; font-size: ${px(d.supportingSize)}; font-weight: 400; }
+  /* A line of text and a separator (CMP-menu-lines), no item. */
+  [part="line"] {
+    display: flex; align-items: center; box-sizing: border-box; min-height: ${px(d.itemHeight)}; white-space: nowrap; cursor: default;
+  }
+  [part="line"] > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  [part="separator"] { height: 1px; }
+  /* Its background would be forced to that of the menu. */
+  @media (forced-colors: active) { [part="separator"] { forced-color-adjust: none; background: CanvasText; } }
+  /* Focused only while it holds lines alone. */
+  [part~="menu"]:focus { outline: none; }
+  /* Says a changed line, and only that (CMP-menu-lines §4). */
+  .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [part="arrow"]:dir(rtl) { scale: -1 1; }
   /*
    * Beside its item, with its first item at the height of it, or on the other side, or upward,
@@ -46,7 +66,8 @@ export const menuItemForced = css`
 /**
  * The menu without a design (ARCH-framework-and-designs §5): below its trigger, framed in the
  * system colors; items of 24 px at least, the focused one ringed in Highlight, the one whose
- * submenu is open dashed; "✓" and "▸" drawn in place of the icons, the heading of a group bold.
+ * submenu is open dashed; "✓" and "▸" drawn in place of the icons, the heading of a group bold;
+ * a line of text as an item is, a separator in the color of the text.
  */
 export const menuHeadless = [css`
   :host { display: inline-block; vertical-align: middle; }
@@ -55,7 +76,8 @@ export const menuHeadless = [css`
     ${dropdown} min-width: 112px; max-height: min(320px, 50dvh - 24px); padding: 4px 0;
     border: 1px solid CanvasText; background: Canvas; color: CanvasText;
   }
-  [part="option"], [part="group"] { display: flex; align-items: center; box-sizing: border-box; min-height: 24px; padding: 2px 8px; white-space: nowrap; }
+  [part="option"], [part="group"], [part="line"] { display: flex; align-items: center; box-sizing: border-box; min-height: 24px; padding: 2px 8px; white-space: nowrap; }
+  [part="separator"] { margin: 4px 0; background: CanvasText; }
   [part="option"] { cursor: pointer; outline: none; }
   [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
   [part="option"][aria-expanded="true"]:not(:focus-visible) { outline: 1px dashed currentColor; outline-offset: -2px; }

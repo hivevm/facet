@@ -2,7 +2,7 @@ import { expect, mock, test } from 'bun:test';
 import { MenuBehavior, towards, type MenuItem } from '../components/others/menu/behavior';
 
 const item = (label: string, disabled = false, more: Partial<MenuItem> = {}): MenuItem => (
-  { value: label.toLowerCase(), label, group: '', disabled, supporting: '', check: '', checked: false, keepOpen: false, items: null, ...more });
+  { value: label.toLowerCase(), label, group: '', disabled, supporting: '', end: '', shortcut: '', key: label, check: '', checked: false, keepOpen: false, items: null, ...more });
 function create() {
   const react = mock(), b = new MenuBehavior(react);
   b.configure({ options: [item('Undo', true), item('Cut'), item('Copy'), item('Paste')] });
@@ -205,4 +205,63 @@ test('the way toward a submenu is the triangle to its near edge', () => {
   expect(towards({ x: 90, y: 50 }, from, a, b)).toBe(false);
   // Right to left: the submenu is on the other side.
   expect(towards({ x: 50, y: 60 }, from, { x: 0, y: 0 }, { x: 0, y: 200 })).toBe(true);
+});
+
+// Verifies: CMP-menu-shortcuts
+test('a shortcut chooses its item in the list that has the keyboard, letters in either case', () => {
+  const react = mock(), b = new MenuBehavior(react);
+  const effort = [item('Low', false, { shortcut: 'l' }), item('High', false, { shortcut: '1' })];
+  b.configure({ options: [item('Rename', false, { shortcut: 'R' }), item('Effort', false, { items: effort, shortcut: 'e' }), item('Remove', false, { shortcut: 'r' })] });
+  b.open();
+  expect(b.shortcut('r')).toBe(true);
+  expect(react.mock.calls.filter(([r]) => r)).toEqual([['action', 'rename']]);
+  b.open();
+  expect(b.shortcut('E')).toBe(true);
+  expect(b.state.submenus.map((s) => s.options)).toEqual([effort]);
+  // In the submenu the keys are those of its items: the r of the menu around it is none here.
+  expect(b.shortcut('r')).toBe(false);
+  expect(b.shortcut('L')).toBe(true);
+  expect(react.mock.calls.filter(([r]) => r)).toEqual([['action', 'rename'], ['action', 'low']]);
+  expect(b.state.open).toBe(false);
+});
+
+// Verifies: CMP-menu-shortcuts
+test('the shortcut of a disabled item does nothing and does not search; a closed menu takes none', () => {
+  const react = mock(), b = new MenuBehavior(react);
+  // A search would go to Copy.
+  b.configure({ options: [item('Cut'), item('Paste', true, { shortcut: 'c' }), item('Copy')] });
+  expect(b.shortcut('c')).toBe(false);
+  b.open();
+  expect(b.shortcut('c')).toBe(true);
+  expect(b.state).toMatchObject({ open: true, active: 0 });
+  expect(react.mock.calls.filter(([r]) => r)).toEqual([]);
+});
+
+// Verifies: CMP-menu-lines
+test('the keyboard stays on its item by key when items come before it, also in a submenu', () => {
+  const { b, effort } = nested();
+  b.open(); b.move(1); b.expand(); b.move(1);
+  expect([b.state.active, b.state.submenus[0]!.active]).toEqual([1, 2]);
+  const more = [item('Max', false, { check: 'single' }), ...effort];
+  b.configure({ options: [item('Status', true, { kind: 'line' }), item('Copy'), item('Rename'), item('Effort', false, { items: more }), item('Wrap')] });
+  expect(b.state.options[b.state.active]!.label).toBe('Effort');
+  expect(b.state.submenus[0]!.options[b.state.submenus[0]!.active]!.label).toBe('High');
+  // Its item gone: the first item has the keyboard, not the one that came after it.
+  b.configure({ options: [item('Status', true, { kind: 'line' }), item('Copy'), item('Rename'), item('Effort', false, { items: [item('Max'), item('Medium'), item('Low'), item('Ultra')] }), item('Wrap')] });
+  expect(b.state.submenus[0]!.active).toBe(0);
+  b.configure({ options: [item('Status', true, { kind: 'line' }), item('Copy'), item('Rename'), item('Wrap')] });
+  expect([b.state.open, b.state.active]).toEqual([true, 1]);
+});
+
+// Verifies: CMP-menu-lines
+test('a menu of lines alone opens without an item that has the keyboard; one of a separator alone does not', () => {
+  const b = new MenuBehavior();
+  b.configure({ options: [item('Sep', true, { kind: 'separator' })] });
+  b.open();
+  expect(b.state.open).toBe(false);
+  b.configure({ options: [item('Reading…', true, { kind: 'line' })] });
+  b.open();
+  expect(b.state).toMatchObject({ open: true, active: -1 });
+  b.configure({ options: [] });
+  expect(b.state.open).toBe(false);
 });

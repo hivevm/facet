@@ -1,6 +1,6 @@
 {
   "state": {
-    "options": "{ value, label, group, disabled, supporting, check, checked, keepOpen, items }[]",
+    "options": "{ value, label, group, disabled, supporting, end, shortcut, key, kind, check, checked, keepOpen, items }[]. kind line or separator: no item, disabled",
     "open": "boolean", "active": "number", "disabled": "boolean",
     "submenus": "{ options, active }[], the open submenus from the outermost on. The last one has active -1 when the pointer opened it"
   },
@@ -9,6 +9,7 @@
     "close": "close it and every submenu without choosing: close()",
     "move": "move the active item of the innermost open list",
     "search": "go to the item of the innermost open list that starts with the typed characters",
+    "shortcut": "choose the item of the innermost open list whose shortcut is the typed character, as choose does",
     "expand": "open the submenu of the active item, at its first selectable item",
     "collapse": "close the innermost submenu, its item becomes active again",
     "focus": "make an item of a level active and close the submenus below that level",
@@ -23,18 +24,21 @@
     "Arrow right (left in right-to-left)": "open the submenu of the active item",
     "Arrow left (right in right-to-left)": "close the submenu, the focus returns to its item",
     "Home, End": "first or last item",
-    "Characters": "go to the item that starts with them",
+    "Characters": "the shortcut of an item chooses it, letters in either case; others go to the item that starts with them",
     "Escape": "close the submenu, or the menu when none is open; then the focus returns to the trigger",
     "Tab": "close and move on from the trigger"
   },
   "rules": [
-    "Disabled items are skipped",
+    "Disabled items are skipped, and so are lines of text and separators. A press on those leaves the menu open",
+    "Of two items with one shortcut, the first wins, also when it is disabled. The shortcut of a disabled item does nothing. A space is no shortcut",
+    "When the items change, the keyboard stays on its item by key. When that item is gone, the first item has it",
+    "A line of text that changes, comes, or goes while its menu stays open is announced, with the lines left. When none is left, nothing is said. A submenu of lines alone does not open",
     "The menu keeps no value, the same item can be chosen again. The page checks the items, the menu reports the one chosen",
     "When the action is reported, the menu is closed and the focus is on the trigger, unless the group of the item keeps it open",
     "Only one submenu is open on each level",
     "An open submenu stays open when the items change, as long as its item still has one",
     "It closes when the focus leaves it",
-    "A disabled menu, or one without a selectable item, does not open. The same holds for a submenu",
+    "A disabled menu, or one without a selectable item or a line of text, does not open. A submenu without a selectable item does not open",
     "With a mouse or a pen, a submenu opens when the pointer rests on its item for 150 ms, the focus stays on the item. On touch, a tap opens it",
     "On the way from an item to its open submenu, crossing other items of the level does not close it for 300 ms"
   ]
