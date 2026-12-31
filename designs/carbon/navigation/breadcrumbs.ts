@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './breadcrumbs.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { breadcrumbsFrame } from '../../../components/navigation/breadcrumbs/frame';
 import { icons } from '../icons';
 import { color, font } from '../css';
@@ -11,7 +11,7 @@ const { breadcrumbs: b } = design.variants;
  * The breadcrumb of Carbon: links, a slash between them, the current page in the text color
  * (CMP-navigation-category).
  */
-export const breadcrumbs: DesignEntry = {
+export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { more: icons.more },
   styles: [breadcrumbsFrame(design.sizes.default), css`
     :host { font-family: ${font}; letter-spacing: 0.16px; }

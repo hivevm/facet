@@ -1,17 +1,18 @@
 import { css } from 'lit';
 import design from './data-table.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { dataTableFrame } from '../../../components/views/data-table/frame';
+import type { Entry } from '../../../components/shared/design';
+import { dataTableForced, dataTableFrame } from '../../../components/views/data-table/frame';
 import { px } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color, font, tint } from '../css';
 
 const d = design.sizes.default;
 const { single, multiple } = design.variants;
 const c = design.colors;
 
-export const dataTable: DesignEntry = {
-  icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, check: icons.check },
+export const dataTable: Entry<'data-table'> = {
+  icons: { sortAscending: icons.arrowUpward, sortDescending: icons.arrowDownward, previous: icons.previous, next: icons.next, ...iconRoles('check') },
   styles: [dataTableFrame(d), css`
     :host { font-family: ${font}; }
     [part="label"] { font-weight: 400; letter-spacing: .32px; color: ${color(c.label)}; }
@@ -36,12 +37,6 @@ export const dataTable: DesignEntry = {
 
     [part="footer"] { color: ${color(c.footer)}; }
     :host([disabled]) { opacity: .45; }
-    @media (forced-colors: active) {
-      [part="scroll"] { border: 1px solid CanvasText; }
-      [part="row"].selected > * { outline: 2px solid Highlight; outline-offset: -2px; }
-      [part~="heading"]:focus-visible, [part~="cell"]:focus-visible { outline-color: CanvasText; }
-      [part="mark"] { border: 1px solid CanvasText; }
-      [part="check"], [part="sort"] { fill: CanvasText !important; }
-    }
+    ${dataTableForced}
   `],
 };

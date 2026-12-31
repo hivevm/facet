@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './icon-button.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { iconButtonFrame } from '../../../components/actions/icon-button/frame';
+import type { Entry } from '../../../components/shared/design';
+import { iconButtonForced, iconButtonFrame } from '../../../components/actions/icon-button/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 
@@ -32,7 +32,7 @@ const variantCss = Object.entries<Look>(design.variants).map(([name, v]) => look
   + Object.entries<Look>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v, true)).join('');
 
 /** The icon button in Material 3: its sizes and colors on the frame, and its touch target. */
-export const iconButton: DesignEntry = {
+export const iconButton: Entry<'icon-button'> = {
   styles: [iconButtonFrame, css`
     :host { position: relative; }
     [part="target"] { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
@@ -55,11 +55,6 @@ export const iconButton: DesignEntry = {
     }
     :host([disabled]:is([variant="standard"], [variant="outlined"]:not([toggle][pressed]))) [part="container"] { background: transparent; }
     :host([disabled]) [part="container"]::after { display: none; }
-    /* Backgrounds and shadows are not shown there. The standard variant has no container. */
-    @media (forced-colors: active) {
-      :host(:not([variant="standard"])) [part="container"] { padding: calc(var(--h5-icon-button-padding) - 1px); border: 1px solid ButtonText; }
-      :host([disabled]) [part="container"] { color: GrayText; border-color: GrayText; }
-      :host([toggle][pressed]:not([disabled]):not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${iconButtonForced}
   `],
 };

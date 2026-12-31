@@ -1,13 +1,13 @@
 import { css } from 'lit';
 import design from './snackbar.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { snackbarFrame } from '../../../components/others/snackbar/frame';
 import { color, font } from '../css';
 import { icons } from '../icons';
 
 const { container, outline, text } = design.variants.message;
 
-export const snackbar: DesignEntry = {
+export const snackbar: Entry<'snackbar'> = {
   icons: { close: icons.close },
   options: { buttons: { action: { variant: 'text' } } },
   styles: [snackbarFrame(design.sizes.default), css`

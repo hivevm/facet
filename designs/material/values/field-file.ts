@@ -1,32 +1,31 @@
 import { css } from 'lit';
 import design from './field-file.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { px } from '../../../components/shared/css';
+import type { Entry } from '../../../components/shared/design';
+import { fieldFileFrame } from '../../../components/values/field-file/frame';
+import { px, valueChipForced } from '../../../components/shared/css';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
 
 const d = design.sizes.default;
 const c = design.colors;
 
-export const fieldFile: DesignEntry = {
+export const fieldFile: Entry<'field-file'> = {
   // Filled unless the page says else (DSGN-designs-share-one-interface §3).
   defaults: { variant: 'filled' },
-  icons: { choose: icons.attach, file: icons.file, clear: icons.cancel },
-  styles: [fieldStyles(d, design.variants, c), sideStyles(d, c), css`
-    /* The chip takes the place of the input text, on its line. */
-    .control { display: flex; align-items: center; padding-top: ${px(d.height - d.paddingBlock - d.lineHeight + (d.lineHeight - d.chipHeight) / 2)};
-      padding-bottom: ${px(d.paddingBlock + (d.lineHeight - d.chipHeight) / 2)}; cursor: pointer; }
+  icons: { choose: icons.attach, ...iconRoles('file', 'clear') },
+  styles: [fieldStyles(d, design.variants, c), sideStyles(d, c), fieldFileFrame(d), css`
+    /* The chip on the line of the input text. */
+    .control { padding-top: ${px(d.height - d.paddingBlock - d.lineHeight + (d.lineHeight - d.chipHeight) / 2)};
+      padding-bottom: ${px(d.paddingBlock + (d.lineHeight - d.chipHeight) / 2)}; }
     [part="chip"] {
-      display: inline-flex; align-items: center; gap: ${px(d.chipGap * 2)}; box-sizing: border-box; max-width: 100%; height: ${px(d.chipHeight)};
-      padding: 0 ${px(d.chipGap * 2)} 0 ${px(d.chipGap)}; border: 1px solid ${color(c.chip)}; border-radius: ${px(d.chipRadius)};
+      gap: ${px(d.chipGap * 2)}; padding: 0 ${px(d.chipGap * 2)} 0 ${px(d.chipGap)}; border: 1px solid ${color(c.chip)};
       color: ${color(c.chipText)}; font-size: 14px; line-height: 20px; font-weight: 500;
     }
-    [part="file-icon"] { flex: none; width: ${px(d.chipIcon)}; height: ${px(d.chipIcon)}; fill: currentColor; }
-    [part="chip-label"] { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     [part="field"].dragging { --line: ${color(c.focus)}; --width: ${px(d.outlineFocus)}; --layer: 10%; }
     [part="support"].empty { display: none; }
-    @media (forced-colors: active) { [part="chip"] { border-color: CanvasText; } }
+    ${valueChipForced}
   `],
 };
 

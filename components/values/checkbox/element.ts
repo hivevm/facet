@@ -7,9 +7,11 @@ import { CheckboxBehavior } from './behavior';
 import { ToggleElement } from '../../shared/toggle-element';
 import { Texts } from '../../shared/texts';
 import { checkboxHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class CheckboxElement extends ToggleElement {
   protected static readonly component = 'checkbox';
+  declare protected readonly designIcon: DesignIcon<'checkbox'>;
   /** Without a design: the headless checkbox. An entry of the installed design replaces it. */
   static styles = checkboxHeadless;
   static properties: PropertyDeclarations = {
@@ -58,5 +60,12 @@ export abstract class CheckboxElement extends ToggleElement {
   protected formState() {
     super.formState();
     this.validate(this.disabled ? '' : this.texts.problem(this.behavior.problem), null, { valueMissing: true });
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    checkbox: { icons: 'check' | 'indeterminate' };
   }
 }

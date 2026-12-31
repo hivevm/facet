@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import type { PickerButtons } from '../../components/shared/pickers/actions';
-import { dropdown, px } from '../../components/shared/css';
+import { dropdown, panelForced, px } from '../../components/shared/css';
 import { color } from './css';
 
 /**
@@ -15,7 +15,7 @@ export const carbonPanelStyles = (radius: number, c: { container: string; outlin
     background: ${color(c.container)}; box-shadow: 0 2px 6px rgb(0 0 0 / .3);
   }
   @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
 `;
 
 /** The look of Cancel and OK of a picker that confirms (shared/pickers/actions.ts). */

@@ -4,6 +4,7 @@ import { color } from './css';
 import { carbonPanelStyles } from './panel';
 import { baseCarbonCalendarStyles } from './calendar';
 import design from './pickers/date-range.json';
+import { dateRangeForced } from '../../components/shared/pickers/calendar/frame';
 
 const d = design.sizes.default;
 const c = design.variants.range;
@@ -17,5 +18,5 @@ export const carbonDateRangeStyles = [carbonPanelStyles(d.panelRadius, c), baseC
   [part~="cell"]:is([part~="start"], [part~="between"], [part~="end"]) { background: ${color(c.range)}; }
   [part~="cell"][part~="start"] { border-radius: ${px(d.dayRadius)} 0 0 ${px(d.dayRadius)}; }
   [part~="cell"][part~="end"] { border-radius: 0 ${px(d.dayRadius)} ${px(d.dayRadius)} 0; }
-  @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -3px; } }
+  ${dateRangeForced(3)}
 `];

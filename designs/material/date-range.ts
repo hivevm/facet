@@ -1,8 +1,9 @@
 import { css, unsafeCSS } from 'lit';
-import { dropdown, px } from '../../components/shared/css';
+import { dropdown, panelForced, px } from '../../components/shared/css';
 import { color } from './css';
 import { baseCalendarStyles } from './calendar';
 import design from './pickers/date-range.json';
+import { dateRangeForced } from '../../components/shared/pickers/calendar/frame';
 
 const d = design.sizes.default;
 const c = design.variants.range;
@@ -23,7 +24,7 @@ export const dateRangeStyles = [css`
     box-shadow: 0 1px 3px rgb(0 0 0 / .3), 0 4px 8px 3px rgb(0 0 0 / .15); font-family: inherit; text-align: start;
   }
   @position-try --middle { position-area: none; inset: 8px; align-self: center; justify-self: center; margin: 0; }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
 `, baseCalendarStyles(d, c), css`
   .plain { padding: ${px(d.padding)}; }
   .plain [part="header"] { padding: 0 ${px(d.padding / 2)}; }
@@ -35,5 +36,5 @@ export const dateRangeStyles = [css`
   [part~="cell"][part~="between"] { background: ${color(c.range)}; background-size: 100% ${px(d.day)}; background-position: center; background-repeat: no-repeat; }
   [part~="cell"][part~="start"] { background: ${band('to right')}; }
   [part~="cell"][part~="end"] { background: ${band('to left')}; }
-  @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -4px; } }
+  ${dateRangeForced(4)}
 `];

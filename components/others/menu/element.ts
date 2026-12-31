@@ -9,6 +9,7 @@ import { MenuBehavior, towards, type Check, type MenuItem } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 import { menuHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export interface MenuActionDetail { value: string }
 export type { MenuItem };
@@ -76,6 +77,7 @@ export abstract class MenuElement extends FacetElement {
   declare disabled: boolean;
 
   protected static readonly component = 'menu';
+  declare protected readonly designIcon: DesignIcon<'menu'>;
   /** Without a design: the headless menu. An entry of the installed design replaces it. */
   static styles = menuHeadless;
 
@@ -353,5 +355,12 @@ export abstract class MenuElement extends FacetElement {
     if (e.key === 'Tab') return; // The focus is on the trigger again and moves on from there.
     e.preventDefault();
     e.stopPropagation();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    menu: { icons: 'submenu' | 'check' };
   }
 }

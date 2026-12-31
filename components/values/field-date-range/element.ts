@@ -12,6 +12,7 @@ import { clearButton, leading, sides, trailing } from '../../shared/field-parts'
 import type { AriaTarget } from '../../shared/aria';
 import { headlessPickerButtons } from '../../shared/pickers/actions';
 import { fieldDateRangeHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Two dates, typed or chosen in one calendar with range (shared/pickers/calendar/view.ts): first
@@ -19,6 +20,7 @@ import { fieldDateRangeHeadless } from './frame';
  */
 export abstract class FieldDateRangeElement extends FieldElement {
   protected static readonly component = 'field-date-range';
+  declare protected readonly designIcon: DesignIcon<'field-date-range'>;
   /**
    * Without a design: the headless date range field. An entry of the installed design replaces it.
    */
@@ -53,8 +55,7 @@ export abstract class FieldDateRangeElement extends FieldElement {
 
   /** The look of the calendar: the icons of the design. A range is taken at once, without OK. */
   protected get calendar(): CalendarLook {
-    const icon = (name: string) => this.designIcon(name);
-    return { icons: { previous: icon('previous'), next: icon('next'), menu: icon('menu'), chosen: icon('chosen') }, confirms: false, buttons: headlessPickerButtons };
+    return { icons: { previous: this.designIcon('previous'), next: this.designIcon('next'), menu: this.designIcon('menu'), chosen: this.designIcon('chosen') }, confirms: false, buttons: headlessPickerButtons };
   }
 
   protected behavior = new FieldDateRangeBehavior((reaction) => this.react(reaction));
@@ -212,4 +213,11 @@ export abstract class FieldDateRangeElement extends FieldElement {
     this.find('button').focus();
   }
 
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-date-range': { defaults: 'variant'; icons: 'open' | 'clear' | 'previous' | 'next' | 'menu' | 'chosen' };
+  }
 }

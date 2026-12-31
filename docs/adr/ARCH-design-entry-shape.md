@@ -1,6 +1,6 @@
 # ARCH-design-entry-shape: A design entry has one shape, typed per component by the framework
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-30
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/shared/design.ts`, `components/shared/facet-element.ts`, `components/shared/icon.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `designs/`, `test/architecture.test.ts`, `test/badge.browser.test.ts`, every new component, every new design
@@ -52,7 +52,7 @@ The maintainer chose in two rounds of questions:
 - the rule of subclasses kept as it is;
 - the name of an entry as that of its tag without `h5-`.
 
-Four points were settled in the review of this record and stand for the maintainer to confirm:
+Four points were settled in the review of this record, and the maintainer confirmed them:
 
 - `scheme` as the third kind of option;
 - the type of each component declared in its own folder;

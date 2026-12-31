@@ -6,10 +6,12 @@ import { html, type PropertyDeclarations } from 'lit';
 import { TooltipBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { tooltipElementHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /** Surrounds the element it explains. */
 export abstract class TooltipElement extends FacetElement {
   protected static readonly component = 'tooltip';
+  declare protected readonly designIcon: DesignIcon<'tooltip'>;
   /** Without a design: the headless tooltip. An entry of the installed design replaces it. */
   static styles = tooltipElementHeadless;
   static properties: PropertyDeclarations = { text: {} };
@@ -65,5 +67,12 @@ export abstract class TooltipElement extends FacetElement {
     if (this.described !== next) this.described?.removeAttribute('aria-description');
     next?.setAttribute('aria-description', this.text);
     this.described = next;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tooltip: { };
   }
 }

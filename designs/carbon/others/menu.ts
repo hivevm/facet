@@ -1,8 +1,9 @@
 import { css } from 'lit';
 import design from './menu.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { menuFrame } from '../../../components/others/menu/frame';
+import type { Entry } from '../../../components/shared/design';
+import { menuFrame, menuItemForced } from '../../../components/others/menu/frame';
 import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { px } from '../../../components/shared/css';
 import { color, font } from '../css';
 import { carbonMenuStyles } from '../menu';
@@ -10,8 +11,8 @@ import { carbonMenuStyles } from '../menu';
 const d = design.sizes.default;
 const { menu: m } = design.variants;
 
-export const menu: DesignEntry = {
-  icons: { check: icons.check, submenu: icons.next },
+export const menu: Entry<'menu'> = {
+  icons: { submenu: icons.next, ...iconRoles('check') },
   styles: [carbonMenuStyles(d, m), menuFrame(d), css`
     :host { display: inline-block; vertical-align: middle; font-family: ${font}; }
     [part="trigger"] { display: inline-flex; anchor-name: --field; }
@@ -27,6 +28,6 @@ export const menu: DesignEntry = {
     [part="option"][data-tone="error"] { color: ${color(m.error)}; }
     [part="option"][data-tone="error"]:is(:focus-visible, [aria-expanded="true"]) { background: ${color(m.errorActive)}; color: ${color(m.onErrorActive)}; }
     [part="option"][data-tone="error"]:is(:focus-visible, [aria-expanded="true"]) [part="supporting"] { color: inherit; }
-    @media (forced-colors: active) { [part="option"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; } }
+    ${menuItemForced}
   `],
 };

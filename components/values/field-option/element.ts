@@ -11,12 +11,14 @@ import { OptionsFieldElement } from '../../shared/options-field-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
 import { fieldOptionHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * An input that filters its options while typing. Reads them from <option> and <optgroup> children.
  */
 export abstract class FieldOptionElement extends OptionsFieldElement {
   protected static readonly component: string = 'field-option';
+  declare protected readonly designIcon: DesignIcon<'field-option'>;
   /** Without a design: the headless option field. An entry of the installed design replaces it. */
   static styles = fieldOptionHeadless;
   static properties: PropertyDeclarations = {
@@ -137,5 +139,12 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
     // Not further: a dialog around the option field stays open.
     e.preventDefault();
     e.stopPropagation();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-option': { defaults: 'variant'; icons: 'expand' | 'collapse' | 'remove' | 'clear' };
   }
 }

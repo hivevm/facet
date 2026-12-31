@@ -8,9 +8,11 @@ import { FieldTextBehavior } from './behavior';
 import { TextElement } from '../../shared/text-element';
 import type { InputAttributes } from '../../shared/field-element';
 import { fieldTextHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class FieldTextElement extends TextElement {
   protected static readonly component = 'field-text';
+  declare protected readonly designIcon: DesignIcon<'field-text'>;
   /** Without a design: the headless text field. An entry of the installed design replaces it. */
   static styles = fieldTextHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -53,5 +55,12 @@ export abstract class FieldTextElement extends TextElement {
   /** The suffix, before the buttons. */
   protected afterInput() {
     return this.suffixText ? html`<span part="suffix" id="suffix" class="affix">${this.suffixText}</span>` : nothing;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-text': { defaults: 'variant'; icons: 'clear' };
   }
 }

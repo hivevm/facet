@@ -8,6 +8,7 @@ import { ChoiceFieldElement } from '../../shared/choice-field';
 import { Texts } from '../../shared/texts';
 import type { AriaTarget } from '../../shared/aria';
 import { areaRadioHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Reads its radio buttons from <option> children. They are in an area like the field of the other
@@ -15,6 +16,7 @@ import { areaRadioHeadless } from './frame';
  */
 export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState> {
   protected static readonly component = 'area-radio';
+  declare protected readonly designIcon: DesignIcon<'area-radio'>;
   /** Without a design: the headless radio area. An entry of the installed design replaces it. */
   static styles = areaRadioHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -91,5 +93,12 @@ export abstract class AreaRadioElement extends ChoiceFieldElement<AreaRadioState
     if (e.key !== 'Enter') return;
     e.preventDefault();
     this.internals.form?.requestSubmit();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-radio': { defaults: 'variant' };
   }
 }

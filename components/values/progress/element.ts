@@ -6,13 +6,12 @@ import { html, svg, nothing, type PropertyDeclarations } from 'lit';
 import { ProgressBehavior } from './behavior';
 import { FacetElement } from '../../shared/facet-element';
 import { progressHeadless, headlessProgressSize } from './frame';
-
-/** Measurements the circle is drawn with. */
-export interface Circle { diameter: number; circleThickness: number; gap: number }
+import type { DesignIcon } from '../../shared/design';
 
 /** The element itself has the role, so that aria-label on it is its name. */
 export abstract class ProgressElement extends FacetElement {
   protected static readonly component = 'progress';
+  declare protected readonly designIcon: DesignIcon<'progress'>;
   /** Without a design: the headless progress. An entry of the installed design replaces it. */
   static styles = progressHeadless;
   static properties: PropertyDeclarations = {
@@ -37,6 +36,40 @@ export abstract class ProgressElement extends FacetElement {
     this.internals.ariaValueMax = '100';
   }
 
+  /**
+   * The measurements of the circle: those the frame of the design gives the host, else headless.
+   * Read when the element is connected and when it takes a design, not while it renders, so that a
+   * render while it is disconnected keeps them.
+   */
+  private circle = { diameter: headlessProgressSize.diameter, width: headlessProgressSize.circleThickness, gap: headlessProgressSize.gap };
+
+  connectedCallback() {
+    super.connectedCallback();
+    this.readCircle();
+  }
+
+  protected designAdopted() {
+    this.readCircle();
+  }
+
+  private readCircle() {
+    if (!this.isConnected) return;
+    const style = getComputedStyle(this);
+    const size = (name: string, own: number) => {
+      const given = Number.parseFloat(style.getPropertyValue(`--h5-progress-${name}`));
+      return Number.isFinite(given) ? given : own;
+    };
+    const circle = {
+      diameter: size('diameter', headlessProgressSize.diameter), width: size('circle-thickness', headlessProgressSize.circleThickness),
+      gap: size('gap', headlessProgressSize.gap),
+    };
+    const { diameter, width, gap } = this.circle;
+    if (circle.diameter !== diameter || circle.width !== width || circle.gap !== gap) {
+      this.circle = circle;
+      this.requestUpdate();
+    }
+  }
+
   willUpdate() { this.behavior.configure({ value: this.value ?? null, max: this.max }); }
 
   updated() {
@@ -54,8 +87,7 @@ export abstract class ProgressElement extends FacetElement {
   }
 
   private round(fraction: number | null, state: string) {
-    // The measurements of the circle are a choice of the design, its option `circle`.
-    const { diameter, circleThickness: width, gap } = this.option<Circle>('circle', headlessProgressSize);
+    const { diameter, width, gap } = this.circle;
     const center = diameter / 2, r = (diameter - width) / 2;
     // In percent of the circumference. The round ends extend beyond a line by half of its width.
     const space = gap ? ((gap + width) / (2 * Math.PI * r)) * 100 : 0;
@@ -65,5 +97,12 @@ export abstract class ProgressElement extends FacetElement {
     return html`<svg part="circle" class=${state} viewBox="0 0 ${diameter} ${diameter}" aria-hidden="true">
       ${space && done ? line('track', done + space, 100 - done - 2 * space) : line('track', 0, 100)}
       ${line('active', 0, done === 100 ? 100 : done)}</svg>`;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    progress: { };
   }
 }

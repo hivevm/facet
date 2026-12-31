@@ -1,7 +1,7 @@
 import { css, unsafeCSS } from 'lit';
 import design from './icon-button.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { iconButtonFrame } from '../../../components/actions/icon-button/frame';
+import type { Entry } from '../../../components/shared/design';
+import { iconButtonForced, iconButtonFrame } from '../../../components/actions/icon-button/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, tint } from '../css';
 
@@ -18,7 +18,7 @@ const solid = (host: string, v: { container: string; icon: string }) => `
   :host(${host}:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 10)}; }
   :host(${host}:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 18)}; }`;
 
-export const iconButton: DesignEntry = {
+export const iconButton: Entry<'icon-button'> = {
   styles: [iconButtonFrame, unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
     // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
     + solid('[variant="filled"][tone="error"]:not([toggle])', error.filled)
@@ -44,11 +44,6 @@ export const iconButton: DesignEntry = {
     :host([toggle][pressed]:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 18)}; }
     :host([toggle][pressed]:not([disabled]):focus-visible) [part="container"] { box-shadow: inset 0 0 0 3px ${color('focus-inset')}; }
     :host([toggle][pressed][disabled]) [part="container"] { box-shadow: inset 0 0 0 1px ${color('text-disabled')}; }
-    @media (forced-colors: active) {
-      :host([toggle][pressed]:not(:focus-visible)) [part="container"] { outline: 2px solid Highlight; outline-offset: -2px; }
-      /* Disabled: the system color for it, as the colors of the design are replaced there. */
-      :host([disabled]) [part="container"] { color: GrayText; }
-      :host([toggle][pressed][disabled]) [part="container"] { outline-color: GrayText; }
-    }
+    ${iconButtonForced}
   `],
 };

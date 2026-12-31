@@ -7,11 +7,13 @@ import { ButtonBehavior, type ButtonTone, type ButtonType } from './behavior';
 import { ControlElement } from '../../shared/control-element';
 import { buttonHeadless } from './frame';
 import type { AriaTarget } from '../../shared/aria';
+import type { DesignIcon } from '../../shared/design';
 
 export type ButtonVariant = 'filled' | 'tonal' | 'elevated' | 'outlined' | 'text';
 
 export abstract class ButtonElement extends ControlElement {
   protected static readonly component = 'button';
+  declare protected readonly designIcon: DesignIcon<'button'>;
   protected static readonly defaults = { variant: 'filled' };
   static styles = buttonHeadless;
   static properties: PropertyDeclarations = {
@@ -96,5 +98,12 @@ export abstract class ButtonElement extends ControlElement {
 
   private onIcon(e: Event) {
     this.hasIcon = (e.target as HTMLSlotElement).assignedElements().length > 0;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    button: { defaults: 'variant' };
   }
 }

@@ -107,9 +107,9 @@ the installed design gives its entry, and without one it renders headless.
 
 | File | Contains |
 |---|---|
-| `components/shared/design.ts` | `DesignEntry` (the `styles` of one component; the `defaults` of its properties where the design's differ; `icons`, the icons the binding names by their meaning, such as `check` of the checkbox, as the content of an `<svg>` of 24 × 24 that the binding renders; `options`, choices the binding asks for by name, such as `circle` of the progress), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
-| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. `designAdopted()` is called when the entry is adopted, also later; a binding that measures what it renders measures again there, as the breadcrumbs do. |
-| `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. |
+| `components/shared/design.ts` | `Components`, into which the `element.ts` of each component declares what a design may give it, and `Entry<'<name>'>`, the entry of one component, typed by that declaration (the `styles` of one component; the `defaults` of its properties where the design's differ; `icons`, the icons the binding names by their meaning, such as `check` of the checkbox, as the content of an `<svg>` of 24 × 24 that the binding renders; `options`, choices the binding asks for by name, such as `buttons` of a picker), `Design` (an entry per component name) and `install(design)`. An application installs one design once; installing it again does nothing, another one throws. |
+| `components/shared/facet-element.ts` | `static component`, the name of the component in a design. When it is connected, the element takes the styles of the entry instead of those of the binding, and after them what a subclass adds to the binding's. Without an entry it renders headless, waits for `install` and takes them then. A subclass whose styles do not include all of the binding's keeps its own look. `static defaults` are the values of properties headless, such as the variant. The entry's replace them, for these properties only, even when the design is installed later, but never a value the page or a script set. `designIcon(name)` gives an icon of the entry, nothing headless; `option(name, own)` gives a choice of the entry or the binding's own. Both take no name until a class declares them for its component, `DesignIcon<'<name>'>` and `DesignOption<'<name>'>` of `shared/design.ts`, so that a binding reads only what its component declares. `designAdopted()` is called when the entry is adopted, also later; a binding that measures what it renders measures again there, as the breadcrumbs do. |
+| `<name>/frame.ts` | the structure in every design, and the headless look: `currentColor` and system colors. A size the binding needs to draw, such as the circle of the progress, the frame gives the host as a custom property, which the binding reads when it is connected or takes a design. |
 | `<name>/element.ts` | the binding, with the headless look as `static styles`, and its markup: every part that any design draws, such as the touch target of the icon button and the state layer of the checkbox, which only Material draws, and the mark that only headless draws. A design hides the parts it does not draw. |
 | `<name>/tag.ts` | the class `H5<Name>` on the binding, `customElements.define`, and the imports of the tags of the components its element renders in its shadow root, such as the chip of the file area, and the types its package entry exports, such as `MenuActionDetail` of the menu. Nothing else. |
 | `designs/<design>/<category>/<name>.ts` | the entry of the design: the frame with the sizes of its specification, its colors, which parts it hides, its icons and options. No markup, no class, no tag. |
@@ -202,7 +202,7 @@ bundles Lit, and a design contains no part of the framework, so a page has one c
 
 | Package | Entry points |
 |---|---|
-| `@hivevm/facet` | `<name>`, which registers the tag of the component, such as `@hivevm/facet/select`; `<name>/behavior`, `<name>/element`, `<name>/frame` and `<name>/view`, which register no tag; `pickers/<picker>/{behavior,frame,view}`; `shared/<file>`, the base classes and what several components share; `design` (`install`, `DesignEntry`, `Design`), `css`, `messages` and `picker-actions`. `frameworkEntry()` of `build/packages.ts` gives the rule. |
+| `@hivevm/facet` | `<name>`, which registers the tag of the component, such as `@hivevm/facet/select`; `<name>/behavior`, `<name>/element`, `<name>/frame` and `<name>/view`, which register no tag; `pickers/<picker>/{behavior,frame,view}`; `shared/<file>`, the base classes and what several components share; `design` (`install`, `Entry`, `Components`, `Design`, `DesignEntry`), `css`, `messages` and `picker-actions`. `frameworkEntry()` of `build/packages.ts` gives the rule. |
 | `@hivevm/facet-<design>` | the design as the main entry point, such as `compact`; `<name>`, its entry of a component; `looks/<look>`, the looks its entries share; `theme.css`, `themes.css`, `typeface.css` and `fonts/` |
 
 An application installs both and writes `install(compact)` once; without a design it installs the
@@ -332,7 +332,7 @@ entry shows the closest one.
 An entry can be as small as this. The behavior, keyboard, form and ARIA are the binding's:
 
 ```ts
-export const menu: DesignEntry = {
+export const menu: Entry<'menu'> = {
   icons: { check: icons.check, submenu: icons.next },
   styles: [compactMenuStyles(sizes, colors), menuFrame(sizes), css`…`],
 };
@@ -347,7 +347,10 @@ export const menu: DesignEntry = {
    keys follow the ARIA Authoring Practices, see
    [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding
    covers. Errors of the behavior are codes, its texts go into `shared/messages.ts`
-   ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)).
+   ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)). At its end it declares in
+   `Components` what a design may give it, and `shared/design.ts` imports its types; its class
+   declares its hooks typed for the component, `designIcon`, and `option` where it has options
+   ([ARCH-design-entry-shape](adr/ARCH-design-entry-shape.md)).
 4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
    and entry for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the import of

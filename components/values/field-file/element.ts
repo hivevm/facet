@@ -12,9 +12,11 @@ import { FieldElement } from '../../shared/control-element';
 import { clearButton, leading, sides, trailing } from '../../shared/field-parts';
 import type { AriaTarget } from '../../shared/aria';
 import { fieldFileHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class FieldFileElement extends FieldElement {
   protected static readonly component = 'field-file';
+  declare protected readonly designIcon: DesignIcon<'field-file'>;
   /** Without a design: the headless file field. An entry of the installed design replaces it. */
   static styles = fieldFileHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -158,5 +160,12 @@ export abstract class FieldFileElement extends FieldElement {
     this.push();
     this.behavior.add([...e.dataTransfer!.files]);
     this.find('button').focus();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-file': { defaults: 'variant'; icons: 'choose' | 'file' | 'clear' };
   }
 }

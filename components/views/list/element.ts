@@ -10,6 +10,7 @@ import { readOptions } from '../../shared/options';
 import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
 import { listHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * A list of options that is always visible, to select one or, with multiple, several. Reads its
@@ -18,6 +19,7 @@ import { listHeadless } from './frame';
  */
 export abstract class ListElement extends ViewElement {
   protected static readonly component = 'list';
+  declare protected readonly designIcon: DesignIcon<'list'>;
   /** Without a design: the headless list. An entry of the installed design replaces it. */
   static styles = listHeadless;
   static formAssociated = true;
@@ -167,5 +169,12 @@ export abstract class ListElement extends ViewElement {
     action();
     e.preventDefault();
     e.stopPropagation();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    list: { icons: 'check' };
   }
 }

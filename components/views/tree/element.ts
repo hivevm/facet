@@ -10,6 +10,7 @@ import { reveal } from '../../shared/reveal';
 import { ViewElement, same } from '../../shared/view-element';
 import type { AriaTarget } from '../../shared/aria';
 import { treeHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export type { TreeItem };
 
@@ -19,6 +20,7 @@ export type { TreeItem };
  */
 export abstract class TreeElement extends ViewElement {
   protected static readonly component = 'tree';
+  declare protected readonly designIcon: DesignIcon<'tree'>;
   /** Without a design: the headless tree. An entry of the installed design replaces it. */
   static styles = treeHeadless;
   static formAssociated = true;
@@ -166,5 +168,12 @@ export abstract class TreeElement extends ViewElement {
     action();
     e.preventDefault();
     e.stopPropagation();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tree: { icons: 'expand' | 'collapse' | 'check' };
   }
 }

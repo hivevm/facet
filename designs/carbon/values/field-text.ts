@@ -1,18 +1,19 @@
 import { css } from 'lit';
 import design from './field-text.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
+import { fieldTextFrame } from '../../../components/values/field-text/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
-import { icons } from '../icons';
+import { iconRoles } from '../icon-roles';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export const fieldText: DesignEntry = {
-  icons: { clear: icons.close },
-  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), css`
+export const fieldText: Entry<'field-text'> = {
+  icons: iconRoles('clear'),
+  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), fieldTextFrame(d), css`
 
-    .affix { flex: none; white-space: pre; cursor: text; font-size: ${px(d.fontSize)}; line-height: ${px(d.lineHeight)}; color: ${color(design.colors.affix)}; }
+    .affix { color: ${color(design.colors.affix)}; }
     [part="prefix"] { padding-left: ${px(d.padding)}; }
     .with-leading > [part="prefix"] { padding-left: ${px(d.iconGap)}; }
     [part="prefix"] ~ .control { padding-left: ${px(d.affixGap)}; }
@@ -20,9 +21,7 @@ export const fieldText: DesignEntry = {
     .with-trailing > [part="suffix"] { padding-right: ${px(d.iconGap - (d.iconTarget - d.icon) / 2)}; }
     .control:has(~ [part="suffix"]) { padding-right: ${px(d.affixGap)}; }
 
-    .below { display: flex; gap: ${px(d.iconGap)}; }
-    [part="support"] { flex: 1; min-width: 0; }
-    [part="counter"] { flex: none; }
+    .below { gap: ${px(d.iconGap)}; }
   `],
 };
 

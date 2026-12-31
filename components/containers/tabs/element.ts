@@ -7,12 +7,14 @@ import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../../shared/choice-element';
 import type { AriaTarget } from '../../shared/aria';
 import { tabsHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Reads its tabs from <option> children. The content of a tab has the value of the tab as its slot.
  */
 export abstract class TabsElement extends ChoiceElement {
   protected static readonly component = 'tabs';
+  declare protected readonly designIcon: DesignIcon<'tabs'>;
   /** Without a design: the headless tabs. An entry of the installed design replaces it. */
   static styles = tabsHeadless;
   static properties: PropertyDeclarations = { variant: { reflect: true } };
@@ -65,5 +67,12 @@ export abstract class TabsElement extends ChoiceElement {
     const box = list.getBoundingClientRect(), { left, right } = tab.getBoundingClientRect();
     if (left < box.left) list.scrollLeft += left - box.left;
     else if (right > box.right) list.scrollLeft += right - box.right;
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    tabs: { };
   }
 }

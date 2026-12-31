@@ -4,6 +4,7 @@ import { color } from './css';
 import { compactPanelStyles } from './panel';
 import { baseCompactCalendarStyles } from './calendar';
 import design from './pickers/date-range.json';
+import { dateRangeForced } from '../../components/shared/pickers/calendar/frame';
 
 const d = design.sizes.default;
 const c = design.variants.range;
@@ -17,5 +18,5 @@ export const compactDateRangeStyles = [compactPanelStyles(d.panelRadius, c), bas
   [part~="cell"]:is([part~="start"], [part~="between"], [part~="end"]) { background: color-mix(in srgb, ${color(c.range)} 16%, ${color(c.container)}); }
   [part~="cell"][part~="start"] { border-radius: ${px(d.dayRadius)} 0 0 ${px(d.dayRadius)}; }
   [part~="cell"][part~="end"] { border-radius: 0 ${px(d.dayRadius)} ${px(d.dayRadius)} 0; }
-  @media (forced-colors: active) { [part~="between"] { outline: 1px solid Highlight; outline-offset: -3px; } }
+  ${dateRangeForced(3)}
 `];

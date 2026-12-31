@@ -1,15 +1,13 @@
 import { css } from 'lit';
 import design from './progress.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { progressFrame } from '../../../components/values/progress/frame';
 import { color } from '../css';
 
 const d = design.sizes.default;
 const { linear, circular } = design.variants;
 
-export const progress: DesignEntry = {
-  // The measurements the circle is drawn with.
-  options: { circle: d },
+export const progress: Entry<'progress'> = {
   styles: [progressFrame(d), css`
     /* Without a gap, the track goes on below the round end of the active indicator. */
     [part="bar"] { background: ${color(linear.track)}; }

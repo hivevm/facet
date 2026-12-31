@@ -1,5 +1,6 @@
 import { css, unsafeCSS } from 'lit';
-import { dropdown, px } from '../../components/shared/css';
+import { panelForced, px } from '../../components/shared/css';
+import { colorPickerForced, colorPickerFrame } from '../../components/shared/pickers/color-picker/frame';
 import { color, focusRing, tint } from './css';
 import design from './pickers/color-picker.json';
 
@@ -25,41 +26,32 @@ const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz
  * the window beside the field.
  */
 export const compactColorPickerStyles = (fieldHeight: number) => [css`
+  ${colorPickerFrame(d, fieldHeight)}
   [part="panel"] {
-    ${dropdown} padding: 0;
-    width: ${px(d.panelWidth)}; max-height: calc(50dvh - ${px(fieldHeight / 2 + 4)});
-    border-radius: ${px(d.panelRadius)}; background: ${color(c.container)}; color: ${color(c.label)};
+    background: ${color(c.container)}; color: ${color(c.label)};
     box-shadow: inset 0 0 0 1px ${color(c.outline)}, 0 4px 16px rgb(0 0 0 / .16);
     font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)};
   }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
-  [part="picker"] { box-sizing: border-box; padding: ${px(d.padding)}; color: ${color(c.label)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; }
+  ${panelForced}
+  [part="picker"] { color: ${color(c.label)}; font-size: ${px(d.labelSize)}; line-height: ${px(d.labelLineHeight)}; }
   [part="picker"].disabled { opacity: .45; }
-  [part="models"] { display: flex; padding: ${px(d.modelInset)}; margin-bottom: ${px(d.modelGap)}; border-radius: ${px(d.modelRadius)}; background: ${color(c.models)}; }
+  [part="models"] { padding: ${px(d.modelInset)}; border-radius: ${px(d.modelRadius)}; background: ${color(c.models)}; }
   [part~="model"] {
-    flex: 1; box-sizing: border-box; height: ${px(d.modelHeight - 2 * d.modelInset)}; margin: 0; padding: 0; border: 0; border-radius: ${px(d.modelRadius - d.modelInset)};
-    background: transparent; color: inherit; font: inherit; font-size: ${px(d.modelSize)}; font-weight: 500; cursor: pointer;
+    height: ${px(d.modelHeight - 2 * d.modelInset)}; border: 0; border-radius: ${px(d.modelRadius - d.modelInset)}; color: inherit;
   }
   [part~="model"]:not(:disabled, [part~="current"]):hover { background: ${tint('transparent', 6)}; }
   [part~="model"][part~="current"] { background: ${color(c.modelCurrent)}; box-shadow: 0 1px 2px rgb(0 0 0 / .16); }
   [part~="model"]:focus-visible { ${focusRing} }
-  .slider { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-  .number { display: flex; align-items: center; gap: 4px; }
   [part="number"] {
-    box-sizing: border-box; width: ${px(d.numberWidth)}; height: ${px(d.numberHeight)}; margin: 0; padding: 0 4px; border: 0; border-radius: ${px(d.numberRadius)};
-    box-shadow: inset 0 0 0 1px ${color(c.numberOutline)}; background: transparent; color: ${color(c.number)}; font: inherit; text-align: end; outline: none; -moz-appearance: textfield;
+    padding: 0 4px; border: 0; border-radius: ${px(d.numberRadius)}; box-shadow: inset 0 0 0 1px ${color(c.numberOutline)}; color: ${color(c.number)};
   }
-  [part="number"]::-webkit-inner-spin-button { margin: 0; }
   [part="number"]:focus { box-shadow: inset 0 0 0 2px ${color(c.numberFocus)}; }
-  [part="footer"] { display: flex; align-items: center; gap: ${px(d.footerGap)}; margin-top: ${px(d.footerGap)}; }
-  [part="preview"] { flex: none; box-sizing: border-box; width: ${px(d.preview)}; height: ${px(d.preview)}; border-radius: ${px(d.previewRadius)}; border: 1px solid ${color(c.outline)}; forced-color-adjust: none; }
+  [part="preview"] { border-radius: ${px(d.previewRadius)}; border: 1px solid ${color(c.outline)}; forced-color-adjust: none; }
   [part="preview"].empty { background: linear-gradient(to top right, transparent calc(50% - 1px), ${color(c.outline)} 50%, transparent calc(50% + 1px)); }
-  [part="hex"] { font-variant-numeric: tabular-nums; }
-  [part="actions"] { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-  @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  ${colorPickerForced}
   .slider + .slider { margin-top: ${px(d.sliderGap)}; }
   [part="slider"] {
-    appearance: none; width: 100%; height: ${px(d.sliderHeight)}; margin: 0; background: none; cursor: pointer; outline: none; forced-color-adjust: none;
+    height: ${px(d.sliderHeight)}; background: none; forced-color-adjust: none;
   }
   [part="slider"]::-webkit-slider-thumb { margin-top: ${px((d.track - d.handle) / 2)}; }
 `, unsafeCSS(parts)];

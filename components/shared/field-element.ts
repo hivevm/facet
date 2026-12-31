@@ -38,6 +38,8 @@ export interface InputAttributes {
 }
 
 export abstract class TypedFieldElement<S extends FieldState = FieldState> extends FieldElement {
+  /** The icons this class reads itself; the component of each subclass has them. */
+  declare protected readonly designIcon: (name: 'clear') => unknown;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
     value: {},

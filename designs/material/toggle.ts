@@ -2,9 +2,7 @@ import { css, unsafeCSS } from 'lit';
 
 /** Touch target and state layer, centered on their parent. Material look of checkbox and switch. */
 export const toggleStyles = (stateLayer: number, touchTarget: number) => css`
-  :host { position: relative; display: inline-flex; flex: none; vertical-align: middle; cursor: pointer; outline: none;
-    -webkit-tap-highlight-color: transparent; }
-  :host([disabled]) { cursor: default; }
+  :host { position: relative; }
   [part="target"], [part="state"] { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); }
   [part="target"] { min-width: 100%; width: ${unsafeCSS(touchTarget)}px; height: ${unsafeCSS(touchTarget)}px; }
   [part="state"] {

@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { px } from '../../components/shared/css';
+import { fieldForced, px } from '../../components/shared/css';
 import { tooltipLook } from './tooltip';
 import { color, focusRing, font, tint } from './css';
 
@@ -53,13 +53,7 @@ export const carbonFieldStyles = (d: FieldSize, c: FieldColors) => css`
   :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: ${color('text-disabled')}; }
   :host([disabled]) .control::placeholder { color: ${color('text-disabled')}; }
   /* Backgrounds and shadows are not shown there. */
-  @media (forced-colors: active) {
-    [part="field"] { border-bottom: ${px(d.outline)} solid CanvasText; }
-    [part="field"]:focus-within { outline-color: Highlight; }
-    /* Disabled: the system color for it, as the colors of the design are replaced there. */
-    :host([disabled]) :is([part="field"], .control, [part="label"], [part="support"], [part="counter"], [part="leading"], .trailing > *) { color: GrayText; }
-    :host([disabled]) [part="field"] { border-bottom-color: GrayText; }
-  }
+  ${fieldForced}
 `;
 
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }

@@ -9,6 +9,7 @@ import { SelectBehavior } from './behavior';
 import { OptionsFieldElement } from '../../shared/options-field-element';
 import type { AriaTarget } from '../../shared/aria';
 import { selectHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Reads its options from <option> and <optgroup> children. With multiple, <option selected> are
@@ -16,6 +17,7 @@ import { selectHeadless } from './frame';
  */
 export abstract class SelectElement extends OptionsFieldElement {
   protected static readonly component = 'select';
+  declare protected readonly designIcon: DesignIcon<'select'>;
   /** Without a design: the headless select. An entry of the installed design replaces it. */
   static styles = selectHeadless;
 
@@ -71,5 +73,12 @@ export abstract class SelectElement extends OptionsFieldElement {
     if (e.key === 'Tab') return; // The focus moves on.
     e.preventDefault();
     e.stopPropagation();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    select: { defaults: 'variant'; icons: 'expand' | 'collapse' };
   }
 }

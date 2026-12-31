@@ -1,5 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
+import { menuForced } from '../../components/others/menu/frame';
 import { color, tint } from './css';
 
 interface MenuSize {
@@ -19,5 +20,5 @@ export const compactMenuStyles = (d: MenuSize, c: MenuColors) => css`
   [part="group"] { font-size: ${px(d.labelSize)}; font-weight: 500; color: ${color(c.group)}; }
   [part="option"]:hover { background: ${tint('transparent', 6)}; }
   [part="option"][aria-disabled="true"] { cursor: default; opacity: .45; background: none; }
-  @media (forced-colors: active) { [part~="menu"] { border: 1px solid CanvasText; } }
+  ${menuForced}
 `;

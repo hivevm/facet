@@ -9,6 +9,7 @@ import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 import { areaCheckboxHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Several choices out of a few options, all visible, in an area like the field of the other areas.
@@ -16,6 +17,7 @@ import { areaCheckboxHeadless } from './frame';
  */
 export abstract class AreaCheckboxElement extends FieldElement {
   protected static readonly component = 'area-checkbox';
+  declare protected readonly designIcon: DesignIcon<'area-checkbox'>;
   /** Without a design: the headless checkbox area. An entry of the installed design replaces it. */
   static styles = areaCheckboxHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -130,5 +132,12 @@ export abstract class AreaCheckboxElement extends FieldElement {
     if (e.key !== 'Enter') return;
     e.preventDefault();
     this.internals.form?.requestSubmit();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-checkbox': { defaults: 'variant'; icons: 'check' };
   }
 }

@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { px } from '../../components/shared/css';
+import { panelForced, px } from '../../components/shared/css';
 import { color } from './css';
 import type { PickerButtons } from '../../components/shared/pickers/actions';
 
@@ -24,7 +24,7 @@ export const pickerDialogStyles = (d: DialogSize, c: DialogColors) => css`
   [part="panel"] button:is(:disabled, [aria-disabled="true"]) { cursor: default; opacity: .38; }
   [part="actions"] { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
   .name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
-  @media (forced-colors: active) { [part="panel"] { border: 1px solid CanvasText; } }
+  ${panelForced}
 `;
 
 /**

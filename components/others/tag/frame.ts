@@ -1,14 +1,14 @@
-import { css, unsafeCSS } from 'lit';
+import { css } from 'lit';
 import { px } from '../../shared/css';
 
 interface TagSize { height: number; padding: number; dot: number; gap: number; fontSize: number; border: number }
-type Colors = Record<string, { container: string; text: string; dot?: string; border?: string }>;
 
 /**
- * Shape, dot and pulse. The same in every design, only sizes and colors differ. The ring of a
- * pulsing dot grows and fades, without motion it stays (DSGN-tones-by-meaning).
+ * Shape, dot and pulse. The same in every design, only sizes differ; the design colors its tones,
+ * each a part such as `success`, after the frame. The ring of a pulsing dot grows and fades,
+ * without motion it stays (DSGN-tones-by-meaning).
  */
-export const tagFrame = (d: TagSize, variants: Colors, color: (role: string) => ReturnType<typeof unsafeCSS>) => [css`
+export const tagFrame = (d: TagSize) => css`
   :host { display: inline-flex; vertical-align: middle; max-width: 100%; }
   :host([hidden]) { display: none; }
   [part~="tag"] {
@@ -25,19 +25,16 @@ export const tagFrame = (d: TagSize, variants: Colors, color: (role: string) => 
   @media (prefers-reduced-motion: reduce) { [part~="active"]::after { animation: none; transform: scale(1.75); opacity: 0.35; } }
   .read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (forced-colors: active) {
-    [part~="tag"] { border-color: CanvasText; }
+    /* The frame, also of a design whose tag has no border: drawn inside, its size kept. */
+    [part~="tag"] { border-color: CanvasText;${d.border ? css`` : css` outline: 1px solid CanvasText; outline-offset: -1px;`} }
     [part~="dot"] { background: CanvasText !important; }
   }
-`, ...Object.entries(variants).map(([name, v]) => css`
-  [part~="${unsafeCSS(name)}"] { background: ${color(v.container)}; color: ${color(v.text)};${v.border ? css` border-color: ${color(v.border)};` : css``} }
-  ${v.dot ? css`[part~="${unsafeCSS(name)}"] [part~="dot"] { background: ${color(v.dot)}; }` : css``}
-`)];
+`;
 
 /**
  * The tag without a design (ARCH-framework-and-designs §5): framed in the color of the text, the
- * dot in it; its label says the tone. It has no tones of its own: no variants, and so no color
- * roles to resolve.
+ * dot in it; its label says the tone. It has no tones of its own.
  */
-export const tagHeadless = [...tagFrame({ height: 24, padding: 8, dot: 8, gap: 6, fontSize: 14, border: 1 }, {}, () => unsafeCSS('')), css`
+export const tagHeadless = [tagFrame({ height: 24, padding: 8, dot: 8, gap: 6, fontSize: 14, border: 1 }), css`
   [part~="tag"] { border-color: currentColor; }
 `];

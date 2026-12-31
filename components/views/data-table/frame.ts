@@ -1,5 +1,5 @@
 import { css } from 'lit';
-import { markHeadless, px } from '../../shared/css';
+import { disabledForced, markHeadless, px } from '../../shared/css';
 
 interface DataTableSize {
   labelGap: number; labelSize: number; labelLineHeight: number; radius: number; fontSize: number; lineHeight: number; padding: number;
@@ -84,3 +84,22 @@ export const dataTableHeadless = [markHeadless('.selected', '', '[aria-checked="
   :host([disabled]) { color: GrayText; }
   :host([disabled]) [part="table"] { pointer-events: none; }
 `];
+
+/**
+ * The data table in forced colors, the same in every design, where the colors of the design are
+ * replaced: its scroll box framed in the color of the text, the cells of a selected row ringed in
+ * Highlight, the focused cell in the color of the text, the marks outlined and checks, sort arrows
+ * and the dash of a mixed mark drawn in the color of the text; a disabled table in GrayText at full
+ * opacity. Each design puts it after its own focus ring.
+ */
+export const dataTableForced = css`
+  @media (forced-colors: active) {
+    [part="scroll"] { border: 1px solid CanvasText; }
+    [part="row"].selected > * { outline: 2px solid Highlight; outline-offset: -2px; }
+    [part~="heading"]:focus-visible, [part~="cell"]:focus-visible { outline-color: CanvasText; }
+    [part="mark"] { outline: 1px solid CanvasText; outline-offset: -1px; }
+    [part="check"], [part="sort"] { fill: CanvasText !important; }
+    [part="mark"].mixed::after { forced-color-adjust: none; background: currentColor !important; }
+    ${disabledForced()}
+  }
+`;

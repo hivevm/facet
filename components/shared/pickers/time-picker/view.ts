@@ -97,7 +97,7 @@ export class TimePickerView implements ReactiveController {
     }
     const input = this.mode === 'input', note = input && b.draft ? this.texts.problem(b.beyond(b.draft)) : '', m = this.texts.messages;
     const toggle = () => { this.mode = input ? 'dial' : 'input'; this.follow = this.first; this.host.requestUpdate(); };
-    return keyed(this.openings, html`<div part="picker" class="${input ? 'input' : 'dial'} ${modal ? 'modal' : ''}">
+    return keyed(this.openings, html`<div part="picker" class="${input ? 'input' : 'dial'} ${modal ? 'modal' : ''} ${config.disabled ? 'disabled' : ''}">
       <div part="headline" id="name">${input ? m.enterTime : m.selectTime}</div>
       <div part="clock" class=${b.twelve ? 'twelve' : ''}>
         <div class="units">${this.unit('hour', config.disabled)}<span part="separator" aria-hidden="true">:</span>${this.unit('minute', config.disabled)}</div>

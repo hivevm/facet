@@ -1,8 +1,8 @@
 import { css, unsafeCSS } from 'lit';
 import design from './button.json';
 import type { ButtonVariant } from '../../../components/actions/button/element';
-import type { DesignEntry } from '../../../components/shared/design';
-import { buttonFrame } from '../../../components/actions/button/frame';
+import type { Entry } from '../../../components/shared/design';
+import { buttonForced, buttonFrame } from '../../../components/actions/button/frame';
 
 type Variant = { container?: string; label: string; outline?: string; shadow?: boolean };
 
@@ -36,7 +36,7 @@ const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="$
   + Object.entries<Variant>(design.pressed).map(([name, v]) => look(`[variant="${name}"][toggle][pressed]:not([disabled])`, v)).join('');
 
 /** The button in Material 3: its sizes and colors on the frame. */
-export const button: DesignEntry = {
+export const button: Entry<'button'> = {
   styles: [buttonFrame, css`
     button {
       position: relative; justify-content: center; height: var(--h5-button-height);
@@ -69,12 +69,6 @@ export const button: DesignEntry = {
     :host([disabled]:is([variant="text"], [variant="outlined"])) button { background: transparent; }
     :host([disabled][variant="outlined"]) button { box-shadow: inset 0 0 0 1px ${unsafeCSS(color(design.variants.outlined.outline))}; }
     :host([disabled]) button::after { display: none; }
-    /* Backgrounds and shadows are not shown there. The text variant has no container. */
-    @media (forced-colors: active) {
-      :host(:not([variant="text"])) button { border: 1px solid ButtonText; }
-      :host([disabled]:not([variant="text"])) button { border-color: GrayText; }
-      /* A toggle that is on: as the icon button that is on. */
-      :host([toggle][pressed]:not([disabled]):not(:focus-within)) button { outline: 2px solid Highlight; outline-offset: -2px; }
-    }
+    ${buttonForced}
   `],
 };

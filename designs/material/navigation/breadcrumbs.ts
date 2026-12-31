@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './breadcrumbs.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { breadcrumbsFrame } from '../../../components/navigation/breadcrumbs/frame';
 import { icons } from '../icons';
 import { color } from '../css';
@@ -11,7 +11,7 @@ const { breadcrumbs: b } = design.variants;
  * Material 3 has no breadcrumbs: its type scale, colors, chevron and icon button
  * (CMP-navigation-category).
  */
-export const breadcrumbs: DesignEntry = {
+export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { separator: icons.next, more: icons.more },
   options: { moreSize: 'xs' },
   styles: [breadcrumbsFrame(design.sizes.default), css`

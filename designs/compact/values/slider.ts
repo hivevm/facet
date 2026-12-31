@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './slider.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { sliderFrame } from '../../../components/values/slider/frame';
 import { px } from '../../../components/shared/css';
 import { color, focusRing, font } from '../css';
@@ -8,7 +8,7 @@ import { color, focusRing, font } from '../css';
 const d = design.sizes.default;
 const { slider: look } = design.variants;
 
-export const slider: DesignEntry = {
+export const slider: Entry<'slider'> = {
   styles: [sliderFrame(d), css`
     :host { width: 220px; font-family: ${font}; }
     [part="active"] { background: ${color(look.active)}; border-top-right-radius: 0; border-bottom-right-radius: 0; }

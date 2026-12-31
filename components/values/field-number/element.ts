@@ -6,9 +6,11 @@ import { type PropertyDeclarations } from 'lit';
 import { FieldNumberBehavior, type FieldNumberConfig, type FieldNumberState } from './behavior';
 import { TypedFieldElement, type InputAttributes } from '../../shared/field-element';
 import { fieldNumberHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberState> {
   protected static readonly component = 'field-number';
+  declare protected readonly designIcon: DesignIcon<'field-number'>;
   /** Without a design: the headless number field. An entry of the installed design replaces it. */
   static styles = fieldNumberHeadless;
   /** The variant headless; a design gives its own (DSGN-designs-share-one-interface §3). */
@@ -72,5 +74,12 @@ export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberSt
     } else if (e.key === 'Enter') {
       this.enter();
     }
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'field-number': { defaults: 'variant'; icons: 'clear' };
   }
 }

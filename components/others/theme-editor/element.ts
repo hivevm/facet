@@ -18,6 +18,7 @@ import { FacetElement } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 import { iconOr } from '../../shared/icon';
 import { themeEditorHeadless } from './frame';
+import type { DesignIcon, DesignOption } from '../../shared/design';
 
 /**
  * The look of a field or button of the editor: the variant of h5-field-color or h5-button, its own
@@ -63,6 +64,8 @@ const same = (a: Record<string, string>, b: Record<string, string>) =>
  */
 export abstract class ThemeEditorElement extends FacetElement {
   protected static readonly component = 'theme-editor';
+  declare protected readonly designIcon: DesignIcon<'theme-editor'>;
+  declare protected readonly option: DesignOption<'theme-editor'>;
   /** Without a design: the headless theme editor. An entry of the installed design replaces it. */
   static styles = themeEditorHeadless;
   static shadowRootOptions = { ...LitElement.shadowRootOptions, delegatesFocus: true };
@@ -89,9 +92,9 @@ export abstract class ThemeEditorElement extends FacetElement {
   /** Palettes and roles of the design, from its specification (test/theme-editor.test.ts). */
   private get scheme(): ThemeScheme { return this.option('scheme', HEADLESS_SCHEME); }
 
-  private get field() { return this.option<ThemeEditorLook>('field', {}); }
+  private get field() { return this.option('field', {}); }
 
-  private get buttons() { return this.option<ThemeEditorButtons>('buttons', {}); }
+  private get buttons() { return this.option('buttons', {}); }
 
   /** The color field of one palette, which passes on its events input and change. */
   private colorField(f: PaletteField) {
@@ -328,5 +331,12 @@ export abstract class ThemeEditorElement extends FacetElement {
   private act(action: () => void) {
     this.push();
     action();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'theme-editor': { icons: 'reset' | 'image' | 'check'; options: { scheme: ThemeScheme; field: ThemeEditorLook; buttons: ThemeEditorButtons } };
   }
 }

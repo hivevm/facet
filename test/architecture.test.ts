@@ -249,6 +249,44 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
 });
 
 // Verifies: ARCH-design-entry-shape
+test('an entry has the name of a tag without h5-, the component declares what a design gives it under that name, and a design names only those', async () => {
+  const of = (pattern: RegExp) => files.filter((f) => f.startsWith('components/')).flatMap((f) => [...sources[f]!.matchAll(pattern)].map((m) => m[1]!)).sort();
+  const names = of(/static readonly component(?:: string)? = '([\w-]+)'/g);
+  const tags = new Set(of(/customElements\.define\('h5-([\w-]+)'/g));
+  expect(names.filter((name) => !tags.has(name))).toEqual([]);
+  // The keys of the declarations in Components, one line each.
+  const declared = files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f))
+    .flatMap((f) => [...(sources[f]!.match(/interface Components \{([\s\S]*?)\n {2}\}/)?.[1] ?? '').matchAll(/^ {4}'?([\w-]+)'?:/gm)].map((m) => m[1]!)).sort();
+  expect(declared).toEqual(names);
+  for (const design of DESIGNS) {
+    const keys = Object.keys((await import(`../${designDir(design)}/design`))[design] as object);
+    expect({ design, unknown: keys.filter((key) => !names.includes(key)) }).toEqual({ design, unknown: [] });
+  }
+});
+
+// Verifies: ARCH-design-entry-shape
+test('every binding types its hooks for its component: designIcon always, option where the component has options', () => {
+  const wrong: string[] = [];
+  let bindings = 0;
+  for (const f of files.filter((f) => /^components\/\w+\/[\w-]+\/element\.ts$/.test(f))) {
+    const source = sources[f]!;
+    const declared = source.match(/interface Components \{([\s\S]*?)\n {2}\}/)?.[1] ?? '';
+    for (const [, name] of source.matchAll(/static readonly component(?:: string)? = '([\w-]+)'/g)) {
+      // The hooks right after the name, in the same class.
+      bindings++;
+      const after = source.slice(source.search(new RegExp(`component(?:: string)? = '${name}'`))).split('\n').slice(1, 3).join('\n');
+      if (!after.includes(`designIcon: DesignIcon<'${name}'>`)) wrong.push(`${f}: designIcon of ${name}`);
+      const options = new RegExp(`^ {4}'?${name}'?: \\{.*\\boptions:`, 'm').test(declared);
+      if (options !== after.includes(`option: DesignOption<'${name}'>`)) wrong.push(`${f}: option of ${name}`);
+    }
+  }
+  // Every component was found, one per tag and the entry and entry group, which have no folder:
+  // a changed form of the name fails here.
+  expect(bindings).toBe(files.filter(isTag).length + 2);
+  expect(wrong).toEqual([]);
+});
+
+// Verifies: ARCH-design-entry-shape
 test('a binding reads its entry of the design only through the hooks of FacetElement', () => {
   const readers = files.filter((f) => f.startsWith('components/') && f !== 'components/shared/facet-element.ts' && f !== 'components/shared/design.ts')
     .filter((f) => /\bdesigns\s*\.\s*(?:entry|onInstall)\b|\bDesignRegistry\b/.test(sources[f]!));
@@ -267,6 +305,33 @@ test('a frame exports the headless styles of its component, and frames named aft
   }
 });
 
+// Verifies: ARCH-design-entry-shape
+test('a frame takes sizes only, no color and no function of a color role', () => {
+  const frames = files.filter((f) => /^components\/.*\/frame\.ts$/.test(f)).map((f) => `${root}/${f}`);
+  const program = ts.createProgram(frames, { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler, resolveJsonModule: true, strict: true, noEmit: true });
+  const checker = program.getTypeChecker();
+  // A size is a number, or an object whose fields are sizes.
+  const size = (type: ts.Type): boolean => (type.flags & ts.TypeFlags.NumberLike) !== 0
+    || (type.getCallSignatures().length === 0 && (type.flags & ts.TypeFlags.Object) !== 0
+      && type.getProperties().every((p) => size(checker.getNonNullableType(checker.getTypeOfSymbol(p))))
+      && checker.getIndexInfosOfType(type).every((info) => size(info.type)));
+  const wrong: string[] = [];
+  let seen = 0;
+  for (const file of frames) {
+    const module = checker.getSymbolAtLocation(program.getSourceFile(file)!)!;
+    for (const exported of checker.getExportsOfModule(module).filter((e) => e.name.endsWith('Frame'))) {
+      for (const signature of checker.getTypeOfSymbol(exported).getCallSignatures()) {
+        seen++;
+        for (const parameter of signature.getParameters()) {
+          if (!size(checker.getTypeOfSymbol(parameter))) wrong.push(`${relative(root, file)}: ${exported.name}(${parameter.name})`);
+        }
+      }
+    }
+  }
+  expect(seen).toBeGreaterThan(30);
+  expect(wrong).toEqual([]);
+}, 60_000);
+
 // Verifies: ARCH-framework-and-designs
 test('the entry of a component holds no logic and no markup: no template, role, ARIA, event, focus or tag', () => {
   // A selector may read a state, [aria-checked="true"]; markup must not set one.
@@ -277,6 +342,37 @@ test('the entry of a component holds no logic and no markup: no template, role, 
     for (const design of DESIGNS) {
       const entry = `designs/${design}/${category}/${name}.ts`;
       for (const line of sources[entry]?.split('\n') ?? []) if (logic.test(line)) wrong.push(`${entry}: ${line.trim()}`);
+    }
+  }
+  expect(wrong).toEqual([]);
+});
+
+// Verifies: ACC-wcag-in-the-framework, ARCH-framework-and-designs
+test('no file of a design draws forced colors of its own, unless for a part no other design draws', () => {
+  // Forced colors replace every color of a design, so what a component looks like there is the
+  // frame's. Each block is read by its braces, whatever else its media query asks.
+  const blocks = (source: string) => {
+    const found: string[] = [];
+    for (let at = source.indexOf('forced-colors'); at >= 0; at = source.indexOf('forced-colors', at + 1)) {
+      const media = source.lastIndexOf('@media', at), open = source.indexOf('{', at);
+      if (media < 0 || open < 0 || source.slice(media, at).includes('}')) continue;
+      let depth = 1, i = open + 1;
+      while (depth && i < source.length) { if (source[i] === '{') depth++; else if (source[i] === '}') depth--; i++; }
+      found.push(source.slice(media, i));
+    }
+    return found;
+  };
+  const design = (d: string) => files.filter((f) => f.startsWith(`designs/${d}/`)).map((f) => sources[f]).join('\n');
+  const wrong: string[] = [];
+  for (const d of DESIGNS) for (const file of files.filter((f) => f.startsWith(`designs/${d}/`))) {
+    for (const block of blocks(sources[file]!)) {
+      // Every rule of the block has to name a part, and no other design may name it.
+      const rules = block.slice(block.indexOf('{') + 1, -1).split('}').map((r) => r.split('{')[0]!.trim()).filter(Boolean);
+      const own = rules.every((rule) => {
+        const parts = [...rule.matchAll(/\[part~?="([\w-]+)"\]/g)].map((m) => m[1]!);
+        return parts.length && parts.every((part) => DESIGNS.every((o) => o === d || !design(o).includes(`"${part}"`)));
+      });
+      if (!own) wrong.push(`${file}: ${block.replace(/\s+/g, ' ').slice(0, 80)}`);
     }
   }
   expect(wrong).toEqual([]);

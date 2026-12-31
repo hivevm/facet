@@ -1,15 +1,13 @@
-import { css } from 'lit';
 import design from './field-number.json';
-import type { DesignEntry } from '../../../components/shared/design';
-import { icons } from '../icons';
+import type { Entry } from '../../../components/shared/design';
+import { fieldNumberFrame } from '../../../components/values/field-number/frame';
+import { iconRoles } from '../icon-roles';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
 
 const d = design.sizes.default;
 
-export const fieldNumber: DesignEntry = {
-  icons: { clear: icons.close },
-  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), css`
-    .control { font-variant-numeric: tabular-nums; }
-  `],
+export const fieldNumber: Entry<'field-number'> = {
+  icons: iconRoles('clear'),
+  styles: [carbonFieldStyles(d, { ...design.colors, ...design.variants.outlined }), carbonSideStyles(d, design.colors), fieldNumberFrame],
 };
 

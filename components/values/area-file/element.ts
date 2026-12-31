@@ -11,6 +11,7 @@ import { FieldElement } from '../../shared/control-element';
 import { same } from '../../shared/facet-element';
 import type { AriaTarget } from '../../shared/aria';
 import { areaFileHeadless } from './frame';
+import type { DesignIcon } from '../../shared/design';
 
 /**
  * Files chosen with a button or dropped onto the field. The native file input opens the choice of
@@ -18,6 +19,7 @@ import { areaFileHeadless } from './frame';
  */
 export abstract class AreaFileElement extends FieldElement {
   protected static readonly component = 'area-file';
+  declare protected readonly designIcon: DesignIcon<'area-file'>;
   /** Without a design: the headless file area. An entry of the installed design replaces it. */
   static styles = areaFileHeadless;
   static properties: PropertyDeclarations = {
@@ -179,5 +181,12 @@ export abstract class AreaFileElement extends FieldElement {
     this.push();
     this.behavior.add([...e.dataTransfer!.files]);
     this.find('button').focus();
+  }
+}
+
+// What a design may give this component (ARCH-design-entry-shape §2).
+declare module '../../shared/design' {
+  interface Components {
+    'area-file': { icons: 'upload' | 'file' };
   }
 }

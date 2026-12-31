@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import design from './slider.json';
-import type { DesignEntry } from '../../../components/shared/design';
+import type { Entry } from '../../../components/shared/design';
 import { sliderFrame } from '../../../components/values/slider/frame';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
@@ -10,7 +10,7 @@ const { slider: look } = design.variants;
 /** Corners next to the handle. */
 const inner = 2;
 
-export const slider: DesignEntry = {
+export const slider: Entry<'slider'> = {
   styles: [sliderFrame(d), css`
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part="active"] { background: ${color(look.active)}; border-top-right-radius: ${px(inner)}; border-bottom-right-radius: ${px(inner)}; }

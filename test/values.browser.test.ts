@@ -90,7 +90,7 @@ test.skipIf(!browser)('without a design the toggles, choices, sliders and progre
 }, 120_000);
 
 // Verifies: ARCH-framework-and-designs
-test.skipIf(!browser)('the icons and options of a design installed later take effect, the state stays', async () => {
+test.skipIf(!browser)('the icons and sizes of a design installed later take effect, the state stays', async () => {
   const page = await open('headless', '<h5-checkbox id="c" checked aria-label="A"></h5-checkbox><h5-progress id="p" variant="circular" value="50" aria-label="B"></h5-progress>');
   const got = await page.evaluate(async () => {
     type Facet = Element & { updateComplete: Promise<unknown>; checked?: boolean };
@@ -100,9 +100,12 @@ test.skipIf(!browser)('the icons and options of a design installed later take ef
       circle: document.querySelector('#p')!.shadowRoot!.querySelector('svg')!.getAttribute('viewBox'),
     });
     const before = view();
+    // The circle takes its sizes from the frame of the design, as custom properties of the host.
+    const circle = new CSSStyleSheet();
+    circle.replaceSync(':host { --h5-progress-diameter: 48; --h5-progress-circle-thickness: 6; --h5-progress-gap: 0; }');
     install({
       checkbox: { styles: [], icons: { check: 'drawn' } },
-      progress: { styles: [], options: { circle: { diameter: 48, circleThickness: 6, gap: 0 } } },
+      progress: { styles: [circle] },
     });
     await Promise.all([...document.querySelectorAll<Facet>('#c, #p')].map((e) => e.updateComplete));
     return { before, after: view(), checked: (document.querySelector('#c') as Facet).checked };
@@ -135,4 +138,25 @@ test.skipIf(!browser)('the values take the variant of the installed design, or t
     expect({ design, got }).toEqual({ design, got: [...tags.map((t) => VARIANT_OF[t as keyof typeof VARIANT_OF][design]), ...given.map(([, v]) => v)].map((v) => [v, v]) });
     await page.close();
   }
+}, 60_000);
+
+// Verifies: ARCH-design-entry-shape
+test.skipIf(!browser)('a circular progress keeps the circle of its design when it renders while detached', async () => {
+  // Compact draws a circle of 20 px, headless one of 40 px.
+  const page = await open('compact', '<div id="home"><h5-progress id="p" variant="circular" value="30" aria-label="Sync"></h5-progress></div>');
+  const got = await page.evaluate(async () => {
+    type Facet = HTMLElement & { updateComplete: Promise<unknown>; value: number };
+    const progress = document.querySelector<Facet>('#p')!, svg = () => progress.shadowRoot!.querySelector('svg')!;
+    const before = svg().getAttribute('viewBox');
+    progress.remove();
+    progress.value = 70;
+    await progress.updateComplete;
+    // It rendered the new value while detached, and drew that render in the circle of the design.
+    const detached = { box: svg().getAttribute('viewBox'), dasharray: svg().querySelector('[part="active"]')!.getAttribute('stroke-dasharray') };
+    document.querySelector('#home')!.append(progress);
+    await progress.updateComplete;
+    return { before, detached, after: svg().getAttribute('viewBox') };
+  });
+  expect(got).toEqual({ before: '0 0 20 20', detached: { box: '0 0 20 20', dasharray: '70 100' }, after: '0 0 20 20' });
+  await page.close();
 }, 60_000);
