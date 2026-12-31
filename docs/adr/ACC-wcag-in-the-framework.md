@@ -3,7 +3,7 @@
 - **Status:** 🟡 proposed
 - **Date:** 2026-12-29
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/`, `designs/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, every component, frame, design entry, design specification, and theme
+- **Applies to:** `components/`, `designs/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, `test/architecture.test.ts`, every component, frame, design entry, design specification, and theme
 - **Supersedes:** [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md)
 
 ## Context
@@ -45,7 +45,9 @@ the look of what the framework holds.
 4. **A miss is a bug.** A component that misses a criterion has a bug, like one that computes a
    wrong value.
 5. **Forced colors.** Forced colors mode, the high contrast of Windows, is supported as well,
-   although WCAG does not require it.
+   although WCAG does not require it. The frame holds how a component looks in forced colors, the
+   same in every design, and each design takes it in. A design draws forced colors only for a
+   part that no other design draws.
 6. **One layer per criterion.** Every criterion belongs to one layer, so that it holds for every
    design, or is checked for each of them:
 
@@ -69,8 +71,8 @@ the look of what the framework holds.
      inside components. They show on keyboard focus and on pointing in Chromium, Firefox, and
      WebKit, and are not announced ([ARCH-views-render-into-host](ARCH-views-render-into-host.md)).
    - `test/forced-colors.browser.test.ts`: in forced colors, emulated in Chromium and Firefox,
-     checked, on, and disabled stay visible and distinct. WebKit is left out: Safari has no
-     forced colors mode.
+     checked, on, selected, and disabled stay visible and distinct. WebKit is left out: Safari has
+     no forced colors mode.
    - `axe-core` and the screen readers, as
      [ACC-checked-by-machines](ACC-checked-by-machines.md) decides them.
 
@@ -130,9 +132,11 @@ None.
 
 `test/theme.test.ts` checks the contrasts of text and controls in every design, theme, and preset,
 light and dark. `test/spec.test.ts` checks the target sizes of every design specification.
-`test/forced-colors.browser.test.ts` checks the states in forced colors. The tests named in
-clause 7 check the rest a machine can. The change that renders the first component without a
-design runs these tests without a design as well (clause 10).
+`test/forced-colors.browser.test.ts` checks the states in forced colors.
+`test/architecture.test.ts` checks that no file of a design draws forced colors of its own, except
+for a part no other design draws (clause 5). The tests named in clause 7 check the rest a machine
+can. The change that renders the first component without a design runs these tests without a
+design as well (clause 10).
 
 **Not mechanically decidable:** that a component meets every criterion of WCAG 2.2 AA; a machine
 checks only part of them. The trial by hand of clause 8 and the review of a new component decide
