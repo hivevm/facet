@@ -1,7 +1,7 @@
 # ARCH-framework-and-designs: The framework defines what a component does, a design plugs in its look
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-29
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/frame.ts`, `components/*/*/tag.ts`, `components/shared/`, `designs/`, every new component, every new design
 - **Supersedes:** [ARCH-behavior-apart-from-looks](ARCH-behavior-apart-from-looks.md)

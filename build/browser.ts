@@ -133,7 +133,8 @@ Licences: facet in \`LICENSE\` and \`NOTICE\`, Lit in \`licenses/\`.
  * hivevm-facet-<design>-<version>.tgz, and with headless that of the framework,
  * hivevm-facet-<version>.tgz. Then each archive and package file is also there without the version,
  * facet-<design>.tar.gz and hivevm-facet-<design>.tgz, the same file: GitHub's address of
- * the latest release needs a name that stays (OPS-release-assets). SHA256SUMS covers them all.
+ * the latest release needs a name that stays (OPS-release-carries-framework-and-designs).
+ * SHA256SUMS covers them all.
  * The release goes to dist/release and the bundles to dist/browser of root, unless named.
  */
 export async function buildRelease(

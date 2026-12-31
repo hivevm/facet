@@ -1,7 +1,7 @@
 # OPS-release-carries-framework-and-designs: A release carries the framework and every design, also under a name that stays
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-30
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.github/workflows/release.yml`, `build.ts`, `build/browser.ts`, `build/packages.ts`, `README.md`, every release
 - **Supersedes:** [OPS-release-assets](OPS-release-assets.md)

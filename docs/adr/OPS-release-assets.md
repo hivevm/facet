@@ -1,7 +1,7 @@
 # OPS-release-assets: A release carries the archives and package files, also under a name that stays
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-28
+- **Status:** ⚪ superseded by OPS-release-carries-framework-and-designs
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.github/workflows/release.yml`, `build.ts`, `build/browser.ts`, `README.md`, every release
 

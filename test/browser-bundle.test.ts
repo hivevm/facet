@@ -31,7 +31,7 @@ const specifiers = (code: string) => [
   ...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
 ].map((m) => m[1]!);
 
-// Verifies: OPS-package-per-design, OPS-framework-and-design-packages, G-7
+// Verifies: OPS-framework-and-design-packages, G-7
 test('no file of a bundle imports a bare specifier: only relative imports', async () => {
   for (const design of BUNDLES) for (const file of await js(design)) {
     const bare = specifiers(await text(design, file)).filter((s) => !s.startsWith('./') && !s.startsWith('../'));
@@ -147,8 +147,8 @@ test('the checks find what they look for', () => {
   expect(remote(`const doc = "https://example.com/doc";`)).toEqual(['example.com/doc']);
 });
 
-// Verifies: OPS-package-per-design, OPS-framework-and-design-packages
-test('no development dependency runs an install script: IBM Plex would send telemetry (OPS-package-per-design)', async () => {
+// Verifies: OPS-framework-and-design-packages
+test('no development dependency runs an install script: IBM Plex would send telemetry (OPS-framework-and-design-packages)', async () => {
   const pkg = await Bun.file(`${root}/package.json`).json();
   expect(pkg.trustedDependencies ?? []).toEqual([]);
 });
@@ -163,7 +163,7 @@ test('each bundle has the presets of its design in themes.css, and its README sa
   }
 });
 
-// Verifies: OPS-release-assets, OPS-release-carries-framework-and-designs
+// Verifies: OPS-release-carries-framework-and-designs
 // Verifies: OPS-framework-and-design-packages, G-6
 test('a release has per design the archive and the package file, headless with the framework\'s package, each also without the version, and SHA256SUMS of them all', async () => {
   const dir = `${tmp}/release`, pkg = `${tmp}/package.tgz`, framework = `${tmp}/framework.tgz`;

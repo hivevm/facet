@@ -29,9 +29,10 @@ Where the code stands apart from the target today:
 - There are no layout components yet.
 
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
-all [ARCH-behavior-apart-from-looks](adr/ARCH-behavior-apart-from-looks.md) and
-[DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md). Every component meets WCAG 2.2 AA
-in every design, see [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md).
+all [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) and
+[DSGN-designs-share-one-interface](adr/DSGN-designs-share-one-interface.md). Every component
+meets WCAG 2.2 AA in every design, see
+[ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md).
 
 ## Layers
 
@@ -315,7 +316,7 @@ entry shows the closest one.
 ### Add a design
 1. Create its package, `designs/<design>/` with a `package.json`, and `designs/<design>/theme.css`
    with its color roles, for light and dark. Test their contrasts in `test/theme.test.ts`
-   ([ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md)).
+   ([ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md)).
 2. For every component, add `designs/<design>/<category>/<name>.json` and
    `designs/<design>/<category>/<name>.ts`, shared looks in `designs/<design>/`, the icons in
    `designs/<design>/icons.ts`. The file is the entry of the component, and the design adds
@@ -327,7 +328,7 @@ entry shows the closest one.
    and a theme page, to `themes` in `catalog/shell.ts`, and its settings to `EDITORS` in
    `catalog/theme-page.ts`. A design can come in steps: pages that it does not have yet lead to
    their category, and the test of its components names the missing ones
-   ([DSGN-same-tags-every-design](adr/DSGN-same-tags-every-design.md)).
+   ([DSGN-designs-share-one-interface](adr/DSGN-designs-share-one-interface.md)).
 
 An entry can be as small as this. The behavior, keyboard, form and ARIA are the binding's:
 
@@ -345,8 +346,8 @@ export const menu: Entry<'menu'> = {
 3. Write `element.ts`, on the base class of its category (see "Categories"). Use native elements
    where they already bring the behavior, for example `<dialog>` and popovers. Roles, states and
    keys follow the ARIA Authoring Practices, see
-   [ACC-wcag-aa-everywhere](adr/ACC-wcag-aa-everywhere.md) for the criteria of WCAG that the binding
-   covers. Errors of the behavior are codes, its texts go into `shared/messages.ts`
+   [ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md) for the criteria of WCAG that
+   the binding covers. Errors of the behavior are codes, its texts go into `shared/messages.ts`
    ([ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md)). At its end it declares in
    `Components` what a design may give it, and `shared/design.ts` imports its types; its class
    declares its hooks typed for the component, `designIcon`, and `option` where it has options

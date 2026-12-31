@@ -1,7 +1,7 @@
 # CMP-icon-button-matches-button: The button and the icon button stay two components, aligned where they share a meaning
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-28
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/actions/button/`, `components/actions/icon-button/`, `components/actions/actions.md`, the names, sizes, variants, and disabled looks of an action
 

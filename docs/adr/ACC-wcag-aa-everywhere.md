@@ -1,7 +1,7 @@
 # ACC-wcag-aa-everywhere: Every component meets WCAG 2.2 AA in every design and theme
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-25
+- **Status:** ⚪ superseded by ACC-wcag-in-the-framework
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/`, `theme/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, every component, renderer, design specification, and theme
 

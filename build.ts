@@ -6,7 +6,7 @@
  * and one headless, and their archives in dist/release. With "release", all assets of a release in
  * dist/release: the archives of the bundles and the package files, each also under a name without
  * the version, for the address of the latest release, and SHA256SUMS over all of them
- * (OPS-release-assets).
+ * (OPS-release-carries-framework-and-designs).
  */
 import { $, Glob } from 'bun';
 import { buildRelease } from './build/browser';

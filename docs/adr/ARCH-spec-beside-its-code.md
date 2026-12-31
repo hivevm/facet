@@ -1,7 +1,7 @@
 # ARCH-spec-beside-its-code: A specification is JSON beside the code it specifies, checked against a schema
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-29
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/*/*/spec/`, `components/shared/pickers/*/spec/`, `designs/*/*/*.json`, `spec-schema/`, `test/spec.test.ts`, `package.json`, every new component, every new design
 - **Supersedes:** [ARCH-spec-in-json](ARCH-spec-in-json.md)

@@ -117,7 +117,7 @@ test('every design is known to this test', () => {
   expect([...found].sort()).toEqual([...DESIGNS].sort());
 });
 
-// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs, Q-2
+// Verifies: ARCH-framework-and-designs, Q-2
 test('every import follows the direction of the layers', () => {
   const wrong: string[] = [];
   for (const file of files) {
@@ -212,8 +212,7 @@ export * as views from '../../../components/shared/view-element';
   ].map((path) => `../../../components/${path}`)]);
 });
 
-// Verifies: ARCH-framework-and-designs, DSGN-same-tags-every-design
-// Verifies: DSGN-designs-share-one-interface
+// Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
 // Verifies: G-1, CMP-field-and-area-names
 test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it and for nothing else, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
@@ -378,7 +377,7 @@ test('no file of a design draws forced colors of its own, unless for a part no o
   expect(wrong).toEqual([]);
 });
 
-// Verifies: DSGN-same-tags-every-design, DSGN-designs-share-one-interface
+// Verifies: DSGN-designs-share-one-interface
 // Verifies: ARCH-framework-and-designs
 test('icons and breakpoints belong to the designs', () => {
   const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
@@ -400,7 +399,7 @@ test('every binding gives subclasses access to its behavior', () => {
   expect(wrong).toEqual([]);
 });
 
-// Verifies: ARCH-behavior-apart-from-looks, ARCH-framework-and-designs
+// Verifies: ARCH-framework-and-designs
 test('behaviors compile without the DOM', async () => {
   const dir = `${tmpdir()}/facet-behaviors-${process.pid}`;
   // Timers are not part of ECMAScript, but every runtime has them.

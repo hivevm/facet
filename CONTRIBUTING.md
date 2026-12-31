@@ -61,7 +61,7 @@ Read [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) before adding a component, a
 variant. It contains the steps for each.
 
 Every contribution keeps WCAG 2.2, level AA, in every design
-([ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md)). `bun test` checks the layers,
+([ACC-wcag-in-the-framework](docs/adr/ACC-wcag-in-the-framework.md)). `bun test` checks the layers,
 contrasts and target sizes, and in the browsers the names, roles and states, axe-core and forced
 colors.
 
@@ -394,7 +394,7 @@ A human cuts a release
    `git tag -a vX.Y.Z -F .scratch/<notes>.md <merge>`, then `git push origin vX.Y.Z`.
 4. [`release.yml`](.github/workflows/release.yml) builds the release from that tag: the archives
    and package files of each design, with and without the version, and `SHA256SUMS`
-   ([OPS-release-assets](docs/adr/OPS-release-assets.md)).
+   ([OPS-release-carries-framework-and-designs](docs/adr/OPS-release-carries-framework-and-designs.md)).
 5. Announce it in the issues it settles.
 
 ## Repository settings
