@@ -119,7 +119,7 @@ export const entryHeadless = [entryFrame({
  */
 export const entryGroupHeadless = [entryGroupFrame({ ...headlessSize, headingSize: 14, headingLine: 24, headingPadding: 8, gap: 2, chevron: 16 }), css`
   [part~="heading"] { color: currentColor; }
-  button[part~="heading"]:hover { background: color-mix(in srgb, currentColor 8%, transparent); }
+  button[part~="heading"]:not([part~="current"]):hover { background: color-mix(in srgb, currentColor 8%, transparent); }
   button[part~="heading"]:focus-visible { outline-color: Highlight; }
   [part~="current"]::before { background: currentColor; }
   [part~="heading"] { font-weight: bold; }

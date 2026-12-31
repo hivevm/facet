@@ -237,3 +237,23 @@ test.skipIf(!browser)('an entry with a level is set in by a step per level and r
 
 /** The step of a level, of each design. */
 const STEP: Record<string, number> = { material: 16, compact: 12, carbon: 16, headless: 16 };
+
+// Verifies: CMP-navigation-category
+test.skipIf(!browser)('a folded group heading with the current entry keeps the container of the current entry on hover; another heading takes the tint of the hover, in every design and headless', async () => {
+  for (const design of LOOKS) {
+    const page = await open(design, `<h5-entry-list label="Containers">
+      <h5-entry-group label="brood" foldable>${entry('web', 'current')}</h5-entry-group>
+      <h5-entry-group label="notes" foldable>${entry('api')}</h5-entry-group></h5-entry-list>`);
+    const heading = (label: string) => page.locator(`h5-entry-group[label="${label}"]`).locator('[part~="heading"]');
+    const background = (label: string) => heading(label).evaluate((h) => getComputedStyle(h).backgroundColor);
+    // The mouse away from the list, at the foot of the page.
+    await page.mouse.move(0, page.viewportSize()!.height - 1);
+    const current = await background('brood'), plain = await background('notes');
+    await heading('brood').hover();
+    const currentHovered = await background('brood');
+    await heading('notes').hover();
+    const plainHovered = await background('notes');
+    expect({ design, current: currentHovered, tinted: plainHovered !== plain }).toEqual({ design, current, tinted: true });
+    await page.close();
+  }
+}, 60_000);

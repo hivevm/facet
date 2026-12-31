@@ -33,7 +33,7 @@ export const entryGroup: Entry<'entry-group'> = {
   icons: { chevron: icons.chevronDown },
   styles: [entryGroupFrame(d), css`
     [part~="heading"] { color: ${color(v.heading)}; }
-    button[part~="heading"]:hover { background: color-mix(in srgb, ${color(v.title)} 8%, transparent); }
+    button[part~="heading"]:not([part~="current"]):hover { background: color-mix(in srgb, ${color(v.title)} 8%, transparent); }
     button[part~="heading"]:focus-visible { outline-color: ${color(v.focus)}; }
     [part~="current"], [part~="current"]:hover { background: ${color(v.current)}; color: ${color(v.onCurrent)}; }
     [part~="current"]::before { background: ${color(v.indicator)}; }
