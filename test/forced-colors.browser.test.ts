@@ -98,13 +98,14 @@ test.skipIf(!engines.length)('in forced colors, what a picker disables is drawn 
 }, 120_000);
 
 // Verifies: ACC-wcag-in-the-framework
-test.skipIf(!engines.length)('in forced colors, a disabled picker draws its units, models, numbers, rings, hand, tracks and handles in GrayText and the covered number in Canvas, and a covered number out of range stays HighlightText, in every design, in Chromium and Firefox (the handles and the tracks of Compact and Carbon in Firefox)', async () => {
+test.skipIf(!engines.length)('in forced colors, a disabled picker draws its units, models, numbers, rings, hand, tracks, their rings, and handles in GrayText, an enabled one the rings of its tracks in CanvasText, and the covered number in Canvas, and a covered number out of range stays HighlightText, in every design, in Chromium and Firefox (the handles and the tracks of Compact and Carbon in Firefox)', async () => {
   const lit: string[] = [];
   // Headless draws its pickers the same in and out of forced colors, so it is no case here.
   for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
     const page = await open(design, `<h5-field-time id="t" label="T" value="07:30" disabled></h5-field-time>
       <h5-field-time id="o" label="O" value="07:30" min="08:00"></h5-field-time>
-      <h5-field-color id="c" label="C" value="#336699" disabled></h5-field-color><span id="GrayText" style="color: GrayText">x</span>
+      <h5-field-color id="c" label="C" value="#336699" disabled></h5-field-color><h5-field-color id="e" label="E" value="#336699"></h5-field-color>
+      <span id="GrayText" style="color: GrayText">x</span><span id="CanvasText" style="color: CanvasText">x</span>
       <span id="HighlightText" style="color: HighlightText">x</span><span id="Canvas" style="color: Canvas">x</span>`, engine);
     await page.emulateMedia({ forcedColors: 'active' });
     // Chromium gives no style of a slider's handle, so only Firefox decides the handles.
@@ -133,18 +134,28 @@ test.skipIf(!engines.length)('in forced colors, a disabled picker draws its unit
     // The tracks, drawn on the slider or on its track, where the engine gives the track's style:
     // each color of their images in GrayText, none in the colors they pick from. In every engine,
     // the --track each design draws them from is GrayText too, not the one the slider sets inline.
-    const tracks = await page.evaluate((firefox) => {
+    // A ring of a track, where a design draws one, in GrayText, and in CanvasText when enabled.
+    const tracks = await page.evaluate(([firefox, design]) => {
       const gray = getComputedStyle(document.querySelector('#GrayText')!).color;
       const slider = document.querySelector('#c')!.shadowRoot!.querySelector('[part="slider"]')!;
       const images = [getComputedStyle(slider).backgroundImage, ...(firefox ? [getComputedStyle(slider, '::-moz-range-track').backgroundImage] : [])]
         .filter((image) => image !== 'none');
       const colors = images.flatMap((image) => image.match(/rgba?\([^)]*\)/g) ?? []);
       const track = getComputedStyle(slider).getPropertyValue('--track').trim();
+      const ring = (id: string, system: string) => {
+        if (!firefox) return [];
+        // Compact and Carbon ring their tracks, Material does not.
+        const shadow = getComputedStyle(document.querySelector(id)!.shadowRoot!.querySelector('[part="slider"]')!, '::-moz-range-track').boxShadow;
+        const expected = getComputedStyle(document.querySelector(`#${system}`)!).color;
+        if (shadow === 'none') return design === 'material' ? [] : [`ring of ${id}: none`];
+        return (shadow.match(/rgba?\([^)]*\)/g) ?? []).every((c) => c === expected) ? [] : [`ring of ${id}: ${shadow}`];
+      };
       return [
+        ...ring('#c', 'GrayText'), ...ring('#e', 'CanvasText'),
         ...(colors.every((c) => c === gray) && (colors.length || !firefox) ? [] : [`track: ${images.join(' ') || 'none'}`]),
         ...(/^linear-gradient\(\s*GrayText\s*,\s*GrayText\s*\)$/i.test(track) ? [] : [`--track: ${track}`]),
       ];
-    }, engine === 'firefox');
+    }, [engine === 'firefox', design] as const);
     lit.push(...[...got, ...tracks].map((g) => `${engine} ${design} ${g}`));
     await page.close();
   }
