@@ -1,6 +1,6 @@
 # CMP-entry-list-roving: With roving, an entry list is one stop of the Tab key
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/navigation/entry-list/`, `test/entry-list.browser.test.ts`, `test/entry-list.test.ts`, the order of Tab in `h5-entry-list`
