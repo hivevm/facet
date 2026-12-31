@@ -28,3 +28,26 @@ test('current is false, true or a token of aria-current, as location for the hea
 test('a level is a whole number from 1 to 6, or none (#53)', () => {
   expect([null, undefined, 0, 1, 2.4, 6, 9, Number.NaN].map(depth)).toEqual([null, null, 1, 1, 2, 6, 6, null]);
 });
+
+// Verifies: CMP-entry-list-roving
+test('with roving, the stop is the place focused last, else the current place, else the first; an entry marked current with the focus outside takes it', () => {
+  const b = new EntryListBehavior();
+  const at = (keys: string, current = '') => keys.split('').map((key) => ({ key, current: key === current }));
+  expect(b.rove([], null, false)).toBe(-1);
+  expect(b.rove(at('abc'), null, false)).toBe(0);
+  expect(b.rove(at('abc', 'b'), 'b', false)).toBe(1);
+  // The focus moves the stop, and it stays there, also when the list is drawn again.
+  b.stop = 'c';
+  expect(b.rove(at('abc', 'b'), 'b', false)).toBe(2);
+  expect(b.rove(at('xbc', 'b'), 'b', false)).toBe(2);
+  // Another entry marked current with the focus inside: the stop stays with the focus.
+  expect(b.rove(at('abc', 'a'), 'a', true)).toBe(2);
+  // With the focus outside, it takes the stop, also as the place that holds it, such as a folded
+  // group; folding and unfolding change the place, not the entry, and leave the stop.
+  expect(b.rove(at('gbc', 'g'), 'b', false)).toBe(0);
+  b.stop = 'g';
+  expect(b.rove(at('gbc', 'b'), 'b', false)).toBe(0);
+  // The stop gone: the current place, else the first, chosen anew each time.
+  expect(b.rove(at('xyz', 'y'), 'b', false)).toBe(1);
+  expect(b.rove(at('wxyz'), null, false)).toBe(0);
+});

@@ -668,8 +668,9 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     anatomy: [{ variant: 'entry', html: `<h5-entry-list label="Workspaces" style="width: 360px">${ENTRIES}</h5-entry-list>` }],
     sample: () => `<h5-entry-list label="Workspaces" style="max-width: 360px">${ENTRIES}</h5-entry-list>`,
     controls: `${toggle('h5-checkbox', 'links', 'Links')}
-  ${toggle('h5-checkbox', 'groups', 'Groups', 'checked')}`,
-    accessibility: `<p>Minimum touch target: ${entryListDesign.minTouchTarget} px. A list: each entry is a link or a button, named by its title and tag and described by its second line and figures; the current one is announced as current. Its actions are buttons of their own. The arrow keys move between the entries, Tab also to their actions.</p>`,
+  ${toggle('h5-checkbox', 'groups', 'Groups', 'checked')}
+  ${toggle('h5-checkbox', 'roving', 'Roving')}`,
+    accessibility: `<p>Minimum touch target: ${entryListDesign.minTouchTarget} px. A list: each entry is a link or a button, named by its title and tag and described by its second line and figures; the current one is announced as current. Its actions are buttons of their own. The arrow keys move between the entries, Tab also to their actions. With roving the list is one stop of Tab, at the entry focused last or the current one.</p>`,
   },
   {
     file: 'tooltip.html', component: 'tooltip', title: 'Tooltip', tag: 'h5-tooltip',
