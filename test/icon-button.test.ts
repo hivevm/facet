@@ -8,7 +8,7 @@ test('without toggle: pressed does not change and there is no change', () => {
   expect(react).not.toHaveBeenCalled();
 });
 
-// Verifies: CMP-buttons-and-toggles
+// Verifies: CMP-toggles-and-filled-icon-buttons
 test('a toggle flips pressed and reports change, every time', () => {
   const react = mock(), b = new IconButtonBehavior(react);
   b.configure({ toggle: true });

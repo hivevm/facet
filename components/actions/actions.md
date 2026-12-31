@@ -8,7 +8,7 @@ Actions trigger exactly one action and have no value: button and icon button. Se
 - **Events.** A press, Enter and Space give `click`. There is no `input`: an action changes no
   value. An icon button with `toggle` is on or off, and fires `change` when a press flips `pressed`;
   that state is not sent with the form
-  ([CMP-buttons-and-toggles](../../docs/adr/CMP-buttons-and-toggles.md)).
+  ([CMP-toggles-and-filled-icon-buttons](../../docs/adr/CMP-toggles-and-filled-icon-buttons.md)).
 - **Name.** The text names the button, an icon button needs its `aria-label`. `aria-haspopup`,
   `aria-expanded` and `aria-description` are set on the element, as are `aria-labelledby` and
   `aria-describedby` with ids of the page

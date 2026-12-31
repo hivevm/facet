@@ -1,6 +1,6 @@
 # DSGN-compact-suits-workspaces: Compact is tuned for calm, text-heavy workspaces
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `designs/compact/`, `catalog/themes/compact.ts`, the colors and surfaces of Compact

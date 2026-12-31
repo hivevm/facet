@@ -1,7 +1,7 @@
 # CMP-buttons-and-toggles: The button and the icon button toggle, and the icon button is filled in every design
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-28
+- **Status:** ⚪ superseded by CMP-toggles-and-filled-icon-buttons
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/actions/button/`, `components/actions/icon-button/`, `components/actions/actions.md`, the toggle and the variants of an action
 

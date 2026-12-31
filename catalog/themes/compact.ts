@@ -26,7 +26,7 @@ type Palette = (typeof COMPACT_PALETTES)[number];
 /**
  * Palette and tone of every role in light and dark, in the order of designs/compact/theme.css.
  * Steps of ten, except the three surfaces and the lines and controls that stand out from them
- * (DSGN-compact-for-workspaces). The same in all themes, so contrasts are kept: white text needs
+ * (DSGN-compact-suits-workspaces). The same in all themes, so contrasts are kept: white text needs
  * tone 40 or less, at 50 it has a contrast of 4.48 only.
  */
 const SOURCES: Record<string, [palette: Palette, light: number, dark: number]> = {

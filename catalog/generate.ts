@@ -181,7 +181,7 @@ interface Behavior {
 interface Design {
   variants: Record<string, Record<string, unknown>>;
   colors?: Record<string, string>;
-  /** Colors of a toggle, on and off, by variant (CMP-buttons-and-toggles). */
+  /** Colors of a toggle, on and off, by variant (CMP-toggles-and-filled-icon-buttons). */
   pressed?: Record<string, Record<string, unknown>>;
   unpressed?: Record<string, Record<string, unknown>>;
   anatomy: { name: string }[];

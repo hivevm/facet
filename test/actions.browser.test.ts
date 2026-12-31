@@ -26,7 +26,7 @@ const SIZES: Record<Design, { button: { height: number; fontSize: number }; icon
   carbon: { button: buttonCarbon.sizes.default, icon: iconButtonCarbon.sizes.default, target: null, badge: badgeCarbon.sizes.default },
 };
 /**
- * The variant without the attribute: compact's button is outlined (DSGN-compact-for-workspaces).
+ * The variant without the attribute: compact's button is outlined (DSGN-compact-suits-workspaces).
  */
 const VARIANT: Record<Design, string> = { material: 'filled', compact: 'outlined', carbon: 'filled' };
 const BODY = `<h5-button id="b">Go</h5-button>

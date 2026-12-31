@@ -1,5 +1,6 @@
 /**
- * The presets of themes.css in a real browser (DSGN-themes-and-presets): one attribute on the root
+ * The presets of themes.css in a real browser (DSGN-themes-from-palettes): one attribute on the
+ * root
  * switches every component at once, without reloading.
  */
 import { expect, test } from 'bun:test';
@@ -20,7 +21,7 @@ const shown = (page: Page) => page.evaluate(async () => {
   return [part('h5-button', 'button').backgroundColor, part('h5-switch', 'track').backgroundColor, part('h5-field-text', 'input').color, part('h5-field-text', 'field').backgroundColor].join(' ');
 });
 
-// Verifies: DSGN-themes-and-presets
+// Verifies: DSGN-themes-from-palettes
 test.skipIf(!browser)('data-h5-theme on the root shows each preset as the theme page of the catalog does, and without it the baseline, in every design', async () => {
   for (const design of DESIGNS) {
     const page = await open(design, '<h5-button variant="filled">Go</h5-button><h5-switch checked aria-label="On"></h5-switch><h5-field-text label="Name"></h5-field-text>');
