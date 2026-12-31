@@ -4,6 +4,7 @@ import type { Entry } from '../../../components/shared/design';
 import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { fieldStyles, sideStyles } from '../field';
+import { optionListStyles } from '../option-list';
 import { iconRoles } from '../icon-roles';
 import { areaTextFrame } from '../../../components/values/area-text/frame';
 
@@ -26,6 +27,8 @@ export const areaText: Entry<'area-text'> = {
       font-size: ${px(d.supportSize)}; line-height: ${px(d.supportLineHeight)}; color: ${color(design.colors.supporting)};
     }
     [part="counter"].error { color: ${color(design.colors.error)}; }
-  `],
+    /* The suggestion in the color of the supporting text (CMP-text-suggestion). */
+    .control::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
+  `, optionListStyles(d.height)],
 };
 

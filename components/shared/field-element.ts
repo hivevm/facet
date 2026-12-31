@@ -35,6 +35,10 @@ export interface InputAttributes {
   valuemin?: number;
   valuemax?: number;
   valuetext?: string;
+  /** A list of completions: its id, whether it shows, the option marked (CMP-text-completions). */
+  controls?: string;
+  expanded?: boolean;
+  activedescendant?: string;
 }
 
 export abstract class TypedFieldElement<S extends FieldState = FieldState> extends FieldElement {
@@ -152,7 +156,9 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
           placeholder=${a.placeholder || nothing} maxlength=${a.maxlength ?? nothing}
           aria-valuenow=${a.valuenow ?? nothing} aria-valuemin=${a.valuemin ?? nothing} aria-valuemax=${a.valuemax ?? nothing}
           aria-valuetext=${a.valuetext || nothing} aria-invalid=${error ? 'true' : 'false'} aria-describedby=${a.describedby ?? 'support'}
-          @input=${this.onInput} @change=${this.onChange} @blur=${this.onBlur} @keydown=${this.onKey}>
+          aria-autocomplete=${a.controls ? 'list' : nothing} aria-controls=${a.controls ?? nothing}
+          aria-expanded=${a.expanded === undefined ? nothing : String(a.expanded)} aria-activedescendant=${a.activedescendant || nothing}
+          @input=${this.onInput} @change=${this.onChange} @focus=${this.onFocus} @blur=${this.onBlur} @keydown=${this.onKey}>
         ${this.afterInput()}
         ${trailing(buttons, this.tooltip)}
         ${this.labelText()}
@@ -193,6 +199,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
     if (e.key === 'Enter' && !e.isComposing) this.enter();
   }
 
+  /** The input takes the focus. */
+  protected onFocus() {}
   /** Leaving the input completes it. */
   protected onBlur() { this.behavior.commit(); }
   /** Only the field reports change, see react(). */

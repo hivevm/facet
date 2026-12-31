@@ -45,7 +45,10 @@ export abstract class FieldTextElement extends TextElement {
   /** The title of the field explains its pattern in the message, as with a native input. */
   protected get hint() { return this.title; }
 
-  protected inputAttributes(): InputAttributes { return { describedby: 'prefix suffix support counter' }; }
+  protected inputAttributes(): InputAttributes {
+    const { describedby, ...offers } = this.offers();
+    return { ...offers, role: this.completions ? 'combobox' : undefined, describedby: `prefix suffix support counter${describedby}` };
+  }
 
   /** The prefix, after the icon. */
   protected beforeInput() {

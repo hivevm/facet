@@ -1,7 +1,19 @@
 {
-  "state": { "value": "string", "required": "boolean", "maxLength": "number", "pattern": "string", "disabled": "boolean", "readOnly": "boolean", "touched": "boolean", "customError": "string", "error": "string" },
-  "actions": { "input": "set the value", "clear": "empty the field with its button, when it is not required", "commit": "complete the input (blur, Enter)", "reset": "reset to the initial value" },
-  "reactions": { "input": "on every input", "change": "on commit, if changed", "submit": "Enter submits the form" },
-  "keyboard": { "Tab": "focus, then the clear button", "Enter": "commit and submit" },
-  "rules": ["The clear button is only offered when there is a value and the field is not disabled", "The character counter appears as soon as there is a maximum length. Longer input is possible, but an error", "Prefix and suffix are not part of the value", "Built-in errors are shown only after the first commit", "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared", "A disabled field does not accept input", "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (CMP-read-only-and-hints)", "With a pattern, a value that does not match it in whole is an error, as with the native attribute; the title of the field explains the format in the message"]
+  "state": { "value": "string", "required": "boolean", "maxLength": "number", "pattern": "string", "disabled": "boolean", "readOnly": "boolean", "touched": "boolean", "customError": "string", "error": "string", "suggestion": "string", "completions": "boolean" },
+  "actions": { "input": "set the value", "clear": "empty the field with its button, when it is not required", "commit": "complete the input (blur, Enter)", "reset": "reset to the initial value", "take": "the suggestion, or the completion marked or pressed, as the text" },
+  "reactions": { "input": "on every input", "change": "on commit, if changed", "submit": "Enter submits the form", "completion": "an option of the completions taken: its value in detail.value; unless canceled, the text becomes the value" },
+  "keyboard": { "Tab": "focus, then the clear button", "Enter": "commit and submit", "Tab, ArrowRight": "in the empty field with a suggestion: take it as the text (CMP-text-suggestion)", "ArrowDown, ArrowUp, PageDown, PageUp": "with the list of completions shown: move the mark, the focus stays in the text", "Enter, Tab": "with the list of completions shown: take the option marked", "Escape": "with the list of completions shown: close it until the next input" },
+  "rules": [
+    "The clear button is only offered when there is a value and the field is not disabled",
+    "The character counter appears as soon as there is a maximum length. Longer input is possible, but an error",
+    "Prefix and suffix are not part of the value",
+    "Built-in errors are shown only after the first commit",
+    "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared",
+    "A disabled field does not accept input",
+    "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (CMP-read-only-and-hints)",
+    "With a pattern, a value that does not match it in whole is an error, as with the native attribute; the title of the field explains the format in the message",
+    "A suggestion shows in the empty, enabled field that is not read-only, in the color of the supporting text, and describes the input. A typed character or a text of the page drops it until the page sets it anew (CMP-text-suggestion)",
+    "With completions, the field offers its <option> children in the design's option list under it once one types in the focused input, not on the focus alone; the page sets them as the text changes, the field does not filter them. The first option that is not disabled is marked (CMP-text-completions)",
+    "With completions, the input is a combobox with aria-autocomplete list, aria-expanded and aria-controls, and points at the option marked with aria-activedescendant (CMP-text-completions)"
+  ]
 }

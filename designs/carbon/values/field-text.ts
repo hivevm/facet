@@ -6,6 +6,7 @@ import { px } from '../../../components/shared/css';
 import { color } from '../css';
 import { iconRoles } from '../icon-roles';
 import { carbonFieldStyles, carbonSideStyles } from '../field';
+import { carbonOptionListStyles } from '../option-list';
 
 const d = design.sizes.default;
 
@@ -22,6 +23,8 @@ export const fieldText: Entry<'field-text'> = {
     .control:has(~ [part="suffix"]) { padding-right: ${px(d.affixGap)}; }
 
     .below { gap: ${px(d.iconGap)}; }
-  `],
+    /* The suggestion in the color of the supporting text (CMP-text-suggestion). */
+    .control::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
+  `, carbonOptionListStyles(d.height)],
 };
 
