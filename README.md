@@ -69,8 +69,8 @@ Each [release](https://github.com/hivevm/facet/releases) has the package file of
 npm and Bun install from their addresses:
 
 ```sh
-bun add https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-0.1.0.tgz \
-  https://github.com/hivevm/facet/releases/download/v0.1.0/hivevm-facet-compact-0.1.0.tgz
+bun add https://github.com/hivevm/facet/releases/download/v0.2.0-rc.1/hivevm-facet-0.2.0-rc.1.tgz \
+  https://github.com/hivevm/facet/releases/download/v0.2.0-rc.1/hivevm-facet-compact-0.2.0-rc.1.tgz
 # or: npm install with the same two addresses
 ```
 
@@ -82,9 +82,9 @@ next version. Or build the files yourself:
 # in this repository: creates the file of the framework and one per design
 bun run pack
 # in your project (or npm install)
-bun add ../facet/hivevm-facet-0.1.0.tgz ../facet/hivevm-facet-material-0.1.0.tgz   # Material 3
-# or: … ../facet/hivevm-facet-compact-0.1.0.tgz
-# or: … ../facet/hivevm-facet-carbon-0.1.0.tgz   # Carbon
+bun add ../facet/hivevm-facet-0.2.0-rc.1.tgz ../facet/hivevm-facet-material-0.2.0-rc.1.tgz   # Material 3
+# or: … ../facet/hivevm-facet-compact-0.2.0-rc.1.tgz
+# or: … ../facet/hivevm-facet-carbon-0.2.0-rc.1.tgz   # Carbon
 ```
 
 Import the theme of the design once, install the design once, and import every component that you
