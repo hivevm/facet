@@ -193,10 +193,11 @@ export abstract class EntryListElement extends FacetElement {
 }
 
 /**
- * An entry of the list. Its text is the title; slot tag: an <h5-tag> beside it, slot supporting: a
- * second line, slot figures: a line of figures, slot actions: buttons at its end, reached apart
- * from the entry. With href it is a link, otherwise a button; either fires action, which a link
- * follows unless it is cancelled.
+ * An entry of the list. Its text is the title; slot icon: an icon before the lines, not read
+ * (CMP-entry-icon); slot tag: an <h5-tag> beside the title, slot supporting: a second line, slot
+ * figures: a line of figures, slot actions: buttons at its end, reached apart from the entry. With
+ * href it is a link, otherwise a button; either fires action, which a link follows unless it is
+ * cancelled.
  */
 export abstract class EntryElement extends FacetElement {
   protected static readonly component = 'entry';
@@ -291,11 +292,13 @@ export abstract class EntryElement extends FacetElement {
     const content = html`<span part="title"><slot @slotchange=${this.onSlot}></slot></span>${line('tag', 'tag')}`;
     const description = ['supporting', 'figures'].filter((s) => this.filled.has(s)).join(' ') || nothing;
     const current = this.current === true ? (this.href !== null ? 'page' : 'true') : this.current || nothing;
+    // The icon is not read: the title and the tag name the entry (CMP-entry-icon).
     return html`<div part=${this.current ? 'entry current' : 'entry'} style=${depth(this.level) ? `--h5-entry-level: ${depth(this.level)! - 1}` : nothing}><div part="body">
+      <span part="icon" aria-hidden="true" ?hidden=${!this.filled.has('icon')}><slot name="icon" @slotchange=${this.onSlot}></slot></span><div class="lines">
       ${this.href !== null
         ? html`<a part="main" href=${this.href} target=${this.target || nothing} aria-current=${current} aria-describedby=${description} @click=${this.onClick}>${content}</a>`
         : html`<button part="main" type="button" aria-current=${current} aria-describedby=${description} @click=${this.onClick}>${content}</button>`}
-      ${line('supporting', 'supporting')}${line('figures', 'figures')}</div>
+      ${line('supporting', 'supporting')}${line('figures', 'figures')}</div></div>
       <span part="actions" ?hidden=${!this.filled.has('actions')}><slot name="actions" @slotchange=${this.onSlot}></slot></span></div>`;
   }
 }

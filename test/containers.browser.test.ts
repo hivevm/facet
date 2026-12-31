@@ -27,7 +27,7 @@ test.skipIf(!browser)('without a design the dialog, tabs, breadcrumbs and entry 
     expect({ engine, parts }).toEqual({ engine, parts: {
       t: ['indicator', 'label', 'list', 'panel', 'selected', 'tab'],
       b: ['current', 'item', 'last', 'list', 'more', 'part', 'separator'],
-      e1: ['actions', 'body', 'current', 'entry', 'figures', 'main', 'supporting', 'tag', 'title'],
+      e1: ['actions', 'body', 'current', 'entry', 'figures', 'icon', 'main', 'supporting', 'tag', 'title'],
       g: ['chevron', 'count', 'entries', 'heading', 'label'],
       d: ['actions', 'container', 'content', 'headline'],
     } });

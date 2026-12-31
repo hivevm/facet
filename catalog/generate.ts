@@ -299,9 +299,11 @@ const variants = (names: string[]) => select('variant', 'Variant', names.map((v)
 const PATH = ['/', 'home', 'dev', 'brood', 'src', 'components'].map((p) => `<option value="${p}">${p}</option>`).join('');
 /** Entries of workspaces, as in a sidebar: a tag, a second line, figures and an action. */
 const STOP = '<h5-icon-button slot="actions" aria-label="Stop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6h12v12H6z"/></svg></h5-icon-button>';
+/** The icon of a workspace, before its title. */
+const FOLDER = '<svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4H4c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2h-8z"/></svg>';
 const ENTRIES = `<h5-entry-group label="Workspaces" foldable open><span slot="count">1/2 running</span>
-  <h5-entry value="brood" current>brood<h5-tag slot="tag" tone="success" active>Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 % · 412 MB</span>${STOP}</h5-entry>
-  <h5-entry value="facet">facet<h5-tag slot="tag" tone="neutral">Stopped</h5-tag><span slot="supporting">~/dev/facet</span></h5-entry>
+  <h5-entry value="brood" current>${FOLDER}brood<h5-tag slot="tag" tone="success" active>Running</h5-tag><span slot="supporting">~/dev/brood</span><span slot="figures">CPU 3 % · 412 MB</span>${STOP}</h5-entry>
+  <h5-entry value="facet">${FOLDER}facet<h5-tag slot="tag" tone="neutral">Stopped</h5-tag><span slot="supporting">~/dev/facet</span></h5-entry>
 </h5-entry-group>
 <h5-entry-group label="README"><h5-entry value="usage" level="1">Usage</h5-entry><h5-entry value="install" level="2">Install</h5-entry><h5-entry value="themes" level="2">Themes</h5-entry></h5-entry-group>`;
 const TAG_SAMPLES: Record<string, string> = { neutral: 'Stopped', accent: 'Running', success: 'Done', warning: 'Waiting', error: 'Failed' };

@@ -4,6 +4,8 @@ import { px } from '../../shared/css';
 export interface EntrySize {
   paddingInline: number; paddingBlock: number; lineGap: number; tagGap: number; radius: number; indicator: number; actionsGap: number; indent: number;
   titleSize: number; titleLine: number; supportingSize: number; supportingLine: number; figuresSize: number; figuresLine: number;
+  /** The icon before the lines and its gap to them (CMP-entry-icon). */
+  icon: number; iconGap: number;
 }
 
 /** The list: its entries one below the other, groups with their heading. */
@@ -49,11 +51,12 @@ export const entryGroupFrame = (d: GroupSize) => css`
 `;
 
 /**
- * An entry: the main part, a link or a button with title and tag in the first line, the second line
- * and the figures below; the actions at its end. The main part takes clicks on the whole entry but
- * the actions, by a layer over it, and shows its focus around the entry. The current entry has the
- * container of the design and an indicator at its start. The design colors the lines, the hover,
- * the focus, the current entry and its indicator, after the frame.
+ * An entry: an icon of the page, then the main part, a link or a button with title and tag in the
+ * first line, the second line and the figures below; the actions at its end. The main part takes
+ * clicks on the whole entry but the actions, by a layer over it, and shows its focus around the
+ * entry. The current entry has the container of the design and an indicator at its start. The
+ * design colors the icon, the lines, the hover, the focus, the current entry and its indicator,
+ * after the frame.
  */
 export const entryFrame = (d: EntrySize) => css`
   :host { display: block; min-width: 0; }
@@ -61,10 +64,15 @@ export const entryFrame = (d: EntrySize) => css`
   [part~="entry"] { position: relative; display: flex; align-items: center; min-width: 0; border-radius: ${px(d.radius)}; }
   [part~="current"]::before { content: ""; position: absolute; inset-block: ${px(d.paddingBlock)}; inset-inline-start: 0; width: ${px(d.indicator)}; }
   [part="body"] {
-    flex: 1; display: flex; flex-direction: column; gap: ${px(d.lineGap)}; min-width: 0; padding: ${px(d.paddingBlock)} ${px(d.paddingInline)};
+    flex: 1; display: flex; align-items: center; gap: ${px(d.iconGap)}; min-width: 0; padding: ${px(d.paddingBlock)} ${px(d.paddingInline)};
     /* An entry with a level is set in by a step per level below the first (#53). */
     padding-inline-start: calc(${px(d.paddingInline)} + var(--h5-entry-level, 0) * ${px(d.indent)});
   }
+  /* The lines one below the other; an icon before them, centered on them (CMP-entry-icon). */
+  .lines { flex: 1; display: flex; flex-direction: column; gap: ${px(d.lineGap)}; min-width: 0; }
+  [part="icon"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; }
+  [part="icon"] ::slotted(*) { flex: none; width: 100%; height: 100%; }
+  [part="icon"] ::slotted(svg) { fill: currentColor; }
   [part="main"] {
     display: flex; align-items: center; gap: ${px(d.tagGap)}; min-width: 0; margin: 0; padding: 0; border: 0; background: none; color: inherit;
     font: inherit; text-align: start; text-decoration: none; cursor: pointer;
@@ -103,7 +111,7 @@ export const entryListHeadless = [entryListFrame(2)];
  * its start, the focus ringed in Highlight.
  */
 export const entryHeadless = [entryFrame({
-  ...headlessSize, paddingInline: 8, lineGap: 2, tagGap: 8, actionsGap: 4, indent: 16,
+  ...headlessSize, paddingInline: 8, lineGap: 2, tagGap: 8, actionsGap: 4, indent: 16, icon: 20, iconGap: 8,
   titleSize: 16, titleLine: 24, supportingSize: 14, supportingLine: 20, figuresSize: 14, figuresLine: 20,
 }), css`
   [part~="entry"]:hover { background: color-mix(in srgb, currentColor 8%, transparent); }

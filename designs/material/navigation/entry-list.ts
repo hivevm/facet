@@ -22,7 +22,8 @@ export const entry: Entry<'entry'> = {
     [part="title"] { color: ${color(v.title)}; }
     [part="supporting"] { color: ${color(v.supporting)}; }
     [part="figures"] { color: ${color(v.figures)}; }
-    [part~="current"] :is([part="title"], [part="supporting"], [part="figures"]) { color: ${color(v.onCurrent)}; }
+    [part="icon"] { color: ${color(v.icon)}; }
+    [part~="current"] :is([part="icon"], [part="title"], [part="supporting"], [part="figures"]) { color: ${color(v.onCurrent)}; }
     :host { font-family: var(--md-ref-typeface-plain, Roboto, system-ui, sans-serif); }
     [part~="current"] [part="title"] { font-weight: 500; }
   `],

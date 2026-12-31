@@ -4,9 +4,11 @@ Each entry has a title and may have a tag, a second line, a line of figures and 
 One entry may be the current one.
 
 ## Usage
-- Each entry is an `<h5-entry>`. Its text is the title; the slots `tag`, `supporting`, `figures` and
-  `actions` take the rest. The design lays them out: the tag beside the title, the second line and
-  the figures below, the actions at the end.
+- Each entry is an `<h5-entry>`. Its text is the title; the slots `icon`, `tag`, `supporting`,
+  `figures` and `actions` take the rest. The design lays them out: the icon before the lines, the
+  tag beside the title, the second line and the figures below, the actions at the end.
+- An icon in the slot `icon`, such as an `<svg>`, is sized and colored by the design and not read:
+  the title and the tag name the entry. Say in them what the icon means.
 - An entry with `href` is a link, one without a button. Either fires `action` with its `value`;
   cancelled, a link is not followed.
 - `current` marks the entry that is shown. It is announced as the current page or item. The page
@@ -35,6 +37,7 @@ One entry may be the current one.
 ```html
 <h5-entry-list label="Workspaces">
   <h5-entry value="brood" current>
+    <svg slot="icon" viewBox="0 0 24 24">…</svg>
     brood
     <h5-tag slot="tag" tone="success" active>Running</h5-tag>
     <span slot="supporting">~/dev/brood</span>

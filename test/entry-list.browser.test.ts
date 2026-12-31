@@ -383,3 +383,48 @@ test.skipIf(!browser)('a folded group heading with the current entry keeps the c
     await page.close();
   }
 }, 60_000);
+
+/** Of each design: the size of the icon, its gap to the lines, and the padding before the title. */
+const ICON_SIZE: Record<string, [number, number, number]> = { material: [24, 16, 16], compact: [16, 8, 8], carbon: [16, 24, 16], headless: [20, 8, 8] };
+/** Of each design: the custom property of the color of its list icons; headless: the text's. */
+const ICON_COLOR: Record<string, string> = { material: '--md-sys-color-on-surface-variant', compact: '--h5-compact-on-surface-muted', carbon: '--h5-carbon-text-secondary', headless: '' };
+
+// Verifies: CMP-entry-icon
+test.skipIf(!browser)('an icon in the slot icon stands before the lines, sized by the design, centered on them, in its colors, and is not read, in every design and headless', async () => {
+  // An icon with a name of its own: the entry hides it all the same.
+  const icon = '<svg slot="icon" viewBox="0 0 24 24" role="img" aria-label="Folder"><path d="M4 4h16v16H4z"/></svg>';
+  for (const design of LOOKS) {
+    const page = await open(design, `<h5-entry-list label="Sections" style="width: 360px">
+      ${entry('a', '', `${icon}<h5-tag slot="tag">New</h5-tag>`)}
+      ${entry('b', 'current', `${icon}<span slot="supporting">Second</span><span slot="figures">1 %</span>`)}
+      ${entry('c')}${entry('d', 'level="2"', icon)}
+      ${entry('e', '', '<img slot="icon" alt="" width="48" height="48" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22/%3E">')}</h5-entry-list>`);
+    const cdp = await page.context().newCDPSession(page);
+    const { nodes } = (await cdp.send('Accessibility.getFullAXTree')) as { nodes: { ignored: boolean; name?: { value: string } }[] };
+    await cdp.detach();
+    const named = (await tree(page)).filter((n) => n.startsWith('button')).sort();
+    expect({ design, named, read: nodes.filter((n) => !n.ignored && n.name?.value === 'Folder').length })
+      .toEqual({ design, named: ['button: a New', 'button: b: Second 1 %', 'button: c', 'button: d', 'button: e'], read: 0 });
+    const [size, gap, padding] = ICON_SIZE[design]!, step = STEP[design]!;
+    const got = await page.evaluate((property) => {
+      const probe = document.body.appendChild(document.createElement('span'));
+      probe.style.color = property ? `var(${property})` : '';
+      const token = getComputedStyle(probe).color;
+      return [...document.querySelectorAll('h5-entry')].map((e) => {
+        const part = (name: string) => e.shadowRoot!.querySelector<HTMLElement>(`[part~="${name}"]`)!, box = (name: string) => part(name).getBoundingClientRect();
+        const svg = e.querySelector('[slot="icon"]')?.getBoundingClientRect(), title = box('title'), lines = [title, box('supporting'), box('figures')].filter((b) => b.height > 0);
+        const middle = (Math.min(...lines.map((b) => b.top)) + Math.max(...lines.map((b) => b.bottom))) / 2;
+        const fill = e.querySelector('svg') ? getComputedStyle(e.querySelector('svg')!).fill : null;
+        return {
+          size: svg ? [Math.round(svg.width), Math.round(svg.height)] : [], gap: svg ? Math.round(title.left - svg.right) : 0,
+          centered: !svg || Math.abs(svg.top + svg.height / 2 - middle) <= 1, start: Math.round(title.left - box('entry').left),
+          fill: fill === null || fill === (e.hasAttribute('current') || !token ? getComputedStyle(part('title')).color : token),
+        };
+      });
+    }, ICON_COLOR[design]!);
+    const shown = { size: [size, size], gap, centered: true, start: padding + size + gap, fill: true };
+    // An icon of a size of its own, not an svg, takes the size of the design too.
+    expect({ design, got }).toEqual({ design, got: [shown, shown, { size: [], gap: 0, centered: true, start: padding, fill: true }, { ...shown, start: padding + step + size + gap }, shown] });
+    await page.close();
+  }
+}, 60_000);
