@@ -1,9 +1,9 @@
 /**
- * Automatic check of accessibility with axe-core (ACC-wcag-aa-everywhere): every component on one
- * page, in every design and browser, against the rules of WCAG 2.2 A and AA and the best practices
- * of axe. Also with each popup open, whose content is otherwise not on the page. axe finds a part
- * of the problems only: what a screen reader says is checked by test/aria.browser.test.ts and by
- * hand (issue #30).
+ * Automatic check of accessibility with axe-core (ACC-wcag-in-the-framework): every component on
+ * one page, in every design and browser, against the rules of WCAG 2.2 A and AA and the best
+ * practices of axe. Also with each popup open, whose content is otherwise not on the page. axe
+ * finds a part of the problems only: what a screen reader says is checked by
+ * test/aria.browser.test.ts and by hand (issue #30).
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';

@@ -1,7 +1,7 @@
 # OPS-package-per-design: One package and one browser bundle per design, each with its typeface
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-28
+- **Status:** ⚪ superseded by OPS-framework-and-design-packages
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `build.ts`, `build/browser.ts`, `build/typeface.ts`, `package.json`, the npm packages and browser bundles of every design
 

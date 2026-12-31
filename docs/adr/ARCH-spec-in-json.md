@@ -1,7 +1,7 @@
 # ARCH-spec-in-json: The specification of a component is JSON, checked against a schema
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-24
+- **Status:** ⚪ superseded by ARCH-spec-beside-its-code
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/*/*/spec/`, `components/shared/pickers/*/spec/`, `spec-schema/`, `test/spec.test.ts`, `package.json`, every new component
 

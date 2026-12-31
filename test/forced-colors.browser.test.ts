@@ -1,9 +1,9 @@
 /**
  * Forced colors (high contrast in Windows) in a real browser: the colors of the design are replaced
  * by system colors there, so a state that the design shows by a color alone can vanish. Each pair
- * of states has to look different, in every design (ACC-wcag-aa-everywhere). Chromium and Firefox:
- * WebKit reports the media query when it is emulated, but keeps the colors, as Safari has no such
- * mode.
+ * of states has to look different, in every design (ACC-wcag-in-the-framework). Chromium and
+ * Firefox: WebKit reports the media query when it is emulated, but keeps the colors, as Safari has
+ * no such mode.
  */
 import { expect, test } from 'bun:test';
 import { LOOKS, engines as all, open } from './browser/page';
@@ -32,7 +32,7 @@ const PAIRS: [name: string, a: string, b: string][] = [
   ['radio area disabled', `<h5-area-radio label="R" value="a" disabled>${O}</h5-area-radio>`, `<h5-area-radio label="R" value="a">${O}</h5-area-radio>`],
 ];
 
-// Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
+// Verifies: ACC-wcag-in-the-framework
 test.skipIf(!engines.length)('in forced colors, checked, on, selected and disabled stay visible and distinct, in every design and headless, in Chromium and Firefox', async () => {
   const same: string[] = [];
   for (const engine of engines) for (const design of LOOKS) {

@@ -1,7 +1,7 @@
 # ACC-wcag-in-the-framework: The framework holds WCAG 2.2 AA, a design keeps its colors and does not break it
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-29
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/`, `designs/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, `test/architecture.test.ts`, every component, frame, design entry, design specification, and theme
 - **Supersedes:** [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md)

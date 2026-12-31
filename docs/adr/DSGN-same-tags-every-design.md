@@ -1,7 +1,7 @@
 # DSGN-same-tags-every-design: Every design registers the same tags and draws them its own way
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-26
+- **Status:** ⚪ superseded by DSGN-designs-share-one-interface
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/*/*/renderers/`, `components/*/*/spec/design*.json`, `components/shared/<design>/`, `theme/`, `catalog/`, adding a design or a component's look
 

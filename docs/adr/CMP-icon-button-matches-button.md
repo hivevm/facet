@@ -1,7 +1,7 @@
 # CMP-icon-button-matches-button: The button and the icon button stay two components, aligned where they share a meaning
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-28
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/actions/button/`, `components/actions/icon-button/`, `components/actions/actions.md`, the names, sizes, variants, and disabled looks of an action
 
@@ -72,7 +72,7 @@ None.
 - [Material 3, icon buttons](https://m3.material.io/components/icon-buttons/specs) and
   [buttons](https://m3.material.io/components/buttons/specs): sizes, the disabled colors, and the
   `standard` icon button.
-- [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md): native elements first.
+- [ACC-wcag-in-the-framework §2](ACC-wcag-in-the-framework.md): native elements first.
 
 ## Consequences
 

@@ -1,7 +1,7 @@
 # OPS-framework-and-design-packages: One package for the framework, one per design, and a browser bundle per design
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-29
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `build.ts`, `build/browser.ts`, `build/packages.ts`, `build/typeface.ts`, `package.json`, `designs/*/package.json`, the npm packages and browser bundles of the framework and of every design
 - **Supersedes:** [OPS-package-per-design](OPS-package-per-design.md)

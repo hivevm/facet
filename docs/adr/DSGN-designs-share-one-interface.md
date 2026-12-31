@@ -1,7 +1,7 @@
 # DSGN-designs-share-one-interface: Every design draws the same components and shows each value its own way
 
-- **Status:** 🟡 proposed
-- **Date:** 2026-12-29
+- **Status:** 🟢 accepted
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `designs/`, `catalog/`, adding a design or a component's look
 - **Supersedes:** [DSGN-same-tags-every-design](DSGN-same-tags-every-design.md)

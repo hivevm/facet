@@ -1,7 +1,7 @@
 # ARCH-behavior-apart-from-looks: A behavior holds the state, a renderer only draws it
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-24
+- **Status:** ⚪ superseded by ARCH-framework-and-designs
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/*/*/behavior.ts`, `components/*/*/element.ts`, `components/*/*/renderers/`, `components/shared/`, every new component
 

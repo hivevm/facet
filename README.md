@@ -116,8 +116,8 @@ All designs accept the same values. Compact has fewer looks and shows the closes
 | tabs | `variant="secondary"` | like `primary` |
 
 Carbon shows the values in its own way, see
-[DSGN-same-tags-every-design](docs/adr/DSGN-same-tags-every-design.md): the button variants are
-primary, secondary, tertiary and ghost, the fields have one look.
+[DSGN-designs-share-one-interface](docs/adr/DSGN-designs-share-one-interface.md): the button
+variants are primary, secondary, tertiary and ghost, the fields have one look.
 
 Without a `variant`, each design uses its own default: a button is `filled` in Material and Carbon
 and `outlined` in compact.
@@ -300,7 +300,7 @@ that needs the npm package, which shares Lit with your project.
 Every component meets [WCAG 2.2](https://www.w3.org/TR/WCAG22/), level AA, in every design and
 theme: keyboard, screen readers, contrast, target size and forced colors. Your page is up to you:
 give every field a `label` or `aria-label`, see
-[ACC-wcag-aa-everywhere](docs/adr/ACC-wcag-aa-everywhere.md). `aria-label`, `aria-labelledby`,
+[ACC-wcag-in-the-framework](docs/adr/ACC-wcag-in-the-framework.md). `aria-label`, `aria-labelledby`,
 `aria-describedby` and `aria-description` on a component reach the control in its shadow root, also
 with ids of your page: a field without `label` is named by them, and a text beside a control
 describes it, after its own supporting text. See

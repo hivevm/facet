@@ -14,14 +14,14 @@ const designs = DESIGNS.flatMap((design) => designSpecs('.', design).map((p) => 
 
 const ajv = new Ajv({ allowUnionTypes: true, strictTypes: false });
 for (const path of [...behaviors, ...designs]) {
-  // Verifies: ARCH-spec-in-json, ARCH-spec-beside-its-code, Q-4
+  // Verifies: ARCH-spec-beside-its-code, Q-4
   test(`${path} matches the schema`, async () => {
     ajv.validate(path.endsWith('behavior.json') ? behaviorSchema : designSchema, await Bun.file(path).json());
     expect(ajv.errors).toBeNull();
   });
 }
 
-// Verifies: ARCH-spec-in-json, ARCH-spec-beside-its-code
+// Verifies: ARCH-spec-beside-its-code
 test('every measurement refers to a specified size', async () => {
   for (const path of designs) {
     const design = await Bun.file(path).json();
@@ -31,8 +31,8 @@ test('every measurement refers to a specified size', async () => {
   }
 });
 
-// Verifies: ACC-wcag-aa-everywhere, ACC-wcag-in-the-framework
-test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-aa-everywhere)', async () => {
+// Verifies: ACC-wcag-in-the-framework
+test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-in-the-framework)', async () => {
   for (const path of designs) {
     const design = await Bun.file(path).json();
     const targets = [design.minTouchTarget, ...Object.values<Record<string, number>>(design.sizes).map((s) => s.minTouchTarget)];
