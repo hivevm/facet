@@ -12,7 +12,7 @@ const c = design.variants.picker;
  * invalid.
  */
 const track = `box-sizing: border-box; height: ${px(d.track)}; border-radius: ${px(d.track / 2)}; background: var(--track);
-  box-shadow: inset 0 0 0 1px ${color(c.outline)};`;
+  box-shadow: inset 0 0 0 1px var(--track-ring, ${color(c.outline)});`;
 const thumb = `appearance: none; box-sizing: border-box; width: ${px(d.handle)}; height: ${px(d.handle)}; border: 2px solid ${color(c.handleOutline)};
   border-radius: 50%; background: ${color(c.handle)};`;
 const parts = [['-webkit-slider-runnable-track', '-webkit-slider-thumb'], ['-moz-range-track', '-moz-range-thumb']].map(([line, handle]) => `

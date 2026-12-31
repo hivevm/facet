@@ -63,11 +63,13 @@ export const colorPickerHeadless = css`
 /**
  * The color picker in forced colors, the same in every design: the current model ringed in
  * Highlight, a disabled picker in GrayText at full opacity, its models, numbers, rings, tracks
- * and handles too.
+ * and handles too. A design that rings its tracks draws the ring in --track-ring.
  */
 export const colorPickerForced = css`
   @media (forced-colors: active) {
     [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* The ring of a track in the color of the text: the slider keeps its own colors. */
+    [part="slider"] { --track-ring: CanvasText; }
     /* A disabled picker in GrayText at full opacity, not dimmed further by the design. */
     [part="picker"].disabled { color: GrayText !important; opacity: 1 !important; }
     /* Its buttons keep their own colors, Cancel being enabled. */
@@ -78,6 +80,6 @@ export const colorPickerForced = css`
     [part="picker"].disabled [part="slider"]::-moz-range-thumb { background: GrayText !important; border-color: Canvas !important; }
     /* Its tracks in GrayText, not in the colors they pick from: each design draws them from the
        --track the slider sets inline, which only an important rule overrides. */
-    [part="picker"].disabled [part="slider"] { --track: linear-gradient(GrayText, GrayText) !important; }
+    [part="picker"].disabled [part="slider"] { --track: linear-gradient(GrayText, GrayText) !important; --track-ring: GrayText; }
   }
 `;

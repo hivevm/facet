@@ -464,3 +464,18 @@ test('the overview names every shared part of the framework', async () => {
   const contains = rows.find((cell) => cell[0] === '| `pickers/<picker>/`')?.[2] ?? '';
   expect(pickers.filter((picker) => !contains.includes(picker.replaceAll('-', ' '))).sort()).toEqual([]);
 });
+
+// Verifies: ACC-wcag-in-the-framework
+test('a design takes in every forced-colors style of the framework that another design takes in', () => {
+  // The styles of the framework for forced colors: an export whose name ends in Forced.
+  const forced = files.filter((f) => f.startsWith('components/')).flatMap((f) => [...sources[f]!.matchAll(/export const (\w+Forced)\b/g)].map((m) => m[1]!));
+  expect(forced.length).toBeGreaterThan(0);
+  const word = (name: string) => new RegExp(`\\b${name}\\b`);
+  // Taken in: named outside the imports and the comments.
+  const body = (f: string) => sources[f]!.replace(/^import [^;]+;/gm, '').replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+  const takers = (name: string) => DESIGNS.filter((d) => files.some((f) => f.startsWith(`designs/${d}/`) && word(name).test(body(f))));
+  // One that no design takes in is part of another one, which a frame takes in.
+  const unused = forced.filter((name) => takers(name).length === 0 && !files.some((f) => f.startsWith('components/') && word(name).test(body(f).replace(new RegExp(`export const ${name}\\b`), ''))));
+  const partial = forced.map((name) => [name, takers(name)] as const).filter(([, by]) => by.length > 0 && by.length < DESIGNS.length);
+  expect({ unused, partial }).toEqual({ unused: [], partial: [] });
+});

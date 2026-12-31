@@ -41,7 +41,7 @@ async function page(look: Look, engine?: Engine) {
 const events = (p: Page) => p.evaluate(() => (window as unknown as { events: string[] }).events.splice(0));
 
 // Verifies: CMP-text-completions
-test.skipIf(!browser)('with completions, the field shows its options in a list under it once one types, the first enabled one marked, without a check mark; on the focus alone, without the attribute, or once read-only, none, in every design and headless', async () => {
+test.skipIf(!browser)('with completions, the field shows its options in a list under it once one types, the first enabled one marked, without a check mark or the color of a selected option; on the focus alone, without the attribute, or once read-only, none, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
     const p = await page(look);
@@ -57,6 +57,12 @@ test.skipIf(!browser)('with completions, the field shows its options in a list u
       });
       // Material draws a state layer there, the others a check mark, which a completion has not.
       const check = await p.locator(`#c${i}`).evaluate((host) => getComputedStyle(host.shadowRoot!.querySelector('[part="option"].active')!, '::after').visibility);
+      // Nor, in Material, the color of a selected option: its state layer marks it, as the active
+      // option, its background is that of the others. The other designs color the active option.
+      const plain = await p.locator(`#c${i}`).evaluate((host) => {
+        const [, marked, other] = [...host.shadowRoot!.querySelectorAll('[part="option"]')].map((o) => getComputedStyle(o));
+        return marked!.backgroundColor === other!.backgroundColor && marked!.color === other!.color;
+      });
       await p.locator(`#c${i}`).evaluate(async (host: HTMLElement & { readOnly: boolean; updateComplete: Promise<unknown> }) => {
         host.readOnly = true;
         await host.updateComplete;
@@ -66,8 +72,8 @@ test.skipIf(!browser)('with completions, the field shows its options in a list u
       await p.locator(`#n${i}`).locator('.control').focus();
       await p.keyboard.type('/');
       const without = await state(p, `n${i}`);
-      const got = { before: before.open, focused: focused.open, open: typed.open, marked: typed.marked, under, check: look === 'material' ? 'hidden' : check, readOnly: readOnly.open, left: (await state(p, `c${i}`)).open, without: without.open };
-      const expected = { before: false, focused: false, open: true, marked: '/compact', under: true, check: 'hidden', readOnly: false, left: false, without: false };
+      const got = { before: before.open, focused: focused.open, open: typed.open, marked: typed.marked, under, check: look === 'material' ? 'hidden' : check, plain: look !== 'material' || plain, readOnly: readOnly.open, left: (await state(p, `c${i}`)).open, without: without.open };
+      const expected = { before: false, focused: false, open: true, marked: '/compact', under: true, check: 'hidden', plain: true, readOnly: false, left: false, without: false };
       if (JSON.stringify(got) !== JSON.stringify(expected)) wrong.push(`${look} ${TAGS[i]}: ${JSON.stringify(got)}`);
     }
     await p.close();
@@ -188,3 +194,34 @@ test.skipIf(!browser)('the text field is a combobox, the text area a textbox, bo
   });
   await p.close();
 }, 30_000);
+
+// Verifies: CMP-text-completions
+test.skipIf(!browser)('Enter that takes a completion does not send the form; Enter with the list closed sends it, in every engine', async () => {
+  const wrong: string[] = [];
+  for (const engine of engines) {
+    const p = await open('headless', `<form id="f"><h5-field-text id="q" name="q" label="Prompt" completions>${OPTIONS}</h5-field-text></form>`, engine);
+    await p.evaluate(() => {
+      const w = window as unknown as { sent: string[] };
+      w.sent = [];
+      document.querySelector('#f')!.addEventListener('submit', (e) => {
+        e.preventDefault();
+        w.sent.push(String(new FormData(e.target as HTMLFormElement).get('q')));
+      });
+    });
+    const sent = () => p.evaluate(() => (window as unknown as { sent: string[] }).sent.splice(0));
+    const pause = () => p.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50))));
+    await p.locator('#q').locator('.control').focus();
+    await p.keyboard.type('/');
+    await p.keyboard.press('Enter');
+    await pause();
+    const { open: listOpen, value } = await state(p, 'q');
+    const taken = { open: listOpen, value, sent: await sent() };
+    await p.keyboard.press('Enter');
+    await pause();
+    const got = { taken, sent: await sent() };
+    const expected = { taken: { open: false, value: '/compact', sent: [] }, sent: ['/compact'] };
+    if (JSON.stringify(got) !== JSON.stringify(expected)) wrong.push(`${engine}: ${JSON.stringify(got)}`);
+    await p.close();
+  }
+  expect(wrong).toEqual([]);
+}, 60_000);

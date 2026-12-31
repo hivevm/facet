@@ -23,7 +23,8 @@ export const completionListHeadless = css`
 /**
  * The list of options in forced colors, the same in every design, as the list draws it: a selected
  * option ringed in Highlight, the active one in the color of the text, both at once by a double
- * ring in Highlight; a disabled option in GrayText at full opacity.
+ * ring in Highlight; a disabled option in GrayText at full opacity. The option marked in a list of
+ * completions is no value chosen (CMP-text-completions): ringed as the active one only.
  */
 export const optionListForced = css`
   @media (forced-colors: active) {
@@ -31,6 +32,7 @@ export const optionListForced = css`
     [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
     [part="option"][aria-disabled="true"] { color: GrayText !important; opacity: 1 !important; }
     [part="option"].active[aria-selected="true"] { outline: 6px double Highlight; outline-offset: -6px; }
+    [part="menu"].completions [part="option"].active { outline: 2px solid CanvasText; outline-offset: -2px; }
   }
 `;
 

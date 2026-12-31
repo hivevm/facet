@@ -60,7 +60,7 @@ A `<p>` in the menu is a line of text, such as a status or a hint, and an `<hr>`
 color of the design's dividers. Neither is an item: the arrows, the search, the shortcuts and the
 pointer pass over them, and a press on them leaves the menu open. The lines describe the menu or
 submenu they are in, and a line that changes while the menu is open is announced. A menu of lines
-alone, such as `Reading…`, opens too
+alone, such as `Reading…`, opens too; the menu itself has the keyboard then, ringed
 ([CMP-menu-lines](../../../docs/adr/CMP-menu-lines.md)).
 
 ```html

@@ -19,7 +19,9 @@ A text area accepts several lines of input.
 - With **completions**, the `<option>` children show in a list under the field once one types in
   it. The page sets them as the text changes, for example the commands after a `/`. The arrows
   mark one, Enter or Tab takes it and fires `completion` with its value in `detail.value`; unless
-  the page cancels the event, the text becomes the value. Escape closes the list. See
+  the page cancels the event, the text becomes the value. Escape closes the list. The option
+  marked is drawn as the active option of a list, never as a chosen one: no check mark, no color
+  of a selected option, in forced colors no ring in Highlight. See
   [CMP-text-completions](../../../docs/adr/CMP-text-completions.md).
 
 ## Attributes
