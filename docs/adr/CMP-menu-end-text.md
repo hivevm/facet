@@ -1,6 +1,6 @@
 # CMP-menu-end-text: A menu item shows a short text at the end of its line, read as its description
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/others/menu/`, `designs/*/others/menu.*`, `test/menu-items.browser.test.ts`, the end text of an item of `h5-menu`

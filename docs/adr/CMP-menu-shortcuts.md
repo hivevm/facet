@@ -1,6 +1,6 @@
 # CMP-menu-shortcuts: A menu item takes a key of its own that chooses it while the menu is open
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/others/menu/`, `designs/*/others/menu.*`, `test/menu.test.ts`, `test/menu-items.browser.test.ts`, the shortcut of an item of `h5-menu`
