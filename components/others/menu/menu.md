@@ -37,10 +37,49 @@ menu.addEventListener('action', (e) => run(e.detail.value));
   the danger item of Carbon. Any other tone is none. See
   [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
 
+- **End text**: `data-end` on the `<option>`, a short text such as `Ctrl+Z` or `Latest`. It
+  stands at the end of the first line, in the muted color, and keeps its width while the label is
+  cut. Screen readers read it after the second line, as part of the description
+  ([CMP-menu-end-text](../../../docs/adr/CMP-menu-end-text.md)).
+- **Shortcut**: `data-shortcut` on the `<option>`, one character. While its list has the
+  keyboard, its key chooses the item as Enter does; letters match in either case. It is shown at the
+  end of the line, and screen readers announce it as the shortcut of the item. The key of a
+  disabled item does nothing; other keys still go to the item that starts with them. Of two items
+  with one shortcut, the first wins, also when it is disabled
+  ([CMP-menu-shortcuts](../../../docs/adr/CMP-menu-shortcuts.md)).
+
+```html
+<h5-menu>
+  <h5-button slot="trigger">Edit</h5-button>
+  <option value="undo" data-shortcut="u" data-end="Ctrl+Z">Undo</option>
+</h5-menu>
+```
+
+## Lines and separators
+A `<p>` in the menu is a line of text, such as a status or a hint, and an `<hr>` a separator in the
+color of the design's dividers. Neither is an item: the arrows, the search, the shortcuts and the
+pointer pass over them, and a press on them leaves the menu open. The lines describe the menu or
+submenu they are in, and a line that changes while the menu is open is announced. A menu of lines
+alone, such as `Reading…`, opens too
+([CMP-menu-lines](../../../docs/adr/CMP-menu-lines.md)).
+
+```html
+<h5-menu>
+  <h5-button slot="trigger">Model</h5-button>
+  <p>Latest 30</p>
+  <option value="opus" data-shortcut="1">Opus</option>
+  <hr>
+  <option value="rename">Rename</option>
+</h5-menu>
+```
+
+When the items change, the keyboard stays on its item, also where items came before it. When that
+item is gone, the first item has the keyboard.
+
 ## Submenus
 An `<h5-menu>` inside the menu is an item that opens a submenu with its items. Its `label` names the
-item, `supporting` is its second line, an element in its slot `icon` its icon, and `disabled`
-disables it. It needs no trigger.
+item, `supporting` is its second line, `end` its end text, `shortcut` its key, an element in its
+slot `icon` its icon, and `disabled` disables it. It needs no trigger.
 
 ```html
 <h5-menu>

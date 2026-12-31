@@ -20,7 +20,10 @@ export const menu: Entry<'menu'> = {
     [part~="menu"] { min-width: ${px(d.minWidth)}; max-height: min(${px(d.menuMaxHeight)}, 50dvh - 24px); }
     [part="option"] { outline: none; }
     [part="option"]:focus-visible, [part="option"][aria-expanded="true"] { background: ${color(m.active)}; }
-    [part="supporting"] { color: ${color(m.supporting)}; }
+    [part="supporting"], [part="end"], [part="shortcut"], [part="line"] { color: ${color(m.supporting)}; }
+    /* A line of text and a separator (CMP-menu-lines). */
+    [part="line"] { padding: 0 ${px(d.itemPadding)}; font-weight: 400; }
+    [part="separator"] { margin: ${px(d.dividerGap)} 0; background: ${color(m.divider)}; }
     /* An action that destroys (DSGN-tones-by-meaning): its label and icon. */
     [part="option"][data-tone="error"] { color: ${color(m.error)}; }
     ${menuItemForced}

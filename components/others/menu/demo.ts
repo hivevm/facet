@@ -10,10 +10,12 @@ const VIEW = icon('M12 4.5C7 4.5 2.73 7.61 1 12c1.73 4.39 6 7.5 11 7.5s9.27-3.11
 const menu = create<MenuElement>();
 menu.innerHTML = `
   <h5-button slot="trigger" variant="outlined">Edit</h5-button>
-  <optgroup label="History"><option value="Undo">Undo</option></optgroup>
-  <optgroup label="Clipboard"><option value="Cut">${CUT}Cut</option><option value="Copy">${COPY}Copy</option>
+  <p>3 lines selected</p>
+  <optgroup label="History"><option value="Undo" data-shortcut="u" data-end="Ctrl+Z">Undo</option></optgroup>
+  <optgroup label="Clipboard"><option value="Cut" data-shortcut="x">${CUT}Cut</option><option value="Copy" data-shortcut="c">${COPY}Copy</option>
     <option value="Paste" disabled>Paste (empty)</option></optgroup>
-  <h5-menu label="View">${VIEW.replace('<svg', '<svg slot="icon"')}
+  <hr>
+  <h5-menu label="View" shortcut="v">${VIEW.replace('<svg', '<svg slot="icon"')}
     <optgroup label="Show" data-check="multiple" data-keep-open>
       <option value="Line numbers" selected>Line numbers</option><option value="Minimap">Minimap</option></optgroup>
     <optgroup label="Density" data-check="single">

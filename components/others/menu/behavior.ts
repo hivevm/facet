@@ -1,7 +1,7 @@
 /**
  * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching:
- * shared/list.ts, for the menu and each open submenu. See spec/behavior.json and
- * CMP-menu-nests-and-hovers.
+ * shared/list.ts, for the menu and each open submenu. See spec/behavior.json,
+ * CMP-menu-nests-and-hovers, CMP-menu-shortcuts, CMP-menu-end-text and CMP-menu-lines.
  */
 import { ListBehavior, type ListState } from '../../shared/list';
 import type { Option } from '../../shared/option';
@@ -15,6 +15,17 @@ export type Check = '' | 'single' | 'multiple';
 export interface MenuItem extends Option {
   /** Second, muted line. */
   supporting: string;
+  /** A short text at the end of the line (CMP-menu-end-text). Empty: none. */
+  end: string;
+  /** One character whose key chooses the item while its list is open (CMP-menu-shortcuts). */
+  shortcut: string;
+  /** Who it is across changes of the items, so that the keyboard stays on it (CMP-menu-lines). */
+  key: string;
+  /**
+   * A line of text or a separator, no item (CMP-menu-lines): disabled, so that the keyboard, the
+   * search and the pointer pass over it. Not set: an item.
+   */
+  kind?: 'line' | 'separator';
   /**
    * A meaning, never a color (DSGN-tones-by-meaning): error for an action that destroys. Colors its
    * label and icon. Not set: none.
@@ -29,6 +40,15 @@ export interface MenuItem extends Option {
   keepOpen: boolean;
   /** The items of its submenu. null: an item that is chosen. */
   items: MenuItem[] | null;
+}
+
+/** The index of the item of a key, or -1. */
+const indexOf = (items: MenuItem[], key: string | undefined) => (key === undefined ? -1 : items.findIndex((o) => o.key === key));
+
+/** The index of the first item whose shortcut is a character, letters in either case, or -1. */
+export function shortcutOf(items: MenuItem[], char: string): number {
+  const wanted = char.toLowerCase();
+  return items.findIndex((o) => o.shortcut !== '' && o.shortcut.toLowerCase() === wanted);
 }
 
 /** An open submenu: its items and the active one. Without Lit, without DOM. */
@@ -83,7 +103,11 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   constructor(private notify: (reaction?: Reaction, value?: string) => void = () => {}) { super(); }
 
   configure(patch: Partial<Pick<MenuState, 'options' | 'disabled'>>) {
+    // The keys of the active items, from the menu inward, so that the keyboard stays on them.
+    const keys = [this.state.options[this.state.active]?.key, ...this.levels.map((l) => l.state.options[l.state.active]?.key)];
     Object.assign(this.state, patch);
+    // Its item gone: the first item has the keyboard (CMP-menu-lines §5).
+    if (patch.options && keys[0] !== undefined) this.state.active = indexOf(patch.options, keys[0]);
     this.settle();
     // The open submenus follow the new items as long as their items still have one, for example
     // after the page checked an item.
@@ -93,6 +117,8 @@ export class MenuBehavior extends ListBehavior<MenuState> {
       const sub = this.state.open ? items[active]?.items : null;
       if (!sub || !sub.some((o) => !o.disabled)) break;
       level.state.options = sub;
+      const key = keys[kept.length + 1];
+      if (key !== undefined) level.state.active = Math.max(indexOf(sub, key), 0);
       level.settleLevel();
       kept.push(level);
       items = sub;
@@ -122,6 +148,24 @@ export class MenuBehavior extends ListBehavior<MenuState> {
     return options[active];
   }
 
+  /**
+   * Opens also with lines of text alone, such as "Reading…" (CMP-menu-lines): then no item has the
+   * keyboard.
+   */
+  open() {
+    if (this.state.disabled || this.state.open || !this.shows) return;
+    this.update({ open: true, active: this.start });
+  }
+
+  /** Whether there is something to show: an item that can be chosen, or a line. */
+  private get shows() { return this.enabled.length > 0 || this.state.options.some((o) => o.kind === 'line'); }
+
+  /** After a change of the items: closes a menu with nothing to show, keeps the active item. */
+  protected settle() {
+    if (this.state.disabled || !this.shows) this.close();
+    else if (this.state.open && !this.enabled.includes(this.state.active)) this.update({ active: this.start });
+  }
+
   close() {
     const had = this.levels.length > 0;
     this.levels = [];
@@ -143,6 +187,20 @@ export class MenuBehavior extends ListBehavior<MenuState> {
     this.leaveShown();
     if (this.levels.length) this.current.search(char, now);
     else super.search(char, now);
+  }
+
+  /**
+   * The key of a character chooses the item whose shortcut it is, in the list that has the keyboard
+   * (CMP-menu-shortcuts). That of a disabled item does nothing, as choose does with it. false: no
+   * item has it, the key searches.
+   */
+  shortcut(char: string): boolean {
+    if (!this.state.open) return false;
+    this.leaveShown();
+    const depth = this.depth, items = this.current.state.options as MenuItem[], at = shortcutOf(items, char);
+    if (at < 0) return false;
+    this.choose(at, depth);
+    return true;
   }
 
   searching(now = Date.now()): boolean { return this.current === this ? super.searching(now) : this.current.searching(now); }
