@@ -1,6 +1,6 @@
 # CMP-entry-icon: An entry shows an icon of the page before its title, sized by the design
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/navigation/entry-list/`, `designs/*/navigation/entry-list.*`, `test/entry-list.browser.test.ts`, the icon of `h5-entry`
