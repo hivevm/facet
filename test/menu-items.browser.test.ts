@@ -15,7 +15,8 @@ const BODY = `<h5-menu id="m"><button type="button" slot="trigger" id="trigger">
   <option value="sonnet" data-shortcut="2">Sonnet</option>
   <option value="copy">Copy</option>
   <option value="paste" data-shortcut="p" disabled>Paste</option>
-  <option value="print">Print</option>
+  <option value="print" data-shortcut=" ">Print</option>
+  <option value="zoom" data-shortcut="+">Zoom in</option>
   <h5-menu label="Effort" shortcut="e" end="High"><p>Speed</p>
     <option value="low" data-shortcut="l">Low</option><option value="high">High</option></h5-menu>
 </h5-menu><button id="after">After</button>`;
@@ -61,7 +62,7 @@ test.skipIf(!browser)('the end text after the label and the shortcut after it, b
       // The box of the text itself: the end text and the shortcut may be higher than their line.
       const ink = (e: Element | null) => { const r = document.createRange(); r.selectNodeContents(e!); return r.getBoundingClientRect(); };
       const color = (e: Element | null) => getComputedStyle(e!).color;
-      const [rename, , , , , , effort] = [...root.querySelectorAll('[part="option"]')] as HTMLElement[];
+      const [rename, , , , , , , effort] = [...root.querySelectorAll('[part="option"]')] as HTMLElement[];
       const opus = root.querySelectorAll('[part="option"]')[1]!;
       const label = ink(rename!.querySelector('[part="label"]')), end = ink(rename!.querySelector('[part="end"]'));
       const shortcut = ink(rename!.querySelector('[part="shortcut"]')), mid = (r: DOMRect) => (r.top + r.bottom) / 2;
@@ -145,7 +146,7 @@ async function tree(p: Page) {
 }
 
 // Verifies: CMP-menu-shortcuts, CMP-menu-end-text, CMP-menu-lines
-test.skipIf(!browser)('the item named by its label alone, described by its second line and then its end text, with its shortcut; the menu and the submenu described by their lines; the separator a separator, in every design and headless', async () => {
+test.skipIf(!browser)('the item named by its label alone, described by its second line and then its end text, with its shortcut, + by its name and a space none; the menu and the submenu described by their lines; the separator a separator, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
     const p = await page(look);
@@ -162,6 +163,7 @@ test.skipIf(!browser)('the item named by its label alone, described by its secon
       ['menuitem', 'Copy', '', ''],
       ['menuitem', 'Paste', '', 'p'],
       ['menuitem', 'Print', '', ''],
+      ['menuitem', 'Zoom in', '', 'Plus'],
       ['menuitem', 'Effort', 'High', 'e'],
       ['menu', 'Effort', 'Speed', ''],
       ['menuitem', 'Low', '', 'l'],
@@ -174,7 +176,7 @@ test.skipIf(!browser)('the item named by its label alone, described by its secon
 }, 60_000);
 
 // Verifies: CMP-menu-lines
-test.skipIf(!browser)('a changed line is said in the live region of the menu, also in a submenu, but not the lines of a submenu that opens; an item added before the one with the keyboard leaves it there, one removed moves it to the first item, none left returns the focus to the trigger, in every design and headless', async () => {
+test.skipIf(!browser)('a changed line is said in the live region of the menu, also in a submenu while an item comes before its item, but not the lines of a submenu that opens; an item added before the one with the keyboard leaves it there, one removed moves it to the first item, none left returns the focus to the trigger, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
     const p = await page(look), steps: unknown[] = [];
@@ -205,7 +207,11 @@ test.skipIf(!browser)('a changed line is said in the live region of the menu, al
     await p.keyboard.press('Shift+E');
     await settle(p);
     steps.push(['submenu', await state(p), await status()]);
-    await p.evaluate(() => { document.querySelector('#m h5-menu p')!.textContent = 'Fast'; });
+    // An item that comes before the one of the open submenu at once: the change is still said.
+    await p.evaluate(() => {
+      document.querySelector('#m h5-menu p')!.textContent = 'Fast';
+      document.querySelector('#m h5-menu')!.before(Object.assign(document.createElement('option'), { textContent: 'Cut' }));
+    });
     await settle(p);
     steps.push(['its line', await state(p), await status()]);
     // Nothing left to show: the menu closes, the focus returns to the trigger.
@@ -227,19 +233,26 @@ test.skipIf(!browser)('a changed line is said in the live region of the menu, al
 }, 60_000);
 
 // Verifies: CMP-menu-lines
-test.skipIf(!browser)('a menu of lines alone opens with the keyboard on the menu itself; the first item that comes takes it; a line that changes, goes, and comes again is said each time, in every design and headless', async () => {
+test.skipIf(!browser)('a menu of lines alone opens with the keyboard on the menu itself, ringed; the first item that comes takes it; a line that changes, goes, and comes again is said each time, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
     const p = await open(look, '<h5-menu id="m"><button type="button" slot="trigger" id="trigger">Find</button><p>Reading…</p></h5-menu>'), steps: unknown[] = [];
     const status = () => p.locator('#m').evaluate((host) => host.shadowRoot!.querySelector('[role="status"]')!.textContent!.trim());
+    // Ringed while it has the keyboard itself.
+    const menu = () => p.locator('#m').evaluate((host) => {
+      const list = host.shadowRoot!.querySelector('[part="menu"]')!;
+      const style = getComputedStyle(list);
+      return list.matches(':focus') ? style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2 : null;
+    });
     const change = async (name: string, script: string) => {
       await p.evaluate(script);
       await settle(p);
       steps.push([name, await state(p), await status()]);
     };
     await openMenu(p);
-    steps.push(['open', await state(p), await status()]);
+    steps.push(['open', await state(p), await status()], await menu());
     await change('item', `document.querySelector('#m').append(Object.assign(document.createElement('option'), { textContent: 'Opus' }))`);
+    steps.push(await menu());
     await change('changed', `document.querySelector('#m p').textContent = 'None found'`);
     await change('gone', `document.querySelector('#m p').remove()`);
     await change('back', `document.querySelector('#m').prepend(Object.assign(document.createElement('p'), { textContent: 'None found' }))`);
@@ -247,8 +260,8 @@ test.skipIf(!browser)('a menu of lines alone opens with the keyboard on the menu
     await settle(p);
     steps.push(['Escape', await state(p), await status()]);
     const expected = [
-      ['open', { open: 1, focus: 'm' }, ''],
-      ['item', { open: 1, focus: 'Opus' }, ''],
+      ['open', { open: 1, focus: 'm' }, ''], true,
+      ['item', { open: 1, focus: 'Opus' }, ''], null,
       ['changed', { open: 1, focus: 'Opus' }, 'None found'],
       ['gone', { open: 1, focus: 'Opus' }, ''],
       ['back', { open: 1, focus: 'Opus' }, 'None found'],

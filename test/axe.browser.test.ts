@@ -29,6 +29,11 @@ const NOT_PROBLEMS: { rule: string; at: RegExp; why: string }[] = [
       + 'axe compares it with the text of the children too.',
   },
   {
+    rule: 'label-content-name-mismatch', at: /\["h5-menu","#item-1"\]/,
+    why: 'The menu item with an end text and a shortcut is named by its label alone (CMP-menu-end-text, CMP-menu-shortcuts): its end text is its description, its shortcut '
+      + 'its aria-keyshortcuts. axe compares the name with all the text of the item. test/menu-items.browser.test.ts checks both.',
+  },
+  {
     rule: 'color-contrast', at: /part=\\"covered\\"/,
     why: 'The numbers under the hand of the clock are a second layer, shown inside the hand only by a clip-path, which axe does not see: '
       + 'it measures them against the dial. test/theme.test.ts checks their color on the hand in every design and theme.',

@@ -33,8 +33,9 @@ export const menuFrame = (d: ItemSize) => css`
   [part="separator"] { height: 1px; }
   /* Its background would be forced to that of the menu. */
   @media (forced-colors: active) { [part="separator"] { forced-color-adjust: none; background: CanvasText; } }
-  /* Focused only while it holds lines alone. */
-  [part~="menu"]:focus { outline: none; }
+  /* Focused only while it holds lines alone: ringed then, from the keyboard. */
+  [part~="menu"]:focus:not(:focus-visible) { outline: none; }
+  [part~="menu"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
   /* Says a changed line, and only that (CMP-menu-lines §4). */
   .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [part="arrow"]:dir(rtl) { scale: -1 1; }

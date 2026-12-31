@@ -185,7 +185,9 @@ export abstract class MenuElement extends FacetElement {
     // the lines left; when none is left, nothing is. Opening is not.
     const { open, options, submenus } = this.behavior.state, path = this.path;
     const lists = open ? [options, ...submenus.map((s) => s.options)] : [];
-    const lines = new Map(lists.map((items, i) => [path.slice(0, i).join('-'), items.filter((o) => o.kind === 'line').map((o) => o.label).join('. ')]));
+    // Each list by the keys of the items that open it, which stay when items come before them.
+    const ids = lists.map((_, i) => lists.slice(0, i).map((items, j) => items[path[j]!]?.key).join('/'));
+    const lines = new Map(lists.map((items, i) => [ids[i]!, items.filter((o) => o.kind === 'line').map((o) => o.label).join('. ')]));
     if (!open) this.announced = '';
     for (const [at, text] of lines) {
       const was = this.lines.get(at);
