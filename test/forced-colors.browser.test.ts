@@ -51,3 +51,21 @@ test.skipIf(!engines.length)('in forced colors, checked, on, selected and disabl
   }
   expect(same).toEqual([]);
 }, 120_000);
+
+// Verifies: ACC-wcag-in-the-framework
+test.skipIf(!engines.length)('in forced colors, a tag is framed in every design and headless, in Chromium and Firefox', async () => {
+  const unframed: string[] = [];
+  for (const engine of engines) for (const design of LOOKS) {
+    const page = await open(design, '<h5-tag tone="success">Done</h5-tag><span id="text" style="color: CanvasText">x</span>', engine);
+    await page.emulateMedia({ forcedColors: 'active' });
+    // A frame: a border or an outline of at least 1 px in CanvasText.
+    const framed = await page.locator('h5-tag').evaluate((host) => {
+      const tag = getComputedStyle(host.shadowRoot!.querySelector('[part~="tag"]')!), text = getComputedStyle(document.querySelector('#text')!).color;
+      const drawn = (width: string, style: string, color: string) => parseFloat(width) >= 1 && style !== 'none' && color === text;
+      return drawn(tag.borderTopWidth, tag.borderTopStyle, tag.borderTopColor) || drawn(tag.outlineWidth, tag.outlineStyle, tag.outlineColor);
+    });
+    if (!framed) unframed.push(`${engine} ${design}`);
+    await page.close();
+  }
+  expect(unframed).toEqual([]);
+}, 60_000);

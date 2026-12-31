@@ -25,7 +25,8 @@ export const tagFrame = (d: TagSize) => css`
   @media (prefers-reduced-motion: reduce) { [part~="active"]::after { animation: none; transform: scale(1.75); opacity: 0.35; } }
   .read { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   @media (forced-colors: active) {
-    [part~="tag"] { border-color: CanvasText; }
+    /* The frame, also of a design whose tag has no border: drawn inside, its size kept. */
+    [part~="tag"] { border-color: CanvasText;${d.border ? css`` : css` outline: 1px solid CanvasText; outline-offset: -1px;`} }
     [part~="dot"] { background: CanvasText !important; }
   }
 `;
