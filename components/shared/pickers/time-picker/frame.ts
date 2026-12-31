@@ -54,7 +54,7 @@ export const timePickerFrame = (d: TimePickerSize) => css`
 /**
  * The time picker without a design (ARCH-framework-and-designs §5): hour and minute as framed
  * buttons or inputs, the current one bold, underlined and double framed; a dial of 216 px with its
- * hand in Highlight; an invalid input doubles its border.
+ * hand in Highlight, in GrayText while disabled; an invalid input doubles its border.
  */
 export const timePickerHeadless = css`
   [part="picker"] { display: flex; flex-direction: column; gap: 8px; }
@@ -80,6 +80,11 @@ export const timePickerHeadless = css`
   [part="track"] { position: absolute; left: calc(50% - 1px); bottom: 50%; width: 2px; height: var(--length); background: Highlight; transform-origin: bottom; rotate: var(--angle); pointer-events: none; }
   /* The numbers again in the color on Highlight, but only as far as the handle covers them. */
   [part="covered"] { position: absolute; inset: 0; clip-path: circle(16px at var(--x) var(--y)); color: HighlightText; pointer-events: none; }
+  /* The number the hand covers stays legible on it, out of range or not. */
+  [part="covered"] [part="number"].disabled { color: HighlightText; }
+  /* A disabled picker draws its hand in GrayText, and the number it covers in Canvas on it. */
+  [part="picker"].disabled :is([part="track"], [part="center"], [part="handle"]) { background: GrayText; }
+  [part="picker"].disabled [part="covered"] [part="number"] { color: Canvas; }
   [part="note"] { font-size: .875em; }
   [part="note"]:empty { display: none; }
   [part="mode"] { margin-right: auto; }

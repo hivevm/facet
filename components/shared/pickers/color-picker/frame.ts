@@ -62,8 +62,8 @@ export const colorPickerHeadless = css`
 
 /**
  * The color picker in forced colors, the same in every design: the current model ringed in
- * Highlight, a disabled picker in GrayText at full opacity, its models, numbers, rings and
- * handles too.
+ * Highlight, a disabled picker in GrayText at full opacity, its models, numbers, rings, tracks
+ * and handles too.
  */
 export const colorPickerForced = css`
   @media (forced-colors: active) {
@@ -76,5 +76,8 @@ export const colorPickerForced = css`
        by Canvas: one rule per engine, as one unknown name makes a whole rule invalid. */
     [part="picker"].disabled [part="slider"]::-webkit-slider-thumb { background: GrayText !important; border-color: Canvas !important; }
     [part="picker"].disabled [part="slider"]::-moz-range-thumb { background: GrayText !important; border-color: Canvas !important; }
+    /* Its tracks in GrayText, not in the colors they pick from: each design draws them from the
+       --track the slider sets inline, which only an important rule overrides. */
+    [part="picker"].disabled [part="slider"] { --track: linear-gradient(GrayText, GrayText) !important; }
   }
 `;

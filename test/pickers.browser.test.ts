@@ -135,3 +135,31 @@ test.skipIf(!browser)('each design chooses by its options whether a picker confi
     await page.close();
   }
 }, 60_000);
+
+// Verifies: ACC-wcag-in-the-framework
+test.skipIf(!browser)('without a design, a disabled time picker draws its hand in GrayText and the number it covers in Canvas, and a covered number out of range stays HighlightText, in every engine', async () => {
+  const lit: string[] = [];
+  for (const engine of engines) {
+    // Dark, as in light every engine gives Canvas the same white as HighlightText.
+    const page = await open('headless', `<style>:root { color-scheme: dark; }</style><h5-field-time id="t" label="T" value="07:30" disabled></h5-field-time>
+      <h5-field-time id="o" label="O" value="07:30" min="08:00"></h5-field-time><span id="GrayText" style="color: GrayText">x</span>
+      <span id="HighlightText" style="color: HighlightText">x</span><span id="Canvas" style="color: Canvas">x</span>`, engine);
+    const got = await page.evaluate(() => {
+      const system = (name: string) => getComputedStyle(document.querySelector(`#${name}`)!).color;
+      const checks: [string, string, string, 'color' | 'backgroundColor', string][] = [
+        ['hand', '#t', '[part="handle"]', 'backgroundColor', 'GrayText'], ['center', '#t', '[part="center"]', 'backgroundColor', 'GrayText'],
+        ['track', '#t', '[part="track"]', 'backgroundColor', 'GrayText'], ['covered', '#t', '[part="covered"] [part="number"]', 'color', 'Canvas'],
+        ['covered out of range', '#o', '[part="covered"] [part="number"].disabled', 'color', 'HighlightText'],
+      ];
+      return checks.flatMap(([name, host, selector, property, expected]) => {
+        const part = document.querySelector(host)!.shadowRoot!.querySelector(selector);
+        if (!part) return [`${name}: missing`];
+        const got = getComputedStyle(part)[property];
+        return got === system(expected) ? [] : [`${name}: ${got}`];
+      });
+    });
+    lit.push(...got.map((g) => `${engine} ${g}`));
+    await page.close();
+  }
+  expect(lit).toEqual([]);
+}, 60_000);

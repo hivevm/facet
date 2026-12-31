@@ -98,7 +98,7 @@ test.skipIf(!engines.length)('in forced colors, what a picker disables is drawn 
 }, 120_000);
 
 // Verifies: ACC-wcag-in-the-framework
-test.skipIf(!engines.length)('in forced colors, a disabled picker draws its units, models, numbers, rings, hand and handles in GrayText and the covered number in Canvas, and a covered number out of range stays HighlightText, in every design, in Chromium and Firefox (the handles in Firefox)', async () => {
+test.skipIf(!engines.length)('in forced colors, a disabled picker draws its units, models, numbers, rings, hand, tracks and handles in GrayText and the covered number in Canvas, and a covered number out of range stays HighlightText, in every design, in Chromium and Firefox (the handles and the tracks of Compact and Carbon in Firefox)', async () => {
   const lit: string[] = [];
   // Headless draws its pickers the same in and out of forced colors, so it is no case here.
   for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
@@ -130,7 +130,22 @@ test.skipIf(!engines.length)('in forced colors, a disabled picker draws its unit
         return style[property] === system(expected) ? [] : [`${name}: ${style[property]}`];
       });
     }, thumb);
-    lit.push(...got.map((g) => `${engine} ${design} ${g}`));
+    // The tracks, drawn on the slider or on its track, where the engine gives the track's style:
+    // each color of their images in GrayText, none in the colors they pick from. In every engine,
+    // the --track each design draws them from is GrayText too, not the one the slider sets inline.
+    const tracks = await page.evaluate((firefox) => {
+      const gray = getComputedStyle(document.querySelector('#GrayText')!).color;
+      const slider = document.querySelector('#c')!.shadowRoot!.querySelector('[part="slider"]')!;
+      const images = [getComputedStyle(slider).backgroundImage, ...(firefox ? [getComputedStyle(slider, '::-moz-range-track').backgroundImage] : [])]
+        .filter((image) => image !== 'none');
+      const colors = images.flatMap((image) => image.match(/rgba?\([^)]*\)/g) ?? []);
+      const track = getComputedStyle(slider).getPropertyValue('--track').trim();
+      return [
+        ...(colors.every((c) => c === gray) && (colors.length || !firefox) ? [] : [`track: ${images.join(' ') || 'none'}`]),
+        ...(/^linear-gradient\(\s*GrayText\s*,\s*GrayText\s*\)$/i.test(track) ? [] : [`--track: ${track}`]),
+      ];
+    }, engine === 'firefox');
+    lit.push(...[...got, ...tracks].map((g) => `${engine} ${design} ${g}`));
     await page.close();
   }
   expect(lit).toEqual([]);
