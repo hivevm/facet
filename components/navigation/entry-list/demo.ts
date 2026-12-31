@@ -18,6 +18,7 @@ const open = new Set(['Workspaces']);
 /** Draws the list again from its data, as a page does: the focus stays on the entry it was on. */
 const draw = () => {
   const links = checked('links'), groups = checked('groups');
+  list.roving = checked('roving');
   const href = (value: string) => (links ? ` href="#${value}"` : '');
   const entry = (value: string, content: string) => `<h5-entry value="${value}"${href(value)}${value === current ? ' current' : ''}>${content}</h5-entry>`;
   const workspaces = WORKSPACES.map((w) => entry(w.value, `${w.value}<h5-tag slot="tag" tone="${w.state[0]}"${w.state[2] ? ' active' : ''}>${w.state[1]}</h5-tag>

@@ -16,6 +16,12 @@ One entry may be the current one.
   headings of a document.
 - Actions are buttons of the page, such as `h5-icon-button`, in the slot `actions`. Tab reaches them
   apart from the entry. Name each with the entry it acts on, as "Stop brood".
+- With `roving` the list is one stop of Tab, as a long list of headings beside a document wants it.
+  Tab reaches the entry focused last; where none was focused, or the page has since marked another
+  entry as current with the focus outside the list, the current entry; else the first. Tab again
+  leaves the list, past the actions of that entry only. The arrow keys, Home and End move the stop.
+  A folded group with the current entry in it is the stop by its heading. Give each entry a
+  `value` of its own, as the stop follows it when the list is drawn again.
 - `<h5-entry-group label>` groups entries under a heading. A list has either entries or groups. The
   slot `count` holds a short text at the end of the heading, as "2/3 running".
 - With `foldable` the heading folds and unfolds the group, by a click, Enter or Space. `open` says
@@ -49,7 +55,7 @@ list.addEventListener('action', (e) => show(e.detail.value));
     <h5-entry value="db">db</h5-entry>
   </h5-entry-group>
 </h5-entry-list>
-<h5-entry-list label="Contents">
+<h5-entry-list label="Contents" roving>
   <h5-entry value="usage" href="#usage" level="1">Usage</h5-entry>
   <h5-entry value="install" href="#install" level="2" current="location">Install</h5-entry>
 </h5-entry-list>

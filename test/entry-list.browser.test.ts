@@ -76,6 +76,132 @@ test.skipIf(!browser)('the arrow keys, Home and End move between the entries, al
   }
 }, 120_000);
 
+/** A page with a button before the list and one after it, and the list between them. */
+const between = (list: string) => `<button aria-label="Before">Before</button>${list}<button aria-label="After">After</button>`;
+/** Each key pressed in turn, from the button before the list, and where the focus is after each. */
+async function walk(page: Page, keys: string[]) {
+  const steps: string[] = [];
+  for (const key of keys) {
+    await page.keyboard.press(key);
+    steps.push(await focused(page));
+  }
+  return steps;
+}
+const before = (page: Page) => page.locator('button[aria-label="Before"]').focus();
+const action = (name: string) => `<h5-icon-button slot="actions" aria-label="${name}">${ICON}</h5-icon-button>`;
+
+// Verifies: CMP-navigation-category, G-3
+test.skipIf(!browser)('without roving, Tab reaches every entry and each of its actions, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', between(`<h5-entry-list label="Workspaces">${entry('a', '', action('Stop a'))}${entry('b', 'current')}${entry('c', 'href="#c"')}</h5-entry-list>`), engine);
+    await before(page);
+    expect({ engine, steps: await walk(page, ['Tab', 'Tab', 'Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab']) })
+      .toEqual({ engine, steps: ['a:main', 'Stop a', 'b:main', 'c:main', 'After', 'c:main', 'b:main'] });
+    await page.close();
+  }
+}, 60_000);
+
+// Verifies: CMP-entry-list-roving, G-3
+test.skipIf(!browser)('with roving, Tab reaches the current entry and its actions, then leaves; Shift+Tab comes back; the arrows and a new current entry move the stop, in every design, headless and browser', async () => {
+  for (const engine of engines) {
+    for (const design of LOOKS) {
+      const page = await open(design, between(`<h5-entry-list label="Workspaces" roving>${entry('a', '', action('Stop a'))}${entry('b', 'current', action('Stop b'))}${entry('c', 'href="#c"')}</h5-entry-list>`), engine);
+      const at = { design, engine };
+      await before(page);
+      expect({ ...at, steps: await walk(page, ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'ArrowDown', 'Tab', 'Shift+Tab', 'Shift+Tab']) })
+        .toEqual({ ...at, steps: ['b:main', 'Stop b', 'After', 'Stop b', 'b:main', 'c:main', 'After', 'c:main', 'Before'] });
+      // The page marks another entry as current: the stop goes to it, with its action.
+      await page.evaluate(() => {
+        document.querySelector('h5-entry[value="b"]')!.removeAttribute('current');
+        document.querySelector('h5-entry[value="a"]')!.setAttribute('current', '');
+      });
+      await settle(page);
+      expect({ ...at, steps: await walk(page, ['Tab', 'Tab', 'Tab', 'Shift+Tab', 'Shift+Tab', 'Shift+Tab']) })
+        .toEqual({ ...at, steps: ['a:main', 'Stop a', 'After', 'Stop a', 'a:main', 'Before'] });
+      await page.close();
+    }
+  }
+}, 180_000);
+
+// Verifies: CMP-entry-list-roving
+test.skipIf(!browser)('with roving and no current entry, Tab reaches the first, then the one focused last, also when the page draws the list again, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', between(`<h5-entry-list label="Workspaces" roving>${['a', 'b', 'c'].map((v) => entry(v)).join('')}</h5-entry-list>`), engine);
+    await before(page);
+    const first = await walk(page, ['Tab', 'ArrowDown', 'Tab', 'Shift+Tab']);
+    // Drawn again with the focus elsewhere: the stop keeps its value, not its place.
+    await page.locator('button[aria-label="After"]').focus();
+    await page.evaluate(() => {
+      const list = document.querySelector('h5-entry-list')!;
+      list.innerHTML = ['x', 'y', 'b', 'c'].map((v) => `<h5-entry value="${v}">${v}</h5-entry>`).join('');
+    });
+    await settle(page);
+    const again = await walk(page, ['Shift+Tab', 'Shift+Tab']);
+    expect({ engine, first, again }).toEqual({ engine, first: ['a:main', 'b:main', 'After', 'b:main'], again: ['b:main', 'Before'] });
+    await page.close();
+  }
+}, 60_000);
+
+// Verifies: CMP-entry-list-roving
+test.skipIf(!browser)('with roving, an entry marked current with the focus inside leaves the stop with the focus, a click moves it, the actions of other entries stay out, and without roving every stop is back, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', between(`<h5-entry-list label="Headings" roving>${entry('a')}${entry('b', 'current', action('Stop b'))}${entry('c')}</h5-entry-list>`), engine);
+    await before(page);
+    const inside = await walk(page, ['Tab', 'ArrowDown']);
+    await page.evaluate(() => {
+      document.querySelector('h5-entry[value="b"]')!.removeAttribute('current');
+      document.querySelector('h5-entry[value="a"]')!.setAttribute('current', 'location');
+    });
+    await settle(page);
+    inside.push(...await walk(page, ['Tab', 'Shift+Tab']));
+    // A click on an entry makes it the stop. The icon button of an entry that is not the stop sets
+    // its own tabindex as it updates, and stays out of the order of Tab all the same.
+    await page.locator('h5-entry[value="a"]').click();
+    await page.evaluate(async () => {
+      const stop = document.querySelector('h5-icon-button[aria-label="Stop b"]') as HTMLElement & { disabled: boolean };
+      stop.disabled = true;
+      await new Promise(requestAnimationFrame);
+      stop.disabled = false;
+    });
+    await settle(page);
+    await page.locator('button[aria-label="After"]').focus();
+    const clicked = await walk(page, ['Shift+Tab', 'Shift+Tab']);
+    await page.evaluate(() => { (document.querySelector('h5-entry-list') as unknown as { roving: boolean }).roving = false; });
+    await settle(page);
+    await before(page);
+    const off = await walk(page, ['Tab', 'Tab', 'Tab', 'Tab', 'Tab']);
+    expect({ engine, inside, clicked, off }).toEqual({ engine, inside: ['b:main', 'c:main', 'After', 'c:main'], clicked: ['a:main', 'Before'],
+      off: ['a:main', 'b:main', 'Stop b', 'c:main', 'After'] });
+    await page.close();
+  }
+}, 60_000);
+
+// Verifies: CMP-entry-list-roving
+test.skipIf(!browser)('with roving, a folded group that holds the current entry is the stop by its heading, and takes the stop of an entry folded away, in every browser', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', between(`<h5-entry-list label="Containers" roving>
+      <h5-entry-group label="notes" foldable open>${entry('api')}</h5-entry-group>
+      <h5-entry-group label="brood" foldable>${entry('db')}${entry('web', 'current')}</h5-entry-group></h5-entry-list>`), engine);
+    const brood = 'h5-entry-group[label="brood"]';
+    await before(page);
+    // Unfolded by its heading, the heading keeps the stop it has the focus on.
+    const folded = await walk(page, ['Tab', 'Tab', 'Shift+Tab', 'Enter', 'Tab', 'Shift+Tab']);
+    // The focus on an entry moves the stop. With none current, folding the group with the focus
+    // outside gives the stop to its heading, not to the first place.
+    const unfolded = await walk(page, ['ArrowDown']);
+    await page.evaluate(() => document.querySelector('h5-entry[value="web"]')!.removeAttribute('current'));
+    await settle(page);
+    unfolded.push(...await walk(page, ['Shift+Tab']));
+    await page.evaluate((g) => { (document.querySelector(g) as unknown as { open: boolean }).open = false; }, brood);
+    await settle(page);
+    const away = await walk(page, ['Tab', 'Tab']);
+    expect({ engine, folded, unfolded, away }).toEqual({ engine,
+      folded: ['group brood:heading current', 'After', 'group brood:heading current', 'group brood:heading', 'After', 'group brood:heading'],
+      unfolded: ['db:main', 'Before'], away: ['group brood:heading', 'After'] });
+    await page.close();
+  }
+}, 60_000);
+
 test.skipIf(!browser)('an entry fires action by a click, Enter and Space; a link is followed unless the action is cancelled', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">${entry('a', '', `<span slot="supporting">Second line</span><h5-icon-button slot="actions" aria-label="Stop">${ICON}</h5-icon-button>`)}${entry('b', 'href="#b"')}${entry('c', 'href="#c"')}</h5-entry-list>`);
