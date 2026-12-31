@@ -161,3 +161,25 @@ test.skipIf(!engines.length)('in forced colors, a disabled picker draws its unit
   }
   expect(lit).toEqual([]);
 }, 120_000);
+
+// Verifies: ACC-wcag-in-the-framework, CMP-text-completions
+test.skipIf(!engines.length)('in forced colors, the option marked in a list of completions is ringed in the color of the text as the active one, not in Highlight as a chosen one, in every design, in Chromium and Firefox', async () => {
+  const wrong: string[] = [];
+  for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
+    const page = await open(design, `<h5-field-text id="q" label="Prompt" completions><option>/compact</option><option>/config</option></h5-field-text>
+      <span id="CanvasText" style="color: CanvasText">x</span>`, engine);
+    await page.emulateMedia({ forcedColors: 'active' });
+    await page.locator('#q').locator('.control').focus();
+    await page.keyboard.type('/');
+    await page.evaluate(() => new Promise((resolve) => requestAnimationFrame(() => setTimeout(resolve, 50))));
+    const got = await page.evaluate(() => {
+      const marked = document.querySelector('#q')!.shadowRoot!.querySelector('[part="option"].active');
+      if (!marked) return 'missing';
+      const style = getComputedStyle(marked);
+      return `${style.outlineStyle} ${style.outlineColor === getComputedStyle(document.querySelector('#CanvasText')!).color}`;
+    });
+    if (got !== 'solid true') wrong.push(`${engine} ${design}: ${got}`);
+    await page.close();
+  }
+  expect(wrong).toEqual([]);
+}, 120_000);
