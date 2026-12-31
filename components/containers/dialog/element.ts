@@ -76,12 +76,22 @@ export abstract class DialogElement extends FacetElement {
 
   render() {
     return html`<dialog part="container" role=${this.alert ? 'alertdialog' : nothing} aria-labelledby="headline" aria-describedby=${this.alert ? 'content' : nothing}
-      @cancel=${this.onCancel} @close=${() => this.close()}
+      @cancel=${this.onCancel} @close=${this.onClose}
       @pointerdown=${(e: PointerEvent) => { this.outside = isOutside(e); }} @click=${this.onClick}>
       <h2 part="headline" id="headline">${this.headline}</h2>
       <div part="content" id="content"><slot></slot></div>
       <div part="actions" ?hidden=${!this.hasActions} @click=${this.onAction}><slot name="actions" @slotchange=${this.onSlot}></slot></div>
     </dialog>`;
+  }
+
+  /**
+   * The native dialog closed. The browser reports it as a task of its own, after the closing: a
+   * dialog shown again before the report arrives is open, and stays so. A native dialog that
+   * closed by itself, without cancel, and was shown again by an update before its report arrived
+   * would stay open too. Accepted: no such path is known here.
+   */
+  private onClose(e: Event) {
+    if (!(e.currentTarget as HTMLDialogElement).open) this.close();
   }
 
   /** Escape. Also comes from fields inside, for example for files. */
