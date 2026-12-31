@@ -1,6 +1,6 @@
 # CMP-text-completions: A text field or area offers the completions the page gives as options
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/shared/text-element.ts`, `components/shared/completions.ts`, `components/shared/field-element.ts`, `components/shared/pickers/option-list/frame.ts`, `components/values/field-text/`, `components/values/area-text/`, `designs/*/values/field-text.*`, `designs/*/values/area-text.*`, `designs/*/option-list.ts`, `test/text-completions.browser.test.ts`, `test/completions.test.ts`, the completions of `h5-field-text` and `h5-area-text`

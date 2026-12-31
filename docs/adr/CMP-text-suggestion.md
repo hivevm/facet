@@ -1,6 +1,6 @@
 # CMP-text-suggestion: An empty text field or area shows a suggested text that Tab takes
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/shared/text-element.ts`, `components/shared/field-element.ts`, `components/shared/messages.ts`, `components/values/field-text/`, `components/values/area-text/`, `designs/*/values/field-text.*`, `designs/*/values/area-text.*`, `test/text-suggestion.browser.test.ts`, the suggestion of `h5-field-text` and `h5-area-text`
