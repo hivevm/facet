@@ -153,8 +153,8 @@ test('no development dependency runs an install script: IBM Plex would send tele
   expect(pkg.trustedDependencies ?? []).toEqual([]);
 });
 
-// Verifies: DSGN-themes-and-presets
-test('each bundle has the presets of its design in themes.css, and its README says how to choose one (DSGN-themes-and-presets)', async () => {
+// Verifies: DSGN-themes-from-palettes
+test('each bundle has the presets of its design in themes.css, and its README says how to choose one (DSGN-themes-from-palettes)', async () => {
   for (const design of DESIGNS) {
     expect(await text(design, 'themes.css')).toBe(presetsCss(design));
     const readme = await text(design, 'README.md');

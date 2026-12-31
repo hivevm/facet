@@ -23,7 +23,7 @@ const compactRoles = [...compact.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) =
 const carbon = await Bun.file(themeFile('carbon')).text();
 const carbonRoles = [...carbon.matchAll(/--h5-carbon-([a-z-]+):/g)].map((m) => m[1]!);
 
-// Verifies: DSGN-themes-and-presets, G-5
+// Verifies: DSGN-themes-from-palettes, G-5
 test('components use defined roles only', async () => {
   for (const { file: path, design: name } of DESIGNS.flatMap((design) => specs('.', design))) {
     const roles = name === 'compact' ? compactRoles : name === 'carbon' ? carbonRoles : ROLES;
@@ -42,7 +42,7 @@ test('compact: baseline and computed themes define the same roles', () => {
   expect([...css.matchAll(/--h5-compact-([a-z-]+):/g)].map((m) => m[1]!)).toEqual(COMPACT_ROLES);
 });
 
-// Verifies: ACC-wcag-in-the-framework, DSGN-compact-for-workspaces
+// Verifies: ACC-wcag-in-the-framework, DSGN-compact-suits-workspaces
 test('compact: text and controls have enough contrast in every theme, light and dark', () => {
   const fixed = Object.fromEntries(COMPACT_ROLES.map((role) => {
     const hex = [...compact.match(new RegExp(`--h5-compact-${role}: ([^;]+)`))![1]!.matchAll(/#[0-9a-f]{6}/g)].map((m) => m[0]);
@@ -50,14 +50,14 @@ test('compact: text and controls have enough contrast in every theme, light and 
   }));
   const accents = [...COMPACT_PRESETS.map((p) => p.accent), '#ffff00', '#000000', '#ffffff', '#ff0000'];
   const computed = accents.flatMap((accent) => (Object.keys(NEUTRALS) as Neutral[]).map((neutral) => compactColors({ name: '', accent, neutral })));
-  // Text, lines and controls on each of the three surfaces (DSGN-compact-for-workspaces).
+  // Text, lines and controls on each of the three surfaces (DSGN-compact-suits-workspaces).
   const onSurfaces = (['sunken', 'surface', 'container'] as const).flatMap((s) => [
     ['on-surface', s, 4.5], ['on-surface-muted', s, 4.5], ['error', s, 4.5], ['outline-strong', s, 3], ['track', s, 3], ['accent', s, 3],
   ] as const);
   for (const theme of [fixed, ...computed]) for (const [a, b, least] of [
     ...onSurfaces, ['on-surface', 'fill', 4.5], ['on-surface-muted', 'fill', 4.5], ['on-surface', 'raised', 4.5],
     ['on-accent', 'accent-strong', 4.5], ['on-accent', 'accent', 3], ['on-accent', 'track', 3],
-    // The neutral filled button (DSGN-compact-for-workspaces): the page in the color of the text.
+    // The neutral filled button (DSGN-compact-suits-workspaces): the page in the color of the text.
     ['surface', 'on-surface', 4.5],
   ] as const) for (const mode of [0, 1]) expect(Contrast.ratioOfTones(tone(theme[a]![mode]!), tone(theme[b]![mode]!))).toBeGreaterThan(least);
 });
@@ -67,14 +67,14 @@ test('compact: the theme file is the computed baseline', () => {
   expect(declarations(compact)).toBe(declarations(compactThemes.toCss(COMPACT_BASELINE)));
 });
 
-test('compact: every color is a tone that the palettes show, but the surfaces and what stands out from them (DSGN-compact-for-workspaces)', () => {
+test('compact: every color is a tone that the palettes show, but the surfaces and what stands out from them (DSGN-compact-suits-workspaces)', () => {
   const between = ['sunken', 'surface', 'container', 'outline-strong', 'fill', 'track'];
   for (const [role, { references }] of Object.entries(readCss(compact))) if (!between.includes(role)) {
     for (const reference of references) expect(TONES).toContain(Number(reference.split(' ')[1]));
   }
 });
 
-// Verifies: DSGN-compact-for-workspaces
+// Verifies: DSGN-compact-suits-workspaces
 test('compact: the surfaces fall in light and rise in dark, in the order sunken, surface, container', () => {
   const tones = (role: string) => readCss(compact)[role]!.references.map((r) => Number(r.split(' ')[1]));
   const [sunken, surface, container] = ['sunken', 'surface', 'container'].map(tones) as [number[], number[], number[]];
@@ -82,10 +82,10 @@ test('compact: the surfaces fall in light and rise in dark, in the order sunken,
   expect(sunken[1]! < surface[1]! && surface[1]! < container[1]!).toBe(true);
 });
 
-// Verifies: DSGN-compact-for-workspaces
+// Verifies: DSGN-compact-suits-workspaces
 test('compact: the container follows the tint of every preset in light, two steps above the page, and its text keeps its contrast (issue #37)', () => {
   const tones = (role: string) => readCss(compact)[role]!.references.map((r) => Number(r.split(' ')[1]));
-  // Below white, which has no tint: the steps of DSGN-compact-for-workspaces stay 2 apart.
+  // Below white, which has no tint: the steps of DSGN-compact-suits-workspaces stay 2 apart.
   expect(['sunken', 'surface', 'container'].map((role) => tones(role)[0])).toEqual([95, 97, 99]);
   const ratio = (theme: Record<string, [string, string]>, a: string, b: string, mode: 0 | 1) => Contrast.ratioOfTones(tone(theme[a]![mode]), tone(theme[b]![mode]));
   for (const preset of [COMPACT_BASELINE, ...COMPACT_PRESETS]) {
@@ -103,7 +103,7 @@ test('compact: the container follows the tint of every preset in light, two step
   expect(new Set(['Violet', 'Cobalt', 'Slate'].map(container)).size).toBe(3);
 });
 
-// Verifies: DSGN-themes-and-presets
+// Verifies: DSGN-themes-from-palettes
 test('theme files name palette and tone of every color, and they are right', () => {
   const themes = [
     { css: baseline, roles: ROLES, palettes: palettes(), names: PALETTES, exact: false },
@@ -209,7 +209,7 @@ test('carbon: stored themes are checked', () => {
     { ...theme, pairing: 'toString' }, teal]) expect(carbonThemes.parse(bad)).toBeUndefined();
 });
 
-// Verifies: CMP-buttons-and-toggles
+// Verifies: CMP-toggles-and-filled-icon-buttons
 test('icon button: the icon stands out from its container, off and on, in every design and theme, light and dark', async () => {
   type Look = { container?: string; icon: string; on?: boolean };
   const looks = (design: { variants: Record<string, Look>; pressed?: Record<string, Look>; unpressed?: Record<string, Look> }) => [
@@ -309,8 +309,8 @@ test('pickers: the text on a filled state (current unit, period, the hand of the
   expect(low).toEqual([]);
 });
 
-// Verifies: DSGN-tones-by-meaning, CMP-buttons-and-toggles
-test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning, CMP-buttons-and-toggles)', async () => {
+// Verifies: DSGN-tones-by-meaning, CMP-toggles-and-filled-icon-buttons
+test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning, CMP-toggles-and-filled-icon-buttons)', async () => {
   const { THEME_SYSTEMS } = await import('../build/themes');
   /** The page a button stands on: text 4.5:1, an outline or an icon 3:1 against it. */
   const PAGE: Record<string, string[]> = { material: ['surface'], compact: ['surface', 'container'], carbon: ['background', 'layer'] };

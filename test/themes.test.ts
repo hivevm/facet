@@ -1,5 +1,5 @@
 /**
- * The presets of each design in its packages and browser bundles (DSGN-themes-and-presets):
+ * The presets of each design in its packages and browser bundles (DSGN-themes-from-palettes):
  * themes.css, chosen by data-h5-theme on the root.
  */
 import { expect, test } from 'bun:test';
@@ -12,7 +12,7 @@ import { DESIGNS, themeFile } from '../build/places';
 /** The blocks of themes.css: id and declarations. */
 const blocks = (css: string) => [...css.matchAll(/^:root\[data-h5-theme="([a-z0-9-]+)"\] \{\n([\s\S]*?)^\}/gm)].map(([, id, body]) => ({ id: id!, body: body! }));
 
-// Verifies: DSGN-themes-and-presets
+// Verifies: DSGN-themes-from-palettes
 test('the ids of the presets stay from release to release: a page may have stored them', () => {
   expect(Object.fromEntries(DESIGNS.map((d) => [d, presetsOf(d).map(({ id }) => id)]))).toEqual({
     material: ['teal', 'green', 'blue', 'orange'],

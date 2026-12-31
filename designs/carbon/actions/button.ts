@@ -23,7 +23,8 @@ const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="$
   // An action that destroys, as the danger buttons of Carbon (DSGN-tones-by-meaning). A toggle
   // takes no tone; disabled, it looks as the others.
   + Object.entries(tones).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v)).join('')
-  // A toggle (CMP-buttons-and-toggles): off, primary and secondary look tertiary, as they look on
+  // A toggle (CMP-toggles-and-filled-icon-buttons): off, primary and secondary look tertiary, as
+  // they look on
   // otherwise; on, as the selected segment.
   + look(':is([variant="filled"], [variant="tonal"], [variant="elevated"])[toggle]:not([pressed]):not([disabled])', outlined)
   + look('[toggle][pressed]:not([disabled])', pressed);

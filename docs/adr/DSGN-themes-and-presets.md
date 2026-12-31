@@ -1,7 +1,7 @@
 # DSGN-themes-and-presets: Themes are tonal palettes per design, and the presets ship in `themes.css`
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-28
+- **Status:** ⚪ superseded by DSGN-themes-from-palettes
+- **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `theme/`, `catalog/themes/`, `catalog/theme-page.ts`, `build/themes.ts`, `themes.css` of every package and bundle, adding a color role, a theme, or a preset
 

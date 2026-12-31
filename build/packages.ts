@@ -151,7 +151,7 @@ export async function buildDesign(design: string, root: string, out: string): Pr
   }, null, 2)}\n`);
   // The theme imports the typeface of the design, whose files lie beside it.
   await Bun.write(`${out}/theme.css`, themeWithTypeface(await Bun.file(`${root}/${themeFile(design)}`).text()));
-  // The presets of the catalog, chosen by data-h5-theme on the root (DSGN-themes-and-presets).
+  // The presets of the catalog, chosen by data-h5-theme on the root (DSGN-themes-from-palettes).
   await Bun.write(`${out}/themes.css`, presetsCss(design));
   await writeTypeface(design, out, root);
   await $`cp README.md LICENSE NOTICE ${out}`.cwd(root);

@@ -108,7 +108,7 @@ All designs accept the same values. Compact has fewer looks and shows the closes
 
 | Component | Value | In compact |
 |---|---|---|
-| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([DSGN-compact-for-workspaces](docs/adr/DSGN-compact-for-workspaces.md)) |
+| button | `variant="elevated"` | like `outlined`; `tonal` is a neutral filled button in the color of the text ([DSGN-compact-suits-workspaces](docs/adr/DSGN-compact-suits-workspaces.md)) |
 | button | `size` | one size |
 | icon button | `variant="filled"`, `"tonal"`, `"outlined"` | like `standard` |
 | text field, text area, number field, select, option field, date field, date range field, time field, color field, file field, chip area, checkbox area, radio area | `variant="filled"` | like `outlined` |
@@ -158,7 +158,7 @@ document.documentElement.dataset.h5Theme = 'cobalt';   // delete it for the base
 
 The names stay from release to release, so a page may store the choice of its user. The colors are
 those of the theme page of the catalog. See
-[DSGN-themes-and-presets](docs/adr/DSGN-themes-and-presets.md).
+[DSGN-themes-from-palettes](docs/adr/DSGN-themes-from-palettes.md).
 
 ### Replace an entry
 A design is an object with an entry per component: its `styles`, and where it needs them the
