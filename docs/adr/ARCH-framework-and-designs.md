@@ -60,6 +60,7 @@ with how the components look.
      what carries meaning, and every part that a design draws;
    - the **frame**: shape, placement, and arrangement of the parts, with the sizes of a design as
      parameters;
+   - in the frame as well, the styles of the parts in forced colors;
    - the containers and layouts, as components with a behavior, a binding, and a frame of their
      own;
    - the views that render into a component, such as the pickers;
@@ -91,6 +92,8 @@ with how the components look.
    attribute or role.
    - A design must not hold structure that every design draws the same. That structure belongs to
      the frame.
+   - A design must take in the forced-colors styles of the frame (clause 1). It must not draw
+     forced colors of its own, except for a part that no other design draws.
    - Where designs differ in the flow of an interaction, the framework must implement each flow. A
      design chooses one by an option, such as whether a picker confirms or opens as a modal
      dialog.
@@ -102,7 +105,8 @@ with how the components look.
     Facet's own designs follow the same rule as a design from outside.
 11. **Designs from outside.** A project may build a design of its own without a change to Facet.
     The framework must give such a design everything that Facet's own designs use.
-12. **Theme.** A component must take its colors from the roles of the installed design only.
+12. **Theme.** A component must take its colors from the roles of the installed design only. In
+    forced colors it must take system colors (clauses 1 and 8).
     [DSGN-themes-and-presets](DSGN-themes-and-presets.md) decides the themes and presets.
 13. **Reuse.** The framework must implement once each behavior and each frame that several
     components share. A component must reuse it and must not copy it.
@@ -208,12 +212,14 @@ None.
 
 ## Enforcement
 
-`test/architecture.test.ts` keeps clauses 1, 3, and 9:
+`test/architecture.test.ts` keeps clauses 1, 3, 8, and 9:
 
 - every import follows the direction of the layers (behavior, binding, frames, design);
 - behaviors compile without the DOM;
 - behaviors, bindings, and frames hold no icons and no sizes of windows;
-- once the files of the designs have moved, no file of a design is under `components/`.
+- once the files of the designs have moved, no file of a design is under `components/`;
+- no file of a design draws forced colors of its own, except for a part no other design draws
+  (clauses 1 and 8).
 
 Its test that only renderers register tags turns into a test that only the framework registers
 tags (clause 2), with the first component that moves. The same change adds a test that renders
@@ -223,6 +229,8 @@ imports the framework only through its public entry points (clause 10).
 **Not mechanically decidable:**
 
 - that a design holds no logic and no structure that every design draws the same (clause 8);
+- that a design applies the forced-colors styles of the frame to the parts they are meant for,
+  and does not override them (clause 8);
 - that shared behavior is not copied (clause 13);
 - that the framework offers what a design from outside needs (clause 11).
 
