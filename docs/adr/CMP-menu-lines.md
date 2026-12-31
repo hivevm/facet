@@ -1,6 +1,6 @@
 # CMP-menu-lines: A menu shows lines of text and separators between its items, and keeps its place
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/others/menu/`, `designs/*/others/menu.*`, `test/menu.test.ts`, `test/menu-items.browser.test.ts`, the lines, separators, and changing items of `h5-menu`
