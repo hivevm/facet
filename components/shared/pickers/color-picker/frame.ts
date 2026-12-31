@@ -62,8 +62,19 @@ export const colorPickerHeadless = css`
 
 /**
  * The color picker in forced colors, the same in every design: the current model ringed in
- * Highlight.
+ * Highlight, a disabled picker in GrayText at full opacity, its models, numbers, rings and
+ * handles too.
  */
 export const colorPickerForced = css`
-  @media (forced-colors: active) { [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; } }
+  @media (forced-colors: active) {
+    [part~="model"][part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* A disabled picker in GrayText at full opacity, not dimmed further by the design. */
+    [part="picker"].disabled { color: GrayText !important; opacity: 1 !important; }
+    /* Its buttons keep their own colors, Cancel being enabled. */
+    [part="picker"].disabled *:not(h5-button) { color: GrayText !important; border-color: GrayText !important; outline-color: GrayText !important; }
+    /* Its handles, which each design draws where forced colors do not reach, in GrayText set off
+       by Canvas: one rule per engine, as one unknown name makes a whole rule invalid. */
+    [part="picker"].disabled [part="slider"]::-webkit-slider-thumb { background: GrayText !important; border-color: Canvas !important; }
+    [part="picker"].disabled [part="slider"]::-moz-range-thumb { background: GrayText !important; border-color: Canvas !important; }
+  }
 `;

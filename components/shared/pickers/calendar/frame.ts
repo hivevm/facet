@@ -52,10 +52,14 @@ export const calendarHeadless = css`
 
 /**
  * The calendar in forced colors, the same in every design: the selected day and the chosen month or
- * year ringed in Highlight.
+ * year ringed in Highlight, what is disabled in GrayText at full opacity.
  */
 export const calendarForced = css`
-  @media (forced-colors: active) { :is([part~="selected"], [part~="chosen"]) { outline: 2px solid Highlight; outline-offset: -2px; } }
+  @media (forced-colors: active) {
+    :is([part~="selected"], [part~="chosen"]) { outline: 2px solid Highlight; outline-offset: -2px; }
+    /* What is disabled in GrayText at full opacity, not dimmed further by the design. */
+    [part="picker"] button:is(:disabled, [aria-disabled="true"]) { color: GrayText !important; opacity: 1 !important; }
+  }
 `;
 
 /**

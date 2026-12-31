@@ -69,3 +69,69 @@ test.skipIf(!engines.length)('in forced colors, a tag is framed in every design 
   }
   expect(unframed).toEqual([]);
 }, 60_000);
+
+// Verifies: ACC-wcag-in-the-framework
+test.skipIf(!engines.length)('in forced colors, what a picker disables is drawn in GrayText at full opacity, in every design and headless, in Chromium and Firefox', async () => {
+  const dimmed: string[] = [];
+  for (const engine of engines) for (const design of LOOKS) {
+    // The pickers render in their closed panels too, which is enough for their computed styles.
+    const page = await open(design, `<h5-field-date id="d" label="D" value="2026-03-10" min="2026-03-08" locale="en-US"></h5-field-date>
+      <h5-field-time id="t" label="T" value="07:30" disabled></h5-field-time><h5-field-time id="m" label="M" value="09:30" min="08:00"></h5-field-time>
+      <h5-field-color id="c" label="C" value="#336699" disabled></h5-field-color><span id="gray" style="color: GrayText">x</span>`, engine);
+    await page.emulateMedia({ forcedColors: 'active' });
+    const got = await page.evaluate(() => {
+      const gray = getComputedStyle(document.querySelector('#gray')!).color;
+      const parts = {
+        day: ['#d', '[part~="day"][aria-disabled="true"]'], dial: ['#t', '[part="dial"]'], number: ['#m', '[part="number"].disabled'], picker: ['#c', '[part="picker"]'],
+      };
+      return Object.entries(parts).flatMap(([name, [host, selector]]) => {
+        const part = document.querySelector(host!)!.shadowRoot!.querySelector(selector!);
+        if (!part) return [`${name}: missing`];
+        const style = getComputedStyle(part);
+        return style.opacity === '1' && style.color === gray ? [] : [`${name}: ${style.opacity} ${style.color}`];
+      });
+    });
+    dimmed.push(...got.map((g) => `${engine} ${design} ${g}`));
+    await page.close();
+  }
+  expect(dimmed).toEqual([]);
+}, 120_000);
+
+// Verifies: ACC-wcag-in-the-framework
+test.skipIf(!engines.length)('in forced colors, a disabled picker draws its units, models, numbers, rings, hand and handles in GrayText and the covered number in Canvas, and a covered number out of range stays HighlightText, in every design, in Chromium and Firefox (the handles in Firefox)', async () => {
+  const lit: string[] = [];
+  // Headless draws its pickers the same in and out of forced colors, so it is no case here.
+  for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
+    const page = await open(design, `<h5-field-time id="t" label="T" value="07:30" disabled></h5-field-time>
+      <h5-field-time id="o" label="O" value="07:30" min="08:00"></h5-field-time>
+      <h5-field-color id="c" label="C" value="#336699" disabled></h5-field-color><span id="GrayText" style="color: GrayText">x</span>
+      <span id="HighlightText" style="color: HighlightText">x</span><span id="Canvas" style="color: Canvas">x</span>`, engine);
+    await page.emulateMedia({ forcedColors: 'active' });
+    // Chromium gives no style of a slider's handle, so only Firefox decides the handles.
+    const thumb = engine === 'firefox' ? '::-moz-range-thumb' : '';
+    const got = await page.evaluate((thumb) => {
+      const system = (name: string) => getComputedStyle(document.querySelector(`#${name}`)!).color;
+      type Property = 'color' | 'outlineColor' | 'backgroundColor' | 'borderLeftColor';
+      // [name, host, selector, property, system color, pseudo-element]; a ring counts only where an
+      // outline is drawn.
+      const checks: [string, string, string, Property, string, string?][] = [
+        ['unit', '#t', '[part~="unit"]', 'color', 'GrayText'], ['unit ring', '#t', '[part~="unit"][part~="current"]', 'outlineColor', 'GrayText'],
+        ['hand', '#t', '[part="handle"]', 'backgroundColor', 'GrayText'], ['covered', '#t', '[part="covered"] [part="number"]', 'color', 'Canvas'],
+        ['covered out of range', '#o', '[part="covered"] [part="number"].disabled', 'color', 'HighlightText'],
+        ['model', '#c', '[part~="model"]', 'color', 'GrayText'], ['model ring', '#c', '[part~="model"][part~="current"]', 'outlineColor', 'GrayText'],
+        ['number', '#c', '[part="number"]', 'color', 'GrayText'],
+        ...(thumb ? ([['handle', '#c', '[part="slider"]', 'backgroundColor', 'GrayText', thumb], ['handle edge', '#c', '[part="slider"]', 'borderLeftColor', 'Canvas', thumb]] as [string, string, string, Property, string, string][]) : []),
+      ];
+      return checks.flatMap(([name, host, selector, property, expected, pseudo]) => {
+        const part = document.querySelector(host)!.shadowRoot!.querySelector(selector);
+        if (!part) return [`${name}: missing`];
+        const style = getComputedStyle(part, pseudo);
+        if (property === 'outlineColor' && style.outlineStyle === 'none') return [];
+        return style[property] === system(expected) ? [] : [`${name}: ${style[property]}`];
+      });
+    }, thumb);
+    lit.push(...got.map((g) => `${engine} ${design} ${g}`));
+    await page.close();
+  }
+  expect(lit).toEqual([]);
+}, 120_000);

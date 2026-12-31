@@ -88,7 +88,8 @@ export const timePickerHeadless = css`
 /**
  * The time picker in forced colors, the same in every design, where its fills are replaced: dial
  * and units framed in the color of the text, the current unit ringed in Highlight, the hand in
- * Highlight and the number it covers in HighlightText.
+ * Highlight and the number it covers in HighlightText, what is disabled in GrayText at full
+ * opacity, a disabled picker in GrayText throughout.
  */
 export const timePickerForced = css`
   @media (forced-colors: active) {
@@ -96,5 +97,14 @@ export const timePickerForced = css`
     [part="picker"] [part~="current"] { outline: 2px solid Highlight; outline-offset: -2px; }
     [part="track"], [part="center"], [part="handle"] { forced-color-adjust: none; background: Highlight; }
     [part="covered"] { forced-color-adjust: none; color: HighlightText; }
+    /* What is disabled in GrayText at full opacity, not dimmed further by the design. */
+    :is([part="picker"] button:disabled, [part="dial"][aria-disabled="true"], [part="number"].disabled) { color: GrayText !important; opacity: 1 !important; }
+    /* A disabled picker in GrayText throughout, its frames, rings and hand too; its buttons keep
+       their own colors, Cancel being enabled. */
+    [part="picker"].disabled *:not(h5-button) { color: GrayText !important; border-color: GrayText !important; outline-color: GrayText !important; }
+    [part="picker"].disabled :is([part="track"], [part="center"], [part="handle"]) { background: GrayText !important; }
+    /* The number the hand covers stays legible on it, out of range or not. */
+    [part="covered"] [part="number"].disabled { color: HighlightText !important; }
+    [part="picker"].disabled [part="covered"] [part="number"] { color: Canvas !important; }
   }
 `;
