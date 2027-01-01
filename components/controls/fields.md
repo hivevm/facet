@@ -53,5 +53,5 @@ field has two inputs and writes its own, so does the file field, on `FileBehavio
 `components/shared/file.ts`, shared with the file area. See
 [CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md). Icon and buttons:
 `components/shared/field-parts.ts`, the looks `sideStyles` and `compactSideStyles` in
-`components/shared/<design>/field.ts`, see
+`designs/<design>/field.ts`, see
 [CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md).

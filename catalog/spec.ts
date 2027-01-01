@@ -232,4 +232,6 @@ function drawAll() {
 await Promise.all([...anatomy, ...measurements].map((c) => c.component.updateComplete));
 await document.fonts.ready;
 drawAll();
-new ResizeObserver(drawAll).observe(document.querySelector('.column')!);
+// The sections too: in a tab that is not shown they have no size, and are drawn when it opens.
+const resized = new ResizeObserver(drawAll);
+for (const el of document.querySelectorAll('.column, #anatomy, #measurements')) resized.observe(el);

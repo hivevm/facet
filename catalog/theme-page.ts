@@ -145,7 +145,7 @@ function swatches() {
 async function copy(text: string): Promise<boolean> {
   try { await navigator.clipboard.writeText(text); return true; } catch { return false; }
 }
-document.querySelector('#content')!.addEventListener('click', async (e) => {
+document.querySelector('#main')!.addEventListener('click', async (e) => {
   const cell = (e.target as Element).closest<HTMLElement>('.cell');
   if (!cell) return;
   const { name, value } = cell.dataset;

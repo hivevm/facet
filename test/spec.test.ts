@@ -40,7 +40,7 @@ test('every target is at least 24 px, as WCAG 2.5.8 requires (ACC-wcag-in-the-fr
   }
 });
 
-test('every component has a page of the framework in the catalog, which installs no design; every other page installs one', async () => {
+test('every component has a headless page in the catalog, which installs no design; every other page installs one', async () => {
   const { files } = await import('../catalog/generate');
   const names = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => f.split('/')[2]!);
   expect(names.length).toBeGreaterThan(30);
@@ -54,7 +54,7 @@ test('every component has a page of the framework in the catalog, which installs
 });
 
 // Verifies: CMP-categories-by-purpose
-test('the start page of each design and of the framework shows every component under its name; it and the theme page of the design are in the menu', async () => {
+test('the start page of each design and headless shows every component under its name; it and the theme page of the design are in the menu', async () => {
   const { files } = await import('../catalog/generate');
   const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);
   const starts = { material: 'overview.html', compact: 'compact-overview.html', carbon: 'carbon-overview.html', headless: 'headless-overview.html' };
@@ -87,42 +87,48 @@ test('the start page of each design and of the framework shows every component u
   }
 });
 
-test('the framework and every design have a page for each component and picker; what the framework decides stands on its page alone, and its descriptions name no design', async () => {
+test('a page in a design shows what the framework decides and what the design does in two tabs, and the framework\'s part names no design', async () => {
   const { files } = await import('../catalog/generate');
   const root = `${import.meta.dir}/..`;
   const components = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!);
   const pickers = [...new Bun.Glob('components/shared/pickers/*/spec/behavior.json').scanSync({ cwd: root })].map((f) => f.split('/')[3]!);
   expect(pickers.length).toBe(5);
   const main = (file: string) => files[file]!.split('<main')[1]!.split('</main>')[0]!;
-  const ids = (file: string) => [...main(file).matchAll(/<section id="([a-z0-9-]+)">/g)].map((m) => m[1]!);
-  const paragraphs = (html: string) => [...html.matchAll(/<(p|li)>([^]*?)<\/\1>/g)].map((m) => m[2]!.trim()).filter(Boolean);
-  const design = ['anatomy', 'color', 'states', 'measurements'];
+  const ids = (html: string) => [...html.matchAll(/<section id="([a-z0-9-]+)">/g)].map((m) => m[1]!);
+  const names = { material: 'Material', compact: 'Compact', carbon: 'Carbon' };
+  const look = ['anatomy', 'color', 'states', 'measurements'];
   for (const name of [...components, ...pickers]) {
-    const shared = ids(`headless-${name}.html`), picker = pickers.includes(name);
-    expect({ name, missing: ['demo', 'accessibility', 'api'].filter((id) => !shared.includes(id)), look: [...design, 'types', 'target'].filter((id) => shared.includes(id)) })
-      .toEqual({ name, missing: [], look: [] });
-    expect({ name, twice: shared.filter((id, i) => shared.indexOf(id) !== i) }).toEqual({ name, twice: [] });
-    // The sections of the framework's description.
+    const picker = pickers.includes(name), alone = main(`headless-${name}.html`);
+    // Without a design there is one part, so no tabs, and nothing of a look.
+    expect({ name, tabs: alone.includes('<h5-tabs id="parts"'), look: [...look, 'types', 'target'].filter((id) => ids(alone).includes(id)) }).toEqual({ name, tabs: false, look: [] });
+    // The sections of the framework's description, after its purpose.
     const [path] = [...new Bun.Glob(`components/${picker ? 'shared/pickers' : '*'}/${name}/${name}.md`).scanSync({ cwd: root })];
     const described = [...(await Bun.file(`${root}/${path}`).text()).matchAll(/^## +(.*)$/gm)].map((m) => m[1]!.toLowerCase().replace(/[^a-z0-9]+/g, '-')).slice(1);
-    expect({ name, missing: described.filter((id) => !shared.includes(id)) }).toEqual({ name, missing: [] });
-    // Its text, without the note that leads to the designs.
-    const words = main(`headless-${name}.html`).replace(/<p class="decides"[^]*?<\/p>/, '');
-    expect({ name, design: words.replace(/<[^>]+>/g, ' ').match(/\b(Material|Compact|Carbon)\b/g) ?? [] }).toEqual({ name, design: [] });
-    const shown = new Set(paragraphs(words));
-    for (const face of ['material', 'compact', 'carbon']) {
-      const file = `${face === 'material' ? '' : `${face}-`}${name}.html`, own = ids(file);
-      expect({ file, missing: (picker ? design : ['demo', 'types', ...design]).filter((id) => !own.includes(id)), repeated: ['accessibility', 'api', 'used', 'usage', ...described].filter((id) => own.includes(id) || own.includes(`${face}-${id}`)) })
-        .toEqual({ file, missing: [], repeated: [] });
-      expect({ file, twice: own.filter((id, i) => own.indexOf(id) !== i), keyboard: main(file).includes('<th>Key</th>') }).toEqual({ file, twice: [], keyboard: false });
-      // No text of the framework again, but for the tag, and the explanation of a sample on both.
-      const samples = paragraphs(main(file).split('<section id="css">')[1]?.split('</section>')[0] ?? '');
-      expect({ file, again: paragraphs(main(file)).filter((p) => shown.has(p) && !samples.includes(p) && !/^<code>&lt;h5-[a-z-]+&gt;<\/code>$|^A part of the fields, not an element/.test(p)) }).toEqual({ file, again: [] });
-      // Each says below its title who decides what it shows, and leads to the other.
-      const note = (f: string) => main(f).split('<p class="decides" data-part="')[1]?.split('</p>')[0] ?? '';
-      expect({ file, note: note(file).startsWith('design"') && note(file).includes(`href="headless-${name}.html"`) }).toEqual({ file, note: true });
-      expect({ file, back: note(`headless-${name}.html`).startsWith('framework"') && note(`headless-${name}.html`).includes(`href="${file}"`) }).toEqual({ file, back: true });
-      expect({ file, switch: files[file]!.includes(`data-headless="headless-${name}.html"`) }).toEqual({ file, switch: true });
+    const shared = [...described, 'accessibility', 'api'];
+    expect({ name, missing: ['demo', ...shared].filter((id) => !ids(alone).includes(id)) }).toEqual({ name, missing: [] });
+    for (const [face, title] of Object.entries(names)) {
+      const file = `${face === 'material' ? '' : `${face}-`}${name}.html`, html = main(file);
+      const [top, rest = ''] = html.split('<h5-tabs id="parts"'), [framework, design = ''] = rest.split('<div slot="design">');
+      expect({ file, options: [...rest.split('<div slot="framework">')[0]!.matchAll(/<option value="([a-z]+)">([A-Za-z]+)</g)].map((m) => `${m[1]} ${m[2]}`) })
+        .toEqual({ file, options: ['framework Framework', `design ${title}`] });
+      expect({ file, top: ids(top!) }).toEqual({ file, top: [] });
+      expect({ file, missing: shared.filter((id) => !ids(framework!).includes(id)), look: [...look, 'types', 'target'].filter((id) => ids(framework!).includes(id)) }).toEqual({ file, missing: [], look: [] });
+      expect({ file, missing: (picker ? ['demo', ...look] : ['demo', 'types', ...look]).filter((id) => !ids(design).includes(id)), shared: [...shared, `${face}-usage`].filter((id) => ids(design).includes(id)), keyboard: design.includes('<th>Key</th>') })
+        .toEqual({ file, missing: [], shared: [], keyboard: false });
+      const every = [...files[file]!.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]!);
+      expect({ file, twice: every.filter((id, i) => every.indexOf(id) !== i) }).toEqual({ file, twice: [] });
+      // What the framework decides is the same in every design, but for where its links lead.
+      const words = (part: string) => part.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+      expect({ file, named: words(framework!.split('<div slot="framework">')[1]!).match(/(?<!\/)\b(material|compact|carbon)\b/gi) ?? [] }).toEqual({ file, named: [] });
+      const other = main(`${name}.html`).split('<div slot="framework">')[1]!.split('<div slot="design">')[0]!;
+      expect({ file, same: words(framework!.split('<div slot="framework">')[1]!) === words(other) }).toEqual({ file, same: true });
+      // Without a design, the page has the same text, but for the note of the tab.
+      const told = words(framework!.split('<div slot="framework">')[1]!.replace(/<p class="decides">.*?<\/p>/, '').replace(/<\/div>\s*$/, '')).trim();
+      expect({ file, headless: words(alone).includes(told) }).toEqual({ file, headless: true });
+      // The contents beside the page have the same two parts.
+      const contents = files[file]!.split('<nav class="pane toc"')[1]!;
+      const listed = contents.split('data-part="').slice(1).map((part) => [part.split('"')[0], [...part.matchAll(/href="#([^"]+)"/g)].map((m) => m[1])]);
+      expect({ file, listed }).toEqual({ file, listed: [['framework', ids(framework!)], ['design', ids(design)]] });
     }
   }
   // What one design says of its drawing lies in designs/<design>/, never in the framework's text.
@@ -150,16 +156,16 @@ test('every link between the pages of the catalog leads to a page and a section 
   expect(dead).toEqual([]);
 });
 
-test('the switch of every page lists Framework, Compact, Material, then Carbon', async () => {
+test('the design switch of every page lists Compact, Material, Carbon, then No design', async () => {
   const { files } = await import('../catalog/generate');
   const wrong = Object.entries(files).filter(([file]) => file !== 'index.html').flatMap(([file, html]) => {
-    const names = [...html.split('<h5-segmented-button id="design-switch"')[1]!.split('</h5-segmented-button>')[0]!.matchAll(/<option value="([a-z]+)">([A-Za-z]+)</g)].map((m) => `${m[1]} ${m[2]}`);
-    return names.join() === 'headless Framework,compact Compact,material Material,carbon Carbon' ? [] : [`${file}: ${names.join()}`];
+    const names = [...html.split('<h5-segmented-button id="design-switch"')[1]!.split('</h5-segmented-button>')[0]!.matchAll(/<option value="([a-z]+)">([A-Za-z ]+)</g)].map((m) => `${m[1]} ${m[2]}`);
+    return names.join() === 'compact Compact,material Material,carbon Carbon,headless No design' ? [] : [`${file}: ${names.join()}`];
   });
   expect(wrong).toEqual([]);
 });
 
-test('a page of the catalog registers every component and installs its design once, a page of the framework none', async () => {
+test('a page of the catalog registers every component and installs its design once, a headless page none', async () => {
   // catalog/tags.ts registers every tag, see test/architecture.test.ts.
   for (const design of DESIGNS) {
     const source = await Bun.file(`catalog/${design}.ts`).text();
@@ -177,7 +183,7 @@ test('styles are a list in every design entry, so that projects can add their ow
   }
 });
 
-test('without a design chosen before, the catalog opens Compact, and a page of the framework links its pickers', async () => {
+test('without a design chosen before, the catalog opens Compact, and a headless page links headless pickers', async () => {
   const { files } = await import('../catalog/generate');
   const start = files['index.html']!;
   expect(start).toContain("|| 'compact-overview.html')");

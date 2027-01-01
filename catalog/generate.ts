@@ -206,12 +206,12 @@ const markdown = (text: string) =>
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
 /**
- * The pages of the framework: what every design shares, with every component headless
- * (ARCH-framework-and-designs §5), in the colors and controls of the system. They have no theme and
- * no specification of a look.
+ * The pages without a design: every component headless (ARCH-framework-and-designs §5), in the
+ * colors and controls of the system. They show what the framework decides, and have no theme and no
+ * specification of a look.
  */
 const HEADLESS = 'headless';
-/** A design, or the framework without one. */
+/** A design, or none. */
 type Face = Look | typeof HEADLESS;
 const FACES = [...LOOKS, HEADLESS] as const;
 /** Pages of Material have no prefix, those of the other designs and headless their name. */
@@ -250,15 +250,18 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
 const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
 const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
-/** Start page of a design, or of the framework. */
+/** Start page of a design, or without one. */
 const startFile = (look: Face) => prefixed(look, 'overview.html');
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-/** The faces in the order of the switch: the framework, then its designs. */
-const NAMES = { headless: 'Framework', compact: 'Compact', material: 'Material', carbon: 'Carbon' };
+/** The faces in the order of the design switch. */
+const NAMES = { compact: 'Compact', material: 'Material', carbon: 'Carbon', headless: 'No design' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
 interface Section { id: string; title: string; html: string }
+/** Who decides what a section shows: the framework, the same in every design, or the design. */
+const PARTS = ['framework', 'design'] as const;
+type Part = (typeof PARTS)[number];
 interface Drawing { variant: string; html: string }
 interface Page {
   file: string;
@@ -281,9 +284,9 @@ interface Page {
   wide?: boolean;
   controls: string;
   accessibility: string;
-  /** More of what the framework decides, on its page only. */
+  /** More of what the framework decides. */
   extra?: Section[];
-  /** More samples, on the page of the framework and in every design. */
+  /** More samples. They show a look, so they stand among what the design decides. */
   samples?: Section[];
 }
 
@@ -762,7 +765,7 @@ An item announces its shortcut and, after its second line, its end text as its d
 Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
     samples: [{
       id: 'css', title: 'CSS of the own colors',
-      html: '<p>Changes in the demo give this CSS. Load it after the theme file of the design, or store <code>value</code> and set it again. Without a design there is one palette, and the CSS sets <code>--h5-accent</code>.</p>\n<pre id="own-css" tabindex="0"></pre>',
+      html: '<p>Changes in the demo give this CSS. Load it after the theme file of the design, or store <code>value</code> and set it again.</p>\n<pre id="own-css" tabindex="0"></pre>',
     }],
   },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
@@ -839,18 +842,18 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 /**
- * The framework's page of a component: the markup and controls of Compact, which hold no variant of
- * Material, without what a design specifies.
+ * The page of a component without a design: the markup and controls of Compact, which hold no
+ * variant of Material, without what a design specifies.
  */
 const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.component}.html`) }));
-/** The framework's page of a component. */
+/** The page of a component without a design. */
 const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
-/** The component pages of a design, or of the framework. */
+/** The component pages of a design, or those without one. */
 const listed = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
 
 /**
- * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page in a
- * design has no demo and no types: it is drawn in the fields that open it.
+ * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page
+ * shows a field that opens it as its demo, and has no types.
  */
 interface PickerPage {
   file: string; picker: string; title: string; look: Look;
@@ -906,9 +909,9 @@ pickerPages.compact = [
 ];
 const CARBON_PICKERS: Record<string, Design> = { 'calendar': carbonCalendarPicker, 'color-picker': carbonColorPickerPicker, 'date-range': carbonDateRangePicker, 'option-list': carbonOptionListPicker, 'time-picker': carbonTimePickerPicker };
 pickerPages.carbon = pickerPages.compact.map((p) => ({ ...p, file: `carbon-${p.picker}.html`, look: 'carbon', design: CARBON_PICKERS[p.picker]! }));
-/** The framework's pages of the pickers. */
+/** The pages of the pickers without a design. */
 const headlessPickers = pickerPages.compact.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.picker}.html`) }));
-/** The pages of the pickers of a design, or of the framework. */
+/** The pages of the pickers of a design, or those without one. */
 const pickersOf = (face: Face): PickerPage[] => (face === HEADLESS ? headlessPickers : pickerPages[face]);
 /** The fields that open a picker, from their design. */
 const usedBy = (face: Face, picker: string) => listed(face).filter((p) => p.design.picker === picker);
@@ -1054,20 +1057,42 @@ const stage = (page: Page, controls = page.controls): Section => ({
 <div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
 });
 
-/** The same component in another design, or on the page of the framework. */
+/** The same component in another design, or without one. */
 const counterpart = (page: Page) => (l: Face) =>
   listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!);
 
-/**
- * Page of a component in a design: what the design decides, its variants, look and measurements.
- * What every design shares is on the page of the framework, headlessPage().
- */
+/** Accessibility of a component or a picker, with its keyboard. */
+const accessible = (text: string, behavior: Behavior): Section => ({
+  id: 'accessibility', title: 'Accessibility',
+  html: text + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+});
+
+/** What the framework decides of a component, the same in every design. */
+async function shared(page: Page, look: Face): Promise<{ intro: string; sections: Section[] }> {
+  const { behavior, design } = page;
+  const { intro, sections } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), look);
+  return {
+    intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
+    sections: [
+      ...sections,
+      ...(page.extra ?? []),
+      ...(design.picker ? [{
+        id: 'picker', title: 'Picker',
+        html: `<p>The field opens the ${pickerLink(look, design.picker)}, which has a page of its own.</p>`,
+      }] : []),
+      accessible(page.accessibility, behavior),
+      api(behavior),
+    ],
+  };
+}
+
+/** Page of a component in a design: what the framework decides, and what the design does. */
 async function component(page: Page): Promise<string> {
   const { design, look } = page;
   const names = Object.keys(design.variants).filter(page.sample);
   const size = sized(look, design);
-  const sections: Section[] = [
-    stage(page),
+  const { intro, sections: framework } = await shared(page, look);
+  const own: Section[] = [
     ...await drawn(look, CATEGORY[page.component]!, page.component),
     ...(size ? [{ id: 'target', title: 'Target size', html: size }] : []),
     {
@@ -1076,10 +1101,6 @@ async function component(page: Page): Promise<string> {
         `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
     },
     ...(page.samples ?? []),
-    ...(design.picker ? [{
-      id: 'picker', title: 'Picker',
-      html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its anatomy, colors and measurements are described there.</p>`,
-    }] : []),
     {
       id: 'anatomy', title: 'Anatomy',
       html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
@@ -1111,43 +1132,25 @@ Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your o
   ];
 
   return frame({
-    look, file: page.file, other: counterpart(page), apart: true, title: page.title, sections,
-    intro: `<p>${code(`<${page.tag}>`)}</p>`,
+    look, file: page.file, other: counterpart(page), title: page.title, intro,
+    sections: [], parts: { framework, design: [stage(page), ...own] },
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
   });
 }
 
-/** Accessibility of a component or a picker, with its keyboard. */
-const accessible = (text: string, behavior: Behavior): Section => ({
-  id: 'accessibility', title: 'Accessibility',
-  html: text + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-});
-
-/**
- * Page of a component in the framework: what every design shares, its demo without a design, its
- * description, accessibility and API. What a design specifies, such as variants, anatomy, colors
- * and measurements, is on the page of the design, component().
- */
+/** Page of a component without a design: its demo, and what the framework decides. */
 async function headlessPage(page: Page): Promise<string> {
-  const { behavior, design } = page;
-  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), HEADLESS);
-  const sections: Section[] = [
-    stage(page, page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')),
-    ...usage,
-    ...(page.samples ?? []),
-    ...(page.extra ?? []),
-    ...(design.picker ? [{
-      id: 'picker', title: 'Picker',
-      html: `<p>The field opens the ${pickerLink(HEADLESS, design.picker)}. Its behavior and keyboard are described there.</p>`,
-    }] : []),
-    accessible(`${page.accessibility}<p>Without a design, targets are at least 24 px (WCAG 2.5.8), and colors and focus come from the system, also in forced colors.</p>`, behavior),
-    api(behavior),
-  ];
+  const { intro, sections } = await shared(page, HEADLESS);
   return frame({
-    look: HEADLESS, file: page.file, other: counterpart(page), apart: true, title: page.title, sections,
-    intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}
-<p>Shown without a design, in the colors and controls of the system. Most variants and sizes are a design's and look alike here.</p>`,
+    look: HEADLESS, file: page.file, other: counterpart(page), title: page.title,
+    sections: [
+      stage(page, page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')),
+      ...(page.samples ?? []),
+      ...sections,
+    ],
+    intro: `${intro}
+<p>Shown without a design, in the colors and controls of the system, also in forced colors. Targets are at least 24 px (WCAG 2.5.8). Most variants and sizes are a design's and look alike here.</p>`,
     scripts: ['../headless.ts', '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }
@@ -1158,47 +1161,48 @@ function pickerLink(face: Face, picker: string): string {
   return `<a href="${page.file}">${esc(page.title.toLowerCase())}</a>`;
 }
 
-/** The same picker in another design, or on the page of the framework. */
+/** The same picker in another design, or without one. */
 const pickerCounterpart = ({ picker }: PickerPage) => (l: Face) =>
   pickersOf(l).find((p) => p.picker === picker)?.file ?? pickersFile(l);
 
-/**
- * Page of a picker in the framework: a field that opens it, without a design, what every design
- * shares, and the fields that open it.
- */
-async function headlessPicker(page: PickerPage): Promise<string> {
+/** What the framework decides of a picker, and a field that opens it. */
+async function sharedPicker(page: PickerPage, look: Face): Promise<{ intro: string; demo: Section; sections: Section[] }> {
   const { behavior, picker } = page;
-  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${pickerFolder(picker)}/${picker}.md`).text(), HEADLESS);
-  const fields = usedBy(HEADLESS, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
-  const sections: Section[] = [
-    {
+  const { intro, sections } = split(await Bun.file(`${ROOT}${pickerFolder(picker)}/${picker}.md`).text(), look);
+  const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
+  return {
+    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
+    demo: {
       id: 'demo', title: 'Interactive demo',
       html: `<p>Open the field to see its picker.</p>\n<div class="controls">${page.anatomy[0]!.html.replace(' class="open"', '')}</div>`,
     },
-    ...usage,
-    { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
-    accessible(page.accessibility, behavior),
-    api(behavior, 'Reactions to the field', 'Behavior'),
-  ];
+    sections: [
+      ...sections,
+      { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
+      accessible(page.accessibility, behavior),
+      api(behavior, 'Reactions to the field', 'Behavior'),
+    ],
+  };
+}
+
+/** Page of a picker without a design. */
+async function headlessPicker(page: PickerPage): Promise<string> {
+  const { intro, demo, sections } = await sharedPicker(page, HEADLESS);
   return frame({
-    look: HEADLESS, file: page.file, other: pickerCounterpart(page), apart: true, title: page.title, sections,
-    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
-    scripts: ['../headless.ts', '../shell.ts'],
+    look: HEADLESS, file: page.file, other: pickerCounterpart(page), title: page.title,
+    intro, sections: [demo, ...sections], scripts: ['../headless.ts', '../shell.ts'],
   });
 }
 
-/**
- * Page of a picker in a design: what a component page has, without demo and types. What every
- * design shares is on the page of the framework, headlessPicker().
- */
+/** Page of a picker in a design, in two parts as that of a component. */
 async function pickerPage(page: PickerPage): Promise<string> {
   const { design, look, picker } = page;
-  const fields = usedBy(look, picker).map((p) => `<a href="${p.file}">${esc(p.title)}</a>`).join(', ');
-  const sections: Section[] = [
+  const { intro, demo, sections: framework } = await sharedPicker(page, look);
+  const own: Section[] = [
     ...await drawn(look, 'pickers', picker),
     {
       id: 'anatomy', title: 'Anatomy',
-      html: `<p>Drawn in a field that opens it. The fields with this picker: ${fields}.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+      html: `<p>Drawn in a field that opens it.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
     },
     {
       id: 'color', title: 'Color',
@@ -1217,14 +1221,14 @@ async function pickerPage(page: PickerPage): Promise<string> {
     },
   ];
   return frame({
-    look, file: page.file, other: pickerCounterpart(page), apart: true, title: page.title, sections,
-    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>`,
+    look, file: page.file, other: pickerCounterpart(page), title: page.title, intro,
+    sections: [], parts: { framework, design: [demo, ...own] },
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', '../spec.ts'],
   });
 }
 
-/** Overview of the pickers of a design, or of the framework. */
+/** Overview of the pickers of a design, or without one. */
 async function pickerOverview(look: Face): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/shared/pickers/pickers.md`).text(), look);
   const rows = await Promise.all(pickersOf(look).map(async (p) => {
@@ -1314,7 +1318,7 @@ const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.var
 const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
 
 /**
- * Start page of a design, or of the framework: every component by category, under its name
+ * Start page of a design, or without one: every component by category, under its name
  * with a link to its page, in its variants. catalog/samples.ts fills the samples that HTML cannot,
  * and keeps the theme editor to its own sample.
  */
@@ -1325,7 +1329,7 @@ function startPage(face: Face): string {
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
     intro: face === HEADLESS
-      ? '<p>What every design shares: what each component does, how it is used, its accessibility and its API. The components are shown without a design.</p>'
+      ? '<p>Every component without a design, as the framework draws it, in the colors and controls of the system.</p>'
       : `<p>Every component of the ${NAMES[face]} design, in its variants.${theme}</p>`,
     sections: (Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => ({
       id: category, title: name,
@@ -1458,23 +1462,30 @@ interface Frame {
   look: Face; data?: string; file: string;
   /** The same page in a design, or the page that comes closest. */
   other: (look: Face) => string;
-  /** The framework and every design have a page for this, each with what it decides. */
-  apart?: boolean;
+  /** What the framework decides and what the design does, each in a tab. */
+  parts?: Record<Part, Section[]>;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
-/** Who decides what a page shows, the framework or a design, and where the rest is. */
-function decides(look: Face, other: (look: Face) => string): string {
-  const to = (l: Face) => `<a href="${other(l)}">${NAMES[l]}</a>`;
-  return look === HEADLESS
-    ? `<p class="decides" data-part="framework"><strong>Framework</strong> The same in every design: use, accessibility and API. Look and measurements are on the page of each design: ${(Object.keys(NAMES) as Face[]).filter((l) => l !== HEADLESS).map(to).join(', ')}.</p>`
-    : `<p class="decides" data-part="design"><strong>${NAMES[look]} design</strong> What this design decides: look, colors and measurements. General use, keyboard and API are the same in every design: ${to(HEADLESS)}.</p>`;
+const partName = (part: Part, look: Face) => (part === 'framework' ? 'Framework' : NAMES[look]);
+
+/**
+ * The two parts of a page in tabs, of which shell.ts shows the one chosen last. A note says what
+ * the part is.
+ */
+function tabs(parts: Record<Part, Section[]>, look: Face): string {
+  const note = { framework: 'The same in every design.', design: `What the ${NAMES[look]} design decides.` };
+  return `<h5-tabs id="parts" label="Framework or design" value="design">
+${PARTS.map((part) => `<option value="${part}">${partName(part, look)}</option>`).join('')}
+${PARTS.map((part) => `<div slot="${part}"><p class="decides">${note[part]}</p>\n${parts[part].map(section).join('\n')}</div>`).join('\n')}
+</h5-tabs>`;
 }
 
 const section = (s: Section) => `<section id="${s.id}"><h2>${s.title}</h2>\n${s.html}</section>`;
 
-function frame({ look, data = '', file, other, apart = false, title, intro, sections, scripts }: Frame): string {
+function frame({ look, data = '', file, other, parts, title, intro, sections, scripts }: Frame): string {
   const anchor = (p: { file: string; title: string }) => `<a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a>`;
   const link = (p: { file: string; title: string }) => `<li>${anchor(p)}</li>`;
+  const entry = (s: Section) => `<li><a href="#${s.id}">${s.title}</a></li>`;
   return `<!doctype html>
 <html lang="en" data-design="${look}"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -1482,11 +1493,11 @@ function frame({ look, data = '', file, other, apart = false, title, intro, sect
 ${look === HEADLESS ? '' : `<link rel="stylesheet" href="../../${themeFile(look)}">\n`}<link rel="stylesheet" href="../style.css">
 </head><body>
 ${EARLY}
-<a class="skip" href="#content">Skip to content</a>
+<a class="skip" href="#main">Skip to content</a>
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
   <a class="brand" href="${startFile(look)}">HiveVM Facet</a>
-  <h5-segmented-button id="design-switch" label="Framework or design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
+  <h5-segmented-button id="design-switch" label="Design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
   ${look === HEADLESS ? '' : '<h5-select id="theme" variant="outlined" label="Theme"></h5-select>'}
@@ -1510,16 +1521,17 @@ ${EARLY}
     ${COLLAPSED}
   </nav>
   <div id="scrim" class="scrim"></div>
-  <main id="content" class="pane content" tabindex="-1"><div class="column">
+  <main id="main" class="pane content" tabindex="-1"><div class="column">
     <h1>${title}</h1>
-    ${apart ? decides(look, other) : ''}
     ${intro}
     ${sections.map(section).join('\n')}
+    ${parts ? tabs(parts, look) : ''}
   </div></main>
   <nav class="pane toc" aria-label="On this page">
     <p>On this page:</p>
     <h2>${title}</h2>
-    <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
+    <ul>${sections.map(entry).join('')}${parts ? PARTS.map((part) =>
+      `<li class="part" data-part="${part}">${partName(part, look)}<ul>${parts[part].map(entry).join('')}</ul></li>`).join('') : ''}</ul>
   </nav>
 </div>
 <h5-snackbar id="snackbar"></h5-snackbar>

@@ -254,7 +254,7 @@ h5-button::part(button):focus-visible { outline: 2px solid #00658f; }
 ```
 
 The parts of a component are named in the markup of its binding,
-`components/<category>/<name>/element.ts`; under "Framework" the catalog shows every component
+`components/<category>/<name>/element.ts`; under "No design" the catalog shows every component
 without a design. Headless, the theme editor has one palette and sets `--h5-accent` on its target,
 for your CSS to use. The release has a browser bundle without a design too,
 `facet-headless-<version>.tar.gz`.
@@ -476,10 +476,10 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page under "Framework" in the catalog
-(`bun run dev`), its look on its page in each design, its theme under "Themes" below. The pickers
-that fields open (calendar, date range, time picker, color picker, option list) have their own
-pages under "Pickers".
+All properties, events and keys of a component are on its page in the catalog (`bun run dev`),
+under "Framework", its look under the name of the design, its theme under "Themes" below. The
+pickers that fields open (calendar, date range, time picker, color picker, option list) have their
+own pages under "Pickers".
 
 ### Extend a component
 For other colors, override the variables of the theme in your CSS. For another look of every

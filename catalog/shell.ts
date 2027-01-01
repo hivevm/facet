@@ -4,6 +4,7 @@
  */
 import type { SegmentedButtonElement } from '../components/controls/segmented-button/element';
 import type { SnackbarElement } from '../components/widgets/snackbar/element';
+import type { TabsElement } from '../components/containers/tabs/element';
 import type { SelectElement } from '../components/controls/select/element';
 import { BASELINE, type NamedTheme, type ThemeSystem } from './themes/common';
 import { carbonThemes } from './themes/carbon';
@@ -43,13 +44,13 @@ const MODES = ['light dark', 'light', 'dark'];
 interface State { mode: string; selected: string; saved: NamedTheme[] }
 
 /** Everything in the storage, including the themes of the other design. */
-function stored(): { mode?: string; design?: string; collapsed?: string[]; themes: Record<string, any> } {
+function stored(): { mode?: string; design?: string; part?: string; collapsed?: string[]; themes: Record<string, any> } {
   let data: any;
   // Storage may be blocked, for example for files opened locally.
   try { data = JSON.parse(localStorage.getItem(KEY) ?? '{}'); } catch {}
   // Before themes were kept per design, there were only those of Material.
-  const { mode, design, collapsed, themes, selected, saved, css } = data ?? {};
-  return { mode, design, collapsed: Array.isArray(collapsed) ? collapsed : [], themes: themes ?? { material: { selected, saved, css } } };
+  const { mode, design, part, collapsed, themes, selected, saved, css } = data ?? {};
+  return { mode, design, part, collapsed: Array.isArray(collapsed) ? collapsed : [], themes: themes ?? { material: { selected, saved, css } } };
 }
 function store(patch: object) {
   try { localStorage.setItem(KEY, JSON.stringify({ ...stored(), ...patch })); } catch {}
@@ -129,19 +130,17 @@ picker?.addEventListener('change', () => change({ selected: picker.value }));
 mode.addEventListener('change', () => change({ mode: mode.value }));
 /** Section at the top of the content. Empty at the start of the page. */
 function currentSection(): string {
-  const top = document.querySelector('#content')!.getBoundingClientRect().top + 80;
-  const section = [...document.querySelectorAll('#content section')].filter((s) => s.getBoundingClientRect().top <= top).at(-1);
+  const top = document.querySelector('#main')!.getBoundingClientRect().top + 80;
+  const section = [...document.querySelectorAll('#main section')].filter((s) => s.getClientRects().length && s.getBoundingClientRect().top <= top).at(-1);
   return section ? `#${section.id}` : '';
 }
 /**
- * Opens the same page in another design or in the framework, at the same section. Between the page
- * of a component in the framework and in a design it opens the start: they have other sections.
- * Pages that a design does not have lead to the page of their category.
+ * Opens the same page, at the same section, in the other design. Pages that a design does not have
+ * lead to the page of their category.
  */
 designs.addEventListener('change', () => {
   store({ design: designs.value });
-  const apart = !!document.querySelector('.decides') && [design, designs.value].includes('headless');
-  location.href = designs.dataset[designs.value] + (apart ? '' : currentSection());
+  location.href = designs.dataset[designs.value] + currentSection();
 });
 
 function refresh() {
@@ -152,6 +151,45 @@ addEventListener('storage', (e) => { if ((e as StorageEvent).key === KEY) refres
 // Going back can show the page as it was left, with the other design selected.
 addEventListener('pageshow', (e) => { if ((e as PageTransitionEvent).persisted) refresh(); });
 render();
+
+/**
+ * The two parts of a page, in tabs: what the framework decides, and what the design does. The part
+ * chosen last is shown on the next page too, unless the address names a section of the other.
+ */
+const parts = document.querySelector<TabsElement>('#parts');
+if (parts) {
+  const show = (part: string) => {
+    parts.value = part;
+    for (const list of document.querySelectorAll<HTMLElement>('.toc [data-part]')) list.hidden = list.dataset.part !== part;
+  };
+  const follow = async () => {
+    const target = document.getElementById(location.hash.slice(1)), part = target?.closest<HTMLElement>('#parts > [slot]')?.slot;
+    if (!part) return;
+    show(part);
+    await parts.updateComplete;
+    target!.scrollIntoView();
+  };
+  show(stored().part === 'framework' ? 'framework' : 'design');
+  void follow();
+  addEventListener('hashchange', follow);
+  // WebKit leaves what gets the focus behind the tabs, against the scroll-padding of style.css.
+  parts.addEventListener('focusin', (e) => {
+    const target = e.composedPath()[0] as HTMLElement, list = parts.renderRoot.querySelector('[part="list"]')!;
+    if (!(e.target as HTMLElement).closest('#parts > [slot]')) return;
+    if (target.getBoundingClientRect().top < list.getBoundingClientRect().bottom) target.scrollIntoView({ block: 'nearest' });
+  });
+  parts.addEventListener('change', (e) => {
+    // The changes of the samples in the tabs come up here too.
+    if (e.target !== parts) return;
+    show(parts.value);
+    store({ part: parts.value });
+    // A section in the address would open its part again on a reload.
+    history.replaceState(null, '', location.pathname + location.search);
+    // The other part starts at its top, not where this one was scrolled to.
+    const top = document.querySelector('#main')!.getBoundingClientRect().top;
+    if (parts.getBoundingClientRect().top < top) void parts.updateComplete.then(() => parts.scrollIntoView());
+  });
+}
 
 /**
  * The name of a category in the navigation leads to its page, the button beside it shows and hides

@@ -6,9 +6,8 @@ has the calendar, the date range field the date range, the time field the time p
 field the color picker, select and option field the option list.
 
 ## In common
-- **Documented once.** Behavior and keyboard of a picker are described on its page of the
-  framework, anatomy, colors and measurements on its page in each design. The pages of the fields
-  only refer to them.
+- **Documented once.** Behavior, keyboard, anatomy, colors and measurements of a picker are
+  described on its own page. The pages of the fields only refer to it.
 - **In the shadow root of the field.** A view renders the picker into the shadow root of its field.
   Its parts are parts of the field, its root is `part="picker"`, for the option list the menu of the
   field.
