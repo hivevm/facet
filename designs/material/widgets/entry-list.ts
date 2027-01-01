@@ -9,7 +9,7 @@ const d = design.sizes.default, { entry: v } = design.variants;
 
 /**
  * The items of a list of Material 3, the current one as the active indicator of the navigation
- * drawer (CMP-navigation-category).
+ * drawer (CMP-breadcrumbs-and-entry-list).
  */
 export const entryList: Entry<'entry-list'> = { styles: [entryListFrame(d.gap)] };
 

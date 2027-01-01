@@ -7,7 +7,10 @@ import { color, focusRing, font } from '../css';
 
 const { breadcrumbs: b } = design.variants;
 
-/** The path above an editor: muted parts, a chevron between them (CMP-navigation-category). */
+/**
+ * The path above an editor: muted parts, a chevron between them
+ * (CMP-breadcrumbs-and-entry-list).
+ */
 export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { separator: icons.next, more: icons.more },
   styles: [breadcrumbsFrame(design.sizes.default), css`

@@ -15,4 +15,4 @@ the rows of a data table. They are always visible, unlike the list of a select.
 
 ## Builds on
 `ViewElement` in `components/shared/view-element.ts`. See
-[CMP-component-categories](../../docs/adr/CMP-component-categories.md).
+[CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).

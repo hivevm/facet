@@ -1,7 +1,7 @@
 # CMP-navigation-category: Breadcrumbs and an entry list lead to other places, in a category navigation
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-28
+- **Status:** ⚪ superseded by CMP-breadcrumbs-and-entry-list
+- **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/navigation/`, `h5-breadcrumbs`, `h5-entry-list`, `h5-entry`, `h5-entry-group`, new components that lead to another place
 

@@ -1,6 +1,6 @@
 /**
- * Folding of the breadcrumbs (CMP-navigation-category), without a browser: which parts go into the
- * menu for which widths.
+ * Folding of the breadcrumbs (CMP-breadcrumbs-and-entry-list), without a browser: which parts go
+ * into the menu for which widths.
  */
 import { expect, test } from 'bun:test';
 import { BreadcrumbsBehavior } from '../components/widgets/breadcrumbs/behavior';

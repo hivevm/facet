@@ -413,7 +413,7 @@ test('behaviors compile without the DOM', async () => {
   expect(run.exitCode).toBe(0);
 }, 60_000);
 
-// Verifies: CMP-component-categories
+// Verifies: CMP-categories-by-purpose
 test('every component is in a category', () => {
   const folders = new Set(files.filter((f) => f.startsWith('components/')).map((f) => f.split('/')[1]!));
   expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
@@ -421,7 +421,7 @@ test('every component is in a category', () => {
   expect(wrong).toEqual([]);
 });
 
-// Verifies: CMP-component-categories
+// Verifies: CMP-categories-by-purpose
 test('every binding builds on FacetElement, every view on ViewElement', () => {
   // Class to the class it extends, from the declarations of all files.
   const parent = new Map<string, string>();

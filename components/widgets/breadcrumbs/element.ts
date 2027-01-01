@@ -16,7 +16,10 @@ import type { DesignIcon, DesignOption } from '../../shared/design';
 export interface BreadcrumbsActionDetail { value: string; index: number }
 export type { Part };
 
-/** The parts of the path: the <a> and <option> children, in order (CMP-navigation-category). */
+/**
+ * The parts of the path: the <a> and <option> children, in order
+ * (CMP-breadcrumbs-and-entry-list).
+ */
 export function readParts(host: Element): Part[] {
   return [...host.children].flatMap((child): Part[] => {
     if (child instanceof HTMLOptionElement) return [{ label: child.label, value: child.value, href: null, target: '' }];
@@ -30,9 +33,9 @@ export function readParts(host: Element): Part[] {
 
 /**
  * A path from the root to the current place, a navigation with a list of its parts
- * (CMP-navigation-category). Each part but the last goes back to it: an <a> child is a link, an
- * <option> child an action reported with the event action. The last part is the current one. A path
- * that does not fit its row folds the parts after the first into a menu.
+ * (CMP-breadcrumbs-and-entry-list). Each part but the last goes back to it: an <a> child is a link,
+ * an <option> child an action reported with the event action. The last part is the current one. A
+ * path that does not fit its row folds the parts after the first into a menu.
  */
 export abstract class BreadcrumbsElement extends FacetElement {
   protected static readonly component = 'breadcrumbs';

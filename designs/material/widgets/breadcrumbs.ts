@@ -9,7 +9,7 @@ const { breadcrumbs: b } = design.variants;
 
 /**
  * Material 3 has no breadcrumbs: its type scale, colors, chevron and icon button
- * (CMP-navigation-category).
+ * (CMP-breadcrumbs-and-entry-list).
  */
 export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { separator: icons.next, more: icons.more },

@@ -1,6 +1,6 @@
 # CMP-breadcrumbs-and-entry-list: Breadcrumbs and an entry list lead to other places, as widgets
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/widgets/breadcrumbs/`, `components/widgets/entry-list/`, `components/navigation/`, `h5-breadcrumbs`, `h5-entry-list`, `h5-entry`, `h5-entry-group`, new components that lead to another place

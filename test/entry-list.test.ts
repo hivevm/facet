@@ -1,4 +1,7 @@
-/** The keyboard and the focus of the entry list (CMP-navigation-category), without a browser. */
+/**
+ * The keyboard and the focus of the entry list (CMP-breadcrumbs-and-entry-list), without a
+ * browser.
+ */
 import { expect, test } from 'bun:test';
 import { EntryListBehavior, depth, readCurrent } from '../components/widgets/entry-list/behavior';
 

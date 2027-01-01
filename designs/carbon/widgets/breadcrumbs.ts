@@ -9,7 +9,7 @@ const { breadcrumbs: b } = design.variants;
 
 /**
  * The breadcrumb of Carbon: links, a slash between them, the current page in the text color
- * (CMP-navigation-category).
+ * (CMP-breadcrumbs-and-entry-list).
  */
 export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { more: icons.more },

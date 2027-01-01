@@ -1,7 +1,7 @@
 # CMP-component-categories: Every component is in one category, its folder
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-26
+- **Status:** ⚪ superseded by CMP-categories-by-purpose
+- **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/<category>/<name>/`, `components/<category>/<category>.md`, `components/values/fields.md`, `components/values/areas.md`, `components/shared/facet-element.ts`, `components/shared/control-element.ts`, `components/shared/view-element.ts`, `components/shared/choice-element.ts`, `catalog/generate.ts`, a new component, a move between categories
 
