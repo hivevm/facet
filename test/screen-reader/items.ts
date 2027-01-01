@@ -122,7 +122,10 @@ export const ITEMS: Item[] = [
     steps: [{ next: 8 }],
     expect: [
       { said: /\b(dimmed|unavailable|disabled)\b/i, why: 'announced as disabled' },
-      { said: /The size is fixed for this product/, why: 'the reason from aria-describedby' },
+      // NVDA and VoiceOver do not say the description of a group they cannot focus: that the reason
+      // describes the group, the accessibility tree of Chromium decides (test/aria.browser.test.ts,
+      // "a disabled segmented button"). Here it is read after the group, as text of the page.
+      { said: /The size is fixed for this product/, why: 'the reason from aria-describedby, read after the group' },
     ],
   },
   {
