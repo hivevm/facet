@@ -11,6 +11,11 @@
 This ADR restates OPS-dev-container-on-bun without ShellCheck. The rest of the decision is the
 same.
 
+NUC's Dev Container starts from a generic Debian image. Facet needs Bun, and since its start
+builds its container from a `Dockerfile` on Bun's image, run by rootless Podman on the
+maintainer's host. The tests in a browser need Playwright's browsers; they run in the container
+without root, from libraries unpacked by the user.
+
 OPS-dev-container-on-bun added ShellCheck to the image for the shell lint that `nuc gate` ran
 locally as in CI. That lint covered the scripts the template shipped: the library under
 `.agents/lib/` and the repository settings sensor under `.github/scripts/`. The template release
@@ -28,7 +33,7 @@ We will build the Dev Container from `.devcontainer/Dockerfile` on the image `ov
 ShellCheck, and give it no access to a container engine.
 
 1. **Image.** `.devcontainer/Dockerfile` starts from `docker.io/oven/bun` at the version of Bun the
-   toolchain pins. It adds git, the SSH client, and the certificates. It adds no ShellCheck.
+   toolchain pins. It adds git, the SSH client, and the certificates.
 2. **User.** The container runs as `bun`. The agent's configuration is mounted at
    `/home/bun/.claude`, labelled `z` for SELinux.
 3. **Features.** The Dev Container takes `gh` and `nuc` by their major tags, resolved in the lock.
@@ -62,9 +67,10 @@ None.
 
 ## Consequences
 
-- Positive: the image holds only what the work uses. No comment claims a lint that does not run.
-- Negative / trade-offs: a shell script that facet adds later brings its lint back by a decision
-  of its own.
+- Positive: the container has the Bun of the workflows and nothing else to install. No comment
+  claims a lint that does not run.
+- Negative / trade-offs: a raise of Bun changes the Dockerfile and the workflows together. A shell
+  script that facet adds later brings its lint back by a decision of its own.
 - Follow-ups: Playwright's browsers in the image, should their libraries keep being unpacked by
   hand.
 
