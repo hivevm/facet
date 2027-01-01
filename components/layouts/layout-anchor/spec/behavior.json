@@ -1,0 +1,19 @@
+{
+  "state": {
+    "anchors": "on an item: fill, or sides with a distance each, such as top:16 right:16",
+    "top, right, bottom, left": "on an item: the distance to this side, a number in pixels or a CSS length or percentage"
+  },
+  "actions": {},
+  "reactions": {},
+  "keyboard": {},
+  "rules": [
+    "An item without any of these attributes, or with anchors=\"fill\", covers the whole container",
+    "An attribute of its own wins over the same side in anchors",
+    "Tied on both sides of an axis, an item is stretched between them. Tied on one, it is as large as its content. Tied on none, it is as large as its content and stands at the start",
+    "A side without a distance, or with a wrong one, is at 0. A name that is no side is ignored",
+    "left and right are the sides of the screen, also in text from right to left",
+    "A width or height in the CSS of the page wins",
+    "The container fills the element around it, does not scroll, and cuts off what lies beyond its edge",
+    "A later item lies above an earlier one. The order for the keyboard and for screen readers stays that of the page"
+  ]
+}

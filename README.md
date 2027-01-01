@@ -42,8 +42,8 @@ Every design has the same components, with the same tags, properties and events
 button, segmented button, chip, text field, text area, number field, select, option field, date
 field, date range field, time field, color field, file field, checkbox, checkbox area, file area,
 chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
-entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor. To change the
-design, you install another one. The rest of your code stays the same.
+entry list, menu, dialog, tooltip, snackbar, badge, tag, progress, theme editor and
+anchor layout. To change the design, you install another one. The rest of your code stays the same.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -381,6 +381,27 @@ attributes on the page of each field, under "Framework" in the catalog.
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid
 until you set `error` to an empty string.
+
+### Arrange components
+A layout arranges elements of any kind in the area around it, the same in every design. The anchor
+layout ties each child to the sides it names, for a page that fills the window:
+
+```html
+<h5-layout-anchor>
+  <header anchors="top left right" style="height: 3.5rem">…</header>
+  <main anchors="fill" top="3.5rem" style="overflow: auto" tabindex="0">…</main>
+  <h5-button anchors="bottom:16 right:16">Add</h5-button>
+</h5-layout-anchor>
+```
+
+The layout takes its size from the element around it, so give that one a height. The dialog and the
+tabs take the same layout for their content, with `layout="anchor"`, once the page has imported
+`@hivevm/facet/layout-anchor`.
+
+![Four sketches of the anchor layout. An item has four anchors, one per side of the container.
+Without anchors, or with fill, it covers the container. Tied on one side of an axis it keeps the
+size of its content, tied on both it is stretched between them. Put together, a bar, a navigation,
+and a content that scrolls by itself fill the window.](docs/layout-anchor.svg)
 
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for

@@ -6,6 +6,7 @@ import { html, nothing, type PropertyDeclarations } from 'lit';
 import { DialogBehavior } from './behavior';
 import { isOutside } from '../../shared/outside';
 import { FacetElement } from '../../shared/facet-element';
+import { LayoutArea } from '../../shared/layout-area';
 import { dialogHeadless } from './frame';
 import type { DesignIcon } from '../../shared/design';
 
@@ -18,6 +19,7 @@ export abstract class DialogElement extends FacetElement {
   static properties: PropertyDeclarations = {
     headline: {},
     alert: { type: Boolean },
+    layout: {},
     hasActions: { state: true },
   };
   declare headline: string;
@@ -26,7 +28,14 @@ export abstract class DialogElement extends FacetElement {
    * it.
    */
   declare alert: boolean;
+  /**
+   * The layout that arranges the content, such as "anchor" (CMP-layout-managers). It has an effect
+   * once the application has imported it, `@hivevm/facet/layout-<name>`.
+   */
+  declare layout: string;
   declare hasActions: boolean;
+
+  private readonly area = new LayoutArea(this, () => this.layout);
 
   /**
    * Whether the current press started outside. Selecting text beyond the edge must not close the
@@ -45,6 +54,7 @@ export abstract class DialogElement extends FacetElement {
     super();
     this.headline = '';
     this.alert = false;
+    this.layout = '';
     this.hasActions = false;
   }
 
@@ -79,7 +89,7 @@ export abstract class DialogElement extends FacetElement {
       @cancel=${this.onCancel} @close=${this.onClose}
       @pointerdown=${(e: PointerEvent) => { this.outside = isOutside(e); }} @click=${this.onClick}>
       <h2 part="headline" id="headline">${this.headline}</h2>
-      <div part="content" id="content"><slot></slot></div>
+      <div part="content" id="content" class=${this.area.className}><slot></slot></div>
       <div part="actions" ?hidden=${!this.hasActions} @click=${this.onAction}><slot name="actions" @slotchange=${this.onSlot}></slot></div>
     </dialog>`;
   }

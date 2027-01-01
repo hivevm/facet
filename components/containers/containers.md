@@ -6,6 +6,8 @@ the page.
 - **Content as children.** The content is given as children: the panels of the tabs in slots named
   after their tab, the content and the actions of a dialog in its default slot and the slot
   `actions`.
+- **Layout.** With `layout`, a [layout](../layouts/layouts.md) arranges the content of the dialog
+  and of every tab. Without it, the content stands as the page has it.
 - **Focus.** A container leads the focus: Tab goes from the selected tab into its panel, a dialog
   keeps the focus inside while it is open and returns it when it closes.
 - **No value in the form.** Containers are not part of a form. The tabs report the selected tab with

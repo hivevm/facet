@@ -163,6 +163,10 @@ import carbonSlider from '../designs/carbon/controls/slider.json';
 import carbonTabs from '../designs/carbon/containers/tabs.json';
 import carbonBreadcrumbs from '../designs/carbon/widgets/breadcrumbs.json';
 import carbonEntryList from '../designs/carbon/widgets/entry-list.json';
+import layoutAnchorDesign from '../designs/material/layouts/layout-anchor.json';
+import layoutAnchorCompact from '../designs/compact/layouts/layout-anchor.json';
+import layoutAnchorCarbon from '../designs/carbon/layouts/layout-anchor.json';
+import layoutAnchorBehavior from '../components/layouts/layout-anchor/spec/behavior.json';
 import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
@@ -197,11 +201,11 @@ const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
 /**
  * Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another
  * page, `…/<page>.md` beside a component or in a design, leads to that page of the catalog,
- * `<page>.html`.
+ * `<page>.html`. An image of docs/ is taken from there, seen from catalog/.out/.
  */
 const markdown = (text: string) =>
   Bun.markdown.html(text)
-    .replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+    .replace(/src="(?:\.\.\/)+docs\//g, 'src="../../docs/').replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, 'href="$1.html$2"');
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
@@ -768,6 +772,17 @@ Own colors keep the tones of the theme, so the contrasts of the theme stay. A co
       html: '<p>Changes in the demo give this CSS. Load it after the theme file of the design, or store <code>value</code> and set it again.</p>\n<pre id="own-css" tabindex="0"></pre>',
     }],
   },
+  {
+    file: 'layout-anchor.html', component: 'layout-anchor', title: 'Anchor layout', tag: 'h5-layout-anchor',
+    design: layoutAnchorDesign, behavior: layoutAnchorBehavior, wide: true,
+    anatomy: [{ variant: 'anchor', html: '<h5-layout-anchor class="anchored"><div class="item" anchors="top:16 right:16">Item</div></h5-layout-anchor>' }],
+    sample: () => `<h5-layout-anchor class="anchored"><div class="item" anchors="top left right">Bar</div>
+  <div class="item" anchors="top:48 left bottom">Navigation</div><div class="item" anchors="bottom:8 right:8">Corner</div></h5-layout-anchor>`,
+    controls: ['anchors', 'top', 'right', 'bottom', 'left'].map((name) =>
+      `<h5-field-text id="anchor-${name}" label="${name}"${name === 'anchors' ? ' value="top:16 right:16"' : ''}></h5-field-text>`).join('\n  '),
+    accessibility: `<p>Not a control: no focus and no role. The keyboard and screen readers follow the order of the items in the page, wherever they stand.
+An item that scrolls by itself has to be reached with the keyboard: give it <code>tabindex="0"</code> where nothing in it takes the focus.</p>`,
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -831,9 +846,10 @@ const compacts: Page[] = [
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact),
+  compact('layout-anchor', layoutAnchorCompact),
 ];
 /** Specifications of the Carbon design, by component. */
-const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+const CARBON: Record<string, Design> = { 'layout-anchor': layoutAnchorCarbon, 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
@@ -1107,7 +1123,7 @@ async function component(page: Page): Promise<string> {
     },
     {
       id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
+      html: !Object.values({ ...design.variants, colors: design.colors ?? {} }).some((roles) => Object.keys(roles).length) ? '<p>None.</p>' : `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
         table(['Variant', 'Element', 'Color role'], [
           ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
@@ -1314,8 +1330,11 @@ ${
 }
 /** A sample of every variant of the pages. */
 const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
-/** The theme editor is left out: the theme page has its own settings. */
-const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
+/**
+ * Without the theme editor, as the theme page has its own settings, and without the layouts, which
+ * have no color.
+ */
+const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor' && CATEGORY[p.component] !== 'layouts'));
 
 /**
  * Start page of a design, or without one: every component by category, under its name

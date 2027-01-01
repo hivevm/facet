@@ -1,5 +1,5 @@
 {
-  "state": { "headline": "string", "alert": "boolean", "open": "boolean", "returnValue": "string" },
+  "state": { "headline": "string", "alert": "boolean", "open": "boolean", "returnValue": "string", "layout": "string, such as anchor: the layout that arranges the content" },
   "actions": { "show": "open the dialog: show()", "close": "close it: close(value), an action with a value, or Escape", "dismiss": "a press outside of the dialog" },
   "reactions": { "closed": "event after every closing, how it was closed is in returnValue. Does not bubble" },
   "keyboard": { "Tab": "next element, stays in the dialog", "Enter, Space": "activate the focused action", "Escape": "close without a decision" },

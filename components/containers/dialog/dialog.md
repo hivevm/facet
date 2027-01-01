@@ -13,6 +13,10 @@ react.
   the harmless action.
 - A snackbar cannot be used while a dialog is open. Show it after the event `closed`.
 
+- **layout**: arranges the content by a layout, such as `layout="anchor"`, once the application has
+  imported it. The dialog then needs a size from your CSS, on `::part(container)`. See
+  [anchor layout](../../layouts/layout-anchor/layout-anchor.md).
+
 ## Actions
 An action with a `value` closes the dialog. To check something first, leave out the value and call
 `close(value)` yourself.

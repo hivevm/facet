@@ -41,7 +41,9 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Internal component** — a component that only other components use: it has no tag and no
   entry point for applications.
 - **Layout component** — a component of the framework that arranges other components, the same
-  in every design.
+  in every design. It applies one layout manager to a free area; its tag starts with `h5-layout-`.
+- **Layout manager** — the arrangement of a layout, in `components/shared/layouts/<name>.ts`: which
+  attributes of a child it reads, and where the child goes. A container takes it with `layout`.
 - **Look** — the styles of a design that several components share, in its package,
   `designs/<design>/`.
 - **Picker** — the popup of a field that chooses a value, such as the calendar: a view in the
