@@ -1,7 +1,7 @@
 {
   "name": "Facet",
 
-  // The Bun image with git and ShellCheck (Dockerfile). No workspaceFolder or workspaceMount: the
+  // The Bun image with git (Dockerfile). No workspaceFolder or workspaceMount: the
   // default, /workspaces/<directory name>, keeps each project under a path of its own, and an
   // agent keys its memory by the path (NUC-container-hides-host-daemon §5).
   "build": { "dockerfile": "Dockerfile" },

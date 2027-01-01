@@ -42,7 +42,7 @@ jobs:
           bun-version: 1.4.5
       - name: Install the dependencies of bun.lock
         run: bun install --frozen-lockfile
-      - name: Run the checks, the sensors, and the self-tests
+      - name: Run the checks and the sensors
         run: nuc gate --verbose --ci "$INTO" "$BASE" "$HEAD_SHA"
         env:
           INTO: ${{ github.base_ref }}
