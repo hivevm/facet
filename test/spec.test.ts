@@ -54,7 +54,7 @@ test('every component has a headless page in the catalog, which installs no desi
 });
 
 // Verifies: CMP-categories-by-purpose
-test('the start page of each design and headless shows every component; it and the theme page of the design are in the menu', async () => {
+test('the start page of each design and headless shows every component but the theme editor; it and the theme page of the design are in the menu', async () => {
   const { files } = await import('../catalog/generate');
   const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);
   const starts = { material: 'overview.html', compact: 'compact-overview.html', carbon: 'carbon-overview.html', headless: 'headless-overview.html' };
@@ -62,7 +62,10 @@ test('the start page of each design and headless shows every component; it and t
     const html = files[file]!;
     const main = html.split('<main')[1]!.split('</main>')[0]!;
     // A tag is followed by a space or >, so that h5-field-date is not found in h5-field-date-range.
-    expect({ face, missing: tags.filter((tag) => !new RegExp(`<${tag}[\\s>]`).test(main)) }).toEqual({ face, missing: [] });
+    // The theme editor would recolor the catalog page, its target; the theme page has its settings.
+    const shown = tags.filter((tag) => new RegExp(`<${tag}[\\s>]`).test(main));
+    expect({ face, missing: tags.filter((tag) => tag !== 'h5-theme-editor' && !shown.includes(tag)), editor: shown.includes('h5-theme-editor') })
+      .toEqual({ face, missing: [], editor: false });
     // The categories by purpose, in their order; layouts has no component yet, so no section.
     const order = ['controls', 'views', 'widgets', 'containers'];
     expect({ face, sections: [...main.matchAll(/<section id="([a-z-]+)">/g)].map((m) => m[1]) }).toEqual({ face, sections: order });

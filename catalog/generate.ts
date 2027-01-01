@@ -1279,15 +1279,18 @@ const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.var
 /** The theme editor is left out: the theme page has its own settings. */
 const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
 
-/** Start page of a design, or headless: a sample of every component, by category. */
+/**
+ * Start page of a design, or headless: a sample of every component, by category. The theme editor
+ * is left out: its target is the page, so editing it there would recolor the catalog.
+ */
 function startPage(face: Face): string {
   const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
-    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`}, in its variants.${theme}</p>`,
+    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`} but the theme editor, in its variants.${theme}</p>`,
     sections: (Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => ({
       id: category, title: name,
-      html: `<div class="controls">${samplesOf(listed(face).filter((p) => CATEGORY[p.component] === category))}</div>`,
+      html: `<div class="controls">${samplesOf(listed(face).filter((p) => CATEGORY[p.component] === category && p.component !== 'theme-editor'))}</div>`,
     })),
     scripts: [`../${face}.ts`, '../shell.ts'],
   });
