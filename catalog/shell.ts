@@ -134,12 +134,14 @@ function currentSection(): string {
   return section ? `#${section.id}` : '';
 }
 /**
- * Opens the same page, at the same section, in the other design. Pages that a design does not have
- * lead to the page of their category.
+ * Opens the same page in another design or in the framework, at the same section. Between the page
+ * of a component in the framework and in a design it opens the start: they have other sections.
+ * Pages that a design does not have lead to the page of their category.
  */
 designs.addEventListener('change', () => {
   store({ design: designs.value });
-  location.href = designs.dataset[designs.value] + currentSection();
+  const apart = !!document.querySelector('.decides') && [design, designs.value].includes('headless');
+  location.href = designs.dataset[designs.value] + (apart ? '' : currentSection());
 });
 
 function refresh() {

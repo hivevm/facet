@@ -5,5 +5,5 @@
   off, so that on stays distinct.
 - There is only one `size`.
 
-## Usage
+## Look
 - **Tone**: the icon in red, or the container of `filled`.

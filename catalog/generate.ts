@@ -206,11 +206,12 @@ const markdown = (text: string) =>
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
 /**
- * The pages without a design: every component headless (ARCH-framework-and-designs §5), in the
- * colors and controls of the system. They have no theme, no pickers and no specification.
+ * The pages of the framework: what every design shares, with every component headless
+ * (ARCH-framework-and-designs §5), in the colors and controls of the system. They have no theme and
+ * no specification of a look.
  */
 const HEADLESS = 'headless';
-/** A design, or none. */
+/** A design, or the framework without one. */
 type Face = Look | typeof HEADLESS;
 const FACES = [...LOOKS, HEADLESS] as const;
 /** Pages of Material have no prefix, those of the other designs and headless their name. */
@@ -249,20 +250,15 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
 const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
 const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
-/** Start page of a design, or headless. */
+/** Start page of a design, or of the framework. */
 const startFile = (look: Face) => prefixed(look, 'overview.html');
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-/** The faces in the order of the design switch. */
-const NAMES = { compact: 'Compact', material: 'Material', carbon: 'Carbon', headless: 'Headless' };
+/** The faces in the order of the switch: the framework, then its designs. */
+const NAMES = { headless: 'Framework', compact: 'Compact', material: 'Material', carbon: 'Carbon' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
-/**
- * A section of a page. `part` says who decides what it shows: the framework, the same in every
- * design, or the design of the page.
- */
-interface Section { id: string; title: string; html: string; part?: Part }
-type Part = 'framework' | 'design';
+interface Section { id: string; title: string; html: string }
 interface Drawing { variant: string; html: string }
 interface Page {
   file: string;
@@ -285,7 +281,10 @@ interface Page {
   wide?: boolean;
   controls: string;
   accessibility: string;
+  /** More of what the framework decides, on its page only. */
   extra?: Section[];
+  /** More samples, on the page of the framework and in every design. */
+  samples?: Section[];
 }
 
 const esc = (value: unknown) => Bun.escapeHTML(String(value));
@@ -372,8 +371,8 @@ const material: Page[] = ([
     controls: '',
     accessibility: `<p>Announced as a group of radio buttons.
 A segment with an icon alone is named by the <code>label</code> of its option, which is also its tooltip.</p>`,
-    extra: [{
-      id: 'icons', title: 'Icons',
+    samples: [{
+      id: 'with-icons', title: 'With icons',
       html: `<div class="types wide">${[
         ['icon and text', `<h5-segmented-button label="View" value="list"><option value="list">${LIST}List</option><option value="grid">${GRID}Grid</option></h5-segmented-button>`],
         ['icon alone', `<h5-segmented-button label="View" value="grid"><option value="list" label="List">${LIST}</option><option value="grid" label="Grid">${GRID}</option></h5-segmented-button>`],
@@ -394,7 +393,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
   ${toggle('h5-checkbox', 'counter', 'Character counter', 'checked')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
     accessibility: '<p>Prefix, suffix, supporting text and character counter are read with the field. The counter is not announced while typing.</p>',
-    extra: [{
+    samples: [{
       id: 'additions', title: 'Icons, prefix, suffix and counter',
       html: `<div class="types wide">${[
         ['icon and clear button', `<h5-field-text label="Search" value="Facet">${SEARCH}</h5-field-text>`],
@@ -402,7 +401,8 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
         ['suffix', '<h5-field-text variant="outlined" label="Weight" value="3" suffix-text="kg"></h5-field-text>'],
         ['character counter', '<h5-field-text label="Title" value="Hello" maxlength="20"></h5-field-text>'],
       ].map(([name, field]) => `<figure>${field}<figcaption>${name}</figcaption></figure>`).join('\n')}</div>`,
-    }, {
+    }],
+    extra: [{
       id: 'combination', title: 'Interplay',
       html: `<p>Created from metadata. The button appears as soon as a name is entered.</p>
 <div id="interplay" class="controls"></div>`,
@@ -551,7 +551,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
   ${toggle('h5-checkbox', 'removable', 'Removable')}
   ${toggle('h5-checkbox', 'icon', 'Icon')}`,
     accessibility: `<p>A selectable chip is announced as pressed or not pressed.</p>`,
-    extra: [{
+    samples: [{
       id: 'kinds', title: 'Kinds',
       html: `<div class="types">${[
         ['action', '<h5-chip>Add to calendar</h5-chip>'],
@@ -724,7 +724,7 @@ Headers announce their sort order, rows whether they are selected.</p>`,
   <h5-slider id="value" label="Value" value="40" unit=" %"></h5-slider>
   ${toggle('h5-checkbox', 'unknown', 'Without a value')}`,
     accessibility: '<p>Announced as a progress bar with its value in percent.</p>',
-    extra: [{
+    samples: [{
       id: 'indeterminate', title: 'Without a value',
       html: `<div class="types">${['linear', 'circular'].map((v) => `<figure><h5-progress variant="${v}" aria-label="Loading, ${v}"></h5-progress><figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
     }],
@@ -760,9 +760,9 @@ An item announces its shortcut and, after its second line, its end text as its d
     controls: toggle('h5-checkbox', 'page', 'Apply to the whole page'),
     accessibility: `<p>The palettes are a group named by the headline, every field and button names its palette.
 Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
-    extra: [{
+    samples: [{
       id: 'css', title: 'CSS of the own colors',
-      html: '<p>Changes in the demo give this file. Load it after the theme file, or store <code>value</code> and set it again.</p>\n<pre id="theme-css" tabindex="0"></pre>',
+      html: '<p>Changes in the demo give this CSS. Load it after the theme file of the design, or store <code>value</code> and set it again. Without a design there is one palette, and the CSS sets <code>--h5-accent</code>.</p>\n<pre id="own-css" tabindex="0"></pre>',
     }],
   },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
@@ -839,18 +839,18 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 /**
- * The headless page of a component: that of Compact, whose markup and controls hold no variant of
+ * The framework's page of a component: the markup and controls of Compact, which hold no variant of
  * Material, without what a design specifies.
  */
 const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.component}.html`) }));
-/** The headless page of a component. */
+/** The framework's page of a component. */
 const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
-/** The component pages of a design, or the headless ones. */
+/** The component pages of a design, or of the framework. */
 const listed = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
 
 /**
- * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page has no
- * demo and no types: it is drawn in the fields that open it.
+ * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page in a
+ * design has no demo and no types: it is drawn in the fields that open it.
  */
 interface PickerPage {
   file: string; picker: string; title: string; look: Look;
@@ -859,7 +859,7 @@ interface PickerPage {
   anatomy: Drawing[];
   accessibility: string;
 }
-const pickersFile = (look: Look) => prefixed(look, 'pickers.html');
+const pickersFile = (look: Face) => prefixed(look, 'pickers.html');
 const pickerFolder = (picker: string) => `components/shared/pickers/${picker}`;
 const OPTIONS = '<optgroup label="Group"><option value="1">Option</option><option value="2">Chosen option with a long text</option></optgroup><option value="3">Option</option>';
 const pickerPages: Record<Look, PickerPage[]> = {
@@ -906,24 +906,19 @@ pickerPages.compact = [
 ];
 const CARBON_PICKERS: Record<string, Design> = { 'calendar': carbonCalendarPicker, 'color-picker': carbonColorPickerPicker, 'date-range': carbonDateRangePicker, 'option-list': carbonOptionListPicker, 'time-picker': carbonTimePickerPicker };
 pickerPages.carbon = pickerPages.compact.map((p) => ({ ...p, file: `carbon-${p.picker}.html`, look: 'carbon', design: CARBON_PICKERS[p.picker]! }));
+/** The framework's pages of the pickers. */
+const headlessPickers = pickerPages.compact.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.picker}.html`) }));
+/** The pages of the pickers of a design, or of the framework. */
+const pickersOf = (face: Face): PickerPage[] => (face === HEADLESS ? headlessPickers : pickerPages[face]);
 /** The fields that open a picker, from their design. */
-const usedBy = (look: Look, picker: string) => pages[look].filter((p) => p.design.picker === picker);
+const usedBy = (face: Face, picker: string) => listed(face).filter((p) => p.design.picker === picker);
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html', carbon: 'carbon-theme.html' };
-
-/**
- * Splits the description: the first section becomes the introduction, the others remain sections.
- */
-async function describe({ component, look }: Page): Promise<{ intro: string; sections: Section[]; own: Section[] }> {
-  const { intro, sections } = split(await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text(), look);
-  return { intro, sections, own: await drawn(look, CATEGORY[component]!, component) };
-}
 
 /**
  * What a design says of its drawing of a component or a picker, beside the description of the
  * framework: its sections, none where it has no description.
  */
-async function drawn(look: Face, category: string, name: string): Promise<Section[]> {
-  if (look === HEADLESS) return [];
+async function drawn(look: Look, category: string, name: string): Promise<Section[]> {
   const own = drawingFile(ROOT, look, category, name);
   if (!own) return [];
   const { intro, sections } = split(`## Intro\n\n${await Bun.file(`${ROOT}${own}`).text()}`, look);
@@ -937,9 +932,8 @@ async function drawn(look: Face, category: string, name: string): Promise<Sectio
  */
 function split(text: string, look: Face): { intro: string; sections: Section[] } {
   // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
-  // Without a design there are no picker pages: such a link goes to that of Compact.
   text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
-    (_m, page: string, hash = '') => `](${prefixed(look === HEADLESS && pickerPages.compact.some((p) => p.picker === page) ? 'compact' : look, `${page}.html`)}${hash})`);
+    (_m, page: string, hash = '') => `](${prefixed(look, `${page}.html`)}${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -1041,9 +1035,6 @@ function sized(look: Look, design: Design): string {
   return `<p>${own}</p>`;
 }
 
-/** Sections of one part of a page. */
-const inPart = (part: Part, list: Section[]): Section[] => list.map((x) => ({ ...x, part }));
-
 /** The API of a component: its behavior's state, actions, reactions and rules. */
 const api = (behavior: Page['behavior'], reactions = 'Reactions', title = 'API'): Section => ({
   id: 'api', title,
@@ -1053,186 +1044,196 @@ const api = (behavior: Page['behavior'], reactions = 'Reactions', title = 'API')
 <h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
 });
 
-async function component(page: Page): Promise<string> {
-  const { behavior, design, look } = page;
-  const names = Object.keys(design.variants).filter(page.sample);
-  const { intro, sections: usage, own } = await describe(page);
-  const size = sized(look, design);
-  const sections: Section[] = [
-    {
-      id: 'demo', title: 'Interactive demo',
-      html: `<div class="controls">
-  ${page.controls}
-  ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
+/** The component of a page, following its controls. */
+const stage = (page: Page, controls = page.controls): Section => ({
+  id: 'demo', title: 'Interactive demo',
+  html: `<div class="controls">
+  ${controls}
+  ${'disabled' in page.design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
 </div>
 <div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
+});
+
+/** The same component in another design, or on the page of the framework. */
+const counterpart = (page: Page) => (l: Face) =>
+  listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!);
+
+/**
+ * Page of a component in a design: what the design decides, its variants, look and measurements.
+ * What every design shares is on the page of the framework, headlessPage().
+ */
+async function component(page: Page): Promise<string> {
+  const { design, look } = page;
+  const names = Object.keys(design.variants).filter(page.sample);
+  const size = sized(look, design);
+  const sections: Section[] = [
+    stage(page),
+    ...await drawn(look, CATEGORY[page.component]!, page.component),
+    ...(size ? [{ id: 'target', title: 'Target size', html: size }] : []),
+    {
+      id: 'types', title: 'Types',
+      html: `<div class="types${page.wide ? ' wide' : ''}">${names.map((v) =>
+        `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
     },
-    ...inPart('framework', [
-      ...usage,
-      ...(page.extra ?? []),
-      ...(design.picker ? [{
-        id: 'picker', title: 'Picker',
-        html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its behavior, keyboard, anatomy, colors and measurements are described there.</p>`,
-      }] : []),
-      {
-        id: 'accessibility', title: 'Accessibility',
-        html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-      },
-      api(behavior),
-    ]),
-    ...inPart('design', [
-      ...own,
-      ...(size ? [{ id: 'target', title: 'Target size', html: size }] : []),
-      {
-        id: 'types', title: 'Types',
-        html: `<div class="types${page.wide ? ' wide' : ''}">${names.map((v) =>
-          `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
-      },
-      {
-        id: 'anatomy', title: 'Anatomy',
-        html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
-      },
-      {
-        id: 'color', title: 'Color',
-        html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
+    ...(page.samples ?? []),
+    ...(design.picker ? [{
+      id: 'picker', title: 'Picker',
+      html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its anatomy, colors and measurements are described there.</p>`,
+    }] : []),
+    {
+      id: 'anatomy', title: 'Anatomy',
+      html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+    },
+    {
+      id: 'color', title: 'Color',
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
-          table(['Variant', 'Element', 'Color role'], [
-            ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
-            ...Object.entries(design.unpressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle off`, roles)),
-            ...Object.entries(design.pressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle on`, roles)),
-            ...colorRows(look, 'All variants', design.colors ?? {}),
-          ]),
-      },
-      {
-        id: 'states', title: 'States',
-        html: names.map((v) => `${names.length > 1 ? `<h3>${v}</h3>` : ''}
+        table(['Variant', 'Element', 'Color role'], [
+          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+          ...Object.entries(design.unpressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle off`, roles)),
+          ...Object.entries(design.pressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle on`, roles)),
+          ...colorRows(look, 'All variants', design.colors ?? {}),
+        ]),
+    },
+    {
+      id: 'states', title: 'States',
+      html: names.map((v) => `${names.length > 1 ? `<h3>${v}</h3>` : ''}
 <div class="types${page.wide ? ' wide' : ''}" inert>${Object.keys(design.states).map((state) =>
-          `<figure data-state="${state}">${inState(page.sample(v), state)}<figcaption>${state}</figcaption></figure>`).join('\n')}</div>`).join('\n') +
-          `<h3>Appearance</h3>` + entries(['State', 'Appearance'], design.states),
-      },
-      {
-        id: 'measurements', title: 'Measurements',
-        html: drawings(page.measured ?? page.anatomy, page.zoom) + `<p id="result"></p>
+        `<figure data-state="${state}">${inState(page.sample(v), state)}<figcaption>${state}</figcaption></figure>`).join('\n')}</div>`).join('\n') +
+        `<h3>Appearance</h3>` + entries(['State', 'Appearance'], design.states),
+    },
+    {
+      id: 'measurements', title: 'Measurements',
+      html: drawings(page.measured ?? page.anatomy, page.zoom) + `<p id="result"></p>
 <div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
-          (page.measured ?? page.anatomy).map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
-      },
-    ]),
+        (page.measured ?? page.anatomy).map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
+    },
   ];
 
   return frame({
-    look, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
-    title: page.title, sections,
-    intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}`,
+    look, file: page.file, other: counterpart(page), apart: true, title: page.title, sections,
+    intro: `<p>${code(`<${page.tag}>`)}</p>`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`, '../spec.ts'],
   });
 }
 
+/** Accessibility of a component or a picker, with its keyboard. */
+const accessible = (text: string, behavior: Behavior): Section => ({
+  id: 'accessibility', title: 'Accessibility',
+  html: text + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+});
+
 /**
- * Headless page of a component: its demo, description, keyboard and API, without what a design
- * specifies, such as variants, anatomy, colors and measurements.
+ * Page of a component in the framework: what every design shares, its demo without a design, its
+ * description, accessibility and API. What a design specifies, such as variants, anatomy, colors
+ * and measurements, is on the page of the design, component().
  */
 async function headlessPage(page: Page): Promise<string> {
   const { behavior, design } = page;
   const { intro, sections: usage } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), HEADLESS);
   const sections: Section[] = [
-    {
-      id: 'demo', title: 'Interactive demo',
-      html: `<div class="controls">
-  ${page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')}
-  ${'disabled' in design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
-</div>
-<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
-    },
-    ...inPart('framework', [
-      ...usage,
-      ...(page.extra ?? []),
-      ...(design.picker ? [{
-        id: 'picker', title: 'Picker',
-        html: `<p>The field opens the ${pickerLink('compact', design.picker)}. Its behavior and keyboard are described on its page, in Compact; here the picker is without a design too.</p>`,
-      }] : []),
-      {
-        id: 'accessibility', title: 'Accessibility',
-        html: page.accessibility + '<p>Target size: at least 24 px (WCAG 2.5.8). Colors and focus come from the system, also in forced colors.</p>'
-          + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-      },
-      api(behavior),
-    ]),
+    stage(page, page.controls.replace(/<h5-select id="(?:variant|size)".*?<\/h5-select>/gs, '')),
+    ...usage,
+    ...(page.samples ?? []),
+    ...(page.extra ?? []),
+    ...(design.picker ? [{
+      id: 'picker', title: 'Picker',
+      html: `<p>The field opens the ${pickerLink(HEADLESS, design.picker)}. Its behavior and keyboard are described there.</p>`,
+    }] : []),
+    accessible(`${page.accessibility}<p>Without a design, targets are at least 24 px (WCAG 2.5.8), and colors and focus come from the system, also in forced colors.</p>`, behavior),
+    api(behavior),
   ];
   return frame({
-    look: HEADLESS, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
-    title: page.title, sections,
-    intro: `<p>${code(`<${page.tag}>`)} without a design: the frame of the framework, in the colors and controls of the system. Variants and sizes are a design's, so they look alike here.</p>\n${intro}`,
+    look: HEADLESS, file: page.file, other: counterpart(page), apart: true, title: page.title, sections,
+    intro: `<p>${code(`<${page.tag}>`)}</p>\n${intro}
+<p>Shown without a design, in the colors and controls of the system. Most variants and sizes are a design's and look alike here.</p>`,
     scripts: ['../headless.ts', '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }
 
 /** Link to the page of a picker. */
-function pickerLink(look: Look, picker: string): string {
-  const page = pickerPages[look].find((p) => p.picker === picker)!;
+function pickerLink(face: Face, picker: string): string {
+  const page = pickersOf(face).find((p) => p.picker === picker)!;
   return `<a href="${page.file}">${esc(page.title.toLowerCase())}</a>`;
 }
 
+/** The same picker in another design, or on the page of the framework. */
+const pickerCounterpart = ({ picker }: PickerPage) => (l: Face) =>
+  pickersOf(l).find((p) => p.picker === picker)?.file ?? pickersFile(l);
+
 /**
- * Page of a picker: what a component page has, without demo and types, and the fields that open it.
+ * Page of a picker in the framework: a field that opens it, without a design, what every design
+ * shares, and the fields that open it.
+ */
+async function headlessPicker(page: PickerPage): Promise<string> {
+  const { behavior, picker } = page;
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${pickerFolder(picker)}/${picker}.md`).text(), HEADLESS);
+  const fields = usedBy(HEADLESS, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
+  const sections: Section[] = [
+    {
+      id: 'demo', title: 'Interactive demo',
+      html: `<p>Open the field to see its picker.</p>\n<div class="controls">${page.anatomy[0]!.html.replace(' class="open"', '')}</div>`,
+    },
+    ...usage,
+    { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
+    accessible(page.accessibility, behavior),
+    api(behavior, 'Reactions to the field', 'Behavior'),
+  ];
+  return frame({
+    look: HEADLESS, file: page.file, other: pickerCounterpart(page), apart: true, title: page.title, sections,
+    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
+    scripts: ['../headless.ts', '../shell.ts'],
+  });
+}
+
+/**
+ * Page of a picker in a design: what a component page has, without demo and types. What every
+ * design shares is on the page of the framework, headlessPicker().
  */
 async function pickerPage(page: PickerPage): Promise<string> {
-  const { behavior, design, look, picker } = page;
-  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${pickerFolder(picker)}/${picker}.md`).text(), look);
-  const own = await drawn(look, 'pickers', picker);
-  const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
+  const { design, look, picker } = page;
+  const fields = usedBy(look, picker).map((p) => `<a href="${p.file}">${esc(p.title)}</a>`).join(', ');
   const sections: Section[] = [
-    ...inPart('framework', [
-      ...usage,
-      { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
-      {
-        id: 'accessibility', title: 'Accessibility',
-        html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-      },
-      api(behavior, 'Reactions to the field', 'Behavior'),
-    ]),
-    ...inPart('design', [
-      ...own,
-      {
-        id: 'anatomy', title: 'Anatomy',
-        html: `<p>Drawn in the fields that open it.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
-      },
-      {
-        id: 'color', title: 'Color',
-        html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
-          table(['Variant', 'Element', 'Color role'], [
-            ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
-            ...colorRows(look, 'All variants', design.colors ?? {}),
-          ]),
-      },
-      { id: 'states', title: 'States', html: entries(['State', 'Appearance'], design.states) },
-      {
-        id: 'measurements', title: 'Measurements',
-        html: drawings(page.anatomy) + `<p id="result"></p>
+    ...await drawn(look, 'pickers', picker),
+    {
+      id: 'anatomy', title: 'Anatomy',
+      html: `<p>Drawn in a field that opens it. The fields with this picker: ${fields}.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+    },
+    {
+      id: 'color', title: 'Color',
+      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
+        table(['Variant', 'Element', 'Color role'], [
+          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+          ...colorRows(look, 'All variants', design.colors ?? {}),
+        ]),
+    },
+    { id: 'states', title: 'States', html: entries(['State', 'Appearance'], design.states) },
+    {
+      id: 'measurements', title: 'Measurements',
+      html: drawings(page.anatomy) + `<p id="result"></p>
 <div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
-          page.anatomy.map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
-      },
-    ]),
+        page.anatomy.map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
+    },
   ];
-  const other = (l: Face) => (l === HEADLESS ? headlessOf(usedBy('material', picker)[0]!.component) : pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l));
   return frame({
-    look, file: page.file, other, title: page.title, sections,
-    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>\n${intro}`,
+    look, file: page.file, other: pickerCounterpart(page), apart: true, title: page.title, sections,
+    intro: `<p>A part of the fields, not an element: ${code(`${pickerFolder(picker)}/`)}</p>`,
     data: `<script type="application/json" id="design">${JSON.stringify(design)}</script>`,
     scripts: [`../${look}.ts`, '../shell.ts', '../spec.ts'],
   });
 }
 
-/** Overview of the pickers of a design. */
-async function pickerOverview(look: Look): Promise<string> {
+/** Overview of the pickers of a design, or of the framework. */
+async function pickerOverview(look: Face): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/shared/pickers/pickers.md`).text(), look);
-  const rows = await Promise.all(pickerPages[look].map(async (p) => {
+  const rows = await Promise.all(pickersOf(look).map(async (p) => {
     const text = await Bun.file(`${ROOT}${pickerFolder(p.picker)}/${p.picker}.md`).text();
     const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
     return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
-    look, file: pickersFile(look), other: (l) => (l === HEADLESS ? categoryFile(l, 'controls') : pickersFile(l)), title: 'Pickers',
+    look, file: pickersFile(look), other: pickersFile, title: 'Pickers',
     intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1313,9 +1314,9 @@ const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.var
 const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
 
 /**
- * Start page of a design, or headless: every component by category, under its name with a link to
- * its page, in its variants. catalog/samples.ts fills the samples that HTML cannot, and keeps the
- * theme editor to its own sample.
+ * Start page of a design, or of the framework: every component by category, under its name
+ * with a link to its page, in its variants. catalog/samples.ts fills the samples that HTML cannot,
+ * and keeps the theme editor to its own sample.
  */
 function startPage(face: Face): string {
   const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
@@ -1323,7 +1324,9 @@ function startPage(face: Face): string {
 <div class="controls">${samplesOf([p])}</div></div>`;
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
-    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`}, in its variants.${theme}</p>`,
+    intro: face === HEADLESS
+      ? '<p>What every design shares: what each component does, how it is used, its accessibility and its API. The components are shown without a design.</p>'
+      : `<p>Every component of the ${NAMES[face]} design, in its variants.${theme}</p>`,
     sections: (Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => ({
       id: category, title: name,
       html: `<div class="samples">${grouped(listed(face), category).flatMap((g) => g.pages).map(block).join('\n')}</div>`,
@@ -1455,27 +1458,21 @@ interface Frame {
   look: Face; data?: string; file: string;
   /** The same page in a design, or the page that comes closest. */
   other: (look: Face) => string;
+  /** The framework and every design have a page for this, each with what it decides. */
+  apart?: boolean;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
-/** Consecutive sections of the same part, or of none. */
-function parts(sections: Section[]): { part?: Part; list: Section[] }[] {
-  const out: { part?: Part; list: Section[] }[] = [];
-  for (const x of sections) {
-    const last = out.at(-1);
-    if (last && last.part === x.part) last.list.push(x);
-    else out.push({ part: x.part, list: [x] });
-  }
-  return out;
+/** Who decides what a page shows, the framework or a design, and where the rest is. */
+function decides(look: Face, other: (look: Face) => string): string {
+  const to = (l: Face) => `<a href="${other(l)}">${NAMES[l]}</a>`;
+  return look === HEADLESS
+    ? `<p class="decides" data-part="framework"><strong>Framework</strong> The same in every design: use, accessibility and API. Look and measurements are on the page of each design: ${(Object.keys(NAMES) as Face[]).filter((l) => l !== HEADLESS).map(to).join(', ')}.</p>`
+    : `<p class="decides" data-part="design"><strong>${NAMES[look]} design</strong> What this design decides: look, colors and measurements. General use, keyboard and API are the same in every design: ${to(HEADLESS)}.</p>`;
 }
-
-/** Who decides a part: the framework in every design, or the design of the page. */
-const partLabel = (part: Part, look: Face) => (part === 'framework'
-  ? 'In every design: what the framework decides'
-  : `In ${NAMES[look]}: what the design decides`);
 
 const section = (s: Section) => `<section id="${s.id}"><h2>${s.title}</h2>\n${s.html}</section>`;
 
-function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
+function frame({ look, data = '', file, other, apart = false, title, intro, sections, scripts }: Frame): string {
   const anchor = (p: { file: string; title: string }) => `<a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a>`;
   const link = (p: { file: string; title: string }) => `<li>${anchor(p)}</li>`;
   return `<!doctype html>
@@ -1489,7 +1486,7 @@ ${EARLY}
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
   <a class="brand" href="${startFile(look)}">HiveVM Facet</a>
-  <h5-segmented-button id="design-switch" label="Design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
+  <h5-segmented-button id="design-switch" label="Framework or design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
   ${look === HEADLESS ? '' : '<h5-select id="theme" variant="outlined" label="Theme"></h5-select>'}
@@ -1506,27 +1503,23 @@ ${EARLY}
       <ul id="nav-${category}">${grouped(listed(look), category).map(({ group, pages: list }) => (group
         ? `<li class="group">${anchor({ file: groupFile(look, group), title: group.title }).replace('<a ', `<a class="group-title" id="nav-${group.id}" `)}<ul aria-labelledby="nav-${group.id}">${list.map(link).join('')}</ul></li>`
         : list.map(link).join(''))).join('')}</ul></div>`).join('\n    ')}
-    ${look === HEADLESS ? '' : `<div class="category" data-category="pickers">
+    <div class="category" data-category="pickers">
       <div class="category-head"><h2>${anchor({ file: pickersFile(look), title: 'Pickers' })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-pickers" aria-label="Pages in Pickers"></button></div>
-      <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>`}
+      <ul id="nav-pickers">${pickersOf(look).map(link).join('')}</ul></div>
     ${COLLAPSED}
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
     <h1>${title}</h1>
+    ${apart ? decides(look, other) : ''}
     ${intro}
-    ${parts(sections).map(({ part, list }) => part
-      ? `<div class="part" data-part="${part}" role="group" aria-labelledby="part-${part}"><p class="part-label" id="part-${part}">${partLabel(part, look)}</p>\n${list.map(section).join('\n')}</div>`
-      : list.map(section).join('\n')).join('\n')}
+    ${sections.map(section).join('\n')}
   </div></main>
   <nav class="pane toc" aria-label="On this page">
     <p>On this page:</p>
     <h2>${title}</h2>
-    <ul>${parts(sections).map(({ part, list }) => {
-      const items = list.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('');
-      return part ? `<li class="part-label" data-part="${part}">${partLabel(part, look)}<ul>${items}</ul></li>` : items;
-    }).join('')}</ul>
+    <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
   </nav>
 </div>
 <h5-snackbar id="snackbar"></h5-snackbar>
@@ -1545,7 +1538,8 @@ export const files: Record<string, string> = {
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 for (const page of headless) files[page.file] = await headlessPage(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
-for (const look of LOOKS) files[pickersFile(look)] = await pickerOverview(look);
+for (const page of headlessPickers) files[page.file] = await headlessPicker(page);
+for (const face of FACES) files[pickersFile(face)] = await pickerOverview(face);
 for (const face of FACES) files[startFile(face)] = startPage(face);
 for (const look of FACES) for (const category of Object.keys(CATEGORIES) as Category[]) {
   files[categoryFile(look, category)] = await overview(look, category);

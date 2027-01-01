@@ -7,8 +7,10 @@
 - **text**: low-emphasis actions
 - `elevated` is accepted and looks like `outlined`. There is only one `size`.
 
-## Usage
+## When to use
 - Meant for dense interfaces that are mostly used with a mouse. For touch, use the Material design.
+
+## Look
 - **Tone**: `filled` and `tonal` in a red container, `outlined` with a red label and outline, `text`
   with a red label.
 - **Toggle**: on, it is in the accent with an outline that stands out from the page; off, `filled`

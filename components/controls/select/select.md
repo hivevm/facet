@@ -3,8 +3,8 @@ A select lets people choose one value from a fixed list. The list opens as a men
 
 ## Usage
 - Every select needs a label.
-- Use it for about five options or more, or where space is tight. For a single yes or no, use a
-  checkbox or a switch.
+- Use it for about five options or more, or where space is tight. For fewer, a segmented button
+  shows all of them at once. For a single yes or no, use a checkbox or a switch.
 - A select covers fixed lists. To filter a long list by typing, use the option field.
 
 ## Options
