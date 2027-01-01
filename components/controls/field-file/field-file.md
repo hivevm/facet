@@ -13,8 +13,6 @@ the place of the value, the button after it chooses the file, and the clear butt
 - The chip shows the name of the file, its size is its title.
 - **Icon**: `<svg slot="leading-icon">` explains the field. The clear button appears with a file,
   unless the field is `required`.
-- **filled** is the default in forms, **outlined** for many fields or a colored background.
-- Material 3 has no file field. Its look follows the text field, with an input chip for the file.
 
 ## File
 `accept` works as with a native file input: extensions and types, separated by commas. `max-size` is

@@ -5,7 +5,8 @@
  *
  * - designs/<design>/<category>/<name>.ts: the entry of a component in the design
  * - designs/<design>/<category>/<name>.json: its specification (ARCH-spec-beside-its-code)
- * - designs/<design>/<category>/<name>.md: the description of its drawing, where it differs
+ * - designs/<design>/<category>/<name>.md: what the design says of its drawing, beside the
+ *   description of the framework
  * - designs/<design>/pickers/<picker>.json|.md: the same for a picker
  * - designs/<design>/*.ts: the looks that several components share, the icons, and the design
  * - designs/<design>/theme.css: the colors
@@ -48,8 +49,8 @@ export const specFile = (design: string, category: string, name: string) => `des
 export const specs = (root: string, design: string): Place[] => scan(root, design, 'json');
 
 /**
- * The description of a design's drawing for a component or a picker, where it differs from the
- * description of the component; undefined where it does not.
+ * What a design says of its drawing of a component or a picker, beside the description of the
+ * framework; undefined where it says nothing.
  */
 export function drawingFile(root: string, design: string, category: string, name: string): string | undefined {
   const file = `designs/${design}/${category}/${name}.md`;

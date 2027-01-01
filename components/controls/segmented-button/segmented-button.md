@@ -6,15 +6,14 @@ switch a view.
 - Use it for two to five options with short labels. For more options, use a select.
 - The choice takes effect immediately.
 - Set `label`. It is not visible, but screen readers announce it.
-- It has no supporting text of its own, as in Material 3 and Carbon. To describe it, see Description
-  below.
+- It has no supporting text of its own. To describe it, see Description below.
 - Selecting several segments at once is not supported.
 
 ## Description
-A segmented button shows no supporting text below it, unlike a field: neither Material 3 nor Carbon
-has one for it. Where it needs a description, for example what a choice changes or why it is
-disabled, write a text on the page and refer to it with `aria-describedby`. A screen reader reads it
-after the name, and the page decides where it stands
+A segmented button shows no supporting text below it, unlike a field: the design systems that
+Facet follows have none for it. Where it needs a description, for example what a choice changes or
+why it is disabled, write a text on the page and refer to it with `aria-describedby`. A screen
+reader reads it after the name, and the page decides where it stands
 ([ACC-names-from-page](../../../docs/adr/ACC-names-from-page.md)).
 
 ```html

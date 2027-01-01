@@ -180,6 +180,8 @@ interface Behavior {
 }
 interface Design {
   variants: Record<string, Record<string, unknown>>;
+  /** The least size of its target, where the design sets one. */
+  minTouchTarget?: number;
   colors?: Record<string, string>;
   /** Colors of a toggle, on and off, by variant (CMP-buttons-and-icon-buttons). */
   pressed?: Record<string, Record<string, unknown>>;
@@ -255,7 +257,12 @@ const folder = (component: string) => `components/${CATEGORY[component]}/${compo
 const NAMES = { compact: 'Compact', material: 'Material', carbon: 'Carbon', headless: 'Headless' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
-interface Section { id: string; title: string; html: string }
+/**
+ * A section of a page. `part` says who decides what it shows: the framework, the same in every
+ * design, or the design of the page.
+ */
+interface Section { id: string; title: string; html: string; part?: Part }
+type Part = 'framework' | 'design';
 interface Drawing { variant: string; html: string }
 interface Page {
   file: string;
@@ -342,7 +349,7 @@ const material: Page[] = ([
   ${toggle('h5-checkbox', 'icon', 'Icon', 'checked')}
   ${toggle('h5-checkbox', 'tone', 'Destroys')}
   ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
-    accessibility: `<p>Minimum touch target: ${buttonDesign.minTouchTarget} px</p>`,
+    accessibility: '',
   },
   {
     file: 'icon-button.html', component: 'icon-button', title: 'Icon button', tag: 'h5-icon-button',
@@ -354,7 +361,7 @@ const material: Page[] = ([
   ${variants(Object.keys(iconDesign.variants))}
   ${toggle('h5-checkbox', 'tone', 'Destroys')}
   ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
-    accessibility: `<p>Minimum touch target: ${iconDesign.minTouchTarget} px. Needs an <code>aria-label</code>.</p>`,
+    accessibility: `<p>Needs an <code>aria-label</code>.</p>`,
   },
   {
     file: 'segmented-button.html', component: 'segmented-button', title: 'Segmented button', tag: 'h5-segmented-button',
@@ -363,7 +370,7 @@ const material: Page[] = ([
     sample: (v) => `<h5-segmented-button label="Size, ${v}" ${v === 'selected' ? 'value="s"' : ''}>
   <option value="s">S</option><option value="m">M</option></h5-segmented-button>`,
     controls: '',
-    accessibility: `<p>Minimum touch target: ${segmentedDesign.minTouchTarget} px. Announced as a group of radio buttons.
+    accessibility: `<p>Announced as a group of radio buttons.
 A segment with an icon alone is named by the <code>label</code> of its option, which is also its tooltip.</p>`,
     extra: [{
       id: 'icons', title: 'Icons',
@@ -460,7 +467,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The calendar opens as a dialog and takes the focus. Every day is announced with weekday, month and year. Days are 48 px apart, enough for touch.</p>',
+    accessibility: '<p>The calendar opens in a panel with the role dialog and takes the focus. Every day is announced with weekday, month and year.</p>',
   },
   {
     file: 'field-date-range.html', component: 'field-date-range', title: 'Date range field', tag: 'h5-field-date-range',
@@ -483,7 +490,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
   ${select('locale', 'Language', LOCALES, 'value="en-US"')}
   ${toggle('h5-checkbox', 'limits', 'Limits')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The time can be typed in the field, or chosen on the time picker, which opens as a dialog and takes the focus. Its dial is announced as a slider for hours, then minutes.</p>',
+    accessibility: '<p>The time can be typed in the field, or chosen on the time picker, which opens with the role dialog and takes the focus. Its dial is announced as a slider for hours, then minutes.</p>',
   },
   {
     file: 'field-color.html', component: 'field-color', title: 'Color field', tag: 'h5-field-color',
@@ -492,7 +499,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     anatomy: F.map((v) => ({ variant: v, html: `<h5-field-color variant="${v}" label="Label" value="#6750a4" supporting="Supporting text"></h5-field-color>` })),
     controls: `${variants(['filled', 'outlined'])}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: '<p>The color picker opens as a dialog and takes the focus. Each slider announces its name and value.</p>',
+    accessibility: '<p>The color picker opens in a panel with the role dialog and takes the focus. Each slider announces its name and value.</p>',
   },
   {
     file: 'field-file.html', component: 'field-file', title: 'File field', tag: 'h5-field-file',
@@ -522,7 +529,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     anatomy: [{ variant: 'slider', html: '<h5-slider label="Label" value="40"></h5-slider>' }, { variant: 'with value', html: '<h5-slider class="open" label="Label" value="40"></h5-slider>' }],
     sample: () => '<h5-slider label="Volume" value="40"></h5-slider>',
     controls: toggle('h5-checkbox', 'steps', 'Steps of 10'),
-    accessibility: `<p>Minimum touch target: ${sliderDesign.minTouchTarget} px. Announced with label, value and unit.</p>`,
+    accessibility: `<p>Announced with label, value and unit.</p>`,
   },
   {
     file: 'range-slider.html', component: 'range-slider', title: 'Range slider', tag: 'h5-range-slider',
@@ -532,7 +539,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
       { variant: 'with value', html: '<h5-range-slider class="open" label="Label" start="20" end="70"></h5-range-slider>' }],
     sample: () => '<h5-range-slider label="Price" start="20" end="70"></h5-range-slider>',
     controls: toggle('h5-checkbox', 'steps', 'Steps of 10'),
-    accessibility: `<p>Minimum touch target: ${rangeSliderDesign.minTouchTarget} px. Each handle is a slider of its own, announced with label, minimum or maximum, value and unit.</p>`,
+    accessibility: `<p>Each handle is a slider of its own, announced with label, minimum or maximum, value and unit.</p>`,
   },
   {
     file: 'chip.html', component: 'chip', title: 'Chip', tag: 'h5-chip',
@@ -543,7 +550,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
   ${toggle('h5-checkbox', 'selectable', 'Selectable', 'checked')}
   ${toggle('h5-checkbox', 'removable', 'Removable')}
   ${toggle('h5-checkbox', 'icon', 'Icon')}`,
-    accessibility: `<p>Minimum touch target: ${chipDesign.minTouchTarget} px. A selectable chip is announced as pressed or not pressed.</p>`,
+    accessibility: `<p>A selectable chip is announced as pressed or not pressed.</p>`,
     extra: [{
       id: 'kinds', title: 'Kinds',
       html: `<div class="types">${[
@@ -563,7 +570,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     },
     controls: `${toggle('h5-checkbox', 'indeterminate', 'Indeterminate')}
   ${toggle('h5-checkbox', 'required', 'Required')}`,
-    accessibility: `<p>Minimum touch target: ${checkboxDesign.minTouchTarget} px</p>`,
+    accessibility: '',
   },
   {
     file: 'area-checkbox.html', component: 'area-checkbox', title: 'Checkbox area', tag: 'h5-area-checkbox',
@@ -574,7 +581,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${areaCheckboxDesign.minTouchTarget} px. The group is announced with its label, every checkbox with its own.</p>`,
+    accessibility: `<p>The group is announced with its label, every checkbox with its own.</p>`,
   },
   {
     file: 'area-file.html', component: 'area-file', title: 'File area', tag: 'h5-area-file',
@@ -586,7 +593,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${toggle('h5-checkbox', 'multiple', 'Several files', 'checked')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${fileDesign.minTouchTarget} px. Files can also be chosen without dragging, with the button. The files are a group of chips, every remove button names its file, and the focus stays among the files after removing one.</p>`,
+    accessibility: `<p>Files can also be chosen without dragging, with the button. The files are a group of chips, every remove button names its file, and the focus stays among the files after removing one.</p>`,
   },
   {
     file: 'area-chip.html', component: 'area-chip', title: 'Chip area', tag: 'h5-area-chip',
@@ -605,7 +612,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     anatomy: ['off', 'on'].map((v) => ({ variant: v, html: `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>` })), zoom: 2,
     sample: (v) => `<h5-switch aria-label="${v}" ${v === 'on' ? 'checked' : ''}></h5-switch>`,
     controls: '',
-    accessibility: `<p>Minimum touch target: ${switchDesign.minTouchTarget} px</p>`,
+    accessibility: '',
   },
   {
     file: 'area-radio.html', component: 'area-radio', title: 'Radio area', tag: 'h5-area-radio',
@@ -616,7 +623,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${variants(F)}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${radioDesign.minTouchTarget} px. The group is announced with its label and the supporting text.</p>`,
+    accessibility: `<p>The group is announced with its label and the supporting text.</p>`,
   },
   {
     file: 'list.html', component: 'list', title: 'List', tag: 'h5-list',
@@ -628,7 +635,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${listDesign.minTouchTarget} px. The focus stays on the list, the active option is announced through it, with its second line.</p>`,
+    accessibility: `<p>The focus stays on the list, the active option is announced through it, with its second line.</p>`,
   },
   {
     file: 'tree.html', component: 'tree', title: 'Tree', tag: 'h5-tree',
@@ -639,7 +646,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${toggle('h5-checkbox', 'multiple', 'Multiple')}
   ${toggle('h5-checkbox', 'required', 'Required')}
   ${toggle('h5-checkbox', 'error', 'Own error')}`,
-    accessibility: `<p>Minimum touch target: ${treeDesign.minTouchTarget} px. The focus stays on the tree, the active node is announced through it, with its level, its position among its siblings and whether it is expanded.</p>`,
+    accessibility: `<p>The focus stays on the tree, the active node is announced through it, with its level, its position among its siblings and whether it is expanded.</p>`,
   },
   {
     file: 'data-table.html', component: 'data-table', title: 'Data table', tag: 'h5-data-table',
@@ -649,7 +656,7 @@ A segment with an icon alone is named by the <code>label</code> of its option, w
     controls: `${toggle('h5-checkbox', 'single', 'Single selection')}
   ${toggle('h5-checkbox', 'multiple', 'Multiple selection')}
   ${toggle('h5-checkbox', 'pages', 'Pages')}`,
-    accessibility: `<p>Minimum touch target: ${tableDesign.minTouchTarget} px. The table is a grid: Tab leads to one cell, the arrow keys move between cells.
+    accessibility: `<p>The table is a grid: Tab leads to one cell, the arrow keys move between cells.
 Headers announce their sort order, rows whether they are selected.</p>`,
   },
   {
@@ -658,7 +665,7 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     anatomy: Object.keys(tabsDesign.variants).map((v) => ({ variant: v, html: `<h5-tabs variant="${v}" label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>` })), zoom: 1.5,
     sample: (v) => `<h5-tabs variant="${v}" label="Example, ${v}"><option value="day">Day</option><option value="week">Week</option></h5-tabs>`,
     controls: variants(Object.keys(tabsDesign.variants)),
-    accessibility: `<p>Minimum touch target: ${tabsDesign.minTouchTarget} px. Every tab names its content.</p>`,
+    accessibility: `<p>Every tab names its content.</p>`,
   },
   {
     file: 'breadcrumbs.html', component: 'breadcrumbs', title: 'Breadcrumbs', tag: 'h5-breadcrumbs',
@@ -668,7 +675,7 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     sample: () => `<h5-breadcrumbs label="Path">${PATH}</h5-breadcrumbs>
   <h5-breadcrumbs label="Path, folded" style="width: 280px">${PATH}</h5-breadcrumbs>`,
     controls: toggle('h5-checkbox', 'narrow', 'Narrow row'),
-    accessibility: `<p>Minimum touch target: ${breadcrumbsDesign.minTouchTarget} px. A navigation with a list of its parts; the current part is announced as the current page, the separators are not read. The folded parts are in a menu behind a button with a name.</p>`,
+    accessibility: `<p>A navigation with a list of its parts; the current part is announced as the current page, the separators are not read. The folded parts are in a menu behind a button with a name.</p>`,
   },
   {
     file: 'entry-list.html', component: 'entry-list', title: 'Entry list', tag: 'h5-entry-list',
@@ -678,7 +685,7 @@ Headers announce their sort order, rows whether they are selected.</p>`,
     controls: `${toggle('h5-checkbox', 'links', 'Links')}
   ${toggle('h5-checkbox', 'groups', 'Groups', 'checked')}
   ${toggle('h5-checkbox', 'roving', 'Roving')}`,
-    accessibility: `<p>Minimum touch target: ${entryListDesign.minTouchTarget} px. A list: each entry is a link or a button, named by its title and tag and described by its second line and figures; the current one is announced as current. Its actions are buttons of their own. The arrow keys move between the entries, Tab also to their actions. With roving the list is one stop of Tab, at the entry focused last or the current one.</p>`,
+    accessibility: `<p>A list: each entry is a link or a button, named by its title and tag and described by its second line and figures; the current one is announced as current. Its actions are buttons of their own. The arrow keys move between the entries, Tab also to their actions. With roving the list is one stop of Tab, at the entry focused last or the current one.</p>`,
   },
   {
     file: 'tooltip.html', component: 'tooltip', title: 'Tooltip', tag: 'h5-tooltip',
@@ -751,7 +758,7 @@ An item announces its shortcut and, after its second line, its end text as its d
     anatomy: [{ variant: 'editor', html: '<h5-theme-editor label="Headline"></h5-theme-editor>' }],
     sample: () => '<h5-theme-editor data-sample aria-label="Theme"></h5-theme-editor>',
     controls: toggle('h5-checkbox', 'page', 'Apply to the whole page'),
-    accessibility: `<p>Minimum touch target: ${themeEditorDesign.minTouchTarget} px. The palettes are a group named by the headline, every field and button names its palette.
+    accessibility: `<p>The palettes are a group named by the headline, every field and button names its palette.
 Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
     extra: [{
       id: 'css', title: 'CSS of the own colors',
@@ -771,7 +778,6 @@ function compact(component: string, design: Design, patch: Partial<Page> = {}): 
     ...base, look: 'compact', file: `compact-${component}.html`, design,
     anatomy: drawn(base.anatomy)!, measured: drawn(base.measured),
     controls: base.controls.replace(/<h5-select id="variant".*?<\/h5-select>/, ''),
-    accessibility: '<p>Target size: at least 24 px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.</p>',
     ...patch,
   };
 }
@@ -785,7 +791,6 @@ const compacts: Page[] = [
     sample: () => `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>`,
     anatomy: [{ variant: 'standard', html: `<h5-icon-button aria-label="Close">${CLOSE}</h5-icon-button>` }], zoom: 3,
     controls: `${variants(Object.keys(iconCompact.variants))}\n  ${toggle('h5-checkbox', 'tone', 'Destroys')}\n  ${toggle('h5-checkbox', 'toggle', 'Toggle')}`,
-    accessibility: '<p>Target size: 28 px. Needs an <code>aria-label</code>.</p>',
   }),
   compact('segmented-button', segmentedCompact, { zoom: 2 }),
   compact('field-text', fieldCompact),
@@ -814,15 +819,15 @@ const compacts: Page[] = [
   compact('tabs', tabsCompact, {
     zoom: 2, anatomy: [{ variant: 'tabs', html: '<h5-tabs label="Example"><option value="1">Label</option><option value="2">Label</option></h5-tabs>' }],
   }),
-  compact('breadcrumbs', breadcrumbsCompact, { accessibility: page('breadcrumbs').accessibility }),
-  compact('entry-list', entryListCompact, { accessibility: page('entry-list').accessibility }),
-  compact('tooltip', tooltipCompact, { accessibility: page('tooltip').accessibility }),
-  compact('badge', badgeCompact, { accessibility: page('badge').accessibility }),
-  compact('tag', tagCompact, { accessibility: page('tag').accessibility }),
-  compact('progress', progressCompact, { controls: page('progress').controls, accessibility: page('progress').accessibility }),
+  compact('breadcrumbs', breadcrumbsCompact),
+  compact('entry-list', entryListCompact),
+  compact('tooltip', tooltipCompact),
+  compact('badge', badgeCompact),
+  compact('tag', tagCompact),
+  compact('progress', progressCompact, { controls: page('progress').controls }),
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
-  compact('theme-editor', themeEditorCompact, { accessibility: page('theme-editor').accessibility.replace(/Minimum touch target: \d+ px/, 'Target size: at least 24 px') }),
+  compact('theme-editor', themeEditorCompact),
 ];
 /** Specifications of the Carbon design, by component. */
 const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
@@ -831,8 +836,6 @@ const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) =>
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
   controls: p.component === 'button' ? `${variants(Object.keys(carbonButton.variants))}\n  ${toggle('h5-checkbox', 'icon', 'Icon')}\n  ${toggle('h5-checkbox', 'tone', 'Destroys')}\n  ${toggle('h5-checkbox', 'toggle', 'Toggle')}` : p.controls,
   anatomy: p.component === 'button' ? [{ ...p.anatomy[0]!, variant: Object.keys(carbonButton.variants)[0]! }] : p.anatomy,
-  accessibility: p.component === 'icon-button' ? p.accessibility.replace('28 px', '40 px') : p.accessibility.replace('Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.',
-    'Fields and buttons are 40 px high, the size medium of Carbon.'),
 }));
 const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbons };
 /**
@@ -910,15 +913,22 @@ const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html', car
 /**
  * Splits the description: the first section becomes the introduction, the others remain sections.
  */
-async function describe({ component, look, design }: Page): Promise<{ intro: string; sections: Section[] }> {
-  /** Without the variants that the design does not have. */
-  const translate = (text: string) => (look === 'material' ? text : text.split('\n').filter((line) => {
-    const variant = /^- \*\*([a-z]+)\*\*:/.exec(line)?.[1];
-    return !variant || !(variant in page(component).design.variants) || variant in design.variants;
-  }).join('\n'));
-  const own = drawingFile(ROOT, look, CATEGORY[component]!, component);
-  // A design has its own description only where the usage differs.
-  return split(own ? await Bun.file(`${ROOT}${own}`).text() : translate(await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text()), look);
+async function describe({ component, look }: Page): Promise<{ intro: string; sections: Section[]; own: Section[] }> {
+  const { intro, sections } = split(await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text(), look);
+  return { intro, sections, own: await drawn(look, CATEGORY[component]!, component) };
+}
+
+/**
+ * What a design says of its drawing of a component or a picker, beside the description of the
+ * framework: its sections, none where it has no description.
+ */
+async function drawn(look: Face, category: string, name: string): Promise<Section[]> {
+  if (look === HEADLESS) return [];
+  const own = drawingFile(ROOT, look, category, name);
+  if (!own) return [];
+  const { intro, sections } = split(`## Intro\n\n${await Bun.file(`${ROOT}${own}`).text()}`, look);
+  const all = intro.trim() ? [{ id: 'look', title: 'Look', html: intro }, ...sections] : sections;
+  return all.map((x) => ({ ...x, id: `${look}-${x.id}` }));
 }
 
 /**
@@ -1016,10 +1026,38 @@ const drawings = (list: Drawing[], zoom = 1) => `<div class="drawings">${list.ma
   `<figure><div class="canvas" inert data-variant="${d.variant}" data-zoom="${zoom}" style="--zoom: ${zoom}">${d.html}<svg class="spec" aria-hidden="true"></svg></div>${
     list.length > 1 ? `<figcaption>${d.variant}</figcaption>` : ''}</figure>`).join('\n')}</div>`;
 
+/**
+ * What a design decides of the accessibility of a component: the size of its target, from its
+ * specification, and what the design says of it.
+ */
+function sized(look: Look, design: Design): string {
+  const n = design.minTouchTarget;
+  if (!n) return '';
+  const own = {
+    material: `Minimum touch target: ${n} px.`,
+    compact: `Target size: at least ${n} px. Smaller than the 48 px of Material 3, so better suited for a mouse than for touch.`,
+    carbon: `Target size: at least ${n} px. Fields and buttons are 40 px high, the size medium of Carbon.`,
+  }[look];
+  return `<p>${own}</p>`;
+}
+
+/** Sections of one part of a page. */
+const inPart = (part: Part, list: Section[]): Section[] => list.map((x) => ({ ...x, part }));
+
+/** The API of a component: its behavior's state, actions, reactions and rules. */
+const api = (behavior: Page['behavior'], reactions = 'Reactions', title = 'API'): Section => ({
+  id: 'api', title,
+  html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
+<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
+<h3>${reactions}</h3>${entries(['Name', 'Description'], behavior.reactions)}
+<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
+});
+
 async function component(page: Page): Promise<string> {
   const { behavior, design, look } = page;
   const names = Object.keys(design.variants).filter(page.sample);
-  const { intro, sections: usage } = await describe(page);
+  const { intro, sections: usage, own } = await describe(page);
+  const size = sized(look, design);
   const sections: Section[] = [
     {
       id: 'demo', title: 'Interactive demo',
@@ -1029,56 +1067,56 @@ async function component(page: Page): Promise<string> {
 </div>
 <div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
     },
-    {
-      id: 'types', title: 'Types',
-      html: `<div class="types${page.wide ? ' wide' : ''}">${names.map((v) =>
-        `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
-    },
-    ...usage,
-    ...(page.extra ?? []),
-    ...(design.picker ? [{
-      id: 'picker', title: 'Picker',
-      html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its behavior, keyboard, anatomy, colors and measurements are described there.</p>`,
-    }] : []),
-    {
-      id: 'anatomy', title: 'Anatomy',
-      html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
-    },
-    {
-      id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
+    ...inPart('framework', [
+      ...usage,
+      ...(page.extra ?? []),
+      ...(design.picker ? [{
+        id: 'picker', title: 'Picker',
+        html: `<p>The field opens the ${pickerLink(look, design.picker)}. Its behavior, keyboard, anatomy, colors and measurements are described there.</p>`,
+      }] : []),
+      {
+        id: 'accessibility', title: 'Accessibility',
+        html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+      },
+      api(behavior),
+    ]),
+    ...inPart('design', [
+      ...own,
+      ...(size ? [{ id: 'target', title: 'Target size', html: size }] : []),
+      {
+        id: 'types', title: 'Types',
+        html: `<div class="types${page.wide ? ' wide' : ''}">${names.map((v) =>
+          `<figure>${page.sample(v)}<figcaption>${v}</figcaption></figure>`).join('\n')}</div>`,
+      },
+      {
+        id: 'anatomy', title: 'Anatomy',
+        html: drawings(page.anatomy, page.zoom) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+      },
+      {
+        id: 'color', title: 'Color',
+        html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}.
 Choose a theme in the app bar or <a href="${THEME_FILES[look]}">configure your own</a>.</p>` +
-        table(['Variant', 'Element', 'Color role'], [
-          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
-          ...Object.entries(design.unpressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle off`, roles)),
-          ...Object.entries(design.pressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle on`, roles)),
-          ...colorRows(look, 'All variants', design.colors ?? {}),
-        ]),
-    },
-    {
-      id: 'states', title: 'States',
-      html: names.map((v) => `${names.length > 1 ? `<h3>${v}</h3>` : ''}
+          table(['Variant', 'Element', 'Color role'], [
+            ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+            ...Object.entries(design.unpressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle off`, roles)),
+            ...Object.entries(design.pressed ?? {}).flatMap(([name, roles]) => colorRows(look, `${code(name)}, toggle on`, roles)),
+            ...colorRows(look, 'All variants', design.colors ?? {}),
+          ]),
+      },
+      {
+        id: 'states', title: 'States',
+        html: names.map((v) => `${names.length > 1 ? `<h3>${v}</h3>` : ''}
 <div class="types${page.wide ? ' wide' : ''}" inert>${Object.keys(design.states).map((state) =>
-        `<figure data-state="${state}">${inState(page.sample(v), state)}<figcaption>${state}</figcaption></figure>`).join('\n')}</div>`).join('\n') +
-        `<h3>Appearance</h3>` + entries(['State', 'Appearance'], design.states),
-    },
-    {
-      id: 'measurements', title: 'Measurements',
-      html: drawings(page.measured ?? page.anatomy, page.zoom) + `<p id="result"></p>
+          `<figure data-state="${state}">${inState(page.sample(v), state)}<figcaption>${state}</figcaption></figure>`).join('\n')}</div>`).join('\n') +
+          `<h3>Appearance</h3>` + entries(['State', 'Appearance'], design.states),
+      },
+      {
+        id: 'measurements', title: 'Measurements',
+        html: drawings(page.measured ?? page.anatomy, page.zoom) + `<p id="result"></p>
 <div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
-        (page.measured ?? page.anatomy).map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
-    },
-    {
-      id: 'accessibility', title: 'Accessibility',
-      html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-    },
-    {
-      id: 'api', title: 'API',
-      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
-<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
-<h3>Reactions</h3>${entries(['Name', 'Description'], behavior.reactions)}
-<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
-    },
+          (page.measured ?? page.anatomy).map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
+      },
+    ]),
   ];
 
   return frame({
@@ -1106,24 +1144,20 @@ async function headlessPage(page: Page): Promise<string> {
 </div>
 <div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
     },
-    ...usage,
-    ...(page.extra ?? []),
-    ...(design.picker ? [{
-      id: 'picker', title: 'Picker',
-      html: `<p>The field opens the ${pickerLink('material', design.picker)}. Its behavior and keyboard are described on its page, in Material 3; here the picker is without a design too.</p>`,
-    }] : []),
-    {
-      id: 'accessibility', title: 'Accessibility',
-      html: '<p>Target size: at least 24 px (WCAG 2.5.8). Colors and focus come from the system, also in forced colors.</p>'
-        + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-    },
-    {
-      id: 'api', title: 'API',
-      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
-<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
-<h3>Reactions</h3>${entries(['Name', 'Description'], behavior.reactions)}
-<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
-    },
+    ...inPart('framework', [
+      ...usage,
+      ...(page.extra ?? []),
+      ...(design.picker ? [{
+        id: 'picker', title: 'Picker',
+        html: `<p>The field opens the ${pickerLink('material', design.picker)}. Its behavior and keyboard are described on its page, in Material 3; here the picker is without a design too.</p>`,
+      }] : []),
+      {
+        id: 'accessibility', title: 'Accessibility',
+        html: page.accessibility + '<p>Target size: at least 24 px (WCAG 2.5.8). Colors and focus come from the system, also in forced colors.</p>'
+          + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+      },
+      api(behavior),
+    ]),
   ];
   return frame({
     look: HEADLESS, file: page.file, other: (l) => listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!),
@@ -1144,42 +1178,41 @@ function pickerLink(look: Look, picker: string): string {
  */
 async function pickerPage(page: PickerPage): Promise<string> {
   const { behavior, design, look, picker } = page;
-  const own = drawingFile(ROOT, look, 'pickers', picker) ?? `${pickerFolder(picker)}/${picker}.md`;
-  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${own}`).text(), look);
+  const { intro, sections: usage } = split(await Bun.file(`${ROOT}${pickerFolder(picker)}/${picker}.md`).text(), look);
+  const own = await drawn(look, 'pickers', picker);
   const fields = usedBy(look, picker).map((p) => `<li><a href="${p.file}">${esc(p.title)}</a> ${code(`<${p.tag}>`)}</li>`).join('');
   const sections: Section[] = [
-    ...usage,
-    { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
-    {
-      id: 'anatomy', title: 'Anatomy',
-      html: `<p>Drawn in the fields that open it.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
-    },
-    {
-      id: 'color', title: 'Color',
-      html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
-        table(['Variant', 'Element', 'Color role'], [
-          ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
-          ...colorRows(look, 'All variants', design.colors ?? {}),
-        ]),
-    },
-    { id: 'states', title: 'States', html: entries(['State', 'Appearance'], design.states) },
-    {
-      id: 'measurements', title: 'Measurements',
-      html: drawings(page.anatomy) + `<p id="result"></p>
+    ...inPart('framework', [
+      ...usage,
+      { id: 'used', title: 'Used by', html: `<ul>${fields}</ul>` },
+      {
+        id: 'accessibility', title: 'Accessibility',
+        html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
+      },
+      api(behavior, 'Reactions to the field', 'Behavior'),
+    ]),
+    ...inPart('design', [
+      ...own,
+      {
+        id: 'anatomy', title: 'Anatomy',
+        html: `<p>Drawn in the fields that open it.</p>` + drawings(page.anatomy) + `<ol class="legend">${design.anatomy.map((a) => `<li>${esc(a.name)}</li>`).join('')}</ol>`,
+      },
+      {
+        id: 'color', title: 'Color',
+        html: `<p>Colors come from the roles ${code(`${COLORS[look]}*`)} in ${code(themeFile(look))}, also for the panel or dialog around it.</p>` +
+          table(['Variant', 'Element', 'Color role'], [
+            ...Object.entries(design.variants).flatMap(([name, roles]) => colorRows(look, code(name), roles)),
+            ...colorRows(look, 'All variants', design.colors ?? {}),
+          ]),
+      },
+      { id: 'states', title: 'States', html: entries(['State', 'Appearance'], design.states) },
+      {
+        id: 'measurements', title: 'Measurements',
+        html: drawings(page.anatomy) + `<p id="result"></p>
 <div class="scroll"><table><thead><tr><th>Measurement (px)</th>${
-        page.anatomy.map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
-    },
-    {
-      id: 'accessibility', title: 'Accessibility',
-      html: page.accessibility + (Object.keys(behavior.keyboard).length ? entries(['Key', 'Effect'], behavior.keyboard) : ''),
-    },
-    {
-      id: 'api', title: 'Behavior',
-      html: `<h3>State</h3>${entries(['Name', 'Type'], behavior.state, code)}
-<h3>Actions</h3>${entries(['Name', 'Description'], behavior.actions)}
-<h3>Reactions to the field</h3>${entries(['Name', 'Description'], behavior.reactions)}
-<h3>Rules</h3><ul>${behavior.rules.map((r) => `<li>${esc(r)}</li>`).join('')}</ul>`,
-    },
+          page.anatomy.map((d) => `<th>${d.variant}</th>`).join('')}</tr></thead><tbody id="table"></tbody></table></div>`,
+      },
+    ]),
   ];
   const other = (l: Face) => (l === HEADLESS ? headlessOf(usedBy('material', picker)[0]!.component) : pickerPages[l].find((p) => p.picker === picker)?.file ?? pickersFile(l));
   return frame({
@@ -1424,6 +1457,24 @@ interface Frame {
   other: (look: Face) => string;
   title: string; intro: string; sections: Section[]; scripts: string[];
 }
+/** Consecutive sections of the same part, or of none. */
+function parts(sections: Section[]): { part?: Part; list: Section[] }[] {
+  const out: { part?: Part; list: Section[] }[] = [];
+  for (const x of sections) {
+    const last = out.at(-1);
+    if (last && last.part === x.part) last.list.push(x);
+    else out.push({ part: x.part, list: [x] });
+  }
+  return out;
+}
+
+/** Who decides a part: the framework in every design, or the design of the page. */
+const partLabel = (part: Part, look: Face) => (part === 'framework'
+  ? 'In every design: what the framework decides'
+  : `In ${NAMES[look]}: what the design decides`);
+
+const section = (s: Section) => `<section id="${s.id}"><h2>${s.title}</h2>\n${s.html}</section>`;
+
 function frame({ look, data = '', file, other, title, intro, sections, scripts }: Frame): string {
   const anchor = (p: { file: string; title: string }) => `<a href="${p.file}"${p.file === file ? ' aria-current="page"' : ''}>${p.title}</a>`;
   const link = (p: { file: string; title: string }) => `<li>${anchor(p)}</li>`;
@@ -1465,12 +1516,17 @@ ${EARLY}
   <main id="content" class="pane content" tabindex="-1"><div class="column">
     <h1>${title}</h1>
     ${intro}
-    ${sections.map((s) => `<section id="${s.id}"><h2>${s.title}</h2>\n${s.html}</section>`).join('\n')}
+    ${parts(sections).map(({ part, list }) => part
+      ? `<div class="part" data-part="${part}" role="group" aria-labelledby="part-${part}"><p class="part-label" id="part-${part}">${partLabel(part, look)}</p>\n${list.map(section).join('\n')}</div>`
+      : list.map(section).join('\n')).join('\n')}
   </div></main>
   <nav class="pane toc" aria-label="On this page">
     <p>On this page:</p>
     <h2>${title}</h2>
-    <ul>${sections.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('')}</ul>
+    <ul>${parts(sections).map(({ part, list }) => {
+      const items = list.map((s) => `<li><a href="#${s.id}">${s.title}</a></li>`).join('');
+      return part ? `<li class="part-label" data-part="${part}">${partLabel(part, look)}<ul>${items}</ul></li>` : items;
+    }).join('')}</ul>
   </nav>
 </div>
 <h5-snackbar id="snackbar"></h5-snackbar>

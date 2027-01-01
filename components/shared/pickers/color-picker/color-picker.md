@@ -19,10 +19,8 @@ The color picker chooses a color in one of four models: HSV, RGB, HSL or CMYK.
   of the panel keep the color of the field.
 - Grey and black keep hue and saturation, so a slider does not jump. Without a color, the sliders
   are at black.
-- Material 3 does not define a color picker. This one follows the tokens of the slider and the
-  segmented button, the arrangement is our own.
 
 ## In the code
 `ColorPickerView` in `shared/pickers/color-picker/view.ts`, with the behavior `ColorPickerBehavior`
-and the conversions in `behavior.ts`. The look comes from `designs/material/color-picker.ts` and
-`designs/compact/color-picker.ts`: the styles, and Cancel and OK.
+and the conversions in `behavior.ts`. The look comes from `designs/<design>/color-picker.ts`: the
+styles, and Cancel and OK.

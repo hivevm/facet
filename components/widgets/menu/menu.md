@@ -33,8 +33,7 @@ menu.addEventListener('action', (e) => run(e.detail.value));
 - **Second line**: `data-supporting` on the `<option>`, in a muted color. Screen readers read it as
   the description of the item.
 - **Tone**: `data-tone="error"` on the `<option>` of an action that destroys, such as Remove: its
-  label and icon in the error color. In Carbon, the item turns red while the keyboard is on it, as
-  the danger item of Carbon. Any other tone is none. See
+  label and icon in the error color. Any other tone is none. See
   [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
 
 - **End text**: `data-end` on the `<option>`, a short text such as `Ctrl+Z` or `Latest`. It

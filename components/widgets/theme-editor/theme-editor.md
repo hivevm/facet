@@ -1,14 +1,11 @@
 ## Purpose
 A theme editor lets people put together their own theme in an application: they choose one color for
-each tonal palette of the design, and every color role follows with its tone. Material has eight
-palettes (primary, secondary, tertiary, error, success, warning, neutral, neutral variant), Compact
-five (accent, neutral, error, success, warning) and Carbon five (accent, gray, red, green, yellow).
+each tonal palette of the design, and every color role follows with its tone. Each design names
+its palettes.
 
 ## Deriving from one color or an image
-Above the palettes, a source color derives all palettes at once, as Material does from its source
-color: primary takes it as it is, secondary a calmer, tertiary a turned hue, the neutrals a faint
-tint. In Compact and Carbon, the accent takes it and the grays get its tint. The colors of errors
-and other states keep theirs. After that, every palette can still be changed on its own.
+Above the palettes, a source color derives all palettes at once, as the design says. The colors of
+errors and other states keep theirs. After that, every palette can still be changed on its own.
 
 **From image** takes up to four colors of an image, the most fitting first, and derives the palettes
 from the best one. The others are shown beside it and can be chosen instead. The image stays in the
@@ -49,9 +46,8 @@ colors again.
 This is the first version: its properties, `value`, `css`, `target` and `refresh()`, stay. Planned,
 but not part of it yet:
 
-- Settings of the design besides the colors: the source color and style of Material, the tint of the
-  compact grays, contrast levels.
+- Settings of the design besides the colors, such as the style of deriving, the tint of the grays,
+  and contrast levels.
 - Choosing which palettes can be changed, and the presets of the design to start from.
-- The styles of Material for deriving (vibrant, expressive, …), not only tonal spot.
 - Saving and naming themes, as the theme page of the catalog does.
 - Checking that neighboring colors, for example primary and tertiary, can be told apart.

@@ -17,4 +17,3 @@ own handle.
 <h5-range-slider label="Price" name="price" start="20" end="80" unit=" €"></h5-range-slider>
 ```
 
-Track, handles and values follow the Material 3 range slider, with the same sizes as the slider.
