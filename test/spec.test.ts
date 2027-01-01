@@ -61,6 +61,11 @@ test('the start page of each design and headless shows every component; it and t
     const html = files[file]!;
     const main = html.split('<main')[1]!.split('</main>')[0]!;
     expect({ face, missing: tags.filter((tag) => !main.includes(`<${tag}`)) }).toEqual({ face, missing: [] });
+    // The categories by purpose, in their order; layouts has no component yet, so no section.
+    const order = ['controls', 'views', 'widgets', 'containers'];
+    expect({ face, sections: [...main.matchAll(/<section id="([a-z-]+)">/g)].map((m) => m[1]) }).toEqual({ face, sections: order });
+    expect({ face, navigation: [...html.matchAll(/<div class="category" data-category="([a-z-]+)">/g)].map((m) => m[1]).filter((c) => c !== 'pickers') })
+      .toEqual({ face, navigation: order });
     expect({ face, brand: html.includes(`<a class="brand" href="${file}">`) }).toEqual({ face, brand: true });
     const theme = face === 'material' ? 'theme.html' : `${face}-theme.html`;
     expect({ face, theme: main.includes(`href="${theme}"`) }).toEqual({ face, theme: face !== 'headless' });
