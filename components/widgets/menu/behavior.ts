@@ -1,7 +1,8 @@
 /**
  * State, actions and reactions. Without Lit, without DOM. Opening, moving and searching:
  * shared/list.ts, for the menu and each open submenu. See spec/behavior.json,
- * CMP-menu-nests-and-hovers, CMP-menu-shortcuts, CMP-menu-end-text and CMP-menu-lines.
+ * CMP-menu-items-and-submenus, CMP-menu-items-and-submenus, CMP-menu-items-and-submenus and
+ * CMP-menu-items-and-submenus.
  */
 import { ListBehavior, type ListState } from '../../shared/list';
 import type { Option } from '../../shared/option';
@@ -15,15 +16,20 @@ export type Check = '' | 'single' | 'multiple';
 export interface MenuItem extends Option {
   /** Second, muted line. */
   supporting: string;
-  /** A short text at the end of the line (CMP-menu-end-text). Empty: none. */
+  /** A short text at the end of the line (CMP-menu-items-and-submenus). Empty: none. */
   end: string;
-  /** One character whose key chooses the item while its list is open (CMP-menu-shortcuts). */
+  /**
+   * One character whose key chooses the item while its list is open (CMP-menu-items-and-submenus).
+   */
   shortcut: string;
-  /** Who it is across changes of the items, so that the keyboard stays on it (CMP-menu-lines). */
+  /**
+   * Who it is across changes of the items, so that the keyboard stays on it
+   * (CMP-menu-items-and-submenus).
+   */
   key: string;
   /**
-   * A line of text or a separator, no item (CMP-menu-lines): disabled, so that the keyboard, the
-   * search and the pointer pass over it. Not set: an item.
+   * A line of text or a separator, no item (CMP-menu-items-and-submenus): disabled, so that the
+   * keyboard, the search and the pointer pass over it. Not set: an item.
    */
   kind?: 'line' | 'separator';
   /**
@@ -59,7 +65,7 @@ export interface MenuState extends ListState {
   /**
    * The open submenus, from the outermost to the one that has the keyboard. Each belongs to the
    * active item of the level before it. The innermost one has no active item (-1) when the pointer
-   * opened it: then the keyboard stays on its item (CMP-menu-nests-and-hovers).
+   * opened it: then the keyboard stays on its item (CMP-menu-items-and-submenus).
    */
   submenus: Submenu[];
 }
@@ -69,7 +75,7 @@ type Point = { x: number; y: number };
 /**
  * Whether a point is in the triangle from where the pointer left an item to the near edge of its
  * open submenu, a and b its ends: a pointer on its way to the submenu, that may cross other items
- * of the level (CMP-menu-nests-and-hovers).
+ * of the level (CMP-menu-items-and-submenus).
  */
 export function towards(point: Point, from: Point, a: Point, b: Point): boolean {
   const side = (p: Point, q: Point, r: Point) => (q.x - p.x) * (r.y - p.y) - (q.y - p.y) * (r.x - p.x);
@@ -106,7 +112,7 @@ export class MenuBehavior extends ListBehavior<MenuState> {
     // The keys of the active items, from the menu inward, so that the keyboard stays on them.
     const keys = [this.state.options[this.state.active]?.key, ...this.levels.map((l) => l.state.options[l.state.active]?.key)];
     Object.assign(this.state, patch);
-    // Its item gone: the first item has the keyboard (CMP-menu-lines §5).
+    // Its item gone: the first item has the keyboard (CMP-menu-items-and-submenus §23).
     if (patch.options && keys[0] !== undefined) this.state.active = indexOf(patch.options, keys[0]);
     this.settle();
     // The open submenus follow the new items as long as their items still have one, for example
@@ -149,8 +155,8 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * Opens also with lines of text alone, such as "Reading…" (CMP-menu-lines): then no item has the
-   * keyboard.
+   * Opens also with lines of text alone, such as "Reading…" (CMP-menu-items-and-submenus): then no
+   * item has the keyboard.
    */
   open() {
     if (this.state.disabled || this.state.open || !this.shows) return;
@@ -191,8 +197,8 @@ export class MenuBehavior extends ListBehavior<MenuState> {
 
   /**
    * The key of a character chooses the item whose shortcut it is, in the list that has the keyboard
-   * (CMP-menu-shortcuts). That of a disabled item does nothing, as choose does with it. false: no
-   * item has it, the key searches.
+   * (CMP-menu-items-and-submenus). That of a disabled item does nothing, as choose does with it.
+   * false: no item has it, the key searches.
    */
   shortcut(char: string): boolean {
     if (!this.state.open) return false;
@@ -243,7 +249,7 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   }
 
   /**
-   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, as with the arrow
+   * The pointer is on an item (CMP-menu-items-and-submenus): it becomes active, as with the arrow
    * keys. Submenus below its level close, but that of the item itself stays open, shown, when the
    * pointer comes back to it from there.
    */
@@ -263,7 +269,7 @@ export class MenuBehavior extends ListBehavior<MenuState> {
   /**
    * Shows the submenu of the active item of a level, after the pointer rested on it: the keyboard
    * stays on the item, a click, Enter, Space or the arrow moves it into the submenu
-   * (CMP-menu-nests-and-hovers). Nothing when it is open already.
+   * (CMP-menu-items-and-submenus). Nothing when it is open already.
    */
   peek(depth: number) {
     if (!this.state.open || depth !== this.depth || this.levels.length > depth) return;

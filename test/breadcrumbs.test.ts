@@ -1,5 +1,5 @@
 /**
- * Folding of the breadcrumbs (CMP-breadcrumbs-and-entry-list), without a browser: which parts go
+ * Folding of the breadcrumbs (CMP-entry-list-and-breadcrumbs), without a browser: which parts go
  * into the menu for which widths.
  */
 import { expect, test } from 'bun:test';

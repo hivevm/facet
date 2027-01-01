@@ -6,9 +6,9 @@
       "type": "object", "additionalProperties": { "type": "number", "minimum": 0 } } },
     "variants": { "type": "object", "minProperties": 1, "additionalProperties": {
       "type": "object", "additionalProperties": { "type": ["string", "boolean"], "pattern": "^[a-z-]+$" } } },
-    "pressed": { "description": "Colors of a toggle that is on, by variant (CMP-toggles-and-filled-icon-buttons)", "type": "object", "additionalProperties": {
+    "pressed": { "description": "Colors of a toggle that is on, by variant (CMP-buttons-and-icon-buttons)", "type": "object", "additionalProperties": {
       "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } } },
-    "unpressed": { "description": "Colors of a toggle that is off, by variant, where they differ from the variant (CMP-toggles-and-filled-icon-buttons)", "type": "object", "additionalProperties": {
+    "unpressed": { "description": "Colors of a toggle that is off, by variant, where they differ from the variant (CMP-buttons-and-icon-buttons)", "type": "object", "additionalProperties": {
       "type": "object", "additionalProperties": { "type": "string", "pattern": "^[a-z-]+$" } } },
     "tones": { "description": "Colors by tone, a meaning such as error (DSGN-tones-by-meaning), then by variant", "type": "object", "additionalProperties": {
       "type": "object", "additionalProperties": {

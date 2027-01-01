@@ -4,28 +4,28 @@
 - **Date:** 2026-12-31
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/`, `designs/`, `test/theme.test.ts`, `test/spec.test.ts`, `test/forced-colors.browser.test.ts`, `test/architecture.test.ts`, every component, frame, design entry, design specification, and theme
-- **Supersedes:** [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md)
 
 ## Context
 
 Facet's components are used by projects that must be accessible themselves, and a project cannot
 repair what lies inside a component's shadow root. Q-1 asks that every component meets WCAG 2.2
-level AA in every design, theme, light and dark, and stays usable in forced colors. G-3 asks that
-every action is reachable with the keyboard alone, with roles, names, and states as the ARIA
-Authoring Practices have them.
+level AA in every design, theme, light and dark, and stays usable in forced colors. Without a
+design, every criterion but contrast holds, and contrast is the project's. G-3 asks that every
+action is reachable with the keyboard alone, with roles, names, and states as the ARIA Authoring
+Practices have them.
 
-[ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md) gave every criterion to one layer: behavior,
-binding, renderer and design specification, or theme. A criterion of the behavior or the binding
-holds for every design at once; one of a renderer or a theme has to be checked for each.
-[ARCH-framework-and-designs](ARCH-framework-and-designs.md) adds the frame to the framework, lets
-a project change or derive a design, and renders every component without a design. A criterion
-that a renderer held would then have to hold again in every design that a project builds, and
-there would be nobody to hold it without a design.
+A component is framework and design
+([ARCH-framework-and-designs](ARCH-framework-and-designs.md)). The framework holds the behavior,
+the binding, and the frame. A design holds the entry of each component, its design specification,
+and its themes. A project may change or derive a design, and every component renders without a
+design (G-10, G-11). A criterion that the framework holds holds for every design at once. A
+criterion that a design holds has to hold again in every design that a project builds, and
+nothing holds it without a design.
 
-Most criteria of the renderer are a matter of structure, not of color: no fixed heights, the
-place of a popup, a minimum target size, a sign of each state beside its color. The frame holds
-them once. Keys and focus are already the binding's: no renderer handles a key or moves the
-focus.
+Most criteria of the look are a matter of structure, not of color: no fixed heights, the place of
+a popup, a minimum target size, a sign of each state beside its color. The frame holds them once.
+Keys and focus are the binding's: no design entry handles a key or moves the focus. Only the
+contrast of colors stays with a design, as its themes set the colors.
 
 ## Decision
 
@@ -74,7 +74,7 @@ the look of what the framework holds.
      checked, on, selected, and disabled stay visible and distinct. WebKit is left out: Safari has
      no forced colors mode.
    - `axe-core` and the screen readers, as
-     [ACC-checked-by-machines](ACC-checked-by-machines.md) decides them.
+     [ACC-checked-by-tools](ACC-checked-by-tools.md) decides them.
 
    The tests in a browser run on GitHub as
    [OPS-tests-in-two-gate-jobs §2](OPS-tests-in-two-gate-jobs.md) decides.
@@ -105,9 +105,11 @@ None.
   top layer of a dialog. Native elements come first.
 - **Forced colors left out, as WCAG does not require it** — users of the high contrast of Windows
   would lose states that a design shows by a color alone.
-- **Criteria of structure in each renderer**, as
-  [ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md) had them. Every design, Facet's and those
-  of projects, would have to hold them again, and nothing would hold them without a design.
+- **Criteria of structure in each design** — The earlier decision gave focus, target size, use
+  of color, resize, reflow, and text spacing to the renderer of each design and its
+  specification. It did not stand once a project could change or derive a design, and every
+  component rendered without one. Every design, Facet's and those of projects, would have to hold
+  these criteria again, and nothing would hold them without a design.
 - **Contrast in the framework too, by colors of its own for the headless rendering.** A project
   without a design brings its own colors; colors of the framework would stand in their way.
 
@@ -130,14 +132,23 @@ None.
 
 ## Enforcement
 
-`test/theme.test.ts` checks the contrasts of text and controls in every design, theme, and preset,
-light and dark. `test/spec.test.ts` checks the target sizes of every design specification.
-`test/forced-colors.browser.test.ts` checks the states in forced colors.
-`test/architecture.test.ts` checks that no file of a design draws forced colors of its own, except
-for a part no other design draws (clause 5). The tests named in clause 7 check the rest a machine
-can. The change that renders the first component without a design runs these tests without a
-design as well (clause 10).
+The tests that cite this ADR:
+
+- `test/theme.test.ts` checks the contrasts of text and controls in every design, theme, and
+  preset, light and dark (clauses 1, 6, 7).
+- `test/spec.test.ts` checks that no target size of a design specification is below 24 px (clause 6,
+  clause 7).
+- `test/forced-colors.browser.test.ts` checks in forced colors that the states stay visible and
+  distinct, in every design and without one (clauses 5, 7, 10).
+- `test/pickers.browser.test.ts` checks a disabled time picker in forced colors without a design
+  (clauses 5, 10).
+- `test/architecture.test.ts` checks that no file of a design draws forced colors of its own,
+  except for a part no other design draws. It checks that a design takes in every forced-colors
+  style of the framework that another design takes in (clause 5).
+
+The other tests named in clause 7 check the rest a machine can. The browser tests run in every
+design and without one (clause 10).
 
 **Not mechanically decidable:** that a component meets every criterion of WCAG 2.2 AA; a machine
-checks only part of them. The trial by hand of clause 8 and the review of a new component decide
-the rest. The review also reads that a design handles no key and moves no focus (clause 9).
+checks only part of them. The trial by hand of clause 8 and the review of a new component decide the
+rest. The review also reads that a design handles no key and moves no focus (clause 9).

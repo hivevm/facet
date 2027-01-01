@@ -9,9 +9,9 @@ export interface Place { value: string; index: number }
 export const STEPS: Record<string, number> = { ArrowDown: 1, ArrowUp: -1, Home: -Infinity, End: Infinity };
 
 /**
- * A place of the arrow keys as the stop of the Tab key sees it (CMP-entry-list-roving): a key that
- * stays when the page draws the list again, such as the value of an entry, and whether it is
- * current.
+ * A place of the arrow keys as the stop of the Tab key sees it (CMP-entry-list-and-breadcrumbs): a
+ * key that stays when the page draws the list again, such as the value of an entry, and whether it
+ * is current.
  */
 export interface Stop { key: string; current: boolean }
 
@@ -37,10 +37,10 @@ export class EntryListBehavior {
   }
 
   /**
-   * The stop of the Tab key among the places, with roving (CMP-entry-list-roving): the one that
-   * took the focus last, kept by its key, else the current place, else the first. current is the
-   * key of the current entry: another one, marked while the focus is outside the list, takes the
-   * stop. -1 without places.
+   * The stop of the Tab key among the places, with roving (CMP-entry-list-and-breadcrumbs): the one
+   * that took the focus last, kept by its key, else the current place, else the first. current is
+   * the key of the current entry: another one, marked while the focus is outside the list, takes
+   * the stop. -1 without places.
    */
   rove(places: readonly Stop[], current: string | null, inside: boolean): number {
     // An empty list, as while the page loads, leaves the stop for the entries that come.

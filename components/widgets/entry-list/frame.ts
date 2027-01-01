@@ -4,7 +4,7 @@ import { px } from '../../shared/css';
 export interface EntrySize {
   paddingInline: number; paddingBlock: number; lineGap: number; tagGap: number; radius: number; indicator: number; actionsGap: number; indent: number;
   titleSize: number; titleLine: number; supportingSize: number; supportingLine: number; figuresSize: number; figuresLine: number;
-  /** The icon before the lines and its gap to them (CMP-entry-icon). */
+  /** The icon before the lines and its gap to them (CMP-entry-list-and-breadcrumbs). */
   icon: number; iconGap: number;
 }
 
@@ -68,7 +68,8 @@ export const entryFrame = (d: EntrySize) => css`
     /* An entry with a level is set in by a step per level below the first (#53). */
     padding-inline-start: calc(${px(d.paddingInline)} + var(--h5-entry-level, 0) * ${px(d.indent)});
   }
-  /* The lines one below the other; an icon before them, centered on them (CMP-entry-icon). */
+  /* The lines one below the other; an icon before them, centered on them
+     (CMP-entry-list-and-breadcrumbs). */
   .lines { flex: 1; display: flex; flex-direction: column; gap: ${px(d.lineGap)}; min-width: 0; }
   [part="icon"] { flex: none; display: flex; width: ${px(d.icon)}; height: ${px(d.icon)}; }
   [part="icon"] ::slotted(*) { flex: none; width: 100%; height: 100%; }

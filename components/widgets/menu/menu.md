@@ -40,13 +40,13 @@ menu.addEventListener('action', (e) => run(e.detail.value));
 - **End text**: `data-end` on the `<option>`, a short text such as `Ctrl+Z` or `Latest`. It
   stands at the end of the first line, in the muted color, and keeps its width while the label is
   cut. Screen readers read it after the second line, as part of the description
-  ([CMP-menu-end-text](../../../docs/adr/CMP-menu-end-text.md)).
+  ([CMP-menu-items-and-submenus](../../../docs/adr/CMP-menu-items-and-submenus.md)).
 - **Shortcut**: `data-shortcut` on the `<option>`, one character. While its list has the
   keyboard, its key chooses the item as Enter does; letters match in either case. It is shown at the
   end of the line, and screen readers announce it as the shortcut of the item. The key of a
   disabled item does nothing; other keys still go to the item that starts with them. Of two items
   with one shortcut, the first wins, also when it is disabled
-  ([CMP-menu-shortcuts](../../../docs/adr/CMP-menu-shortcuts.md)).
+  ([CMP-menu-items-and-submenus](../../../docs/adr/CMP-menu-items-and-submenus.md)).
 
 ```html
 <h5-menu>
@@ -61,7 +61,7 @@ color of the design's dividers. Neither is an item: the arrows, the search, the 
 pointer pass over them, and a press on them leaves the menu open. The lines describe the menu or
 submenu they are in, and a line that changes while the menu is open is announced. A menu of lines
 alone, such as `Reading…`, opens too; the menu itself has the keyboard then, ringed
-([CMP-menu-lines](../../../docs/adr/CMP-menu-lines.md)).
+([CMP-menu-items-and-submenus](../../../docs/adr/CMP-menu-items-and-submenus.md)).
 
 ```html
 <h5-menu>
@@ -100,8 +100,8 @@ item is on.
 With a mouse, resting the pointer on the item for a moment also opens the submenu, but leaves the
 focus on the item: a click, Enter or the arrow moves it in. On the way to the submenu, the pointer
 may cross other items without closing it
-([CMP-menu-nests-and-hovers](../../../docs/adr/CMP-menu-nests-and-hovers.md)). On touch, a tap opens
-it.
+([CMP-menu-items-and-submenus](../../../docs/adr/CMP-menu-items-and-submenus.md)). On touch, a tap
+opens it.
 
 ## Items that can be checked
 `data-check` on an `<optgroup>` makes its items checkable: `single` for a choice of one (radio

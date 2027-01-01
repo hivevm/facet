@@ -9,7 +9,7 @@ const { breadcrumbs: b } = design.variants;
 
 /**
  * The path above an editor: muted parts, a chevron between them
- * (CMP-breadcrumbs-and-entry-list).
+ * (CMP-entry-list-and-breadcrumbs).
  */
 export const breadcrumbs: Entry<'breadcrumbs'> = {
   icons: { separator: icons.next, more: icons.more },

@@ -3,23 +3,25 @@
 - **Status:** 🟢 accepted
 - **Date:** 2026-12-26
 - **Deciders:** @mbrigl (maintainer)
-- **Applies to:** `components/values/field-*/`, `components/values/area-*/`, `test/field-*.test.ts`, `test/area-*.test.ts`, the tags, entry points, and classes of the fields and areas, a new field or area
+- **Applies to:** `components/controls/field-*/`, `components/controls/area-*/`, `designs/*/controls/field-*`, `designs/*/controls/area-*`, `test/field-*.test.ts`, `test/area-*.test.ts`, the tags, entry points, and classes of the fields and areas, a new field or area
 
 ## Context
 
-The values have two groups, fields and areas
-([CMP-component-categories §6](CMP-component-categories.md)), but their names did not show
-it: `h5-text-field`, `h5-combobox`, `h5-text-area`, `h5-checkbox-group`. Which components belong
-together could only be read in the catalog. A reader and an agent should find a component and its
-kin by its name and folder (Q-4); the tag is the same in every design (G-1).
+Among the controls, the catalog shows two groups, fields and areas
+([CMP-categories-by-purpose §6](CMP-categories-by-purpose.md)). A reader and an agent must find a
+component and its kin by its name and folder (Q-4). The tag is the same in every design (G-1).
+
+Names such as `h5-text-field`, `h5-combobox`, `h5-text-area`, and `h5-checkbox-group` did not
+show the group. Which components belonged together could only be read in the catalog. A name
+that starts with its group shows it, and sorts the kin next to each other.
 
 ## Decision
 
 We will name every field `field-` and every area `area-`, followed by what it takes, in every
 place the component has a name.
 
-1. **Prefix.** The name of a field begins with `field-`, that of an area with `area-`, followed by
-   what it takes:
+1. **Prefix.** The name of a field must begin with `field-`, that of an area with `area-`,
+   followed by what it takes:
 
    | Before | Now |
    |---|---|
@@ -37,22 +39,29 @@ place the component has a name.
    | `h5-checkbox-group` | `h5-area-checkbox` |
    | `h5-radio-group` | `h5-area-radio` |
 
-   A new field or area gets a name of this kind.
-2. **Completely.** The name holds in every place: the folder `components/values/<name>`, its
-   description `<name>.md`, the entry point `@hivevm/facet/<name>`, the page of the catalog
-   `<name>.html`, the test `test/<name>.test.ts`, and the classes, for example
-   `FieldTextElement`, `FieldTextBehavior`, and `H5FieldText`. The old names are gone.
-3. **Names in words.** The catalog and the documentation follow the tags where they differed: the
-   combobox is the **option field**, the checkbox group the **checkbox area**, the radio group the
-   **radio area**. The other names already fit, such as text field and text area. The input of the
-   option field keeps `role="combobox"`, which is what it is to a screen reader. Texts written
-   before the rename keep the names they were written with.
-4. **Other values.** The values in no group, such as select, checkbox, switch, and slider, keep
-   their names.
+   A new field or area must get a name of this kind.
+2. **Completely.** The name must hold in every place:
+   - the folder `components/controls/<name>` and its description `<name>.md`;
+   - the entry point `@hivevm/facet/<name>`;
+   - the page of the catalog `<name>.html`;
+   - the test `test/<name>.test.ts`;
+   - the classes, for example `FieldTextElement`, `FieldTextBehavior`, and `H5FieldText`.
+
+   The old names are gone.
+3. **Names in words.** The catalog and the documentation follow the tags where they differed:
+   - the combobox is the **option field**;
+   - the checkbox group is the **checkbox area**;
+   - the radio group is the **radio area**.
+
+   The other names already fit, such as text field and text area. The input of the option field
+   keeps `role="combobox"`, which is what it is to a screen reader. Texts written before the
+   rename keep the names they were written with.
+4. **Other controls.** The controls in no group, such as select, checkbox, switch, and slider,
+   keep their names.
 
 **Out of scope:** which component is a field and which an area, which
-[CMP-component-categories §6](CMP-component-categories.md) decides; the prefix `h5-` of every
-tag, which [DSGN-same-tags-every-design](DSGN-same-tags-every-design.md) decides.
+[CMP-categories-by-purpose §6](CMP-categories-by-purpose.md) decides; the prefix `h5-` of every
+tag, which [DSGN-designs-share-one-interface](DSGN-designs-share-one-interface.md) decides.
 
 ## Latitude
 
@@ -75,17 +84,19 @@ None.
 
 ## Consequences
 
-- Positive: the group of a component can be read from its tag; sorted by name, the fields and the
-  areas are next to each other in folders, tests, and the list of entry points.
-- Negative / trade-offs: breaking for every application at the time: tags, entry points, and class
-  names changed, and the old ones are gone.
+- Positive: the group of a component can be read from its tag. Sorted by name, the fields and the
+  areas stand next to each other in folders, tests, and the list of entry points.
+- Negative / trade-offs: the rename broke every application of its time. Tags, entry points, and
+  class names changed, and the old ones are gone.
 - Follow-ups: none.
 
 ## Enforcement
 
-`test/spec.test.ts` verifies, in the test that every design has all components with the same tags
-and class names, that a renamed tag is renamed in every design at once.
+`test/architecture.test.ts`, "the tag of a component registers h5-<folder> as H5<Name> …", checks
+clause 2. Each tag is `h5-<folder>` and its class `H5<Name>`, and every design has an entry under
+that name and no other. A renamed field or area is thus renamed in its folder, tag, class, every
+design, and the catalog at once.
 
-**Not mechanically decidable:** whether a new value is a field, an area, or neither, and so which
-name it takes; the maintainer decides it when the component is added, and the review reads the
-name against this ADR.
+**Not mechanically decidable:** whether a new control is a field, an area, or neither, and so
+which name it takes. The maintainer must decide it when the component is added. The review must
+read the name against this ADR.

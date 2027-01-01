@@ -1,6 +1,6 @@
 /**
  * The items of issue #30 with the virtual screen reader of Guidepup, in Chromium, in every design
- * and headless (ACC-virtual-screen-reader). It reads the DOM as a screen reader would and says what
+ * and headless (ACC-checked-by-tools). It reads the DOM as a screen reader would and says what
  * it finds, so it runs with the other browser tests in every pull request. It is not NVDA or
  * VoiceOver: where it does not say what they say, items.ts lists it under "virtual", with the
  * reason, and this test fails once it says it after all, so that the exception goes.
@@ -32,7 +32,7 @@ async function quiet(page: Page) {
 }
 
 for (const item of ITEMS) {
-  // Verifies: ACC-virtual-screen-reader
+  // Verifies: ACC-checked-by-tools
   test.skipIf(!browser)(`${item.id}. ${item.title}, in every design and headless`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `<main><button id="start">Start</button>${item.body}</main>`);

@@ -25,11 +25,12 @@ const currentConverter = { fromAttribute: readCurrent, toAttribute: (v: boolean 
 
 /**
  * A list of entries to open, such as workspaces or the headings of a document
- * (CMP-breadcrumbs-and-entry-list): a list, not a listbox, as an entry is a place to go to, not a
+ * (CMP-entry-list-and-breadcrumbs): a list, not a listbox, as an entry is a place to go to, not a
  * value to choose. The entries are <h5-entry> children, in <h5-entry-group>s or not. Arrow down and
  * up, Home and End move between the entries, Tab also reaches the actions of each. With roving, the
- * list is one stop of Tab, at the entry focused last or the current one (CMP-entry-list-roving).
- * When the page puts a new entry in place of the one that had the focus, the focus goes to it.
+ * list is one stop of Tab, at the entry focused last or the current one
+ * (CMP-entry-list-and-breadcrumbs). When the page puts a new entry in place of the one that had the
+ * focus, the focus goes to it.
  */
 export abstract class EntryListElement extends FacetElement {
   protected static readonly component = 'entry-list';
@@ -42,7 +43,7 @@ export abstract class EntryListElement extends FacetElement {
   /**
    * Whether the list is one stop of the Tab key: the entry focused last, else the current one, else
    * the first. The arrow keys move the stop; an entry marked current while the focus is outside the
-   * list takes it (CMP-entry-list-roving).
+   * list takes it (CMP-entry-list-and-breadcrumbs).
    */
   declare roving: boolean;
 
@@ -140,7 +141,7 @@ export abstract class EntryListElement extends FacetElement {
 
   /**
    * With roving, one place is the stop of the Tab key and every other one is away
-   * (CMP-entry-list-roving). Its group folded, the heading takes the stop of an entry.
+   * (CMP-entry-list-and-breadcrumbs). Its group folded, the heading takes the stop of an entry.
    */
   private rove() {
     // Only upgraded elements: a property set before the upgrade would hide the one of the class.
@@ -194,10 +195,10 @@ export abstract class EntryListElement extends FacetElement {
 
 /**
  * An entry of the list. Its text is the title; slot icon: an icon before the lines, not read
- * (CMP-entry-icon); slot tag: an <h5-tag> beside the title, slot supporting: a second line, slot
- * figures: a line of figures, slot actions: buttons at its end, reached apart from the entry. With
- * href it is a link, otherwise a button; either fires action, which a link follows unless it is
- * cancelled.
+ * (CMP-entry-list-and-breadcrumbs); slot tag: an <h5-tag> beside the title, slot supporting: a
+ * second line, slot figures: a line of figures, slot actions: buttons at its end, reached apart
+ * from the entry. With href it is a link, otherwise a button; either fires action, which a link
+ * follows unless it is cancelled.
  */
 export abstract class EntryElement extends FacetElement {
   protected static readonly component = 'entry';
@@ -233,7 +234,7 @@ export abstract class EntryElement extends FacetElement {
   declare level: number | null;
   /**
    * Set by a list with roving: the entry is not the stop of the Tab key, so neither its link or
-   * button nor its actions are (CMP-entry-list-roving).
+   * button nor its actions are (CMP-entry-list-and-breadcrumbs).
    */
   declare away: boolean;
   /** The slots that have content: an empty line takes no room and is not read. */
@@ -292,7 +293,7 @@ export abstract class EntryElement extends FacetElement {
     const content = html`<span part="title"><slot @slotchange=${this.onSlot}></slot></span>${line('tag', 'tag')}`;
     const description = ['supporting', 'figures'].filter((s) => this.filled.has(s)).join(' ') || nothing;
     const current = this.current === true ? (this.href !== null ? 'page' : 'true') : this.current || nothing;
-    // The icon is not read: the title and the tag name the entry (CMP-entry-icon).
+    // The icon is not read: the title and the tag name the entry (CMP-entry-list-and-breadcrumbs).
     return html`<div part=${this.current ? 'entry current' : 'entry'} style=${depth(this.level) ? `--h5-entry-level: ${depth(this.level)! - 1}` : nothing}><div part="body">
       <span part="icon" aria-hidden="true" ?hidden=${!this.filled.has('icon')}><slot name="icon" @slotchange=${this.onSlot}></slot></span><div class="lines">
       ${this.href !== null
@@ -334,7 +335,8 @@ export abstract class EntryGroupElement extends FacetElement {
   /** Whether an entry of the group is the current one. */
   declare protected holding: boolean;
   /**
-   * Set by a list with roving: the heading is not the stop of the Tab key (CMP-entry-list-roving).
+   * Set by a list with roving: the heading is not the stop of the Tab key
+   * (CMP-entry-list-and-breadcrumbs).
    */
   declare away: boolean;
 

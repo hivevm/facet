@@ -24,7 +24,7 @@ const pressed: Record<ButtonVariant, Look> = { ...design.pressed, elevated: desi
 const variantCss = Object.entries(variants).map(([name, v]) => look(`[variant="${name}"]`, v)).join('')
   // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
   + Object.entries(tones).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle])`, v)).join('')
-  // A toggle (CMP-toggles-and-filled-icon-buttons): off, filled and tonal look outlined, as they
+  // A toggle (CMP-buttons-and-icon-buttons): off, filled and tonal look outlined, as they
   // look on
   // otherwise; on, in the accent.
   + look(':is([variant="filled"], [variant="tonal"])[toggle]:not([pressed])', outlined)

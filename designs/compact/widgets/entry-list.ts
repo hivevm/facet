@@ -9,7 +9,7 @@ const d = design.sizes.default, { entry: v } = design.variants;
 
 /**
  * The entries of a sidebar: dense, the current one on the fill with a bar in the accent
- * (CMP-breadcrumbs-and-entry-list).
+ * (CMP-entry-list-and-breadcrumbs).
  */
 export const entryList: Entry<'entry-list'> = { styles: [entryListFrame(d.gap)] };
 

@@ -5,8 +5,8 @@ what a screen reader has to say. Three checks go through them:
 
 | Check | Screen reader | When | Decided by |
 | --- | --- | --- | --- |
-| Virtual | Guidepup's virtual screen reader, in Chromium | with the browser tests: `bun test`, and a pull request ready for review | [ACC-virtual-screen-reader](../../docs/adr/ACC-virtual-screen-reader.md) |
-| Real, by machine | NVDA and VoiceOver, driven by Guidepup | every two months, and when started by hand | [ACC-checked-by-machines](../../docs/adr/ACC-checked-by-machines.md) |
+| Virtual | Guidepup's virtual screen reader, in Chromium | with the browser tests: `bun test`, and a pull request ready for review | [ACC-checked-by-tools](../../docs/adr/ACC-checked-by-tools.md) |
+| Real, by machine | NVDA and VoiceOver, driven by Guidepup | every two months, and when started by hand | [ACC-checked-by-tools](../../docs/adr/ACC-checked-by-tools.md) |
 | Real, by hand | NVDA or VoiceOver, used by a person | when a person can | this guide |
 
 The virtual check reads the DOM, not the accessibility tree of the browser. It catches a role, a
@@ -49,7 +49,7 @@ npx playwright test -c test/screen-reader/playwright.config.ts --project voiceov
 # Windows: --project nvda-chromium, or --project nvda-firefox
 ```
 
-The build of the bundles expects the paths of Linux (ACC-checked-by-machines §13). On Windows,
+The build of the bundles expects the paths of Linux (ACC-checked-by-tools §13). On Windows,
 build them in WSL or on Linux with `bun test/screen-reader/serve.ts build bundles`, and set
 `FACET_BUNDLES` to that folder. `FACET_DESIGNS=material` limits the designs. What was said is
 written to `test-results/screen-reader-phrases.md`.
@@ -82,5 +82,5 @@ panel (VoiceOver Utility, then Visuals). Keep it open: it makes the wording easy
 When a real screen reader does not say what the list names, look first at what the browser gives
 it. Its accessibility tree is in the developer tools: in Chrome, Elements, then Accessibility; in
 Firefox, the Accessibility tab. If the tree has it, the gap is the screen reader's. It then goes
-into `except` of that item, with this proof (ACC-checked-by-machines §15). Otherwise it is a
+into `except` of that item, with this proof (ACC-checked-by-tools §15). Otherwise it is a
 problem of facet and gets an issue.

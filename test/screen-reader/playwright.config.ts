@@ -1,5 +1,5 @@
 /**
- * The screen reader check of issue #30 with Guidepup (ACC-checked-by-machines): VoiceOver with
+ * The screen reader check of issue #30 with Guidepup (ACC-checked-by-tools): VoiceOver with
  * WebKit on macOS, NVDA with Chromium and Firefox on Windows. It needs a machine set up for it (npx
  * @guidepup/setup setup), so it runs on GitHub every two months
  * (.github/workflows/screen-readers.yml), not with bun test.

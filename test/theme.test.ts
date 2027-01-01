@@ -209,7 +209,7 @@ test('carbon: stored themes are checked', () => {
     { ...theme, pairing: 'toString' }, teal]) expect(carbonThemes.parse(bad)).toBeUndefined();
 });
 
-// Verifies: CMP-toggles-and-filled-icon-buttons
+// Verifies: CMP-buttons-and-icon-buttons
 test('icon button: the icon stands out from its container, off and on, in every design and theme, light and dark', async () => {
   type Look = { container?: string; icon: string; on?: boolean };
   const looks = (design: { variants: Record<string, Look>; pressed?: Record<string, Look>; unpressed?: Record<string, Look> }) => [
@@ -309,8 +309,8 @@ test('pickers: the text on a filled state (current unit, period, the hand of the
   expect(low).toEqual([]);
 });
 
-// Verifies: DSGN-tones-by-meaning, CMP-toggles-and-filled-icon-buttons
-test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning, CMP-toggles-and-filled-icon-buttons)', async () => {
+// Verifies: DSGN-tones-by-meaning, CMP-buttons-and-icon-buttons
+test('buttons and menus: an action that destroys, a toggle that is on and a filled icon button keep their contrast in every design and theme, light and dark (DSGN-tones-by-meaning, CMP-buttons-and-icon-buttons)', async () => {
   const { THEME_SYSTEMS } = await import('../build/themes');
   /** The page a button stands on: text 4.5:1, an outline or an icon 3:1 against it. */
   const PAGE: Record<string, string[]> = { material: ['surface'], compact: ['surface', 'container'], carbon: ['background', 'layer'] };

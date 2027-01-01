@@ -9,7 +9,7 @@ moment, and the theme editor changes the colors of the page. See
   `label` or by the page, with a list of the places it leads to. The current place is marked with
   `aria-current`, and is no action. An `<a>` child is followed by the browser, an `<option>` child
   is reported with `action`, which can be cancelled for a link too
-  ([CMP-breadcrumbs-and-entry-list](../../docs/adr/CMP-breadcrumbs-and-entry-list.md)).
+  ([CMP-entry-list-and-breadcrumbs](../../docs/adr/CMP-entry-list-and-breadcrumbs.md)).
 - **Above the page.** Menu, tooltip and snackbar are popovers. They close with Escape and do not
   move the page.
 - **Theme editor.** It changes the colors of the page.

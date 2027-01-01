@@ -30,7 +30,7 @@ const NOT_PROBLEMS: { rule: string; at: RegExp; why: string }[] = [
   },
   {
     rule: 'label-content-name-mismatch', at: /\["h5-menu","#item-1"\]/,
-    why: 'The menu item with an end text and a shortcut is named by its label alone (CMP-menu-end-text, CMP-menu-shortcuts): its end text is its description, its shortcut '
+    why: 'The menu item with an end text and a shortcut is named by its label alone (CMP-menu-items-and-submenus): its end text is its description, its shortcut '
       + 'its aria-keyshortcuts. axe compares the name with all the text of the item. test/menu-items.browser.test.ts checks both.',
   },
   {
@@ -81,7 +81,7 @@ const POPUPS: [name: string, act: (page: Page) => Promise<unknown>][] = [
 const modes = (engine: string) => (engine === 'chromium' ? ['light', 'dark'] as const : ['light'] as const);
 
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
-  // Verifies: ACC-checked-by-machines, Q-1
+  // Verifies: ACC-checked-by-tools, Q-1
   test.skipIf(!browsers[engine])(`${engine}: axe finds no violation on a page with every component, in every design and headless`, async () => {
     for (const design of LOOKS) for (const mode of modes(engine)) {
       const page = await open(design, EVERY_COMPONENT, engine);

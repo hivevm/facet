@@ -1,4 +1,4 @@
-# The screen reader check of issue #30 with Guidepup (ACC-checked-by-machines): VoiceOver with
+# The screen reader check of issue #30 with Guidepup (ACC-checked-by-tools): VoiceOver with
 # WebKit on macOS, NVDA with Chromium and Firefox on Windows. A pipeline of its own, not part of a
 # build or a pull request (OPS-tests-in-two-gate-jobs): a real screen reader needs a desktop,
 # runners of macOS and Windows and half an hour, and the runners of macOS often wait long for a

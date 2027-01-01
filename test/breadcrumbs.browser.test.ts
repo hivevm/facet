@@ -1,5 +1,5 @@
 /**
- * Breadcrumbs in a real browser (CMP-breadcrumbs-and-entry-list): the navigation and its list, the
+ * Breadcrumbs in a real browser (CMP-entry-list-and-breadcrumbs): the navigation and its list, the
  * current part, links and actions with the keyboard, and the folding of a path that does not fit
  * its row, in every design and browser, also anew under a design installed after they rendered.
  */
@@ -28,7 +28,7 @@ const record = (page: Page) => page.evaluate(() => {
 });
 const actions = (page: Page) => page.evaluate(() => (window as unknown as { actions: string[] }).actions);
 
-// Verifies: CMP-breadcrumbs-and-entry-list
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('a navigation with a name and a list of its parts, the last one the current page, the separators hidden, in every design and headless', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-breadcrumbs id="a" label="Folder">${options(['/', 'home', 'src'])}</h5-breadcrumbs>

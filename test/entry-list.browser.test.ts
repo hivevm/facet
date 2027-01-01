@@ -1,5 +1,5 @@
 /**
- * The entry list in a real browser (CMP-breadcrumbs-and-entry-list): its roles and names, the
+ * The entry list in a real browser (CMP-entry-list-and-breadcrumbs): its roles and names, the
  * current entry, the keyboard between entries and their actions, and the focus when the page draws
  * the list again, in every design and browser.
  */
@@ -31,7 +31,7 @@ const focused = (page: Page) => page.evaluate(() => {
   return `${active.getAttribute('value')}:${active.shadowRoot!.activeElement?.getAttribute('part')}`;
 });
 
-// Verifies: CMP-breadcrumbs-and-entry-list
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('a list of entries, links or buttons named by title and tag, described by the other lines, the current one marked, in every design and headless', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">
@@ -90,7 +90,7 @@ async function walk(page: Page, keys: string[]) {
 const before = (page: Page) => page.locator('button[aria-label="Before"]').focus();
 const action = (name: string) => `<h5-icon-button slot="actions" aria-label="${name}">${ICON}</h5-icon-button>`;
 
-// Verifies: CMP-breadcrumbs-and-entry-list, G-3
+// Verifies: CMP-entry-list-and-breadcrumbs, G-3
 test.skipIf(!browser)('without roving, Tab reaches every entry and each of its actions, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', between(`<h5-entry-list label="Workspaces">${entry('a', '', action('Stop a'))}${entry('b', 'current')}${entry('c', 'href="#c"')}</h5-entry-list>`), engine);
@@ -101,7 +101,7 @@ test.skipIf(!browser)('without roving, Tab reaches every entry and each of its a
   }
 }, 60_000);
 
-// Verifies: CMP-entry-list-roving, G-3
+// Verifies: CMP-entry-list-and-breadcrumbs, G-3
 test.skipIf(!browser)('with roving, Tab reaches the current entry and its actions, then leaves; Shift+Tab comes back; the arrows and a new current entry move the stop, in every design, headless and browser', async () => {
   for (const engine of engines) {
     for (const design of LOOKS) {
@@ -123,7 +123,7 @@ test.skipIf(!browser)('with roving, Tab reaches the current entry and its action
   }
 }, 180_000);
 
-// Verifies: CMP-entry-list-roving
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('with roving and no current entry, Tab reaches the first, then the one focused last, also when the page draws the list again, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', between(`<h5-entry-list label="Workspaces" roving>${['a', 'b', 'c'].map((v) => entry(v)).join('')}</h5-entry-list>`), engine);
@@ -142,7 +142,7 @@ test.skipIf(!browser)('with roving and no current entry, Tab reaches the first, 
   }
 }, 60_000);
 
-// Verifies: CMP-entry-list-roving
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('with roving, an entry marked current with the focus inside leaves the stop with the focus, a click moves it, the actions of other entries stay out, and without roving every stop is back, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', between(`<h5-entry-list label="Headings" roving>${entry('a')}${entry('b', 'current', action('Stop b'))}${entry('c')}</h5-entry-list>`), engine);
@@ -176,7 +176,7 @@ test.skipIf(!browser)('with roving, an entry marked current with the focus insid
   }
 }, 60_000);
 
-// Verifies: CMP-entry-list-roving
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('with roving, a folded group that holds the current entry is the stop by its heading, and takes the stop of an entry folded away, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', between(`<h5-entry-list label="Containers" roving>
@@ -364,7 +364,7 @@ test.skipIf(!browser)('an entry with a level is set in by a step per level and r
 /** The step of a level, of each design. */
 const STEP: Record<string, number> = { material: 16, compact: 12, carbon: 16, headless: 16 };
 
-// Verifies: CMP-breadcrumbs-and-entry-list
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('a folded group heading with the current entry keeps the container of the current entry on hover; another heading takes the tint of the hover, in every design and headless', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Containers">
@@ -389,7 +389,7 @@ const ICON_SIZE: Record<string, [number, number, number]> = { material: [24, 16,
 /** Of each design: the custom property of the color of its list icons; headless: the text's. */
 const ICON_COLOR: Record<string, string> = { material: '--md-sys-color-on-surface-variant', compact: '--h5-compact-on-surface-muted', carbon: '--h5-carbon-text-secondary', headless: '' };
 
-// Verifies: CMP-entry-icon
+// Verifies: CMP-entry-list-and-breadcrumbs
 test.skipIf(!browser)('an icon in the slot icon stands before the lines, sized by the design, centered on them, in its colors, and is not read, in every design and headless', async () => {
   // An icon with a name of its own: the entry hides it all the same.
   const icon = '<svg slot="icon" viewBox="0 0 24 24" role="img" aria-label="Folder"><path d="M4 4h16v16H4z"/></svg>';

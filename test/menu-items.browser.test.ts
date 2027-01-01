@@ -1,7 +1,7 @@
 /**
- * The shortcuts, end texts, lines and separators of the menu in a real browser (CMP-menu-shortcuts,
- * CMP-menu-end-text, CMP-menu-lines): where each is drawn and in which color, what the keys do,
- * what Chromium's accessibility tree reads, and where the keyboard stays when the items change.
+ * The shortcuts, end texts, lines and separators of the menu in a real browser
+ * (CMP-menu-items-and-submenus): where each is drawn and in which color, what the keys do, what
+ * Chromium's accessibility tree reads, and where the keyboard stays when the items change.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -51,7 +51,7 @@ async function openMenu(p: Page) {
   await settle(p);
 }
 
-// Verifies: CMP-menu-shortcuts, CMP-menu-end-text, CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test.skipIf(!browser)('the end text after the label and the shortcut after it, before the arrow, on the first line; both, the lines, and the second line in one color; the separator a line of its own, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
@@ -90,7 +90,7 @@ test.skipIf(!browser)('the end text after the label and the shortcut after it, b
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-menu-shortcuts, CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test.skipIf(!browser)('a shortcut chooses its item or opens its submenu, also in a submenu, that of a disabled item does nothing, other keys search; the arrows pass over lines and separators, a press on them leaves the menu open, in every engine', async () => {
   const wrong: string[] = [];
   for (const engine of engines) for (const look of engine === 'chromium' ? LOOKS : (['headless'] as const)) {
@@ -145,7 +145,7 @@ async function tree(p: Page) {
     .map((n) => [n.role!.value, n.name?.value ?? '', n.description?.value ?? '', n.properties?.find((q) => q.name === 'keyshortcuts')?.value.value ?? '']);
 }
 
-// Verifies: CMP-menu-shortcuts, CMP-menu-end-text, CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test.skipIf(!browser)('the item named by its label alone, described by its second line and then its end text, with its shortcut, + by its name and a space none; the menu and the submenu described by their lines; the separator a separator, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
@@ -175,7 +175,7 @@ test.skipIf(!browser)('the item named by its label alone, described by its secon
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test.skipIf(!browser)('a changed line is said in the live region of the menu, also in a submenu while an item comes before its item, but not the lines of a submenu that opens; an item added before the one with the keyboard leaves it there, one removed moves it to the first item, none left returns the focus to the trigger, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
@@ -232,7 +232,7 @@ test.skipIf(!browser)('a changed line is said in the live region of the menu, al
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test.skipIf(!browser)('a menu of lines alone opens with the keyboard on the menu itself, ringed; the first item that comes takes it; a line that changes, goes, and comes again is said each time, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {

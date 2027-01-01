@@ -1,7 +1,7 @@
 /**
- * The completions of a text field or text area (CMP-text-completions): the options the page gives,
- * whether their list shows, and the option marked. Without Lit, without DOM. The page sets the
- * options as the text changes; the list does not filter them.
+ * The completions of a text field or text area (CMP-text-completions-and-suggestion): the options
+ * the page gives, whether their list shows, and the option marked. Without Lit, without DOM. The
+ * page sets the options as the text changes; the list does not filter them.
  */
 import { ListBehavior, type ListState } from './list';
 import type { Option } from './option';
@@ -30,7 +30,10 @@ export class CompletionsBehavior extends ListBehavior<CompletionsState> {
     this.notify();
   }
 
-  /** New options mark the first one again (CMP-text-completions §3). disabled: also read-only. */
+  /**
+   * New options mark the first one again (CMP-text-completions-and-suggestion §3). disabled: also
+   * read-only.
+   */
   configure(patch: Partial<CompletionsConfig>) {
     const changed = !!patch.options && !same(patch.options, this.state.options);
     Object.assign(this.state, patch);

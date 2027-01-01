@@ -1,5 +1,5 @@
 /**
- * Neutral look of the menu items and submenus (CMP-menu-nests-and-hovers): every design, only the
+ * Neutral look of the menu items and submenus (CMP-menu-items-and-submenus): every design, only the
  * sizes differ. Colors are up to the entry of the design; menuHeadless below takes the system
  * colors.
  */
@@ -21,11 +21,11 @@ export const menuFrame = (d: ItemSize) => css`
   [part="end"], [part="shortcut"] { flex: none; white-space: nowrap; }
   /*
    * On the first line of an item of two: an empty second line, as high as the supporting one,
-   * centers them as the label (CMP-menu-end-text §1).
+   * centers them as the label (CMP-menu-items-and-submenus §6).
    */
   .two-line :is([part="end"], [part="shortcut"]) { display: flex; flex-direction: column; }
   .two-line :is([part="end"], [part="shortcut"])::after { content: ""; height: 1lh; font-size: ${px(d.supportingSize)}; font-weight: 400; }
-  /* A line of text and a separator (CMP-menu-lines), no item. */
+  /* A line of text and a separator (CMP-menu-items-and-submenus), no item. */
   [part="line"] {
     display: flex; align-items: center; box-sizing: border-box; min-height: ${px(d.itemHeight)}; white-space: nowrap; cursor: default;
   }
@@ -36,7 +36,7 @@ export const menuFrame = (d: ItemSize) => css`
   /* Focused only while it holds lines alone: ringed then, from the keyboard. */
   [part~="menu"]:focus:not(:focus-visible) { outline: none; }
   [part~="menu"]:focus-visible { outline: 2px solid Highlight; outline-offset: -2px; }
-  /* Says a changed line, and only that (CMP-menu-lines §4). */
+  /* Says a changed line, and only that (CMP-menu-items-and-submenus §17). */
   .status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   [part="arrow"]:dir(rtl) { scale: -1 1; }
   /*

@@ -36,7 +36,7 @@ export abstract class IconButtonElement extends ControlElement {
   declare tone: ButtonTone | null;
   /**
    * The button is on or off: aria-pressed, and a click flips pressed and fires change
-   * (CMP-toggles-and-filled-icon-buttons).
+   * (CMP-buttons-and-icon-buttons).
    */
   declare toggle: boolean;
   /** On, when toggle is set. Without toggle it means nothing. */

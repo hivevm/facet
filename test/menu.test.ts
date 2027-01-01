@@ -59,7 +59,7 @@ function nested() {
   return { b, effort, actions: () => react.mock.calls.filter(([r]) => r) };
 }
 
-// Verifies: CMP-menu-nests-and-hovers
+// Verifies: CMP-menu-items-and-submenus
 test('a submenu opens at its first selectable item and closes back to its item', () => {
   const { b } = nested();
   b.open(); b.move(1);
@@ -135,8 +135,8 @@ test('a disabled submenu, or one without a selectable item, does not open', () =
   expect(b.state.submenus).toEqual([]);
 });
 
-// Verifies: CMP-menu-nests-and-hovers
-test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (CMP-menu-nests-and-hovers)', () => {
+// Verifies: CMP-menu-items-and-submenus
+test('the pointer makes an item active, and resting on it shows its submenu without the keyboard (CMP-menu-items-and-submenus)', () => {
   const { b, actions } = nested();
   b.open();
   b.point(0, 1);
@@ -207,7 +207,7 @@ test('the way toward a submenu is the triangle to its near edge', () => {
   expect(towards({ x: 50, y: 60 }, from, { x: 0, y: 0 }, { x: 0, y: 200 })).toBe(true);
 });
 
-// Verifies: CMP-menu-shortcuts
+// Verifies: CMP-menu-items-and-submenus
 test('a shortcut chooses its item in the list that has the keyboard, letters in either case', () => {
   const react = mock(), b = new MenuBehavior(react);
   const effort = [item('Low', false, { shortcut: 'l' }), item('High', false, { shortcut: '1' })];
@@ -225,7 +225,7 @@ test('a shortcut chooses its item in the list that has the keyboard, letters in 
   expect(b.state.open).toBe(false);
 });
 
-// Verifies: CMP-menu-shortcuts
+// Verifies: CMP-menu-items-and-submenus
 test('the shortcut of a disabled item does nothing and does not search; a closed menu takes none', () => {
   const react = mock(), b = new MenuBehavior(react);
   // A search would go to Copy.
@@ -237,7 +237,7 @@ test('the shortcut of a disabled item does nothing and does not search; a closed
   expect(react.mock.calls.filter(([r]) => r)).toEqual([]);
 });
 
-// Verifies: CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test('the keyboard stays on its item by key when items come before it, also in a submenu', () => {
   const { b, effort } = nested();
   b.open(); b.move(1); b.expand(); b.move(1);
@@ -253,7 +253,7 @@ test('the keyboard stays on its item by key when items come before it, also in a
   expect([b.state.open, b.state.active]).toEqual([true, 1]);
 });
 
-// Verifies: CMP-menu-lines
+// Verifies: CMP-menu-items-and-submenus
 test('a menu of lines alone opens without an item that has the keyboard; one of a separator alone does not', () => {
   const b = new MenuBehavior();
   b.configure({ options: [item('Sep', true, { kind: 'separator' })] });

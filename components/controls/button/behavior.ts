@@ -7,7 +7,7 @@ export type ButtonReaction = 'change' | 'submit' | 'reset';
  */
 export type ButtonTone = 'error';
 /**
- * toggle: the button is on or off, pressed says which (CMP-toggles-and-filled-icon-buttons).
+ * toggle: the button is on or off, pressed says which (CMP-buttons-and-icon-buttons).
  * Without toggle,
  * pressed means nothing.
  */

@@ -23,7 +23,7 @@ export const fieldText: Entry<'field-text'> = {
     .control:has(~ [part="suffix"]) { padding-right: ${px(d.affixGap)}; }
 
     .below { gap: ${px(d.iconGap)}; }
-    /* The suggestion in the color of the supporting text (CMP-text-suggestion). */
+    /* The suggestion in the color of the supporting text (CMP-text-completions-and-suggestion). */
     .control::placeholder { color: ${color(design.colors.supporting)}; opacity: 1; }
   `, compactOptionListStyles(d.height)],
 };

@@ -21,7 +21,7 @@ export const menu: Entry<'menu'> = {
     [part="option"]:focus-visible::after { opacity: .1; }
     [part="option"]:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
     [part="supporting"], [part="end"], [part="shortcut"], [part="line"] { color: ${color(design.variants.menu.supporting)}; }
-    /* A line of text and a separator (CMP-menu-lines). */
+    /* A line of text and a separator (CMP-menu-items-and-submenus). */
     [part="line"] { padding: 0 ${px(d.itemPadding)}; font-weight: 400; }
     [part="separator"] { margin: ${px(d.dividerGap)} 0; background: ${color(design.variants.menu.divider)}; }
     /* An action that destroys (DSGN-tones-by-meaning): its label and icon. */
