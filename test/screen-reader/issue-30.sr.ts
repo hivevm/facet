@@ -12,7 +12,7 @@ import { dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { screenReaderTest as test } from '@guidepup/playwright';
 import { expect } from '@playwright/test';
-import { DESIGNS, ITEMS, type Item } from './items';
+import { DESIGNS, ITEMS, meets } from './items';
 
 /** Hints too: VoiceOver reads a description as a hint, after the name. */
 test.use({ screenReaderStartOptions: { capture: true } });
@@ -29,15 +29,6 @@ async function quiet(screenReader: { spokenPhraseLog(): Promise<string[]> }) {
     count = now;
     await pause(1000);
   }
-}
-
-/**
- * Whether the phrases meet an expectation: one phrase matches, or, for an order across phrases, all
- * of them in a row.
- */
-function meets(phrases: string[], e: Item['expect'][number]) {
-  const all = phrases.join('\n');
-  return 'said' in e ? phrases.some((p) => e.said.test(p)) || e.said.test(all) : !phrases.some((p) => e.notSaid.test(p));
 }
 
 for (const design of designs) for (const item of ITEMS) {
