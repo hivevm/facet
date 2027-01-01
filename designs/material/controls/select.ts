@@ -1,0 +1,29 @@
+import { css } from 'lit';
+import design from './select.json';
+import type { Entry } from '../../../components/shared/design';
+import { selectFrame } from '../../../components/controls/select/frame';
+import { px } from '../../../components/shared/css';
+import { iconRoles } from '../icon-roles';
+import { color } from '../css';
+import { fieldStyles } from '../field';
+import { optionListStyles } from '../option-list';
+
+const d = design.sizes.default;
+
+export const select: Entry<'select'> = {
+  // Filled unless the page says else (DSGN-designs-share-one-interface §3).
+  defaults: { variant: 'filled' },
+  icons: iconRoles('expand', 'collapse'),
+  styles: [fieldStyles(d, design.variants, design.colors), selectFrame(d), css`
+    /* No caret shows the focus here. */
+    :host([variant="filled"]) .control:focus-visible { outline: 3px solid var(--md-sys-color-secondary); outline-offset: -3px; }
+    .control { padding-right: ${px(d.padding + d.icon + d.iconGap)}; }
+    .control span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [part="label"] { max-width: calc(100% - ${px(2 * d.padding + d.icon + d.iconGap)}); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    [part="icon"] {
+      position: absolute; top: 50%; right: ${px(d.padding)}; transform: translateY(-50%); fill: ${color(design.colors.label)};
+    }
+    .error [part="icon"] { fill: ${color(design.colors.error)}; }
+    [part="support"].empty { display: none; }
+  `, optionListStyles(d.height)],
+};

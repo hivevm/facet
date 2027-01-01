@@ -126,8 +126,8 @@ and the headless browser bundle exports it too; a design's browser bundle instal
 badge in every design, headless, with a design installed after it rendered and composed of
 entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
 button in every design and headless, and the defaults of a design installed later;
-`test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, the
-icons and options of a design installed later, and the variant of each design.
+`test/values.browser.test.ts` the value controls on the plugin headless, their state shown by
+shape, the icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
 chooses by its options; `test/options.browser.test.ts` select, option field, chip area and menu
@@ -140,18 +140,17 @@ the plugin.
 
 ## Categories
 
-Every component is in one of five categories, the folder `components/<category>/<name>`. Components
-of a category behave alike, and their bindings share a base class in `components/shared`. See
-[CMP-component-categories](adr/CMP-component-categories.md).
+Every component is in one of five categories by its purpose, the folder
+`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not
+the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 
 | Category | Components | Builds on |
 |---|---|---|
-| `actions`: trigger one action, without a value ([CMP-component-categories](adr/CMP-component-categories.md)) | button, icon button | `ControlElement`: part of a form, `disabled`. Both share `ButtonBehavior` ([CMP-icon-button-matches-button](adr/CMP-icon-button-matches-button.md)) |
-| `values`: show one value or let people change it ([CMP-component-categories](adr/CMP-component-categories.md)) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress only shows a value and builds on `FacetElement` |
+| `controls`: enter or show one datum, or trigger one action ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | button, icon button, segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, chip, progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-icon-button-matches-button](adr/CMP-icon-button-matches-button.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
+| `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-breadcrumbs-and-entry-list](adr/CMP-breadcrumbs-and-entry-list.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `navigation`: lead to another place ([CMP-navigation-category](adr/CMP-navigation-category.md)) | breadcrumbs, entry list | `FacetElement` |
-| `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge, tag | `FacetElement`, the chip on `ControlElement` |
+| `layouts`: arrange components in a container | none yet; the folder comes with the first layout component | — |
 
 ```mermaid
 classDiagram
@@ -192,7 +191,7 @@ is in a category, every binding builds on `FacetElement` and every view on `View
 Every category is described in `components/<category>/<category>.md`: its purpose and what its
 components have in common. The catalog makes a page of it, with a table of its components, their
 purpose and the classes they build on, read from the sources. A new category needs this file and its
-name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
+name in `TITLES` of `catalog/generate.ts` and in `CATEGORIES` of `test/architecture.test.ts`.
 
 ## Packages
 
@@ -356,8 +355,9 @@ export const menu: Entry<'menu'> = {
 4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
    and entry for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the import of
-   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. The build finds
-   the entry points by itself.
+   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. Data a sample
+   needs that HTML cannot hold, such as files, goes into `catalog/samples.ts`. The build finds the
+   entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to
    200%, in every design.
@@ -379,6 +379,9 @@ each catalog page compares the rendered component with its specification.
 - **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and
   `catalog/theme-page.ts` list them, see "Add a design". Every page registers all tags,
   `catalog/tags.ts`, and installs its design once, `catalog/<design>.ts`; a headless page installs
-  none, `catalog/headless.ts`, and has no theme, no pickers and no specification. The switch in the
-  app bar leads to the same page in every design and headless. The components themselves are not
-  affected.
+  none, `catalog/headless.ts`, and has no theme, no pickers and no specification. The start page of
+  a design, and headless, shows every component under its name; `catalog/samples.ts` fills the
+  samples that HTML cannot and keeps the theme editor to its own sample. The menu leads to it and,
+  in a design, to its theme page.
+  The switch in the app bar leads to the same page in every design and headless. The components
+  themselves are not affected.

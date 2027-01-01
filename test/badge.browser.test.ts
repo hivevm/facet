@@ -6,9 +6,9 @@
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
-import material from '../designs/material/others/badge.json';
-import compact from '../designs/compact/others/badge.json';
-import carbon from '../designs/carbon/others/badge.json';
+import material from '../designs/material/controls/badge.json';
+import compact from '../designs/compact/controls/badge.json';
+import carbon from '../designs/carbon/controls/badge.json';
 
 const SPECS = { material, compact, carbon };
 /** The custom property of a role in a design. */

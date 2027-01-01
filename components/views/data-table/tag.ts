@@ -3,7 +3,7 @@
  * (ARCH-framework-and-designs §2), and the icon buttons of its pages.
  */
 import { DataTableElement } from './element';
-import '../../actions/icon-button/tag';
+import '../../controls/icon-button/tag';
 
 export class H5DataTable extends DataTableElement {}
 

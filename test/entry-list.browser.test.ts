@@ -1,7 +1,7 @@
 /**
- * The entry list in a real browser (CMP-navigation-category): its roles and names, the current
- * entry, the keyboard between entries and their actions, and the focus when the page draws the list
- * again, in every design and browser.
+ * The entry list in a real browser (CMP-breadcrumbs-and-entry-list): its roles and names, the
+ * current entry, the keyboard between entries and their actions, and the focus when the page draws
+ * the list again, in every design and browser.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -31,7 +31,7 @@ const focused = (page: Page) => page.evaluate(() => {
   return `${active.getAttribute('value')}:${active.shadowRoot!.activeElement?.getAttribute('part')}`;
 });
 
-// Verifies: CMP-navigation-category
+// Verifies: CMP-breadcrumbs-and-entry-list
 test.skipIf(!browser)('a list of entries, links or buttons named by title and tag, described by the other lines, the current one marked, in every design and headless', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Workspaces">
@@ -90,7 +90,7 @@ async function walk(page: Page, keys: string[]) {
 const before = (page: Page) => page.locator('button[aria-label="Before"]').focus();
 const action = (name: string) => `<h5-icon-button slot="actions" aria-label="${name}">${ICON}</h5-icon-button>`;
 
-// Verifies: CMP-navigation-category, G-3
+// Verifies: CMP-breadcrumbs-and-entry-list, G-3
 test.skipIf(!browser)('without roving, Tab reaches every entry and each of its actions, in every browser', async () => {
   for (const engine of engines) {
     const page = await open('compact', between(`<h5-entry-list label="Workspaces">${entry('a', '', action('Stop a'))}${entry('b', 'current')}${entry('c', 'href="#c"')}</h5-entry-list>`), engine);
@@ -364,7 +364,7 @@ test.skipIf(!browser)('an entry with a level is set in by a step per level and r
 /** The step of a level, of each design. */
 const STEP: Record<string, number> = { material: 16, compact: 12, carbon: 16, headless: 16 };
 
-// Verifies: CMP-navigation-category
+// Verifies: CMP-breadcrumbs-and-entry-list
 test.skipIf(!browser)('a folded group heading with the current entry keeps the container of the current entry on hover; another heading takes the tint of the hover, in every design and headless', async () => {
   for (const design of LOOKS) {
     const page = await open(design, `<h5-entry-list label="Containers">

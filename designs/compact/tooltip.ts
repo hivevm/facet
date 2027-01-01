@@ -3,8 +3,8 @@
  * components (ARCH-views-render-into-host).
  */
 import { css } from 'lit';
-import design from './others/tooltip.json';
-import { tooltipBox } from '../../components/others/tooltip/frame';
+import design from './widgets/tooltip.json';
+import { tooltipBox } from '../../components/widgets/tooltip/frame';
 import { color, font } from './css';
 
 const { container, text } = design.variants.plain;

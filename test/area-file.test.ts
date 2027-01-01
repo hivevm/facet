@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { AreaFileBehavior, accepts, formatSize } from '../components/values/area-file/behavior';
+import { AreaFileBehavior, accepts, formatSize } from '../components/controls/area-file/behavior';
 
 const file = (name: string, size = 100, type = '') => ({ name, size, type });
 function create(config: Parameters<AreaFileBehavior['configure']>[0] = {}) {

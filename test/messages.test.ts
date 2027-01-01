@@ -1,7 +1,7 @@
 import { expect, test } from 'bun:test';
 import { defineMessages, describe, en, messagesFor, onMessages } from '../components/shared/messages';
-import { FieldDateBehavior } from '../components/values/field-date/behavior';
-import { FieldTimeBehavior } from '../components/values/field-time/behavior';
+import { FieldDateBehavior } from '../components/controls/field-date/behavior';
+import { FieldTimeBehavior } from '../components/controls/field-time/behavior';
 
 test('English texts of the problems', () => {
   expect([

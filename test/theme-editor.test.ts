@@ -1,12 +1,12 @@
 import { expect, mock, test } from 'bun:test';
 import { Contrast } from '@material/material-color-utilities';
-import { ThemeEditorBehavior, type ThemeScheme } from '../components/others/theme-editor/behavior';
+import { ThemeEditorBehavior, type ThemeScheme } from '../components/widgets/theme-editor/behavior';
 import { colorOf, derive, lch, tonalPalette, tone } from '../components/shared/tones';
 import { imageColors } from '../components/shared/image-colors';
 import { readCss } from '../catalog/themes/common';
-import material from '../designs/material/others/theme-editor.json';
-import compact from '../designs/compact/others/theme-editor.json';
-import carbon from '../designs/carbon/others/theme-editor.json';
+import material from '../designs/material/widgets/theme-editor.json';
+import compact from '../designs/compact/widgets/theme-editor.json';
+import carbon from '../designs/carbon/widgets/theme-editor.json';
 import { themeFile } from '../build/places';
 
 const schemes = { material: material.scheme as unknown as ThemeScheme, compact: compact.scheme as unknown as ThemeScheme,

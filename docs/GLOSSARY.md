@@ -17,8 +17,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   events, the form, the keyboard and ARIA, the same in every design.
 - **Catalog** — the pages with the demo, specification and documentation of every component, built
   by `catalog/generate.ts`.
-- **Category** — the group of components a component belongs to by what it does: actions, values,
-  views, containers, navigation, others.
+- **Category** — the group of components a component belongs to by its purpose on a page:
+  controls, views, widgets, containers, layouts.
 - **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin that the
   application loads apart from the framework and installs once: an entry per component, its looks,
   its specification, and its theme.

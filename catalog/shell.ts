@@ -2,9 +2,9 @@
  * Frame of the catalog pages: navigation in narrow windows, selection of design, theme and
  * light/dark.
  */
-import type { SegmentedButtonElement } from '../components/values/segmented-button/element';
-import type { SnackbarElement } from '../components/others/snackbar/element';
-import type { SelectElement } from '../components/values/select/element';
+import type { SegmentedButtonElement } from '../components/controls/segmented-button/element';
+import type { SnackbarElement } from '../components/widgets/snackbar/element';
+import type { SelectElement } from '../components/controls/select/element';
 import { BASELINE, type NamedTheme, type ThemeSystem } from './themes/common';
 import { carbonThemes } from './themes/carbon';
 import { compactThemes } from './themes/compact';

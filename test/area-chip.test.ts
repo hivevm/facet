@@ -1,6 +1,6 @@
 import { expect, mock, test } from 'bun:test';
-import { AreaChipBehavior } from '../components/values/area-chip/behavior';
-import { fold } from '../components/values/field-option/behavior';
+import { AreaChipBehavior } from '../components/controls/area-chip/behavior';
+import { fold } from '../components/controls/field-option/behavior';
 
 const option = (label: string) => ({ value: fold(label), label, group: '', disabled: false });
 function create(config: Parameters<AreaChipBehavior['configure']>[0] = {}) {

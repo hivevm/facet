@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { AreaCheckboxBehavior } from '../components/values/area-checkbox/behavior';
+import { AreaCheckboxBehavior } from '../components/controls/area-checkbox/behavior';
 
 function create() {
   const react = mock(), b = new AreaCheckboxBehavior(react);

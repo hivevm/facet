@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FieldTimeBehavior } from '../components/values/field-time/behavior';
+import { FieldTimeBehavior } from '../components/controls/field-time/behavior';
 
 function create(locale = 'en-US') {
   const react = mock(), b = new FieldTimeBehavior(react);

@@ -607,10 +607,10 @@ machine, or to check by hand: [test/screen-reader/README.md](test/screen-reader/
 How the parts work together, and how to add a design or a component:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- components/<category>: the components by category, actions, values, views, containers and others,
-  see [CMP-component-categories](docs/adr/CMP-component-categories.md) and
-  [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`,
-  areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
+- components/<category>: the components by purpose, controls, views, widgets and containers,
+  see [CMP-categories-by-purpose](docs/adr/CMP-categories-by-purpose.md); fields are named
+  `field-<type>`, areas `area-<type>`
+  ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
 - components/<category>/<name>/spec/behavior.json: the specification of the behavior
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties,
@@ -629,9 +629,10 @@ How the parts work together, and how to add a design or a component:
 - docs/adr: architecture decisions
 
 ## Themes
-The switch in the app bar shows the whole catalog in the Material, the compact or the Carbon design:
+The switch in the app bar shows the whole catalog in the compact, the Material or the Carbon design:
 components, measurements, colors and themes. Every page also lets you select a theme and switch
-between light, dark and system.
+between light, dark and system. The start page of a design shows every component under its name,
+in its variants. The menu leads to it and to the theme page.
 
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
