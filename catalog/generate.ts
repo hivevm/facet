@@ -249,7 +249,8 @@ const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html
 const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
-const NAMES = { material: 'Material', compact: 'Compact', carbon: 'Carbon', headless: 'Headless' };
+/** The faces in the order of the design switch. */
+const NAMES = { compact: 'Compact', material: 'Material', carbon: 'Carbon', headless: 'Headless' };
 const COLORS = { material: '--md-sys-color-', compact: '--h5-compact-', carbon: '--h5-carbon-' };
 
 interface Section { id: string; title: string; html: string }
