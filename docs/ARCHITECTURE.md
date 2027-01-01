@@ -355,8 +355,9 @@ export const menu: Entry<'menu'> = {
 4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
    and entry for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the import of
-   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. The build finds
-   the entry points by itself.
+   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. Data a sample
+   needs that HTML cannot hold, such as files, goes into `catalog/samples.ts`. The build finds the
+   entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to
    200%, in every design.
@@ -379,7 +380,8 @@ each catalog page compares the rendered component with its specification.
   `catalog/theme-page.ts` list them, see "Add a design". Every page registers all tags,
   `catalog/tags.ts`, and installs its design once, `catalog/<design>.ts`; a headless page installs
   none, `catalog/headless.ts`, and has no theme, no pickers and no specification. The start page of
-  a design, and headless, shows a sample of every component but the theme editor; the menu leads
-  to it and, in a design, to its theme page.
+  a design, and headless, shows every component under its name; `catalog/samples.ts` fills the
+  samples that HTML cannot and keeps the theme editor to its own sample. The menu leads to it and,
+  in a design, to its theme page.
   The switch in the app bar leads to the same page in every design and headless. The components
   themselves are not affected.

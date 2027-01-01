@@ -749,7 +749,7 @@ An item announces its shortcut and, after its second line, its end text as its d
     design: themeEditorDesign, behavior: themeEditorBehavior, wide: true,
     // Without own colors, the samples change nothing on the page.
     anatomy: [{ variant: 'editor', html: '<h5-theme-editor label="Headline"></h5-theme-editor>' }],
-    sample: () => '<h5-theme-editor aria-label="Theme"></h5-theme-editor>',
+    sample: () => '<h5-theme-editor data-sample aria-label="Theme"></h5-theme-editor>',
     controls: toggle('h5-checkbox', 'page', 'Apply to the whole page'),
     accessibility: `<p>Minimum touch target: ${themeEditorDesign.minTouchTarget} px. The palettes are a group named by the headline, every field and button names its palette.
 Own colors keep the tones of the theme, so the contrasts of the theme stay. A color that is hard to tell from its neighbors is still possible: try the result.</p>`,
@@ -1280,19 +1280,22 @@ const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.var
 const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
 
 /**
- * Start page of a design, or headless: a sample of every component, by category. The theme editor
- * is left out: its target is the page, so editing it there would recolor the catalog.
+ * Start page of a design, or headless: every component by category, under its name with a link to
+ * its page, in its variants. catalog/samples.ts fills the samples that HTML cannot, and keeps the
+ * theme editor to its own sample.
  */
 function startPage(face: Face): string {
   const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
+  const block = (p: Page) => `<div class="sample" data-component="${p.component}"><h3><a href="${p.file}">${esc(p.title)}</a></h3>
+<div class="controls">${samplesOf([p])}</div></div>`;
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
-    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`} but the theme editor, in its variants.${theme}</p>`,
+    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`}, in its variants.${theme}</p>`,
     sections: (Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => ({
       id: category, title: name,
-      html: `<div class="controls">${samplesOf(listed(face).filter((p) => CATEGORY[p.component] === category && p.component !== 'theme-editor'))}</div>`,
+      html: `<div class="samples">${grouped(listed(face), category).flatMap((g) => g.pages).map(block).join('\n')}</div>`,
     })),
-    scripts: [`../${face}.ts`, '../shell.ts'],
+    scripts: [`../${face}.ts`, '../shell.ts', '../samples.ts'],
   });
 }
 

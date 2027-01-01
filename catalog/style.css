@@ -141,6 +141,10 @@ a { color: var(--accent); }
 
 /* Content of the component pages */
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
+/* Start page: each component under its name, side by side where they fit. */
+.samples { display: flex; flex-wrap: wrap; gap: 1.5rem 2.5rem; align-items: flex-start; }
+.sample { max-width: 100%; }
+.sample h3 { margin: 0 0 .5rem; font-size: .875rem; font-weight: 500; }
 .toggle { display: inline-flex; align-items: center; cursor: pointer; }
 :is([data-design="compact"], [data-design="carbon"]) .toggle h5-checkbox { margin-right: .5rem; }
 .toggle h5-switch { margin-right: .75rem; }

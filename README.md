@@ -631,8 +631,8 @@ How the parts work together, and how to add a design or a component:
 ## Themes
 The switch in the app bar shows the whole catalog in the compact, the Material or the Carbon design:
 components, measurements, colors and themes. Every page also lets you select a theme and switch
-between light, dark and system. The start page of a design shows every component but the theme
-editor in its variants. The menu leads to it and to the theme page.
+between light, dark and system. The start page of a design shows every component under its name,
+in its variants. The menu leads to it and to the theme page.
 
 Themes belong to a design. The theme page configures your own:
 - Material: source color, style, contrast and optional own colors
