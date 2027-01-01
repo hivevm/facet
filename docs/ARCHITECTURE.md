@@ -173,7 +173,7 @@ the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `layouts`: arrange components in a container ([CMP-layout-managers](adr/CMP-layout-managers.md)) | anchor layout ([CMP-anchor-layout](adr/CMP-anchor-layout.md)) | `FacetElement`, and `LayoutArea` with a layout manager, see "Layouts" |
+| `layouts`: arrange components in a container ([CMP-layout-managers](adr/CMP-layout-managers.md)) | anchor layout ([CMP-anchor-layout-with-calc](adr/CMP-anchor-layout-with-calc.md)) | `FacetElement`, and `LayoutArea` with a layout manager, see "Layouts" |
 
 ```mermaid
 classDiagram

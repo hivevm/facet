@@ -144,7 +144,7 @@ test('no page of the catalog has content with the id of the stylesheet of the fr
   expect(Object.keys(files).filter((file) => /\bid="theme-css"/.test(files[file]!))).toEqual([]);
 });
 
-// Verifies: CMP-anchor-layout
+// Verifies: CMP-anchor-layout-with-calc
 test('the page of the anchor layout shows the sketch of docs/ with a text alternative, in every design and without one', async () => {
   const { files } = await import('../catalog/generate');
   expect(await Bun.file(`${import.meta.dir}/../docs/layout-anchor.svg`).exists()).toBe(true);

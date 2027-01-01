@@ -1,6 +1,6 @@
 /**
  * Binding of the anchor layout: a free area whose children the layout manager anchor arranges
- * (CMP-anchor-layout). It has no state, so no behavior of its own: the manager is
+ * (CMP-anchor-layout-with-calc). It has no state, so no behavior of its own: the manager is
  * shared/layouts/anchor.ts. The entry of the installed design changes nothing of it.
  */
 import { html } from 'lit';

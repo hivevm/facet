@@ -1,6 +1,6 @@
 /**
- * The layout manager anchor (CMP-anchor-layout): ties each item to the sides of the area that it
- * names, in `anchors` or in attributes of their own. Without Lit, without DOM.
+ * The layout manager anchor (CMP-anchor-layout-with-calc): ties each item to the sides of the area
+ * that it names, in `anchors` or in attributes of their own. Without Lit, without DOM.
  */
 import type { LayoutManager, Placement } from '../layout';
 

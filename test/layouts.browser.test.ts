@@ -1,6 +1,6 @@
 /**
  * The layouts in a real browser: the anchor layout as an element, in a dialog and in a tab
- * (CMP-layout-managers, CMP-anchor-layout), in every engine.
+ * (CMP-layout-managers, CMP-anchor-layout-with-calc), in every engine.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -47,7 +47,7 @@ const known = (all: Record<string, string>) => Object.fromEntries(Object.entries
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-layout-managers, CMP-anchor-layout, G-9
+  // Verifies: CMP-layout-managers, CMP-anchor-layout-with-calc, G-9
   test.skipIf(!has)(`${engine}: the element, a dialog and a tab place the same items the same way, in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `${STYLE}<style>
@@ -155,7 +155,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-anchor-layout
+  // Verifies: CMP-anchor-layout-with-calc
   test.skipIf(!has)(`${engine}: left and right stay the sides of the screen from right to left, and an item tied to neither stands where its text begins`, async () => {
     const page = await open('headless', `${STYLE}<div class="area" dir="rtl" style="position: absolute; left: 0"><h5-layout-anchor>
       <div data-id="left" anchors="left:10"><i></i></div><div data-id="right" anchors="right:10"><i></i></div><div data-id="start" anchors="top"><i></i></div></h5-layout-anchor></div>`, engine);
@@ -163,7 +163,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-anchor-layout
+  // Verifies: CMP-anchor-layout-with-calc
   test.skipIf(!has)(`${engine}: the anchor layout fills the element around it, does not scroll, cuts off what lies beyond, and a later item lies above an earlier one`, async () => {
     const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor id="l">
       <div id="under" anchors="fill"><b style="position: absolute; z-index: 5; inset: 0">x</b></div><div id="over" anchors="top:10 left:10"><i></i></div>

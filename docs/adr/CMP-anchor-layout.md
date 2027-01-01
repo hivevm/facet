@@ -1,6 +1,6 @@
 # CMP-anchor-layout: The anchor layout ties each item to the sides of its container that it names
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by CMP-anchor-layout-with-calc
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/layout-anchor/`, `components/shared/layouts/anchor.ts`, `designs/*/layouts/layout-anchor.*`, `docs/layout-anchor.svg`
