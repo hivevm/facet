@@ -1,6 +1,6 @@
 # ARCH-framework-folder: The framework's code lies in `framework/`, beside `designs/`
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/`, `framework/`, the next normalization of the record, every path that names the folder of the framework
