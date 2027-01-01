@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">The anchor layout: an item is tied to the sides of its container that it names</title>
+  <desc id="desc">Four sketches. First, the four anchor lines of an item, top, right, bottom, and left, each a distance to the same side of the container. Second, an item without the attribute anchors, or with anchors fill, covers the whole container. Third, items tied to one side per axis keep the size of their content: top 16 right 16 stands in the upper right corner, bottom left in the lower left corner; an item tied to left and right is stretched between both, and its height comes from its content. Fourth, a page that fills the window: a bar at the top from left to right, a navigation at the left below it, and the content in the rest, which scrolls by itself.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1b1d22; }
+    .h { font-size: 16px; font-weight: 600; }
+    .s { fill: #4a4f5a; }
+    .m { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f1f3f6; stroke: #6b7280; stroke-width: 1.5; }
+    .item { fill: #dbe7fb; stroke: #3d6fd1; stroke-width: 1.5; }
+    .line { stroke: #b4540a; stroke-width: 1.5; fill: none; }
+    .tip { fill: #b4540a; }
+    .a { fill: #b4540a; font-weight: 600; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6e8ec; }
+      .s { fill: #aeb4bf; }
+      .bg { fill: #121317; }
+      .box { fill: #23262d; stroke: #9aa1ad; }
+      .item { fill: #1f3258; stroke: #6f9bf0; }
+      .line { stroke: #f0a35e; }
+      .tip, .a { fill: #f0a35e; }
+    }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0 0 8 4 0 8z"/></marker>
+  </defs>
+  <rect class="bg" width="1000" height="660" rx="12"/>
+
+  <!-- 1: the anchors -->
+  <text class="h" x="24" y="34">1. Four anchors, one per side</text>
+  <rect class="box" x="24" y="50" width="452" height="240"/>
+  <rect class="item" x="164" y="120" width="172" height="90"/>
+  <text x="250" y="170" text-anchor="middle">item</text>
+  <g class="line" marker-start="url(#tip)" marker-end="url(#tip)">
+    <path d="M250 52V118" marker-start="url(#tip)" marker-end="url(#tip)"/>
+    <path d="M250 212V288" marker-start="url(#tip)" marker-end="url(#tip)"/>
+    <path d="M26 165H162" marker-start="url(#tip)" marker-end="url(#tip)"/>
+    <path d="M338 165H474" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  </g>
+  <text class="a" x="260" y="90">top</text>
+  <text class="a" x="260" y="255">bottom</text>
+  <text class="a" x="84" y="156">left</text>
+  <text class="a" x="390" y="156">right</text>
+  <text class="s" x="34" y="282">container</text>
+  <text class="s" x="24" y="312">A named side is tied to the same side of the container.</text>
+
+  <!-- 2: fill -->
+  <text class="h" x="524" y="34">2. Without anchors, or fill</text>
+  <rect class="box" x="524" y="50" width="452" height="240"/>
+  <rect class="item" x="527" y="53" width="446" height="234"/>
+  <text class="m" x="750" y="162" text-anchor="middle">&lt;div&gt;</text>
+  <text class="m" x="750" y="184" text-anchor="middle">&lt;div anchors="fill"&gt;</text>
+  <text class="s" x="524" y="312">The item covers the whole container.</text>
+
+  <!-- 3: one or two anchors per axis -->
+  <text class="h" x="24" y="362">3. One side places, two sides stretch</text>
+  <rect class="box" x="24" y="378" width="452" height="240"/>
+  <rect class="item" x="262" y="402" width="190" height="34"/>
+  <text class="m" x="357" y="424" text-anchor="middle">top:16 right:16</text>
+  <path class="line" d="M357 380V400" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <path class="line" d="M454 419H474" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <rect class="item" x="44" y="478" width="412" height="34"/>
+  <text class="m" x="250" y="500" text-anchor="middle">left:16 right:16 top:80</text>
+  <path class="line" d="M26 495H42" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <path class="line" d="M458 495H474" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <rect class="item" x="26" y="582" width="120" height="34"/>
+  <text class="m" x="86" y="604" text-anchor="middle">bottom left</text>
+  <text class="s" x="24" y="640">An axis tied on one side keeps the size of the content.</text>
+
+  <!-- 4: a page that fills the window -->
+  <text class="h" x="524" y="362">4. A page that fills the window</text>
+  <rect class="box" x="524" y="378" width="452" height="240"/>
+  <rect class="item" x="526" y="380" width="448" height="40"/>
+  <text class="m" x="750" y="405" text-anchor="middle">&lt;header anchors="top left right"&gt;</text>
+  <rect class="item" x="526" y="424" width="130" height="192"/>
+  <text class="m" x="591" y="506" text-anchor="middle">&lt;nav anchors=</text>
+  <text class="m" x="591" y="524" text-anchor="middle">"top:56 left</text>
+  <text class="m" x="591" y="542" text-anchor="middle">bottom"&gt;</text>
+  <rect class="item" x="660" y="424" width="314" height="192"/>
+  <text class="m" x="817" y="506" text-anchor="middle">&lt;main anchors=</text>
+  <text class="m" x="817" y="524" text-anchor="middle">"top:56 left:200 right bottom"&gt;</text>
+  <text class="s" x="817" y="548" text-anchor="middle">scrolls by itself</text>
+  <text class="s" x="524" y="640">The container does not scroll, an item in it may.</text>
+</svg>
