@@ -1,6 +1,6 @@
 # OPS-dev-container-without-shellcheck: The Dev Container builds on the Bun image, without ShellCheck, and reaches no container engine
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `.devcontainer/`
