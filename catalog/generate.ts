@@ -247,6 +247,8 @@ function grouped<P extends { component: string }>(list: P[], category: Category)
 const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
 /** Page of a category in a design. */
 const categoryFile = (look: Face, category: Category) => prefixed(look, `${category}.html`);
+/** Start page of a design, or headless. */
+const startFile = (look: Face) => prefixed(look, 'overview.html');
 /** Folder of a component, from the root. */
 const folder = (component: string) => `components/${CATEGORY[component]}/${component}`;
 /** The faces in the order of the design switch. */
@@ -1272,8 +1274,24 @@ ${
     ],
   });
 }
+/** A sample of every variant of the pages. */
+const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
 /** The theme editor is left out: the theme page has its own settings. */
-const samples = (look: Look) => pages[look].filter((p) => p.component !== 'theme-editor').flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
+const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
+
+/** Start page of a design, or headless: a sample of every component, by category. */
+function startPage(face: Face): string {
+  const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
+  return frame({
+    look: face, file: startFile(face), other: startFile, title: 'Overview',
+    intro: `<p>Every component ${face === HEADLESS ? 'without a design' : `of the ${NAMES[face]} design`}, in its variants.${theme}</p>`,
+    sections: (Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => ({
+      id: category, title: name,
+      html: `<div class="controls">${samplesOf(listed(face).filter((p) => CATEGORY[p.component] === category))}</div>`,
+    })),
+    scripts: [`../${face}.ts`, '../shell.ts'],
+  });
+}
 
 function materialTheme(): ThemePage {
   const cell = (role: string, size = '') => colorCell('material', role, textRole(role), size);
@@ -1385,14 +1403,14 @@ const COLLAPSED = `<script>try {
   }
 } catch {}</script>`;
 
-/** Start page: the first component in the design that was selected last. */
+/** Start page: the overview of the design that was selected last. */
 const START = `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>h5 catalog</title>
 <script>
   let design;
   try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
-  location.replace({ compact: '${compacts[0]!.file}', carbon: '${carbons[0]!.file}', headless: '${headless[0]!.file}' }[design] || '${material[0]!.file}');
-</script></head><body><a href="${material[0]!.file}">HiveVM Facet</a></body></html>`;
+  location.replace({ compact: '${startFile('compact')}', carbon: '${startFile('carbon')}', headless: '${startFile(HEADLESS)}' }[design] || '${startFile('material')}');
+</script></head><body><a href="${startFile('material')}">HiveVM Facet</a></body></html>`;
 
 interface Frame {
   look: Face; data?: string; file: string;
@@ -1413,7 +1431,7 @@ ${EARLY}
 <a class="skip" href="#content">Skip to content</a>
 <header class="app-bar">
   <h5-tooltip id="menu-tooltip" text="Menu"><h5-icon-button id="menu" aria-label="Menu" aria-controls="navigation" aria-expanded="false">${MENU_ICON}</h5-icon-button></h5-tooltip>
-  <a class="brand" href="${listed(look)[0]!.file}">HiveVM Facet</a>
+  <a class="brand" href="${startFile(look)}">HiveVM Facet</a>
   <h5-segmented-button id="design-switch" label="Design" ${FACES.map((l) => `data-${l}="${other(l)}"`).join(' ')}>
     ${Object.entries(NAMES).map(([value, name]) => `<option value="${value}">${name}</option>`).join('')}
   </h5-segmented-button>
@@ -1424,6 +1442,7 @@ ${EARLY}
 </header>
 <div class="body">
   <nav id="navigation" class="drawer" aria-label="Catalog">
+    <ul class="start">${link({ file: startFile(look), title: 'Overview' })}${look === HEADLESS ? '' : link({ file: THEME_FILES[look], title: 'Theme' })}</ul>
     ${(Object.entries(CATEGORIES) as [Category, string][]).map(([category, name]) => `<div class="category" data-category="${category}">
       <div class="category-head"><h2>${anchor({ file: categoryFile(look, category), title: name })}</h2>
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-${category}" aria-label="Pages in ${name}"></button></div>
@@ -1435,8 +1454,6 @@ ${EARLY}
         <button type="button" class="expand" aria-expanded="true" aria-controls="nav-pickers" aria-label="Pages in Pickers"></button></div>
       <ul id="nav-pickers">${pickerPages[look].map(link).join('')}</ul></div>`}
     ${COLLAPSED}
-    ${look === HEADLESS ? '' : `<h2>Theming</h2>
-    <ul>${link({ file: THEME_FILES[look], title: 'Theme' })}</ul>`}
   </nav>
   <div id="scrim" class="scrim"></div>
   <main id="content" class="pane content" tabindex="-1"><div class="column">
@@ -1467,6 +1484,7 @@ for (const page of Object.values(pages).flat()) files[page.file] = await compone
 for (const page of headless) files[page.file] = await headlessPage(page);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const look of LOOKS) files[pickersFile(look)] = await pickerOverview(look);
+for (const face of FACES) files[startFile(face)] = startPage(face);
 for (const look of FACES) for (const category of Object.keys(CATEGORIES) as Category[]) {
   files[categoryFile(look, category)] = await overview(look, category);
   for (const group of GROUPS[category] ?? []) files[groupFile(look, group)] = await groupPage(look, category, group);

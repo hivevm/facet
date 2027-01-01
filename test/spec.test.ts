@@ -53,6 +53,23 @@ test('every component has a headless page in the catalog, which installs no desi
   expect(wrong).toEqual([]);
 });
 
+test('the start page of each design and headless shows every component; it and the theme page of the design are in the menu', async () => {
+  const { files } = await import('../catalog/generate');
+  const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);
+  const starts = { material: 'overview.html', compact: 'compact-overview.html', carbon: 'carbon-overview.html', headless: 'headless-overview.html' };
+  for (const [face, file] of Object.entries(starts)) {
+    const html = files[file]!;
+    const main = html.split('<main')[1]!.split('</main>')[0]!;
+    expect({ face, missing: tags.filter((tag) => !main.includes(`<${tag}`)) }).toEqual({ face, missing: [] });
+    expect({ face, brand: html.includes(`<a class="brand" href="${file}">`) }).toEqual({ face, brand: true });
+    const theme = face === 'material' ? 'theme.html' : `${face}-theme.html`;
+    expect({ face, theme: main.includes(`href="${theme}"`) }).toEqual({ face, theme: face !== 'headless' });
+    const menu = html.split('<ul class="start">')[1]!.split('</ul>')[0]!;
+    expect({ face, menu: [...menu.matchAll(/href="([^"]+)"/g)].map((m) => m[1]) }).toEqual({ face, menu: face === 'headless' ? [file] : [file, theme] });
+    expect({ face, start: files['index.html']!.includes(`'${file}'`) }).toEqual({ face, start: true });
+  }
+});
+
 test('a page of the catalog registers every component and installs its design once, a headless page none', async () => {
   // catalog/tags.ts registers every tag, see test/architecture.test.ts.
   for (const design of DESIGNS) {

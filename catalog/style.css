@@ -84,6 +84,8 @@ a { color: var(--accent); }
 .drawer li a.group-title { font-size: .75rem; font-weight: 500; color: var(--muted); }
 .drawer li a.group-title[aria-current] { color: var(--on-current); }
 .drawer .group li a { padding-left: 2.5rem; }
+.drawer .start { margin: .5rem 0; padding-bottom: .5rem; border-bottom: 1px solid var(--line); }
+.drawer .start a { padding-left: 1rem; }
 .drawer [aria-current] { font-weight: 500; background: var(--current); color: var(--on-current); }
 .pane { overflow-y: auto; border-radius: var(--pane-radius); background: var(--pane); padding: var(--gap); }
 .content { flex: 1; min-width: 0; outline: none; }
