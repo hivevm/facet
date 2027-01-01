@@ -18,9 +18,10 @@ export type Step =
   | { next: number };
 
 /**
- * A phrase that has to be said, or one that must not. except: the projects of playwright.config.ts
- * where a screen reader does not say it although facet gives it, with the reason; the report shows
- * it, the test does not fail on it.
+ * A phrase that has to be said, or one that must not. except: where a screen reader does not say it
+ * although facet gives it, with the reason, by the project of playwright.config.ts, or virtual for
+ * the virtual screen reader (ACC-virtual-screen-reader). The report shows it, the test does not
+ * fail on it; the virtual one fails once it says it after all.
  */
 export type Expectation = ({ said: RegExp } | { notSaid: RegExp }) & { why: string; except?: Record<string, string> };
 
@@ -32,6 +33,15 @@ export interface Item {
   expect: Expectation[];
 }
 
+/**
+ * Why the virtual screen reader does not say what NVDA and VoiceOver say of the same page: each is
+ * a gap of the library, not of facet.
+ */
+const R = {
+  reflect: 'the virtual screen reader computes names and descriptions from the attributes alone (dom-accessibility-api), not by ARIA element reflection, by which the control in the shadow root has them (test/aria.browser.test.ts)',
+  focus: 'the virtual screen reader follows the focus by focusin on the page, which a move inside one shadow root does not reach: the event stops at the shadow root when it would only be retargeted to the same host',
+};
+
 const ICON = (d: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 
 export const ITEMS: Item[] = [
@@ -41,8 +51,10 @@ export const ITEMS: Item[] = [
       <span id="city-name">City</span><h5-field-text aria-labelledby="city-name"></h5-field-text>`,
     steps: [{ press: 'Tab' }, { press: 'Tab' }],
     expect: [
-      { said: /\bEmail\b.*\b(edit|text)/i, why: 'the field named by aria-label: "Email", a text field' },
-      { said: /\bCity\b.*\b(edit|text)/i, why: 'the field named by aria-labelledby: "City", a text field' },
+      { said: /\bEmail\b.*\b(edit|text)|\b(edit|text).*\bEmail\b/i, why: 'the field named by aria-label: "Email", a text field',
+        except: { virtual: R.reflect } },
+      { said: /\bCity\b.*\b(edit|text)|\b(edit|text).*\bCity\b/i, why: 'the field named by aria-labelledby: "City", a text field',
+        except: { virtual: R.reflect } },
     ],
   },
   {
@@ -52,7 +64,8 @@ export const ITEMS: Item[] = [
     steps: [{ press: 'Tab' }],
     expect: [
       { said: /\bPhone\b/, why: 'the name "Phone"' },
-      { said: /With the country code[\s\S]*We call only about the delivery/, why: 'the supporting text, then the description from the page' },
+      { said: /With the country code[\s\S]*We call only about the delivery/, why: 'the supporting text, then the description from the page',
+        except: { virtual: R.reflect } },
     ],
   },
   {
@@ -75,7 +88,8 @@ export const ITEMS: Item[] = [
     steps: [{ press: 'Tab' }, { type: '12a' }, { press: 'Tab' }, { press: 'Shift+Tab' }],
     expect: [
       { said: /5 digits, for example 10115/, why: 'the message of the pattern, with the title of the field' },
-      { said: /invalid/i, why: 'the field is announced as invalid when it is focused again' },
+      { said: /(?<!not )invalid/i, why: 'the field is announced as invalid when it is focused again',
+        except: { virtual: R.focus } },
     ],
   },
   {
@@ -91,11 +105,11 @@ export const ITEMS: Item[] = [
       </h5-segmented-button>`,
     steps: [{ press: 'Tab' }, { press: 'ArrowRight' }, { press: 'Tab' }, { press: 'ArrowRight' }],
     expect: [
-      { said: /\bDark\b.*\b(radio)/i, why: 'the selected segment of "Theme", "Dark", as a radio button' },
-      { said: /\bSystem\b/, why: 'the arrow key selects "System"' },
+      { said: /\bDark\b.*\bradio|\bradio\b.*\bDark\b/i, why: 'the selected segment of "Theme", "Dark", as a radio button' },
+      { said: /\bSystem\b/, why: 'the arrow key selects "System"', except: { virtual: R.focus } },
       { said: /\bList\b/, why: 'the segment with an icon alone by its name, "List"' },
-      { said: /\bGrid\b/, why: 'the arrow key selects "Grid"' },
-      { said: /\b(selected|checked)\b/i, why: 'the selected segment as selected' },
+      { said: /\bGrid\b/, why: 'the arrow key selects "Grid"', except: { virtual: R.focus } },
+      { said: /(?<!not )\b(selected|checked)\b/i, why: 'the selected segment as selected' },
       { notSaid: /\bGrid\b[^\n]*\bGrid\b|\bList\b[^\n]*\bList\b/, why: 'a segment with an icon alone is named once: its tooltip is not read' },
     ],
   },
@@ -107,7 +121,7 @@ export const ITEMS: Item[] = [
       <p id="size-why">The size is fixed for this product.</p>`,
     steps: [{ next: 8 }],
     expect: [
-      { said: /\b(dimmed|unavailable)\b/i, why: 'announced as disabled' },
+      { said: /\b(dimmed|unavailable|disabled)\b/i, why: 'announced as disabled' },
       { said: /The size is fixed for this product/, why: 'the reason from aria-describedby' },
     ],
   },
@@ -122,15 +136,25 @@ export const ITEMS: Item[] = [
       </h5-menu>`,
     steps: [{ press: 'Tab' }, { press: 'Alt+ArrowDown' }, { press: 'Escape' }, { press: 'Tab' }, { press: 'Enter' }, { press: 'Escape' }],
     expect: [
-      { said: /\bFruit\b.*\b(combo|pop-?up)/i, why: 'the select: "Fruit", a combo box' },
-      { said: /\bApple\b/, why: 'the list, opened, with "Apple"' },
+      { said: /\bFruit\b.*\b(combo|pop-?up)|\b(combo|pop-?up).*\bFruit\b/i, why: 'the select: "Fruit", a combo box',
+        except: { virtual: R.reflect } },
+      { said: /\bApple\b/, why: 'the list, opened, with "Apple"', except: { virtual: R.focus } },
       { said: /\bActions\b.*\b(menu|pop-?up)/i, why: 'the button of the menu: "Actions", a menu button' },
       { said: /\bOrder actions\b/, why: 'the menu, opened, by the name from the page',
-        except: { 'nvda-chromium': 'NVDA reads the name of a menu in Firefox, not in Chromium, whose accessibility tree has it (test/aria.browser.test.ts, "open, the menu")' } },
+        except: { virtual: R.reflect, 'nvda-chromium': 'NVDA reads the name of a menu in Firefox, not in Chromium, whose accessibility tree has it (test/aria.browser.test.ts, "open, the menu")' } },
       { said: /\bCopy\b/, why: 'the first item of the menu, "Copy"' },
     ],
   },
 ];
+
+/**
+ * Whether the phrases meet an expectation: one phrase matches, or, for an order across phrases, all
+ * of them in a row.
+ */
+export function meets(phrases: string[], e: Expectation) {
+  const all = phrases.join('\n');
+  return 'said' in e ? phrases.some((p) => e.said.test(p)) || e.said.test(all) : !phrases.some((p) => e.notSaid.test(p));
+}
 
 export const DESIGNS = ['material', 'compact', 'carbon'] as const;
 export type Design = (typeof DESIGNS)[number];

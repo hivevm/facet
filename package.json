@@ -22,6 +22,7 @@
     "@fontsource-variable/roboto": "6.0.1",
     "@guidepup/guidepup": "0.41.1",
     "@guidepup/playwright": "0.22.0",
+    "@guidepup/virtual-screen-reader": "0.38.0",
     "@ibm/plex-sans-variable": "1.0.0",
     "@material/material-color-utilities": "^0.4.0",
     "@playwright/test": "1.66.1",

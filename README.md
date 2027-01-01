@@ -595,10 +595,13 @@ bun build.ts release # every asset of a release in dist/release: bundles and pac
 On GitHub every pull request and every push to `main` runs `nuc gate` without a browser; for a
 pull request that is ready for review a second job runs the tests in all three browsers
 (`.github/workflows/checks.yml`,
-[OPS-tests-in-two-gate-jobs](docs/adr/OPS-tests-in-two-gate-jobs.md)). The screen reader check with
+[OPS-tests-in-two-gate-jobs](docs/adr/OPS-tests-in-two-gate-jobs.md)). There, a virtual screen
+reader goes through the items of issue #30 in Chromium
+([ACC-virtual-screen-reader](docs/adr/ACC-virtual-screen-reader.md)). The screen reader check with
 NVDA and VoiceOver has a pipeline of its own: every two months, and by hand with Actions, "Screen
 readers", "Run workflow", or `gh workflow run screen-readers.yml`
-([ACC-checked-by-machines](docs/adr/ACC-checked-by-machines.md)).
+([ACC-checked-by-machines](docs/adr/ACC-checked-by-machines.md)). How to run it on your own
+machine, or to check by hand: [test/screen-reader/README.md](test/screen-reader/README.md).
 
 ## Structure
 How the parts work together, and how to add a design or a component:
