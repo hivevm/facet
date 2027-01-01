@@ -1,0 +1,49 @@
+import { css, unsafeCSS } from 'lit';
+import design from './icon-button.json';
+import type { Entry } from '../../../components/shared/design';
+import { iconButtonForced, iconButtonFrame } from '../../../components/controls/icon-button/frame';
+import { px } from '../../../components/shared/css';
+import { color, focusRing, tint } from '../css';
+
+const d = design.sizes.default;
+const on = design.pressed.standard, filled = design.variants.filled, error = design.tones.error;
+/**
+ * filled: the one action of a view that is an icon alone, as the primary button (issue #42). A
+ * toggle shows standard while it is off, so that on stays distinct. The focus line gets an inner
+ * line in focus-inset, as it has the color of button-primary.
+ */
+const solid = (host: string, v: { container: string; icon: string }) => `
+  :host(${host}:not([disabled])) [part="container"] { background: ${color(v.container)}; color: ${color(v.icon)}; }
+  :host(${host}:not([disabled]):focus-visible) [part="container"] { box-shadow: inset 0 0 0 3px ${color('focus-inset')}; }
+  :host(${host}:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 10)}; }
+  :host(${host}:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${v.container})`, 18)}; }`;
+
+export const iconButton: Entry<'icon-button'> = {
+  styles: [iconButtonFrame, unsafeCSS(solid('[variant="filled"]:not([toggle])', filled)
+    // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone.
+    + solid('[variant="filled"][tone="error"]:not([toggle])', error.filled)
+    + `:host(:not([variant="filled"])[tone="error"]:not([toggle]):not([disabled])) [part="container"] { color: ${color(error.standard.icon)}; }`
+    // Disabled, as the disabled primary button.
+    + `:host([variant="filled"][disabled]:not([toggle])) [part="container"] { background: ${color('text-disabled')}; color: ${color('border-strong')}; }`), css`
+    [part="target"] { display: none; }
+    [part="container"] { width: ${px(d.height)}; height: ${px(d.height)}; padding: ${px(d.padding)};
+      border-radius: ${px(d.radius)}; color: ${color(design.variants.standard.icon)}; }
+    :host(:hover) [part="container"] { background: ${tint('transparent', 10)}; }
+    :host(:active) [part="container"] { background: ${tint('transparent', 18)}; }
+    :host(:focus-visible) [part="container"] { ${focusRing} }
+    [part="icon"] { width: ${px(d.icon)}; height: ${px(d.icon)}; }
+    ::slotted(*) { pointer-events: none; }
+    :host([disabled]) [part="container"] { color: ${color('text-disabled')}; }
+    :host([disabled]) [part="container"] { background: none; }
+    /*
+     * On: as the selected segment of the segmented button. The focus line gets an inner line in
+     * focus-inset, so that it shows on the dark container.
+     */
+    :host([toggle][pressed]:not([disabled])) [part="container"] { background: ${color(on.container)}; color: ${color(on.icon)}; }
+    :host([toggle][pressed]:not([disabled]):hover) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 10)}; }
+    :host([toggle][pressed]:not([disabled]):active) [part="container"] { background: ${tint(`var(--h5-carbon-${on.container})`, 18)}; }
+    :host([toggle][pressed]:not([disabled]):focus-visible) [part="container"] { box-shadow: inset 0 0 0 3px ${color('focus-inset')}; }
+    :host([toggle][pressed][disabled]) [part="container"] { box-shadow: inset 0 0 0 1px ${color('text-disabled')}; }
+    ${iconButtonForced}
+  `],
+};

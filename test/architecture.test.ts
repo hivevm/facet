@@ -10,11 +10,11 @@ import { DESIGNS, designDir, entries } from '../build/places';
 
 const root = resolve(import.meta.dir, '..');
 /** components/<category>/<name>, besides components/shared. */
-const CATEGORIES = ['actions', 'values', 'views', 'containers', 'navigation', 'others'];
+const CATEGORIES = ['controls', 'views', 'widgets', 'containers', 'layouts'];
 const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: root })].sort();
 /**
  * The tag of a component in the framework, components/<category>/<name>/tag.ts, not the entry of
- * the component "tag" in a design, designs/<design>/others/tag.ts.
+ * the component "tag" in a design, designs/<design>/controls/tag.ts.
  */
 const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
@@ -185,30 +185,30 @@ test('a design reaches the framework only through its public parts: frames, shar
 
 // Verifies: ARCH-framework-and-designs
 test('the layer test finds every form of an import, and lets types pass', () => {
-  const file = 'designs/compact/actions/button.ts';
+  const file = 'designs/compact/controls/button.ts';
   const forms = `import { css } from 'lit';
-export { ButtonElement } from '../../../components/actions/button/element';
-const later = import('../../../components/actions/button/behavior');
+export { ButtonElement } from '../../../components/controls/button/element';
+const later = import('../../../components/controls/button/behavior');
 const template = import(\`../../../components/shared/facet-element\`);
 import typeX from '../../../components/shared/texts';
 export type Size = 's' | 'm'
 import { emit } from '../../../components/shared/aria'
-import type { ButtonVariant } from '../../../components/actions/button/element';
-export type { ButtonBehavior } from '../../../components/actions/button/behavior';
+import type { ButtonVariant } from '../../../components/controls/button/element';
+export type { ButtonBehavior } from '../../../components/controls/button/behavior';
 type Lazy = import('../../../components/shared/list').ListBehavior;
-import { buttonFrame } from '../../../components/actions/button/frame';
+import { buttonFrame } from '../../../components/controls/button/frame';
 const quote = /\`/;
 const sync = require('../../../components/shared/reveal');
 export * as views from '../../../components/shared/view-element';
 `;
   expect(closedParts(file, forms)).toEqual([
-    'components/actions/button/element', 'components/actions/button/behavior', 'components/shared/facet-element',
+    'components/controls/button/element', 'components/controls/button/behavior', 'components/shared/facet-element',
     'components/shared/texts', 'components/shared/aria', 'components/shared/reveal', 'components/shared/view-element',
   ]);
   // The layers read types too: a behavior must not know its element, not even by a type.
   expect(allImports(forms)).toEqual(['lit', ...[
-    'actions/button/element', 'actions/button/behavior', 'shared/facet-element', 'shared/texts', 'shared/aria',
-    'actions/button/element', 'actions/button/behavior', 'shared/list', 'actions/button/frame', 'shared/reveal', 'shared/view-element',
+    'controls/button/element', 'controls/button/behavior', 'shared/facet-element', 'shared/texts', 'shared/aria',
+    'controls/button/element', 'controls/button/behavior', 'shared/list', 'controls/button/frame', 'shared/reveal', 'shared/view-element',
   ].map((path) => `../../../components/${path}`)]);
 });
 

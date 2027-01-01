@@ -1,29 +1,29 @@
 /** Generates the catalog pages. Structure modeled after https://material-web.dev */
 import { rm } from 'node:fs/promises';
-import buttonDesign from '../designs/material/actions/button.json';
-import buttonCompact from '../designs/compact/actions/button.json';
-import buttonBehavior from '../components/actions/button/spec/behavior.json';
-import fieldDesign from '../designs/material/values/field-text.json';
-import fieldCompact from '../designs/compact/values/field-text.json';
-import fieldBehavior from '../components/values/field-text/spec/behavior.json';
-import checkboxDesign from '../designs/material/values/checkbox.json';
-import checkboxCompact from '../designs/compact/values/checkbox.json';
-import checkboxBehavior from '../components/values/checkbox/spec/behavior.json';
-import switchDesign from '../designs/material/values/switch.json';
-import switchCompact from '../designs/compact/values/switch.json';
-import switchBehavior from '../components/values/switch/spec/behavior.json';
-import selectDesign from '../designs/material/values/select.json';
-import selectCompact from '../designs/compact/values/select.json';
-import selectBehavior from '../components/values/select/spec/behavior.json';
-import iconDesign from '../designs/material/actions/icon-button.json';
-import iconCompact from '../designs/compact/actions/icon-button.json';
-import iconBehavior from '../components/actions/icon-button/spec/behavior.json';
-import segmentedDesign from '../designs/material/values/segmented-button.json';
-import segmentedCompact from '../designs/compact/values/segmented-button.json';
-import segmentedBehavior from '../components/values/segmented-button/spec/behavior.json';
-import colorDesign from '../designs/material/values/field-color.json';
-import colorCompact from '../designs/compact/values/field-color.json';
-import colorBehavior from '../components/values/field-color/spec/behavior.json';
+import buttonDesign from '../designs/material/controls/button.json';
+import buttonCompact from '../designs/compact/controls/button.json';
+import buttonBehavior from '../components/controls/button/spec/behavior.json';
+import fieldDesign from '../designs/material/controls/field-text.json';
+import fieldCompact from '../designs/compact/controls/field-text.json';
+import fieldBehavior from '../components/controls/field-text/spec/behavior.json';
+import checkboxDesign from '../designs/material/controls/checkbox.json';
+import checkboxCompact from '../designs/compact/controls/checkbox.json';
+import checkboxBehavior from '../components/controls/checkbox/spec/behavior.json';
+import switchDesign from '../designs/material/controls/switch.json';
+import switchCompact from '../designs/compact/controls/switch.json';
+import switchBehavior from '../components/controls/switch/spec/behavior.json';
+import selectDesign from '../designs/material/controls/select.json';
+import selectCompact from '../designs/compact/controls/select.json';
+import selectBehavior from '../components/controls/select/spec/behavior.json';
+import iconDesign from '../designs/material/controls/icon-button.json';
+import iconCompact from '../designs/compact/controls/icon-button.json';
+import iconBehavior from '../components/controls/icon-button/spec/behavior.json';
+import segmentedDesign from '../designs/material/controls/segmented-button.json';
+import segmentedCompact from '../designs/compact/controls/segmented-button.json';
+import segmentedBehavior from '../components/controls/segmented-button/spec/behavior.json';
+import colorDesign from '../designs/material/controls/field-color.json';
+import colorCompact from '../designs/compact/controls/field-color.json';
+import colorBehavior from '../components/controls/field-color/spec/behavior.json';
 import calendarDesign from '../designs/material/pickers/calendar.json';
 import calendarCompact from '../designs/compact/pickers/calendar.json';
 import calendarBehavior from '../components/shared/pickers/calendar/spec/behavior.json';
@@ -39,79 +39,79 @@ import colorPickerBehavior from '../components/shared/pickers/color-picker/spec/
 import optionListDesign from '../designs/material/pickers/option-list.json';
 import optionListCompact from '../designs/compact/pickers/option-list.json';
 import optionListBehavior from '../components/shared/pickers/option-list/spec/behavior.json';
-import snackbarDesign from '../designs/material/others/snackbar.json';
-import snackbarCompact from '../designs/compact/others/snackbar.json';
-import snackbarBehavior from '../components/others/snackbar/spec/behavior.json';
+import snackbarDesign from '../designs/material/widgets/snackbar.json';
+import snackbarCompact from '../designs/compact/widgets/snackbar.json';
+import snackbarBehavior from '../components/widgets/snackbar/spec/behavior.json';
 import dialogDesign from '../designs/material/containers/dialog.json';
 import dialogCompact from '../designs/compact/containers/dialog.json';
 import dialogBehavior from '../components/containers/dialog/spec/behavior.json';
-import menuDesign from '../designs/material/others/menu.json';
-import menuCompact from '../designs/compact/others/menu.json';
-import menuBehavior from '../components/others/menu/spec/behavior.json';
-import radioDesign from '../designs/material/values/area-radio.json';
-import radioCompact from '../designs/compact/values/area-radio.json';
-import radioBehavior from '../components/values/area-radio/spec/behavior.json';
-import areaDesign from '../designs/material/values/area-text.json';
-import areaCompact from '../designs/compact/values/area-text.json';
-import areaBehavior from '../components/values/area-text/spec/behavior.json';
+import menuDesign from '../designs/material/widgets/menu.json';
+import menuCompact from '../designs/compact/widgets/menu.json';
+import menuBehavior from '../components/widgets/menu/spec/behavior.json';
+import radioDesign from '../designs/material/controls/area-radio.json';
+import radioCompact from '../designs/compact/controls/area-radio.json';
+import radioBehavior from '../components/controls/area-radio/spec/behavior.json';
+import areaDesign from '../designs/material/controls/area-text.json';
+import areaCompact from '../designs/compact/controls/area-text.json';
+import areaBehavior from '../components/controls/area-text/spec/behavior.json';
 import tabsDesign from '../designs/material/containers/tabs.json';
 import tabsCompact from '../designs/compact/containers/tabs.json';
 import tabsBehavior from '../components/containers/tabs/spec/behavior.json';
-import breadcrumbsDesign from '../designs/material/navigation/breadcrumbs.json';
-import breadcrumbsCompact from '../designs/compact/navigation/breadcrumbs.json';
-import breadcrumbsBehavior from '../components/navigation/breadcrumbs/spec/behavior.json';
-import entryListDesign from '../designs/material/navigation/entry-list.json';
-import entryListCompact from '../designs/compact/navigation/entry-list.json';
-import entryListBehavior from '../components/navigation/entry-list/spec/behavior.json';
-import tooltipDesign from '../designs/material/others/tooltip.json';
-import tooltipCompact from '../designs/compact/others/tooltip.json';
-import tooltipBehavior from '../components/others/tooltip/spec/behavior.json';
-import progressDesign from '../designs/material/values/progress.json';
-import progressCompact from '../designs/compact/values/progress.json';
-import progressBehavior from '../components/values/progress/spec/behavior.json';
-import badgeDesign from '../designs/material/others/badge.json';
-import badgeCompact from '../designs/compact/others/badge.json';
-import badgeBehavior from '../components/others/badge/spec/behavior.json';
-import tagDesign from '../designs/material/others/tag.json';
-import tagCompact from '../designs/compact/others/tag.json';
-import tagBehavior from '../components/others/tag/spec/behavior.json';
-import { TAG_TONES } from '../components/others/tag/behavior';
-import sliderDesign from '../designs/material/values/slider.json';
-import sliderCompact from '../designs/compact/values/slider.json';
-import sliderBehavior from '../components/values/slider/spec/behavior.json';
-import rangeSliderDesign from '../designs/material/values/range-slider.json';
-import rangeSliderCompact from '../designs/compact/values/range-slider.json';
-import rangeSliderBehavior from '../components/values/range-slider/spec/behavior.json';
-import chipDesign from '../designs/material/others/chip.json';
-import chipCompact from '../designs/compact/others/chip.json';
-import chipBehavior from '../components/others/chip/spec/behavior.json';
-import dateDesign from '../designs/material/values/field-date.json';
-import dateCompact from '../designs/compact/values/field-date.json';
-import dateBehavior from '../components/values/field-date/spec/behavior.json';
-import dateRangeDesign from '../designs/material/values/field-date-range.json';
-import dateRangeCompact from '../designs/compact/values/field-date-range.json';
-import dateRangeBehavior from '../components/values/field-date-range/spec/behavior.json';
-import timeDesign from '../designs/material/values/field-time.json';
-import timeCompact from '../designs/compact/values/field-time.json';
-import timeBehavior from '../components/values/field-time/spec/behavior.json';
-import fieldOptionDesign from '../designs/material/values/field-option.json';
-import fieldOptionCompact from '../designs/compact/values/field-option.json';
-import fieldOptionBehavior from '../components/values/field-option/spec/behavior.json';
-import numberDesign from '../designs/material/values/field-number.json';
-import numberCompact from '../designs/compact/values/field-number.json';
-import numberBehavior from '../components/values/field-number/spec/behavior.json';
-import areaCheckboxDesign from '../designs/material/values/area-checkbox.json';
-import areaCheckboxCompact from '../designs/compact/values/area-checkbox.json';
-import areaCheckboxBehavior from '../components/values/area-checkbox/spec/behavior.json';
-import areaChipDesign from '../designs/material/values/area-chip.json';
-import areaChipCompact from '../designs/compact/values/area-chip.json';
-import areaChipBehavior from '../components/values/area-chip/spec/behavior.json';
-import fieldFileDesign from '../designs/material/values/field-file.json';
-import fieldFileCompact from '../designs/compact/values/field-file.json';
-import fieldFileBehavior from '../components/values/field-file/spec/behavior.json';
-import fileDesign from '../designs/material/values/area-file.json';
-import fileCompact from '../designs/compact/values/area-file.json';
-import fileBehavior from '../components/values/area-file/spec/behavior.json';
+import breadcrumbsDesign from '../designs/material/widgets/breadcrumbs.json';
+import breadcrumbsCompact from '../designs/compact/widgets/breadcrumbs.json';
+import breadcrumbsBehavior from '../components/widgets/breadcrumbs/spec/behavior.json';
+import entryListDesign from '../designs/material/widgets/entry-list.json';
+import entryListCompact from '../designs/compact/widgets/entry-list.json';
+import entryListBehavior from '../components/widgets/entry-list/spec/behavior.json';
+import tooltipDesign from '../designs/material/widgets/tooltip.json';
+import tooltipCompact from '../designs/compact/widgets/tooltip.json';
+import tooltipBehavior from '../components/widgets/tooltip/spec/behavior.json';
+import progressDesign from '../designs/material/controls/progress.json';
+import progressCompact from '../designs/compact/controls/progress.json';
+import progressBehavior from '../components/controls/progress/spec/behavior.json';
+import badgeDesign from '../designs/material/controls/badge.json';
+import badgeCompact from '../designs/compact/controls/badge.json';
+import badgeBehavior from '../components/controls/badge/spec/behavior.json';
+import tagDesign from '../designs/material/controls/tag.json';
+import tagCompact from '../designs/compact/controls/tag.json';
+import tagBehavior from '../components/controls/tag/spec/behavior.json';
+import { TAG_TONES } from '../components/controls/tag/behavior';
+import sliderDesign from '../designs/material/controls/slider.json';
+import sliderCompact from '../designs/compact/controls/slider.json';
+import sliderBehavior from '../components/controls/slider/spec/behavior.json';
+import rangeSliderDesign from '../designs/material/controls/range-slider.json';
+import rangeSliderCompact from '../designs/compact/controls/range-slider.json';
+import rangeSliderBehavior from '../components/controls/range-slider/spec/behavior.json';
+import chipDesign from '../designs/material/controls/chip.json';
+import chipCompact from '../designs/compact/controls/chip.json';
+import chipBehavior from '../components/controls/chip/spec/behavior.json';
+import dateDesign from '../designs/material/controls/field-date.json';
+import dateCompact from '../designs/compact/controls/field-date.json';
+import dateBehavior from '../components/controls/field-date/spec/behavior.json';
+import dateRangeDesign from '../designs/material/controls/field-date-range.json';
+import dateRangeCompact from '../designs/compact/controls/field-date-range.json';
+import dateRangeBehavior from '../components/controls/field-date-range/spec/behavior.json';
+import timeDesign from '../designs/material/controls/field-time.json';
+import timeCompact from '../designs/compact/controls/field-time.json';
+import timeBehavior from '../components/controls/field-time/spec/behavior.json';
+import fieldOptionDesign from '../designs/material/controls/field-option.json';
+import fieldOptionCompact from '../designs/compact/controls/field-option.json';
+import fieldOptionBehavior from '../components/controls/field-option/spec/behavior.json';
+import numberDesign from '../designs/material/controls/field-number.json';
+import numberCompact from '../designs/compact/controls/field-number.json';
+import numberBehavior from '../components/controls/field-number/spec/behavior.json';
+import areaCheckboxDesign from '../designs/material/controls/area-checkbox.json';
+import areaCheckboxCompact from '../designs/compact/controls/area-checkbox.json';
+import areaCheckboxBehavior from '../components/controls/area-checkbox/spec/behavior.json';
+import areaChipDesign from '../designs/material/controls/area-chip.json';
+import areaChipCompact from '../designs/compact/controls/area-chip.json';
+import areaChipBehavior from '../components/controls/area-chip/spec/behavior.json';
+import fieldFileDesign from '../designs/material/controls/field-file.json';
+import fieldFileCompact from '../designs/compact/controls/field-file.json';
+import fieldFileBehavior from '../components/controls/field-file/spec/behavior.json';
+import fileDesign from '../designs/material/controls/area-file.json';
+import fileCompact from '../designs/compact/controls/area-file.json';
+import fileBehavior from '../components/controls/area-file/spec/behavior.json';
 import listDesign from '../designs/material/views/list.json';
 import listCompact from '../designs/compact/views/list.json';
 import listBehavior from '../components/views/list/spec/behavior.json';
@@ -121,49 +121,49 @@ import treeBehavior from '../components/views/tree/spec/behavior.json';
 import tableDesign from '../designs/material/views/data-table.json';
 import tableCompact from '../designs/compact/views/data-table.json';
 import tableBehavior from '../components/views/data-table/spec/behavior.json';
-import themeEditorDesign from '../designs/material/others/theme-editor.json';
-import themeEditorCompact from '../designs/compact/others/theme-editor.json';
-import themeEditorBehavior from '../components/others/theme-editor/spec/behavior.json';
-import carbonButton from '../designs/carbon/actions/button.json';
-import carbonIconButton from '../designs/carbon/actions/icon-button.json';
+import themeEditorDesign from '../designs/material/widgets/theme-editor.json';
+import themeEditorCompact from '../designs/compact/widgets/theme-editor.json';
+import themeEditorBehavior from '../components/widgets/theme-editor/spec/behavior.json';
+import carbonButton from '../designs/carbon/controls/button.json';
+import carbonIconButton from '../designs/carbon/controls/icon-button.json';
 import carbonDialog from '../designs/carbon/containers/dialog.json';
-import carbonChip from '../designs/carbon/others/chip.json';
-import carbonMenu from '../designs/carbon/others/menu.json';
-import carbonSnackbar from '../designs/carbon/others/snackbar.json';
-import carbonTooltip from '../designs/carbon/others/tooltip.json';
-import carbonAreaCheckbox from '../designs/carbon/values/area-checkbox.json';
-import carbonAreaChip from '../designs/carbon/values/area-chip.json';
-import carbonAreaFile from '../designs/carbon/values/area-file.json';
-import carbonAreaRadio from '../designs/carbon/values/area-radio.json';
-import carbonAreaText from '../designs/carbon/values/area-text.json';
-import carbonCheckbox from '../designs/carbon/values/checkbox.json';
-import carbonFieldColor from '../designs/carbon/values/field-color.json';
-import carbonFieldDateRange from '../designs/carbon/values/field-date-range.json';
-import carbonFieldDate from '../designs/carbon/values/field-date.json';
-import carbonFieldFile from '../designs/carbon/values/field-file.json';
-import carbonFieldNumber from '../designs/carbon/values/field-number.json';
-import carbonFieldOption from '../designs/carbon/values/field-option.json';
-import carbonFieldText from '../designs/carbon/values/field-text.json';
-import carbonFieldTime from '../designs/carbon/values/field-time.json';
-import carbonSegmentedButton from '../designs/carbon/values/segmented-button.json';
-import carbonSelect from '../designs/carbon/values/select.json';
-import carbonSwitch from '../designs/carbon/values/switch.json';
+import carbonChip from '../designs/carbon/controls/chip.json';
+import carbonMenu from '../designs/carbon/widgets/menu.json';
+import carbonSnackbar from '../designs/carbon/widgets/snackbar.json';
+import carbonTooltip from '../designs/carbon/widgets/tooltip.json';
+import carbonAreaCheckbox from '../designs/carbon/controls/area-checkbox.json';
+import carbonAreaChip from '../designs/carbon/controls/area-chip.json';
+import carbonAreaFile from '../designs/carbon/controls/area-file.json';
+import carbonAreaRadio from '../designs/carbon/controls/area-radio.json';
+import carbonAreaText from '../designs/carbon/controls/area-text.json';
+import carbonCheckbox from '../designs/carbon/controls/checkbox.json';
+import carbonFieldColor from '../designs/carbon/controls/field-color.json';
+import carbonFieldDateRange from '../designs/carbon/controls/field-date-range.json';
+import carbonFieldDate from '../designs/carbon/controls/field-date.json';
+import carbonFieldFile from '../designs/carbon/controls/field-file.json';
+import carbonFieldNumber from '../designs/carbon/controls/field-number.json';
+import carbonFieldOption from '../designs/carbon/controls/field-option.json';
+import carbonFieldText from '../designs/carbon/controls/field-text.json';
+import carbonFieldTime from '../designs/carbon/controls/field-time.json';
+import carbonSegmentedButton from '../designs/carbon/controls/segmented-button.json';
+import carbonSelect from '../designs/carbon/controls/select.json';
+import carbonSwitch from '../designs/carbon/controls/switch.json';
 import carbonCalendarPicker from '../designs/carbon/pickers/calendar.json';
 import carbonColorPickerPicker from '../designs/carbon/pickers/color-picker.json';
 import carbonDateRangePicker from '../designs/carbon/pickers/date-range.json';
 import carbonOptionListPicker from '../designs/carbon/pickers/option-list.json';
 import carbonTimePickerPicker from '../designs/carbon/pickers/time-picker.json';
-import carbonBadge from '../designs/carbon/others/badge.json';
-import carbonTag from '../designs/carbon/others/tag.json';
+import carbonBadge from '../designs/carbon/controls/badge.json';
+import carbonTag from '../designs/carbon/controls/tag.json';
 import carbonDataTable from '../designs/carbon/views/data-table.json';
 import carbonList from '../designs/carbon/views/list.json';
-import carbonProgress from '../designs/carbon/values/progress.json';
-import carbonRangeSlider from '../designs/carbon/values/range-slider.json';
-import carbonSlider from '../designs/carbon/values/slider.json';
+import carbonProgress from '../designs/carbon/controls/progress.json';
+import carbonRangeSlider from '../designs/carbon/controls/range-slider.json';
+import carbonSlider from '../designs/carbon/controls/slider.json';
 import carbonTabs from '../designs/carbon/containers/tabs.json';
-import carbonBreadcrumbs from '../designs/carbon/navigation/breadcrumbs.json';
-import carbonEntryList from '../designs/carbon/navigation/entry-list.json';
-import carbonThemeEditor from '../designs/carbon/others/theme-editor.json';
+import carbonBreadcrumbs from '../designs/carbon/widgets/breadcrumbs.json';
+import carbonEntryList from '../designs/carbon/widgets/entry-list.json';
+import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
 import { ACCENTS, CARBON_PALETTES, PAIRINGS, carbonThemes } from './themes/carbon';
@@ -213,17 +213,17 @@ type Face = Look | typeof HEADLESS;
 const FACES = [...LOOKS, HEADLESS] as const;
 /** Pages of Material have no prefix, those of the other designs and headless their name. */
 const prefixed = (look: Face, file: string) => (look === 'material' ? file : `${look}-${file}`);
-/** The categories of components/<category>/<name>, in the order of the navigation. */
-const CATEGORIES = { actions: 'Actions', values: 'Values', views: 'Views', containers: 'Containers', navigation: 'Navigation', others: 'Others' };
-type Category = keyof typeof CATEGORIES;
+/** The titles of the categories of components/<category>/<name>, in the order of the navigation. */
+const TITLES = { controls: 'Controls', views: 'Views', widgets: 'Widgets', containers: 'Containers', layouts: 'Layouts' };
+type Category = keyof typeof TITLES;
 /**
  * Groups within a category, only for the catalog: the folders stay components/<category>/<name>
- * (CMP-component-categories). Each one is described in components/<category>/<id>.md. Components of
- * a category in no group stand beside its groups.
+ * (CMP-categories-by-purpose). Each one is described in components/<category>/<id>.md. Components
+ * of a category in no group stand beside its groups.
  */
 interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
-  values: [
+  controls: [
     { id: 'fields', title: 'Fields', components: ['field-text', 'field-number', 'field-option', 'field-date', 'field-date-range', 'field-time', 'field-color', 'field-file'] },
     { id: 'areas', title: 'Areas', components: ['area-text', 'area-file', 'area-chip', 'area-checkbox', 'area-radio'] },
   ],
@@ -231,6 +231,8 @@ const GROUPS: Partial<Record<Category, Group[]>> = {
 const ROOT = new URL('..', import.meta.url).pathname;
 const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
   .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
+/** The categories with a component: one without has no page and no entry in the navigation. */
+const CATEGORIES = Object.fromEntries(Object.entries(TITLES).filter(([c]) => Object.values(CATEGORY).includes(c as Category))) as Partial<typeof TITLES>;
 /** The pages of a category in a design: its groups, then the pages in none. */
 function grouped<P extends { component: string }>(list: P[], category: Category): { group?: Group; pages: P[] }[] {
   const own = list.filter((p) => CATEGORY[p.component] === category);
@@ -978,7 +980,7 @@ async function overview(look: Face, category: Category): Promise<string> {
     return head + await componentTable(list);
   }));
   return frame({
-    look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: CATEGORIES[category],
+    look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: TITLES[category],
     intro, sections: [{ id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1194,7 +1196,7 @@ async function pickerOverview(look: Look): Promise<string> {
     return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
-    look, file: pickersFile(look), other: (l) => (l === HEADLESS ? categoryFile(l, 'values') : pickersFile(l)), title: 'Pickers',
+    look, file: pickersFile(look), other: (l) => (l === HEADLESS ? categoryFile(l, 'controls') : pickersFile(l)), title: 'Pickers',
     intro, sections: [{ id: 'pickers', title: 'Pickers', html: table(['Picker', 'Purpose', 'Used by'], rows) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });

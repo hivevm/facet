@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { IconButtonBehavior } from '../components/actions/icon-button/behavior';
+import { IconButtonBehavior } from '../components/controls/icon-button/behavior';
 
 test('without toggle: pressed does not change and there is no change', () => {
   const react = mock(), b = new IconButtonBehavior(react);

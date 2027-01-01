@@ -1,6 +1,6 @@
 import { css } from 'lit';
 import { dropdown, px } from '../../components/shared/css';
-import { menuForced } from '../../components/others/menu/frame';
+import { menuForced } from '../../components/widgets/menu/frame';
 import { color } from './css';
 
 interface MenuSize { radius: number; menuPadding: number; itemHeight: number; itemPadding: number; itemFontSize: number; labelSize: number }

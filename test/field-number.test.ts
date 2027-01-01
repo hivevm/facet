@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FieldNumberBehavior, NumberFormat, type FieldNumberConfig } from '../components/values/field-number/behavior';
+import { FieldNumberBehavior, NumberFormat, type FieldNumberConfig } from '../components/controls/field-number/behavior';
 import { describe, en } from '../components/shared/messages';
 
 function create(config: Partial<FieldNumberConfig> = {}) {

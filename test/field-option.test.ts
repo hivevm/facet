@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FieldOptionBehavior, fold, type Reaction } from '../components/values/field-option/behavior';
+import { FieldOptionBehavior, fold, type Reaction } from '../components/controls/field-option/behavior';
 
 const option = (label: string, disabled = false) => ({ value: fold(label), label, group: '', disabled });
 function create(react: (reaction?: Reaction) => void = () => {}) {

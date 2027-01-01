@@ -6,7 +6,7 @@
  */
 import { html, nothing, type TemplateResult } from 'lit';
 import { repeat } from 'lit/directives/repeat.js';
-import type { TooltipView } from '../others/tooltip/view';
+import type { TooltipView } from '../widgets/tooltip/view';
 
 /** Whether the host has an icon in the slot leading-icon. */
 export const hasLeading = (host: Element) => !!host.querySelector(':scope > [slot="leading-icon"]');

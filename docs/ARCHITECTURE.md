@@ -140,18 +140,17 @@ the plugin.
 
 ## Categories
 
-Every component is in one of five categories, the folder `components/<category>/<name>`. Components
-of a category behave alike, and their bindings share a base class in `components/shared`. See
-[CMP-component-categories](adr/CMP-component-categories.md).
+Every component is in one of five categories by its purpose, the folder
+`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not
+the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 
 | Category | Components | Builds on |
 |---|---|---|
-| `actions`: trigger one action, without a value ([CMP-component-categories](adr/CMP-component-categories.md)) | button, icon button | `ControlElement`: part of a form, `disabled`. Both share `ButtonBehavior` ([CMP-icon-button-matches-button](adr/CMP-icon-button-matches-button.md)) |
-| `values`: show one value or let people change it ([CMP-component-categories](adr/CMP-component-categories.md)) | segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, progress | `ControlElement`: part of a form, `disabled`, the focus goes inside. `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress only shows a value and builds on `FacetElement` |
+| `controls`: enter or show one datum, or trigger one action ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | button, icon button, segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, chip, progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-icon-button-matches-button](adr/CMP-icon-button-matches-button.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
+| `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-breadcrumbs-and-entry-list](adr/CMP-breadcrumbs-and-entry-list.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `navigation`: lead to another place ([CMP-navigation-category](adr/CMP-navigation-category.md)) | breadcrumbs, entry list | `FacetElement` |
-| `others`: not in a category yet | menu, tooltip, snackbar, theme editor, chip, badge, tag | `FacetElement`, the chip on `ControlElement` |
+| `layouts`: arrange components in a container | none yet; the folder comes with the first layout component | — |
 
 ```mermaid
 classDiagram

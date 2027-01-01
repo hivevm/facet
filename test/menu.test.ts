@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { MenuBehavior, towards, type MenuItem } from '../components/others/menu/behavior';
+import { MenuBehavior, towards, type MenuItem } from '../components/widgets/menu/behavior';
 
 const item = (label: string, disabled = false, more: Partial<MenuItem> = {}): MenuItem => (
   { value: label.toLowerCase(), label, group: '', disabled, supporting: '', end: '', shortcut: '', key: label, check: '', checked: false, keepOpen: false, items: null, ...more });

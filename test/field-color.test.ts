@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FieldColorBehavior, parseHex, toHex, toHsv } from '../components/values/field-color/behavior';
+import { FieldColorBehavior, parseHex, toHex, toHsv } from '../components/controls/field-color/behavior';
 
 const ZERO = { h: 0, s: 0, v: 0 };
 

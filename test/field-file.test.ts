@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { FieldFileBehavior } from '../components/values/field-file/behavior';
+import { FieldFileBehavior } from '../components/controls/field-file/behavior';
 
 const file = (name: string, size = 100, type = '') => ({ name, size, type });
 function create(config: Parameters<FieldFileBehavior['configure']>[0] = {}) {

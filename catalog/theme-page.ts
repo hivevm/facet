@@ -7,12 +7,12 @@ import { BASELINE, TONES, isReservedBy, label, readCss, type NamedTheme } from '
 import { CARBON_BASELINE, type Accent, type CarbonTheme, type Pairing } from './themes/carbon';
 import { COMPACT_BASELINE, type CompactTheme, type Neutral } from './themes/compact';
 import { OVERRIDES, type Override, type Style, type ThemeConfig } from './themes/material';
-import type { CheckboxElement } from '../components/values/checkbox/element';
-import type { FieldColorElement } from '../components/values/field-color/element';
+import type { CheckboxElement } from '../components/controls/checkbox/element';
+import type { FieldColorElement } from '../components/controls/field-color/element';
 import type { DialogElement } from '../components/containers/dialog/element';
-import type { MenuActionDetail } from '../components/others/menu/element';
-import type { SelectElement } from '../components/values/select/element';
-import type { FieldTextElement } from '../components/values/field-text/element';
+import type { MenuActionDetail } from '../components/widgets/menu/element';
+import type { SelectElement } from '../components/controls/select/element';
+import type { FieldTextElement } from '../components/controls/field-text/element';
 
 const $ = <T extends Element>(q: string) => document.querySelector<T>(q)!;
 const form = $<HTMLFormElement>('#config');

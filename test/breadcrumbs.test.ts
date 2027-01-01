@@ -3,7 +3,7 @@
  * menu for which widths.
  */
 import { expect, test } from 'bun:test';
-import { BreadcrumbsBehavior } from '../components/navigation/breadcrumbs/behavior';
+import { BreadcrumbsBehavior } from '../components/widgets/breadcrumbs/behavior';
 
 const parts = (n: number) => Array.from({ length: n }, (_, i) => ({ label: `p${i}`, value: `p${i}`, href: null, target: '' }));
 const fold = (n: number, widths: number[], available: number, more = 30) => {

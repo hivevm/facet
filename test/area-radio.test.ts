@@ -1,5 +1,5 @@
 import { expect, mock, test } from 'bun:test';
-import { AreaRadioBehavior } from '../components/values/area-radio/behavior';
+import { AreaRadioBehavior } from '../components/controls/area-radio/behavior';
 
 // Selecting and moving are shared with the segmented button, see segmented-button.test.ts.
 function create() {

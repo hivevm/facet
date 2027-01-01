@@ -1,6 +1,6 @@
 /** The keyboard and the focus of the entry list (CMP-navigation-category), without a browser. */
 import { expect, test } from 'bun:test';
-import { EntryListBehavior, depth, readCurrent } from '../components/navigation/entry-list/behavior';
+import { EntryListBehavior, depth, readCurrent } from '../components/widgets/entry-list/behavior';
 
 test('the arrow keys move one entry, Home and End to the first and the last, without wrapping', () => {
   const b = new EntryListBehavior();

@@ -1,5 +1,5 @@
 import type { DialogElement } from './element';
-import type { SnackbarElement } from '../../others/snackbar/element';
+import type { SnackbarElement } from '../../widgets/snackbar/element';
 import { checked, create, demo } from '../../../catalog/demo';
 
 /** In the stage: a dialog in place, see style.css. The button opens a real one. */

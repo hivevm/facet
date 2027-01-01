@@ -7,16 +7,16 @@
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { DESIGNS, browser, engines, open, type Design } from './browser/page';
-import button from '../designs/material/actions/button.json';
-import buttonCompact from '../designs/compact/actions/button.json';
-import buttonCarbon from '../designs/carbon/actions/button.json';
-import iconButton from '../designs/material/actions/icon-button.json';
-import iconButtonCompact from '../designs/compact/actions/icon-button.json';
-import iconButtonCarbon from '../designs/carbon/actions/icon-button.json';
-import badge from '../designs/material/others/badge.json';
-import { headlessSize } from '../components/others/badge/frame';
-import badgeCompact from '../designs/compact/others/badge.json';
-import badgeCarbon from '../designs/carbon/others/badge.json';
+import button from '../designs/material/controls/button.json';
+import buttonCompact from '../designs/compact/controls/button.json';
+import buttonCarbon from '../designs/carbon/controls/button.json';
+import iconButton from '../designs/material/controls/icon-button.json';
+import iconButtonCompact from '../designs/compact/controls/icon-button.json';
+import iconButtonCarbon from '../designs/carbon/controls/icon-button.json';
+import badge from '../designs/material/controls/badge.json';
+import { headlessSize } from '../components/controls/badge/frame';
+import badgeCompact from '../designs/compact/controls/badge.json';
+import badgeCarbon from '../designs/carbon/controls/badge.json';
 
 const SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h18v18H3z"/></svg>';
 /** The size a page gets without the attribute size: s in Material, the one size elsewhere. */

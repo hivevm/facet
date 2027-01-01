@@ -607,10 +607,10 @@ machine, or to check by hand: [test/screen-reader/README.md](test/screen-reader/
 How the parts work together, and how to add a design or a component:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
-- components/<category>: the components by category, actions, values, views, containers and others,
-  see [CMP-component-categories](docs/adr/CMP-component-categories.md) and
-  [CMP-component-categories](docs/adr/CMP-component-categories.md); fields are named `field-<type>`,
-  areas `area-<type>` ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
+- components/<category>: the components by purpose, controls, views, widgets and containers,
+  see [CMP-categories-by-purpose](docs/adr/CMP-categories-by-purpose.md); fields are named
+  `field-<type>`, areas `area-<type>`
+  ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
 - components/<category>/<name>/spec/behavior.json: the specification of the behavior
 - components/<category>/<name>/behavior.ts: state, actions, reactions
 - components/<category>/<name>/element.ts: binding of the behavior to the element (properties,
