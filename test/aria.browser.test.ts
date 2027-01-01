@@ -46,6 +46,17 @@ test.skipIf(!browser)('aria-labelledby and aria-describedby of the page name and
   }
 }, 60_000);
 
+// Verifies: ACC-names-from-page
+test.skipIf(!browser)('a disabled segmented button is described by the reason from the page, in every design and headless (item 6 of issue #30)', async () => {
+  for (const design of LOOKS) {
+    const page = await open(design, `<h5-segmented-button label="Size" value="m" disabled aria-describedby="why">
+      <option value="s">S</option><option value="m">M</option></h5-segmented-button><p id="why">The size is fixed.</p>`);
+    const group = (await controls(page)).find((n) => n.role === 'radiogroup');
+    expect({ design, group }).toEqual({ design, group: { role: 'radiogroup', name: 'Size', description: 'The size is fixed.' } });
+    await page.close();
+  }
+}, 60_000);
+
 test.skipIf(!browser)('aria-label and aria-description name and describe the control', async () => {
   const body = COMPONENTS.map(([tag, content], i) => `<${tag} aria-label="Name${i}" aria-description="Hint${i}">${content}</${tag}>`).join('\n');
   const page = await open('compact', body), found = await controls(page);
