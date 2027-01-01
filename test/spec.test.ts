@@ -162,3 +162,12 @@ test('styles are a list in every design entry, so that projects can add their ow
     expect({ path, list: /styles: \[/.test(await Bun.file(path).text()) }).toEqual({ path, list: true });
   }
 });
+
+test('without a design chosen before, the catalog opens Compact, and a headless page links the pickers of Compact', async () => {
+  const { files } = await import('../catalog/generate');
+  const start = files['index.html']!;
+  expect(start).toContain("|| 'compact-overview.html')");
+  expect(start).toContain('<a href="compact-overview.html">');
+  const links = [...files['headless-field-date.html']!.matchAll(/href="([a-z-]*calendar\.html)"/g)].map((m) => m[1]);
+  expect(links.length > 0 && links.every((l) => l === 'compact-calendar.html')).toBe(true);
+});

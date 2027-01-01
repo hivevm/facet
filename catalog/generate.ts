@@ -935,11 +935,11 @@ async function drawn(look: Face, category: string, name: string): Promise<Sectio
  * A description in Markdown: the first section becomes the introduction, the others remain
  * sections.
  */
-function split(text: string, look: Face = 'material'): { intro: string; sections: Section[] } {
+function split(text: string, look: Face): { intro: string; sections: Section[] } {
   // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
-  // Without a design there are no picker pages: such a link goes to that of Material.
+  // Without a design there are no picker pages: such a link goes to that of Compact.
   text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
-    (_m, page: string, hash = '') => `](${prefixed(look === HEADLESS && pickerPages.material.some((p) => p.picker === page) ? 'material' : look, `${page}.html`)}${hash})`);
+    (_m, page: string, hash = '') => `](${prefixed(look === HEADLESS && pickerPages.compact.some((p) => p.picker === page) ? 'compact' : look, `${page}.html`)}${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
@@ -985,11 +985,11 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
  * Page of a category: its description, and the components in it with what they build on, by group.
  */
 async function overview(look: Face, category: Category): Promise<string> {
-  const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text());
+  const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text(), look);
   const groups = grouped(listed(look), category), named = groups.some((g) => g.group);
   const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
     if (!named) return componentTable(list);
-    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : `<h3>Other ${TITLES[category].toLowerCase()}</h3>`;
+    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : `<h3>Other ${TITLES[category].toLowerCase()}</h3>`;
     return head + await componentTable(list);
   }));
   return frame({
@@ -1149,7 +1149,7 @@ async function headlessPage(page: Page): Promise<string> {
       ...(page.extra ?? []),
       ...(design.picker ? [{
         id: 'picker', title: 'Picker',
-        html: `<p>The field opens the ${pickerLink('material', design.picker)}. Its behavior and keyboard are described on its page, in Material 3; here the picker is without a design too.</p>`,
+        html: `<p>The field opens the ${pickerLink('compact', design.picker)}. Its behavior and keyboard are described on its page, in Compact; here the picker is without a design too.</p>`,
       }] : []),
       {
         id: 'accessibility', title: 'Accessibility',
@@ -1448,8 +1448,8 @@ const START = `<!doctype html>
 <script>
   let design;
   try { design = JSON.parse(localStorage.getItem('h5-catalog') || '{}').design; } catch {}
-  location.replace({ compact: '${startFile('compact')}', carbon: '${startFile('carbon')}', headless: '${startFile(HEADLESS)}' }[design] || '${startFile('material')}');
-</script></head><body><a href="${startFile('material')}">HiveVM Facet</a></body></html>`;
+  location.replace({ material: '${startFile('material')}', carbon: '${startFile('carbon')}', headless: '${startFile(HEADLESS)}' }[design] || '${startFile('compact')}');
+</script></head><body><a href="${startFile('compact')}">HiveVM Facet</a></body></html>`;
 
 interface Frame {
   look: Face; data?: string; file: string;
