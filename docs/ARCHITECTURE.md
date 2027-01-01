@@ -55,12 +55,11 @@ normalization moves it to `framework/` ([ARCH-framework-folder](adr/ARCH-framewo
 | `designs/<design>/<category>/<name>.md`, `pickers/<picker>.md` | design | its variants and its look, beside the framework's description |
 | `designs/<design>/*.ts`, `theme.css`, `package.json` | design | the shared looks, icons, the design, its colors, its package |
 
-The catalog shows the same split on separate pages. The framework has a page per component and
-picker: a demo without a design, the framework's description, accessibility, keyboard and API. Each
-design has a page for the same: a demo in that design, its variants, its description and its
-specification. A page says below its title who decides what it shows, and the switch in the app bar
-leads from one to the other. `test/spec.test.ts` checks that a design's page repeats nothing of the
-framework's, and that the framework's descriptions name no design.
+The catalog shows the same split. The page of a component or a picker in a design has two tabs.
+"Framework", from the framework's description, behavior and keyboard, is the same in every design.
+The other, named as the design, has the demo in it and comes from the design's description and
+specification. A page without a design has a demo and the framework's part. `test/spec.test.ts`
+checks both, and that the framework's part names no design.
 
 ## Layers
 
@@ -383,9 +382,9 @@ export const menu: Entry<'menu'> = {
 4. Write `frame.ts`, its headless look, and `tag.ts`, which registers its tag. Add specification
    and entry for every design.
 5. Add the description `<name>.md`, `demo.ts`, the page in `catalog/generate.ts` and the import of
-   its tag in `catalog/tags.ts`. Its page of the framework follows from the page of Compact. Data
-   a sample needs that HTML cannot hold, such as files, goes into `catalog/samples.ts`. The build
-   finds the entry points by itself.
+   its tag in `catalog/tags.ts`. Its headless page follows from the page of Compact. Data a sample
+   needs that HTML cannot hold, such as files, goes into `catalog/samples.ts`. The build finds the
+   entry points by itself.
 6. Use it in the catalog, where it replaces something native or built by hand.
 7. Try it with the keyboard only, with a screen reader, with forced colors and with text enlarged to
    200%, in every design.
@@ -406,10 +405,10 @@ each catalog page compares the rendered component with its specification.
   contains Material buttons, with the options its entry gives them.
 - **The catalog names its designs.** `catalog/generate.ts`, `catalog/shell.ts` and
   `catalog/theme-page.ts` list them, see "Add a design". Every page registers all tags,
-  `catalog/tags.ts`, and installs its design once, `catalog/<design>.ts`; a page of the framework,
-  `headless-<name>.html`, installs none, `catalog/headless.ts`, and has no theme. The start page of
-  a design, and of the framework, shows every component under its name; `catalog/samples.ts` fills
-  the samples that HTML cannot and keeps the theme editor to its own sample. The menu leads to it
-  and, in a design, to its theme page.
-  The switch in the app bar leads to the same page of the framework and of every design. The
-  components themselves are not affected.
+  `catalog/tags.ts`, and installs its design once, `catalog/<design>.ts`; a headless page installs
+  none, `catalog/headless.ts`, and has no theme and no specification. The start page of
+  a design, and headless, shows every component under its name; `catalog/samples.ts` fills the
+  samples that HTML cannot and keeps the theme editor to its own sample. The menu leads to it and,
+  in a design, to its theme page.
+  The switch in the app bar leads to the same page in every design and headless. The components
+  themselves are not affected.

@@ -5,7 +5,7 @@
  * pickers do (ARCH-views-render-into-host), with the behavior of h5-tooltip. A part that has one
  * carries data-tooltip with its text; while the tooltip belongs to it, it also carries
  * data-tooltip-anchor, which tooltipBox makes the anchor of the box. The component renders render()
- * once in its template and adds the look of its design, tooltipLook in shared/<design>/tooltip.ts.
+ * once in its template and adds the look of its design, tooltipLook in designs/<design>/tooltip.ts.
  * The text is the name of its part, which the part has already, so it is not referred to for screen
  * readers. A part that has opened a popup, aria-expanded="true", shows none: the popup is in its
  * place.

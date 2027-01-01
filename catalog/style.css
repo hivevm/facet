@@ -88,7 +88,8 @@ a { color: var(--accent); }
 .drawer .start a { padding-left: 1rem; }
 .drawer [aria-current] { font-weight: 500; background: var(--current); color: var(--on-current); }
 .pane { overflow-y: auto; border-radius: var(--pane-radius); background: var(--pane); padding: var(--gap); }
-.content { flex: 1; min-width: 0; outline: none; }
+/* Positioned: what a component positions, such as a status for screen readers, scrolls in it and does not lengthen the page. */
+.content { position: relative; flex: 1; min-width: 0; outline: none; }
 .column { max-width: 50rem; margin: 0 auto; }
 .column h1 { margin: 0; font-size: 2.8rem; font-weight: 400; line-height: 1.2; }
 .column h2 { margin: 2.5rem 0 1rem; font-size: 1.75rem; font-weight: 400; }
@@ -247,7 +248,11 @@ td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(-
   .palette .cell { min-height: 48px; }
 }
 
-/* Whether the framework or a design decides what a page shows, below its title. */
-.decides { margin: 1rem 0 1.5rem; padding: .75rem 1rem; border-inline-start: 4px solid var(--line-strong); background: var(--hover); }
-.decides[data-part="design"] { border-color: var(--accent); }
-.decides strong { display: block; }
+/* Room for the tabs above what gets the focus or is the target of a link. */
+.content:has(#parts) { scroll-padding-top: 4rem; }
+/* What the framework and what the design decides, in tabs that stay in view. */
+#parts { display: block; margin-top: 1.5rem; scroll-margin-top: -4rem; }
+#parts::part(list) { position: sticky; top: calc(-1 * var(--gap)); z-index: 2; background: var(--pane); }
+.decides { margin: 1.5rem 0 0; color: var(--muted); }
+.toc .part { margin-top: .75rem; font-weight: 600; }
+.toc .part ul { padding-inline-start: .75rem; border-inline-start: 2px solid var(--line); font-weight: 400; }

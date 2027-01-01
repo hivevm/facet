@@ -16,6 +16,7 @@ browser.
   while they choose.
 - A palette without an own color keeps the colors of the theme file. Every palette can be reset on
   its own, or all of them at once.
+- Without a design there is one palette, and the editor sets `--h5-accent`, for your own CSS.
 - Give it a `label`, or an `aria-label` if a heading next to it already names it.
 - The tones of every role are those of the theme file, so text keeps its contrast. A color close to
   its neighbors is still possible: try the result.

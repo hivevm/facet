@@ -7,7 +7,8 @@ interface ProgressSize { thickness: number; gap: number; diameter: number; circl
  * Bar and circle. The same in every design, only sizes and colors differ. The circle's diameter,
  * the width of its line and the gap are custom properties of the host, in pixels without the unit,
  * so that the binding draws the circle in the sizes of the design (ARCH-design-entry-shape §7).
- * They are the frame's: the binding reads them when it is connected or takes a design, not later.
+ * They are the frame's: the binding reads them when it is connected, is placed in a slot or takes a
+ * design, not later.
  */
 export const progressFrame = (d: ProgressSize) => css`
   :host {

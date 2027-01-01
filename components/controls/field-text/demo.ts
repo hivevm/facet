@@ -24,9 +24,7 @@ function build(host: Element, metas: Meta[]) {
   return made;
 }
 
-// On the page of the framework only.
-const interplay = document.querySelector('#interplay');
-if (interplay) build(interplay, [
+build($('#interplay'), [
   { type: 'field-text', id: 'name', props: { label: 'Name', required: true } },
   { type: 'button', id: 'save', props: { size: 's' }, text: 'Save', visibleWhenFilled: 'name' },
 ]);
