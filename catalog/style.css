@@ -129,6 +129,8 @@ a { color: var(--accent); }
   #design-switch::part(group) { grid-auto-columns: auto; }
   #design-switch::part(segment) { padding: 0 10px; }
   #design-switch::part(check) { display: none; }
+  [data-design="headless"] #design-switch { font-size: .8125rem; }
+  [data-design="headless"] #design-switch::part(segment) { padding: 0 8px; }
   .body { padding: 0; }
   .pane { border-radius: var(--pane-radius) var(--pane-radius) 0 0; }
   /* The bar takes the rows it needs, and the panes the rest. */
@@ -138,6 +140,8 @@ a { color: var(--accent); }
   .drawer { position: absolute; inset: 0 auto 0 0; }
   .nav-open .scrim { position: absolute; inset: 0; }
 }
+
+@media (max-width: 360px) { [data-design] #design-switch::part(segment) { padding: 0 5px; } }
 
 /* Content of the component pages */
 .controls { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; }
@@ -243,12 +247,7 @@ td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(-
   .palette .cell { min-height: 48px; }
 }
 
-/* The parts of a page: what the framework decides, the same in every design, and what the design
-   of the page decides. Each is marked by a line at its side and labelled above it. */
-.part { margin-block: 2.5rem; padding-inline-start: 1.25rem; border-inline-start: 4px solid var(--part); }
-.part[data-part="framework"] { --part: var(--line-strong); }
-.part[data-part="design"] { --part: var(--accent); }
-.part-label { margin: 0 0 -.5rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
-.part[data-part="design"] > .part-label { color: var(--accent); }
-.toc li.part-label { margin-block: .75rem .25rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
-.toc li.part-label ul { padding-inline-start: .75rem; border-inline-start: 2px solid var(--line); font-weight: 400; }
+/* Whether the framework or a design decides what a page shows, below its title. */
+.decides { margin: 1rem 0 1.5rem; padding: .75rem 1rem; border-inline-start: 4px solid var(--line-strong); background: var(--hover); }
+.decides[data-part="design"] { border-color: var(--accent); }
+.decides strong { display: block; }

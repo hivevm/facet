@@ -254,7 +254,7 @@ h5-button::part(button):focus-visible { outline: 2px solid #00658f; }
 ```
 
 The parts of a component are named in the markup of its binding,
-`components/<category>/<name>/element.ts`; under "Headless" the catalog shows every component
+`components/<category>/<name>/element.ts`; under "Framework" the catalog shows every component
 without a design. Headless, the theme editor has one palette and sets `--h5-accent` on its target,
 for your CSS to use. The release has a browser bundle without a design too,
 `facet-headless-<version>.tar.gz`.
@@ -377,7 +377,7 @@ and is sent, but not changed, and the field stays in the tab order. The text fie
 explained by `title` in its message, and every typed field passes `spellcheck`, `autocapitalize`,
 `autocomplete` and `inputmode` on to its input. There is no `placeholder`: an example belongs in the
 supporting text. See [CMP-read-only-and-hints](docs/adr/CMP-read-only-and-hints.md) and the
-attributes on the page of each field.
+attributes on the page of each field, under "Framework" in the catalog.
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid
 until you set `error` to an empty string.
@@ -476,9 +476,10 @@ const slider = document.querySelector('h5-slider')!;   // H5Slider
 slider.value = 40;
 ```
 
-All properties, events and keys of a component are on its page in the catalog (`bun run dev`), its
-theme under "Themes" below. The pickers that fields open (calendar, date range, time picker, color
-picker, option list) have their own pages under "Pickers".
+All properties, events and keys of a component are on its page under "Framework" in the catalog
+(`bun run dev`), its look on its page in each design, its theme under "Themes" below. The pickers
+that fields open (calendar, date range, time picker, color picker, option list) have their own
+pages under "Pickers".
 
 ### Extend a component
 For other colors, override the variables of the theme in your CSS. For another look of every

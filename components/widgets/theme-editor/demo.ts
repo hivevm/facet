@@ -10,7 +10,7 @@ preview.className = 'controls';
 preview.innerHTML = `<h5-button variant="filled">Save</h5-button><h5-button variant="outlined">Cancel</h5-button>
   <h5-switch aria-label="Notifications" checked></h5-switch><h5-checkbox aria-label="Remember me" checked></h5-checkbox>
   <h5-chip selected>Selected</h5-chip><h5-progress aria-label="Progress" value="60"></h5-progress>`;
-const output = document.querySelector<HTMLElement>('#theme-css')!;
+const output = document.querySelector<HTMLElement>('#own-css')!;
 const show = () => { output.textContent = editor.css || '/* No own colors yet */'; };
 editor.addEventListener('input', show);
 
