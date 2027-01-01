@@ -1,7 +1,7 @@
 {
   "state": {
     "anchors": "on an item: fill, or sides with a distance each, such as top:16 right:16 or left:10%+5px",
-    "top, right, bottom, left": "on an item: the distance to this side, a number in pixels a CSS length or percentage, or a calculation of these such as 10% + 5px"
+    "top, right, bottom, left": "on an item: the distance to this side, a number in pixels, a CSS length or percentage, or a calculation of these such as 10% + 5px"
   },
   "actions": {},
   "reactions": {},

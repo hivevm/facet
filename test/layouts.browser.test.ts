@@ -19,6 +19,7 @@ const ITEMS: [id: string, markup: string, place: string][] = [
   ['start', '<div anchors="bottom:10%"><i></i></div>', '0 250 50 20'],
   ['calculated', '<div anchors="left:10%+5px right:calc((100% - 20px) / 4) top:10%"><i></i></div>', '45 30 260 20'],
   ['calculated-own', '<div left="10% + 5" top="2 * (10px + 1%)" anchors="bottom"><i></i></div>', '45 26 50 274'],
+  ['vertical', '<div anchors="bottom" style="writing-mode: vertical-rl"><i></i></div>', '0 280 50 20'],
   ['top', '<div anchors="right:2em" style="font-size: 10px"><i></i></div>', '330 0 50 20'],
   ['beyond', '<div anchors="top:-10 left:-5"><i></i></div>', '-5 -10 50 20'],
   ['wide', '<div anchors="fill" class="wide"></div>', '0 0 70 300'],
@@ -139,6 +140,32 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     });
     expect(moved).toEqual(['100 0 300 300', '150 0 250 300', '5 5 390 290', '7 7 393 293', '0 9 10 0']);
     await page.close();
+  }, 60_000);
+
+  // Verifies: ACC-wcag-in-the-framework
+  test.skipIf(!has)(`${engine}: the focus ring of a tab panel stays visible above an item that fills it, in every design and without one`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, '<h5-tabs id="t" layout="anchor" label="T" style="display: block; width: 300px; height: 200px"><option value="a">A</option><div slot="a" style="background: rgb(1, 2, 3)"></div></h5-tabs>', engine);
+      const panel = page.locator('#t [part="panel"]'), plain = await panel.screenshot();
+      await page.locator('#t button').focus();
+      await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+      expect({ look, focused: await panel.evaluate((e) => e.matches(':focus-visible')) }).toEqual({ look, focused: true });
+      // The pixels of the panel that are no longer those of the item, on each of its four sides.
+      const ring = await page.evaluate(async ([a, b]) => {
+        const pixels = async (src: string) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob());
+          const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height);
+        };
+        const before = await pixels(a!), after = await pixels(b!), { width, height } = before;
+        const changed = (x: number, y: number) => [0, 1, 2].some((i) => before.data[(y * width + x) * 4 + i] !== after.data[(y * width + x) * 4 + i]);
+        const near = [2, 1, 0];
+        return { top: near.some((n) => changed(width >> 1, n)), bottom: near.some((n) => changed(width >> 1, height - 1 - n)), left: near.some((n) => changed(n, height >> 1)), right: near.some((n) => changed(width - 1 - n, height >> 1)) };
+      }, [plain.toString('base64'), (await panel.screenshot()).toString('base64')]);
+      expect({ look, ring }).toEqual({ look, ring: { top: true, bottom: true, left: true, right: true } });
+      await page.close();
+    }
   }, 60_000);
 
   // Verifies: CMP-layout-managers

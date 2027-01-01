@@ -17,7 +17,8 @@ and a content that scrolls by itself fill the window.](../../../docs/layout-anch
   height, or the layout is 0 px high and shows nothing.
 - The layout does not scroll and cuts off what lies beyond its edge. An item that may be longer than
   its place scrolls by itself, with `overflow: auto` in your CSS. A focus ring at the edge is cut
-  off too: keep what takes the focus a few pixels away from it.
+  off too: keep what takes the focus a few pixels away from it, or draw its ring inside with a
+  negative `outline-offset`.
 - A later item lies above an earlier one. Write the items in the order in which they are read: the
   keyboard and screen readers follow it, wherever the items stand.
 
@@ -46,7 +47,7 @@ functions of CSS, such as `min()` or `var()`, are not known.
   <h5-layout-anchor>
     <header anchors="top left right" style="height: 3.5rem">…</header>
     <nav anchors="top:3.5rem left bottom" style="width: 15rem">…</nav>
-    <main anchors="fill" top="3.5rem" left="15rem" style="overflow: auto" tabindex="0">…</main>
+    <main anchors="fill" top="3.5rem" left="15rem" style="overflow: auto; outline-offset: -3px" tabindex="0">…</main>
   </h5-layout-anchor>
 </body>
 ```

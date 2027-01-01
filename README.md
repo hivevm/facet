@@ -389,7 +389,7 @@ layout ties each child to the sides it names, for a page that fills the window:
 ```html
 <h5-layout-anchor>
   <header anchors="top left right" style="height: 3.5rem">…</header>
-  <main anchors="fill" top="3.5rem" style="overflow: auto" tabindex="0">…</main>
+  <main anchors="fill" top="3.5rem" style="overflow: auto; outline-offset: -3px" tabindex="0">…</main>
   <h5-button anchors="bottom:16 right:16">Add</h5-button>
 </h5-layout-anchor>
 ```

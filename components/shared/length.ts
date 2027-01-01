@@ -10,6 +10,8 @@ const VALUE = new RegExp(`(${NUMBER})(${UNITS})?(?![\\w.%])`, 'iy');
 
 /** A plain number, or a length as CSS. A calculated one stands in parentheses. */
 type Term = number | string;
+/** Undefined for a number that CSS cannot write, such as one divided by zero. */
+const finite = (number: number) => (Number.isFinite(number) ? number : undefined);
 /** A number that stands for a length means pixels. */
 const px = (term: Term) => (typeof term === 'number' ? `${term}px` : term);
 
@@ -35,7 +37,7 @@ export function cssLength(text: string): string | undefined {
       return take(/\)/y) ? term : undefined;
     }
     const [, number, unit] = take(VALUE) ?? [];
-    return number === undefined ? undefined : unit ? `${number}${unit}` : Number(number);
+    return number === undefined ? undefined : unit ? `${number}${unit}` : finite(Number(number));
   }
 
   function product(): Term | undefined {
@@ -46,7 +48,7 @@ export function cssLength(text: string): string | undefined {
       // A length is multiplied or divided by a number, and nothing by a length or by zero.
       if (sign === '/' && !(typeof right === 'number' && right !== 0)) return undefined;
       if (typeof left === 'string' && typeof right === 'string') return undefined;
-      if (typeof left === 'number' && typeof right === 'number') left = sign === '*' ? left * right : left / right;
+      if (typeof left === 'number' && typeof right === 'number') left = finite(sign === '*' ? left * right : left / right);
       else left = `(${left} ${sign} ${right})`;
     }
     return left;
@@ -57,13 +59,13 @@ export function cssLength(text: string): string | undefined {
     for (let sign; left !== undefined && (sign = take(/[+-]/y)?.[0]);) {
       const right = product();
       if (right === undefined) return undefined;
-      if (typeof left === 'number' && typeof right === 'number') left = sign === '+' ? left + right : left - right;
+      if (typeof left === 'number' && typeof right === 'number') left = finite(sign === '+' ? left + right : left - right);
       else left = `(${px(left)} ${sign} ${px(right)})`;
     }
     return left;
   }
 
   const term = sum();
-  if (term === undefined || text.slice(at).trim() || (typeof term === 'number' && !Number.isFinite(term))) return undefined;
+  if (term === undefined || text.slice(at).trim()) return undefined;
   return typeof term === 'string' && term.startsWith('(') ? `calc${term}` : px(term);
 }

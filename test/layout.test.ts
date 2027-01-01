@@ -37,7 +37,7 @@ test('a distance may be calculated: with or without calc and spaces, a number al
     '50%-2rem/2': 'calc(50% - (2rem / 2))', '(50%-10px)*2': 'calc((50% - 10px) * 2)', '2*(1rem+4)': 'calc(2 * (1rem + 4px))', '1rem*(1+1)': 'calc(1rem * 2)',
     '10px-2px-3px': 'calc((10px - 2px) - 3px)', 'calc(100% - calc(1em + 1px))': 'calc(100% - (1em + 1px))', '1em+1e1px': 'calc(1em + 1e1px)',
   })) expect({ text, css: cssLength(text) }).toEqual({ text, css });
-  for (const text of ['', '2px*3px', '4/2px', '1px/0', '5px/(1-1)', '10%+', '+', '()', 'calc', 'calc(1px', '1px)', '10%5px', '1px 2px', 'min(1px,2px)', 'var(--x)', '1px+x', '1px;top:0', '-(1px)', '1e999']) {
+  for (const text of ['', '2px*3px', '4/2px', '1px/0', '5px/(1-1)', '10%+', '+', '()', 'calc', 'calc(1px', '1px)', '10%5px', '1px 2px', 'min(1px,2px)', 'var(--x)', '1px+x', '1px;top:0', '-(1px)', '1e999', '1e999+10%', '1e999*0+10%', '1e200*1e200*1px']) {
     expect({ text, css: cssLength(text) }).toEqual({ text, css: undefined });
   }
 });
@@ -49,6 +49,8 @@ test('anchors: a calculation stands in anchors without spaces, or with them in p
   expect(anchorsOf({ left: '10% + 5px' })).toEqual({ left: 'calc(10% + 5px)' });
   // Not closed: this distance is ignored, the other side counts.
   expect(anchorsOf({ anchors: 'left:calc(10% right:4' })).toEqual({ left: '0px', right: '4px' });
+  expect(anchorsOf({ anchors: 'left:calc(10% + 5px) top:(3' })).toEqual({ left: 'calc(10% + 5px)', top: '0px' });
+  expect(anchorsOf({ anchors: 'top:(3 right:16 left:calc(10% + 5px)' })).toEqual({ top: '0px', right: '16px', left: 'calc(10% + 5px)' });
   expect(anchorsOf({ anchors: 'left:8', left: '2px*3px' })).toEqual({ left: '8px' });
 });
 
@@ -67,9 +69,9 @@ test('anchors: what is no side or no distance is ignored, the rest counts, and n
 // Verifies: CMP-anchor-layout-with-calc
 test('anchor: per axis an item is stretched, at a side, or at the start', () => {
   const place = (anchors: string) => anchor.place({ anchors });
-  expect(place('left:4 right top:8')).toBe('left: 4px; right: 0px; width: calc(100% - 4px - 0px); top: 8px;');
-  expect(place('right')).toBe('right: 0px; top: 0;');
-  expect(place('bottom:10%')).toBe('inset-inline-start: 0; bottom: 10%;');
+  expect(place('left:4 right top:8')).toBe('left: 4px; right: 0px; width: calc(100% - 4px - 0px); top: 8px; bottom: auto;');
+  expect(place('right')).toBe('left: auto; right: 0px; top: 0;');
+  expect(place('bottom:10%')).toBe('inset-inline-start: 0; top: auto; bottom: 10%;');
 });
 
 // Verifies: CMP-layout-managers
