@@ -1,6 +1,6 @@
 # ACC-virtual-screen-reader: The items of issue #30 with a virtual screen reader in the browser tests
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `test/virtual-screen-reader.browser.test.ts`, `test/browser/virtual-screen-reader.ts`, `test/screen-reader/items.ts`, `test/screen-reader/serve.ts`, `test/screen-reader/README.md`, `package.json`
