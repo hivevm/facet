@@ -21,7 +21,7 @@ export const menu: Entry<'menu'> = {
     [part="option"] { outline: none; }
     [part="option"]:focus-visible, [part="option"][aria-expanded="true"] { background: ${color(m.active)}; }
     [part="supporting"], [part="end"], [part="shortcut"], [part="line"] { color: ${color(m.supporting)}; }
-    /* A line of text and a separator (CMP-menu-lines). */
+    /* A line of text and a separator (CMP-menu-items-and-submenus). */
     [part="line"] { padding: 0 ${px(d.itemPadding)}; font-weight: 400; }
     [part="separator"] { margin: ${px(d.dividerGap)} 0; background: ${color(m.divider)}; }
     /*

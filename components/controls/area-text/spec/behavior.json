@@ -2,7 +2,7 @@
   "state": { "value": "string", "required": "boolean", "maxLength": "number", "disabled": "boolean", "readOnly": "boolean", "touched": "boolean", "customError": "string", "error": "string", "suggestion": "string", "completions": "boolean" },
   "actions": { "input": "set the value", "commit": "complete the input (blur)", "reset": "reset to the initial value", "clear": "the clear button, with a text and when the text area is not required: empty it, completed like typing", "take": "the suggestion, or the completion marked or pressed, as the text" },
   "reactions": { "input": "on every input", "change": "on commit, if changed", "completion": "an option of the completions taken: its value in detail.value; unless canceled, the text becomes the value" },
-  "keyboard": { "Tab": "focus", "Enter": "new line", "Tab, ArrowRight": "in the empty field with a suggestion: take it as the text (CMP-text-suggestion)", "ArrowDown, ArrowUp, PageDown, PageUp": "with the list of completions shown: move the mark, the focus stays in the text", "Enter, Tab": "with the list of completions shown: take the option marked", "Escape": "with the list of completions shown: close it until the next input" },
+  "keyboard": { "Tab": "focus", "Enter": "new line", "Tab, ArrowRight": "in the empty field with a suggestion: take it as the text (CMP-text-completions-and-suggestion)", "ArrowDown, ArrowUp, PageDown, PageUp": "with the list of completions shown: move the mark, the focus stays in the text", "Enter, Tab": "with the list of completions shown: take the option marked", "Escape": "with the list of completions shown: close it until the next input" },
   "rules": [
     "Grows with the text from rows to max-rows lines, then it scrolls. In browsers without field-sizing it keeps the height of rows",
     "Enter does not submit the form",
@@ -11,8 +11,8 @@
     "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared",
     "As the only area, the text area has the clear button of the fields (CMP-fields-share-anatomy), beside its first line. After a press, the focus is in the text",
     "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (CMP-read-only-and-hints)",
-    "A suggestion shows in the empty, enabled field that is not read-only, in the color of the supporting text, and describes the input. A typed character or a text of the page drops it until the page sets it anew (CMP-text-suggestion)",
-    "With completions, the field offers its <option> children in the design's option list under it once one types in the focused input, not on the focus alone; the page sets them as the text changes, the field does not filter them. The first option that is not disabled is marked (CMP-text-completions)",
-    "With completions, the input stays a textbox, as HTML allows a textarea no other role, with aria-autocomplete list and aria-controls, and points at the option marked with aria-activedescendant (CMP-text-completions)"
+    "A suggestion shows in the empty, enabled field that is not read-only, in the color of the supporting text, and describes the input. A typed character or a text of the page drops it until the page sets it anew (CMP-text-completions-and-suggestion)",
+    "With completions, the field offers its <option> children in the design's option list under it once one types in the focused input, not on the focus alone; the page sets them as the text changes, the field does not filter them. The first option that is not disabled is marked (CMP-text-completions-and-suggestion)",
+    "With completions, the input stays a textbox, as HTML allows a textarea no other role, with aria-autocomplete list and aria-controls, and points at the option marked with aria-activedescendant (CMP-text-completions-and-suggestion)"
   ]
 }

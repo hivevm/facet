@@ -13,8 +13,9 @@ export const optionListFrame = (d: { maxHeight: number }, fieldHeight: number) =
 `;
 
 /**
- * The list of completions of a text field or area without a design (CMP-text-completions): the
- * option marked is selected for screen readers, but it is no value chosen, so it has no check mark.
+ * The list of completions of a text field or area without a design
+ * (CMP-text-completions-and-suggestion): the option marked is selected for screen readers, but it
+ * is no value chosen, so it has no check mark.
  */
 export const completionListHeadless = css`
   [part="menu"].completions [part="option"][aria-selected="true"]::after { visibility: hidden; }
@@ -24,7 +25,8 @@ export const completionListHeadless = css`
  * The list of options in forced colors, the same in every design, as the list draws it: a selected
  * option ringed in Highlight, the active one in the color of the text, both at once by a double
  * ring in Highlight; a disabled option in GrayText at full opacity. The option marked in a list of
- * completions is no value chosen (CMP-text-completions): ringed as the active one only.
+ * completions is no value chosen (CMP-text-completions-and-suggestion): ringed as the active one
+ * only.
  */
 export const optionListForced = css`
   @media (forced-colors: active) {

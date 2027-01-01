@@ -1,6 +1,6 @@
 /**
  * The entry of the bundle of the virtual screen reader, which the test of the same name builds
- * and puts into the page (ACC-virtual-screen-reader).
+ * and puts into the page (ACC-checked-by-tools).
  */
 import { virtual } from '@guidepup/virtual-screen-reader';
 

@@ -14,9 +14,9 @@ beside them.
   sends the form, `type="reset"` resets it, `disabled` stops them, like a native button. A press,
   Enter and Space give `click`; there is no `input`. An icon button with `toggle` is on or off, and
   fires `change` when a press flips `pressed`; that state is not sent with the form
-  ([CMP-toggles-and-filled-icon-buttons](../../docs/adr/CMP-toggles-and-filled-icon-buttons.md)).
+  ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
   The button passes the focus to the native button inside; the icon button is the button itself
-  ([CMP-icon-button-matches-button](../../docs/adr/CMP-icon-button-matches-button.md)).
+  ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
 - **Part of a form.** Every control that takes input is a form control like a native one: `name`,
   `disabled`, validation, reset and `FormData`. Several values, such as those of a multiple select,
   are an entry each under the same name.
@@ -50,7 +50,7 @@ beside them.
 ## Builds on
 `ControlElement` in `components/shared/control-element.ts`; button and icon button share
 `ButtonBehavior`
-([CMP-icon-button-matches-button](../../docs/adr/CMP-icon-button-matches-button.md)).
+([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
 The fields on `FieldElement`. Text field, text area, number, date, time and color field on
 `TypedFieldElement` in `components/shared/field-element.ts`, the binding of `FieldBehavior`
 ([CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md)); those with a picker on

@@ -8,20 +8,20 @@
 
 ## Problem
 
-A web application needs the same controls again and again: buttons, fields, pickers, menus,
+A web application needs the same components again and again: buttons, fields, pickers, menus,
 lists, dialogs. Writing them well is expensive. Each must work with the keyboard and a screen
 reader, take part in a form, speak the language of the page, and look like the rest of the
 application. Libraries that solve this are bound to one application framework or to one design
-system: an application that changes either rewrites its controls, and one that needs a dense look
-for a workspace, rather than the airy look of a consumer app, finds little. Libraries that are
+system: an application that changes either rewrites its components, and one that needs a dense
+look for a workspace, rather than the airy look of a consumer app, finds little. Libraries that are
 bound to neither ship no design at all, and leave every look to each project.
 
-The applications of hivevm (such as Brood) need such controls now, in a dense look, without an
+The applications of hivevm (such as Brood) need such components now, in a dense look, without an
 application framework of their own.
 
 ## Mission
 
-Facet is a framework that defines what accessible controls do, as custom elements that work in
+Facet is a framework that defines what accessible components do, as custom elements that work in
 any application framework or none. A design plugs into it and defines how they look; an
 application installs one of Facet's designs, derives or builds its own, or uses none.
 
@@ -34,7 +34,7 @@ need is built once in the framework, also where no application uses it on its ow
 
 An application imports its components from the framework, which registers their tags, and
 installs one design once. The design runs across every component as a plugin: per component its
-styles, icons and options, its design specification, and its theme. Every control behaves the same
+styles, icons and options, its design specification, and its theme. Every component behaves the same
 with every design: the same tags, properties, events, keys, and form values. Changing the design
 changes the one line that installs it, not the rest of the code. A project gives one component a
 look of its own, derives a design from one of Facet's, builds its own outside Facet, or installs

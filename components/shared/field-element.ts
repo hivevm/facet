@@ -35,7 +35,10 @@ export interface InputAttributes {
   valuemin?: number;
   valuemax?: number;
   valuetext?: string;
-  /** A list of completions: its id, whether it shows, the option marked (CMP-text-completions). */
+  /**
+   * A list of completions: its id, whether it shows, the option marked
+   * (CMP-text-completions-and-suggestion).
+   */
   controls?: string;
   expanded?: boolean;
   activedescendant?: string;

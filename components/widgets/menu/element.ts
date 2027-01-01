@@ -18,7 +18,7 @@ export type { MenuItem };
 /** Attributes that the items are read from, see readMenu. */
 const ATTRIBUTES = ['value', 'label', 'disabled', 'selected', 'supporting', 'end', 'shortcut', 'slot', 'data-supporting', 'data-end', 'data-shortcut', 'data-tone', 'data-check', 'data-keep-open'];
 
-/** One character that can be typed, or none (CMP-menu-shortcuts §1): Space chooses. */
+/** One character that can be typed, or none (CMP-menu-items-and-submenus §7): Space chooses. */
 const oneChar = (value: string | null | undefined) => (value && [...value].length === 1 && value.trim() ? value : '');
 
 /** The names aria-keyshortcuts gives keys whose character it takes for a separator. */
@@ -37,14 +37,15 @@ const keyOf = (source: Element) => {
 interface Read { items: MenuItem[]; sources: Map<MenuItem, Element> }
 
 /**
- * Reads the items of a menu from its children (CMP-menu-nests-and-hovers): <option> is an item,
+ * Reads the items of a menu from its children (CMP-menu-items-and-submenus): <option> is an item,
  * <optgroup> a group of them, and an <h5-menu> in it an item with a submenu, named by its label.
  * data-check="single" or "multiple" on a group makes its items checkable, <option selected> is
  * checked, data-keep-open on a group leaves the menu open on a choice. data-supporting of an
  * option, supporting of a submenu, is a second line. data-tone="error" on an option marks an action
  * that destroys (DSGN-tones-by-meaning); any other tone is none. data-end and data-shortcut, end
- * and shortcut of a submenu, are its end text and its key (CMP-menu-end-text, CMP-menu-shortcuts).
- * A <p> is a line of text and an <hr> a separator (CMP-menu-lines).
+ * and shortcut of a submenu, are its end text and its key (CMP-menu-items-and-submenus,
+ * CMP-menu-items-and-submenus). A <p> is a line of text and an <hr> a separator
+ * (CMP-menu-items-and-submenus).
  */
 export function readMenu(host: Element): Read {
   const sources = new Map<MenuItem, Element>();
@@ -89,7 +90,7 @@ export function readMenu(host: Element): Read {
 
 /**
  * How long the pointer rests on an item before its submenu opens, and how long a way toward an open
- * submenu is kept (CMP-menu-nests-and-hovers).
+ * submenu is kept (CMP-menu-items-and-submenus).
  */
 export const HOVER_DELAY = 150;
 export const GRACE = 300;
@@ -113,7 +114,7 @@ export abstract class MenuElement extends FacetElement {
     this.requestUpdate();
     // At once: when the action is reported, the menu is closed and the focus is back. A dialog
     // opened by it returns the focus there. Not for new items, whose elements are not drawn yet:
-    // updated syncs them, and the focus stays on its item (CMP-menu-lines §5).
+    // updated syncs them, and the focus stays on its item (CMP-menu-items-and-submenus §23).
     if (!this.reading) this.sync();
     if (reaction) this.dispatchEvent(new CustomEvent<MenuActionDetail>(reaction, { detail: { value: value! }, bubbles: true, composed: true }));
   });
@@ -134,7 +135,7 @@ export abstract class MenuElement extends FacetElement {
   private pointed?: string;
   /**
    * The lines of each open menu and submenu, by its path, and what the live region says of them
-   * since they changed (CMP-menu-lines §4).
+   * since they changed (CMP-menu-items-and-submenus §17).
    */
   private lines = new Map<string, string>();
   private announced = '';
@@ -265,7 +266,8 @@ export abstract class MenuElement extends FacetElement {
     if (open && this.isConnected) for (const menu of submenus) if (expanded.has(menu.dataset.path!) && !menu.matches(':popover-open')) menu.showPopover();
     const item = open && list.querySelector<HTMLElement>(`#item-${focused.join('-')}`);
     if (item && !item.matches(':focus')) item.focus();
-    // Lines alone, such as "Reading…": the menu itself has the keyboard (CMP-menu-lines).
+    // Lines alone, such as "Reading…": the menu itself has the keyboard
+    // (CMP-menu-items-and-submenus).
     else if (open && !item && !list.matches(':focus-within')) list.focus();
   }
 
@@ -298,7 +300,7 @@ export abstract class MenuElement extends FacetElement {
       const at: number[] = [];
       while (i < items.length && this.sourceGroup(items[i]!) === first) at.push(i++);
       // By key: an item keeps its element, and the focus, when items come before it
-      // (CMP-menu-lines §5).
+      // (CMP-menu-items-and-submenus §23).
       const entries = repeat(at, (j) => items[j]!.key, (j) => this.item(items[j]!, [...path, j]));
       out.push(first ? html`<div role="group" aria-label=${group || nothing}>${group ? html`<div part="group" aria-hidden="true">${group}</div>` : nothing}${entries}</div>`
         : entries);
@@ -306,7 +308,9 @@ export abstract class MenuElement extends FacetElement {
     return out;
   }
 
-  /** The ids of the lines of a menu or submenu, which describe it (CMP-menu-lines §4). */
+  /**
+   * The ids of the lines of a menu or submenu, which describe it (CMP-menu-items-and-submenus §17).
+   */
   private lineIds(items: MenuItem[], path: number[]) {
     return items.flatMap((o, i) => (o.kind === 'line' ? [`line-${[...path, i].join('-')}`] : [])).join(' ');
   }
@@ -368,9 +372,9 @@ export abstract class MenuElement extends FacetElement {
   }
 
   /**
-   * The pointer is on an item (CMP-menu-nests-and-hovers): it becomes active, and its submenu opens
-   * when the pointer rests on it. Not on touch, where a tap opens it as a click. On the way to an
-   * open submenu, other items of its level wait until the way is left or the time is up.
+   * The pointer is on an item (CMP-menu-items-and-submenus): it becomes active, and its submenu
+   * opens when the pointer rests on it. Not on touch, where a tap opens it as a click. On the way
+   * to an open submenu, other items of its level wait until the way is left or the time is up.
    */
   private onPointer(e: PointerEvent, depth: number, index: number, id: string) {
     if (e.pointerType === 'touch') return;
@@ -434,7 +438,7 @@ export abstract class MenuElement extends FacetElement {
       [outward]: () => { b.collapse(); },
     };
     const typed = e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && (e.key !== ' ' || b.searching());
-    // A shortcut wins over the search by letters (CMP-menu-shortcuts §3).
+    // A shortcut wins over the search by letters (CMP-menu-items-and-submenus §21).
     const action = typed ? () => { if (!b.shortcut(e.key)) b.search(e.key); } : Object.hasOwn(keys, e.key) ? keys[e.key] : undefined;
     if (!action) return;
     action();

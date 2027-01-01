@@ -15,8 +15,8 @@ whatever its `aria-label` said (issue #23), and a page could not describe a cont
 beside it, for example why it is disabled (issue #26).
 
 WCAG 4.1.2 asks for a name of every control
-([ACC-wcag-aa-everywhere](ACC-wcag-aa-everywhere.md)), and G-3 asks that names follow the ARIA
-Authoring Practices.
+([ACC-wcag-in-the-framework](ACC-wcag-in-the-framework.md)), and G-3 asks that names follow the
+ARIA Authoring Practices.
 
 ## Decision
 
@@ -64,7 +64,7 @@ shadow root, by element reflection.
    page describes it, where the page places that text. Its documentation shows how.
 
 **Out of scope:** the page's own labels and texts, which the project writes
-([ACC-wcag-aa-everywhere §3](ACC-wcag-aa-everywhere.md)).
+([ACC-wcag-in-the-framework §3](ACC-wcag-in-the-framework.md)).
 
 ## Latitude
 
@@ -97,14 +97,25 @@ None.
   text of the row through `aria-labelledby`; a page can say why a control is disabled.
 - Negative / trade-offs: every update of a component with targets costs a look-up of its ARIA
   attributes. axe-core does not read element reflection, so it reports a field named by
-  `aria-label` alone wrongly ([ACC-checked-by-machines](ACC-checked-by-machines.md)).
+  `aria-label` alone wrongly ([ACC-checked-by-tools §6](ACC-checked-by-tools.md)). Guidepup's
+  virtual screen reader does not read it either
+  ([ACC-checked-by-tools §20](ACC-checked-by-tools.md)).
 - Follow-ups: none.
 
 ## Enforcement
 
-`test/aria.browser.test.ts` reads the accessibility tree of Chromium for 24 components, in every
-design: name and description from `aria-labelledby` and `aria-describedby`, from `aria-label` and
-`aria-description`, a visible label with the supporting text, popups open and closed, and changes
-of the attributes, of `label`, and of the page. Firefox and WebKit have no such access to their
-accessibility tree: there the test checks that the elements of the page reach the control by
-element reflection, in every design.
+`test/aria.browser.test.ts` reads the accessibility tree of Chromium, in every design and without
+one:
+
+- The test that cites this ADR for 26 components checks name and description from
+  `aria-labelledby` and `aria-describedby` of the page (clauses 1, 2).
+- The test that cites this ADR for the segmented button checks a disabled one described by the
+  reason from the page (clause 9).
+- Further tests of the file check:
+  - name and description from `aria-label` and `aria-description`;
+  - a visible label with the supporting text;
+  - popups open and closed;
+  - changes of the attributes, of `label`, and of the page (clauses 2 to 8).
+
+Firefox and WebKit have no such access to their accessibility tree. There the test checks that the
+elements of the page reach the control by element reflection, in every design and without one.

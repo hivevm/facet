@@ -2,7 +2,7 @@
  * The items of the screen reader check of issue #30, each on a page of its own: what is on it, and
  * what a screen reader has to say. The expected phrases are patterns, as NVDA and VoiceOver say the
  * same with other words ("selected", "checked"; "dimmed", "unavailable"). Shared by the server,
- * which renders the pages, and the test, which goes through them (ACC-checked-by-machines).
+ * which renders the pages, and the test, which goes through them (ACC-checked-by-tools).
  */
 
 /**
@@ -20,7 +20,7 @@ export type Step =
 /**
  * A phrase that has to be said, or one that must not. except: where a screen reader does not say it
  * although facet gives it, with the reason, by the project of playwright.config.ts, or virtual for
- * the virtual screen reader (ACC-virtual-screen-reader). The report shows it, the test does not
+ * the virtual screen reader (ACC-checked-by-tools). The report shows it, the test does not
  * fail on it; the virtual one fails once it says it after all.
  */
 export type Expectation = ({ said: RegExp } | { notSaid: RegExp }) & { why: string; except?: Record<string, string> };

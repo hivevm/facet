@@ -1,7 +1,7 @@
 /**
  * Common binding of text field and text area, the type text: the length and its counter, the
- * suggestion (CMP-text-suggestion) and the completions (CMP-text-completions). Everything else:
- * field-element.ts.
+ * suggestion (CMP-text-completions-and-suggestion) and the completions
+ * (CMP-text-completions-and-suggestion). Everything else: field-element.ts.
  */
 import { html, nothing, type PropertyDeclarations, type PropertyValues } from 'lit';
 import type { TextBehavior, TextState } from './text';
@@ -23,12 +23,12 @@ export abstract class TextElement extends TypedFieldElement<TextState> {
   declare maxLength: number;
   /**
    * A text offered as the value: shown in the empty field, taken by Tab or the right arrow, dropped
-   * by typing (CMP-text-suggestion).
+   * by typing (CMP-text-completions-and-suggestion).
    */
   declare suggestion: string;
   /**
    * Offers the <option> children in a list under the field while one types; taking one fires
-   * completion (CMP-text-completions).
+   * completion (CMP-text-completions-and-suggestion).
    */
   declare completions: boolean;
 

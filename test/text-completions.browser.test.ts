@@ -1,8 +1,9 @@
 /**
- * The completions of the text field and the text area in a real browser (CMP-text-completions):
- * the options of the page in a list under the field once one types, the first one marked, the
- * arrows moving the mark while the focus stays in the text, Enter, Tab, and a press taking the
- * option marked, Escape closing the list, and the roles and states a screen reader reads.
+ * The completions of the text field and the text area in a real browser
+ * (CMP-text-completions-and-suggestion): the options of the page in a list under the field once one
+ * types, the first one marked, the arrows moving the mark while the focus stays in the text, Enter,
+ * Tab, and a press taking the option marked, Escape closing the list, and the roles and states a
+ * screen reader reads.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -40,7 +41,7 @@ async function page(look: Look, engine?: Engine) {
 }
 const events = (p: Page) => p.evaluate(() => (window as unknown as { events: string[] }).events.splice(0));
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('with completions, the field shows its options in a list under it once one types, the first enabled one marked, without a check mark or the color of a selected option; on the focus alone, without the attribute, or once read-only, none, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
@@ -81,7 +82,7 @@ test.skipIf(!browser)('with completions, the field shows its options in a list u
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('the arrows move the mark with the focus in the text; Enter, Tab and a press take the option marked, fire completion, set the text and close the list; Escape closes it until a character is typed, in every engine', async () => {
   const wrong: string[] = [];
   for (const engine of engines) {
@@ -126,7 +127,7 @@ test.skipIf(!browser)('the arrows move the mark with the focus in the text; Ente
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('a canceled completion leaves the text as it was; a closed list leaves Enter to the field', async () => {
   const p = await page('material');
   const got: Record<string, unknown> = {};
@@ -148,7 +149,7 @@ test.skipIf(!browser)('a canceled completion leaves the text as it was; a closed
   await p.close();
 }, 30_000);
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('the text field is a combobox, the text area a textbox, both with a list and the option marked, in Chromium', async () => {
   const p = await page('material');
   const aria = (id: string) => p.locator(`#${id}`).evaluate((host): Record<string, unknown> => {
@@ -195,7 +196,7 @@ test.skipIf(!browser)('the text field is a combobox, the text area a textbox, bo
   await p.close();
 }, 30_000);
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('Enter that takes a completion does not send the form; Enter with the list closed sends it, in every engine', async () => {
   const wrong: string[] = [];
   for (const engine of engines) {

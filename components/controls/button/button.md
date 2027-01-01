@@ -14,7 +14,7 @@ A button triggers exactly one action.
   dialog that asks first is up to the page. Any other tone is none. A toggle takes no tone. See
   [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
 - **Toggle**: `toggle` makes it a button that is on or off, `pressed` says which, as the icon button
-  ([CMP-toggles-and-filled-icon-buttons](../../../docs/adr/CMP-toggles-and-filled-icon-buttons.md)):
+  ([CMP-buttons-and-icon-buttons](../../../docs/adr/CMP-buttons-and-icon-buttons.md)):
   a press, Enter and
   Space flip it and fire `change`; `preventDefault()` in the listener keeps it as it was. Screen
   readers hear its state (`aria-pressed`). For an action that is on or off and is named by a word,

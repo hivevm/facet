@@ -5,7 +5,8 @@ import { completionListHeadless, optionListHeadless } from '../../shared/pickers
 
 /**
  * Turns the frame of a text field into one that grows with the text. The padding above and below is
- * up to the design. The field anchors the list of completions (CMP-text-completions).
+ * up to the design. The field anchors the list of completions
+ * (CMP-text-completions-and-suggestion).
  */
 export const areaTextFrame = (d: { padding: number; lineHeight: number }) => css`
   [part="field"] { height: auto; cursor: text; anchor-name: --field; }

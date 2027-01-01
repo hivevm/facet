@@ -1,7 +1,8 @@
 /**
- * The suggestion of the text field and the text area in a real browser (CMP-text-suggestion): shown
- * in the empty field in the color of the supporting text, its label above it, taken by Tab or the
- * right arrow, dropped by typing, and read as the description of the input.
+ * The suggestion of the text field and the text area in a real browser
+ * (CMP-text-completions-and-suggestion): shown in the empty field in the color of the supporting
+ * text, its label above it, taken by Tab or the right arrow, dropped by typing, and read as the
+ * description of the input.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -22,7 +23,7 @@ const state = (page: Page, id: string) => page.locator(`#${id}`).evaluate((host)
   return { value: control.value, shown: control.placeholder, focused: host.shadowRoot!.activeElement === control };
 });
 
-// Verifies: CMP-text-suggestion
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('an empty field shows its suggestion in the color of its supporting text, its label above it; a disabled or read-only one shows none, in every design and headless', async () => {
   const wrong: string[] = [];
   for (const look of LOOKS) {
@@ -47,7 +48,7 @@ test.skipIf(!browser)('an empty field shows its suggestion in the color of its s
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-text-suggestion
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('Tab and the right arrow take the suggestion and fire input, the focus stays, and the next Tab moves it on, in every engine', async () => {
   const wrong: string[] = [];
   for (const engine of engines) {
@@ -77,7 +78,7 @@ test.skipIf(!browser)('Tab and the right arrow take the suggestion and fire inpu
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-text-suggestion
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('a typed character drops the suggestion, it does not come back when the field is emptied, and setting it anew shows it again', async () => {
   const wrong: string[] = [];
   for (const engine of engines) {
@@ -121,7 +122,7 @@ test.skipIf(!browser)('a typed character drops the suggestion, it does not come 
   expect(wrong).toEqual([]);
 }, 60_000);
 
-// Verifies: CMP-text-suggestion
+// Verifies: CMP-text-completions-and-suggestion
 test.skipIf(!browser)('the input is described by the suggestion after its supporting text, in Chromium', async () => {
   const page = await open('material', body);
   const cdp = await page.context().newCDPSession(page);

@@ -18,7 +18,7 @@ export type { Part };
 
 /**
  * The parts of the path: the <a> and <option> children, in order
- * (CMP-breadcrumbs-and-entry-list).
+ * (CMP-entry-list-and-breadcrumbs).
  */
 export function readParts(host: Element): Part[] {
   return [...host.children].flatMap((child): Part[] => {
@@ -33,7 +33,7 @@ export function readParts(host: Element): Part[] {
 
 /**
  * A path from the root to the current place, a navigation with a list of its parts
- * (CMP-breadcrumbs-and-entry-list). Each part but the last goes back to it: an <a> child is a link,
+ * (CMP-entry-list-and-breadcrumbs). Each part but the last goes back to it: an <a> child is a link,
  * an <option> child an action reported with the event action. The last part is the current one. A
  * path that does not fit its row folds the parts after the first into a menu.
  */

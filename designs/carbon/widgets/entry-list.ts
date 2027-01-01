@@ -9,7 +9,7 @@ const d = design.sizes.default, { entry: v } = design.variants;
 
 /**
  * The items of the side navigation of Carbon, the current one with a bar in the interactive color
- * (CMP-breadcrumbs-and-entry-list).
+ * (CMP-entry-list-and-breadcrumbs).
  */
 export const entryList: Entry<'entry-list'> = { styles: [entryListFrame(d.gap)] };
 

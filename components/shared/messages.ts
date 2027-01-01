@@ -43,7 +43,10 @@ export interface Messages {
   remove: (label: string) => string;
   /** The chosen values of an option field with multiple, as a list, for screen readers. */
   chosen: (labels: string) => string;
-  /** The suggestion of an empty text field or area, for screen readers (CMP-text-suggestion). */
+  /**
+   * The suggestion of an empty text field or area, for screen readers
+   * (CMP-text-completions-and-suggestion).
+   */
   suggestion: (text: string) => string;
   /** Name of the group of chips of a chip area, the chosen values. */
   chosenValues: string;

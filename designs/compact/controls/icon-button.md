@@ -19,6 +19,6 @@ An icon button triggers one action and shows only an icon, for example to close 
   `<h5-icon-button toggle aria-label="Pin"><svg>…</svg><svg slot=pressed>…</svg></h5-icon-button>`.
   The state is not sent with a form. Keep the `aria-label` the same in both states: the state is
   announced on its own. See
-  [CMP-toggles-and-filled-icon-buttons](../../../docs/adr/CMP-toggles-and-filled-icon-buttons.md).
+  [CMP-buttons-and-icon-buttons](../../../docs/adr/CMP-buttons-and-icon-buttons.md).
 
 - There is only one `size`.

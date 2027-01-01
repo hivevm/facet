@@ -1,5 +1,5 @@
 /**
- * The keyboard and the focus of the entry list (CMP-breadcrumbs-and-entry-list), without a
+ * The keyboard and the focus of the entry list (CMP-entry-list-and-breadcrumbs), without a
  * browser.
  */
 import { expect, test } from 'bun:test';
@@ -32,7 +32,7 @@ test('a level is a whole number from 1 to 6, or none (#53)', () => {
   expect([null, undefined, 0, 1, 2.4, 6, 9, Number.NaN].map(depth)).toEqual([null, null, 1, 1, 2, 6, 6, null]);
 });
 
-// Verifies: CMP-entry-list-roving
+// Verifies: CMP-entry-list-and-breadcrumbs
 test('with roving, the stop is the place focused last, else the current place, else the first; an entry marked current with the focus outside takes it', () => {
   const b = new EntryListBehavior();
   const at = (keys: string, current = '') => keys.split('').map((key) => ({ key, current: key === current }));

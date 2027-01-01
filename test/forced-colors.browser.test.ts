@@ -162,7 +162,7 @@ test.skipIf(!engines.length)('in forced colors, a disabled picker draws its unit
   expect(lit).toEqual([]);
 }, 120_000);
 
-// Verifies: ACC-wcag-in-the-framework, CMP-text-completions
+// Verifies: ACC-wcag-in-the-framework, CMP-text-completions-and-suggestion
 test.skipIf(!engines.length)('in forced colors, the option marked in a list of completions is ringed in the color of the text as the active one, not in Highlight as a chosen one, in every design, in Chromium and Firefox', async () => {
   const wrong: string[] = [];
   for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {
@@ -184,7 +184,7 @@ test.skipIf(!engines.length)('in forced colors, the option marked in a list of c
   expect(wrong).toEqual([]);
 }, 120_000);
 
-// Verifies: CMP-toggles-and-filled-icon-buttons, ACC-wcag-in-the-framework
+// Verifies: CMP-buttons-and-icon-buttons, ACC-wcag-in-the-framework
 test.skipIf(!engines.length)('in forced colors, a toggle that is on is ringed inside in Highlight, 2 px, one that is off not, a disabled one that is on in GrayText, the button and the icon button, in every design, in Chromium and Firefox', async () => {
   const wrong: string[] = [];
   for (const engine of engines) for (const design of LOOKS.filter((look) => look !== 'headless')) {

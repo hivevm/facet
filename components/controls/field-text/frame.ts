@@ -8,7 +8,8 @@ import { completionListHeadless, optionListHeadless } from '../../shared/pickers
  * and suffix keep their size and their spaces, on the line of the input; the counter stands beside
  * the support, the affix at the font size and line height the design asks. Their padding, which
  * the padding of the affix in a design may reset, colors and the place of the affix without a value
- * are the design's. The field anchors the list of completions (CMP-text-completions).
+ * are the design's. The field anchors the list of completions
+ * (CMP-text-completions-and-suggestion).
  */
 export const fieldTextFrame = (d: { fontSize: number; lineHeight: number }) => css`
   [part="field"] { anchor-name: --field; }

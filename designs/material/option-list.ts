@@ -16,8 +16,9 @@ export const optionListStyles = (fieldHeight: number) => [menuStyles({ ...d, men
   [part="option"][aria-selected="true"] { background: ${color(c.selected)}; color: ${color(c.selectedText)}; }
   [part="option"].active::after { opacity: .1; }
   /*
-   * The option marked in a list of completions is no value chosen (CMP-text-completions): the state
-   * layer of the active option marks it, not the color of a selected one.
+   * The option marked in a list of completions is no value chosen
+   * (CMP-text-completions-and-suggestion): the state layer of the active option marks it, not the
+   * color of a selected one.
    */
   [part="menu"].completions [part="option"][aria-selected="true"] { background: none; color: inherit; }
   ${optionListForced}

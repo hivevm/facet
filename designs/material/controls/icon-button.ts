@@ -26,7 +26,7 @@ const variantCss = Object.entries<Look>(design.variants).map(([name, v]) => look
   // An action that destroys (DSGN-tones-by-meaning). A toggle takes no tone; disabled, it looks as
   // the others.
   + Object.entries<Look>(design.tones.error).map(([name, v]) => look(`[variant="${name}"][tone="error"]:not([toggle]):not([disabled])`, v, true)).join('')
-  // A toggle, off and on (CMP-toggles-and-filled-icon-buttons). Disabled, it looks as the other
+  // A toggle, off and on (CMP-buttons-and-icon-buttons). Disabled, it looks as the other
   // disabled icon
   // buttons.
   + Object.entries<Look>(design.unpressed).map(([name, v]) => look(`[variant="${name}"][toggle]:not([pressed]):not([disabled])`, v, true)).join('')

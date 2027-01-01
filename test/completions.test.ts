@@ -4,7 +4,7 @@ import { CompletionsBehavior } from '../components/shared/completions';
 const option = (value: string, disabled = false) => ({ value, label: value, group: '', disabled });
 const OPTIONS = [option('/clear', true), option('/compact'), option('/config')];
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test('the list shows after an input in the focused field and with an option, the first enabled one marked', () => {
   const b = new CompletionsBehavior();
   b.configure({ options: OPTIONS });
@@ -24,7 +24,7 @@ test('the list shows after an input in the focused field and with an option, the
   expect(b.state.open).toBe(false);
 });
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test('the mark moves and stops at both ends; new options mark the first one again', () => {
   const b = new CompletionsBehavior();
   b.configure({ options: OPTIONS });
@@ -40,7 +40,7 @@ test('the mark moves and stops at both ends; new options mark the first one agai
   expect(b.state.active).toBe(0);
 });
 
-// Verifies: CMP-text-completions
+// Verifies: CMP-text-completions-and-suggestion
 test('taking gives the value of the option marked or pressed; Escape, a taken option and the focus close until the next input', () => {
   const b = new CompletionsBehavior();
   b.configure({ options: OPTIONS });
