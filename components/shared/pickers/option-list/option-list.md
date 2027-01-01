@@ -8,7 +8,7 @@ The option list shows the options of a field in the menu that opens below it.
   each other under its name.
 - The focus stays in the input of the field, which moves the active option with the keys and names
   it with `aria-activedescendant`.
-- Chosen options have the color of the selection. A long text is shortened with … .
+- A design marks the chosen options. A long text is shortened with … .
 - The height is limited, so that the list has room below or above the field.
 
 ## In the code

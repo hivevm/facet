@@ -12,8 +12,6 @@ The time picker chooses a time of day on a clock, or typed in two inputs.
 - The time is a draft until OK. Cancel gives it up. OK is possible only for a complete time within
   `min` and `max` of the field.
 - 12 or 24 hours, as is usual for the language of the page or the `locale` of the field.
-- In low windows, such as a phone on its side, the dial stands beside the time.
-- Material 3 defines the time picker. This one follows its tokens.
 
 ## In the code
 `TimePickerView` in `shared/pickers/time-picker/view.ts`, with the behavior `TimePickerBehavior` in

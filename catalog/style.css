@@ -242,3 +242,13 @@ td, th { text-align: left; padding: .35rem .5rem; border-bottom: 1px solid var(-
   .scheme { grid-template-columns: 1fr; }
   .palette .cell { min-height: 48px; }
 }
+
+/* The parts of a page: what the framework decides, the same in every design, and what the design
+   of the page decides. Each is marked by a line at its side and labelled above it. */
+.part { margin-block: 2.5rem; padding-inline-start: 1.25rem; border-inline-start: 4px solid var(--part); }
+.part[data-part="framework"] { --part: var(--line-strong); }
+.part[data-part="design"] { --part: var(--accent); }
+.part-label { margin: 0 0 -.5rem; font-size: .75rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.part[data-part="design"] > .part-label { color: var(--accent); }
+.toc li.part-label { margin-block: .75rem .25rem; text-transform: none; letter-spacing: 0; font-weight: 600; }
+.toc li.part-label ul { padding-inline-start: .75rem; border-inline-start: 2px solid var(--line); font-weight: 400; }

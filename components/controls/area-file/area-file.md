@@ -9,8 +9,6 @@ file in a line like the other fields, use the [file field](../field-file/field-f
   checks `accept` and `max-size` and tells why a file was not added.
 - With `multiple`, people add files one after another. Without it, a new file replaces the chosen
   one.
-- Material 3 has no file area. Its look follows the outlined text field and the outlined button,
-  with a dashed outline for the drop area.
 
 ## Files
 `accept` works as with a native file input: extensions and types, separated by commas. `max-size` is

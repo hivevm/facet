@@ -8,8 +8,6 @@ area like the field of a text field.
 - Every group needs a label. With `required`, at least one option has to be checked.
 - For many options, or where space is tight, filter chips or a
   [chip area](../area-chip/area-chip.md) take less room.
-- **filled** is the default in forms, **outlined** for many fields or a colored background. In
-  Material the label is at the top of the area, in compact above it.
 
 ## Options
 Options are ordinary `<option>` elements, those with `selected` are checked at first. They can be

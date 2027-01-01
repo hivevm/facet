@@ -2,8 +2,6 @@
 A text area accepts several lines of input.
 
 ## Usage
-- **filled**: default in forms
-- **outlined**: for many fields or a colored background
 - Use it when more than one line is usual, for example for a comment. For a single line, use a text
   field.
 - `rows` is the height it starts with and hints at how much text is expected. It grows with the text

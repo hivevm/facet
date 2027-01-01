@@ -2,13 +2,11 @@
 An icon button triggers one action and shows only an icon, for example in an app bar.
 
 ## Usage
-- **standard**: default, for example in app bars
-- **filled**, **tonal**, **outlined**: when the action needs more emphasis
 - **Tone**: `tone="error"` for an action that destroys, such as End: the icon in the error color,
-  and the container of `filled` and `tonal`. Any other tone is none, a toggle takes none. See
+  and the container of a variant that has one. Any other tone is none, a toggle takes none. See
   [DSGN-tones-by-meaning](../../../docs/adr/DSGN-tones-by-meaning.md).
-- `size` from `xs` to `xl`, as the button, `s` by default. A larger one for the main action of a
-  view, for example beside a button of the same size.
+- `size` chooses a size where the design has several, as the button. A larger one for the main
+  action of a view, for example beside a button of the same size.
 - Use it only for icons that people know. Otherwise use a button with a label.
 - It always needs a name for screen readers:
   `<h5-icon-button aria-label="Menu"><svg>…</svg></h5-icon-button>`.

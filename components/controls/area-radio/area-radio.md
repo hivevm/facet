@@ -7,8 +7,6 @@ field of a text field.
   labels, a segmented button takes less space, for many options, use a select.
 - For several choices at once, use a checkbox area.
 - Every group needs a label.
-- **filled** is the default in forms, **outlined** for many fields or a colored background. In
-  Material the label is at the top of the area, in compact above it.
 - Preselect the most common option. Leave the selection empty only if people have to decide
   themselves, then set `required`.
 

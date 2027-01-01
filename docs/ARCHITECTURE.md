@@ -34,6 +34,32 @@ all [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) and
 meets WCAG 2.2 AA in every design, see
 [ACC-wcag-in-the-framework](adr/ACC-wcag-in-the-framework.md).
 
+## Framework or design
+
+Every file of a component or a design belongs to one side; the build, the catalog, and the tests
+belong to neither. The framework decides what a component does, the same in every
+design; a design decides how it looks. The framework lies in `components/` until the next
+normalization moves it to `framework/` ([ARCH-framework-folder](adr/ARCH-framework-folder.md)).
+
+| Folder or file | Side | Holds |
+|---|---|---|
+| `components/<category>/<name>/behavior.ts`, `spec/behavior.json` | framework | the state, actions, reactions and rules |
+| `components/<category>/<name>/element.ts`, `tag.ts` | framework | properties, events, form, keyboard, ARIA, markup; the tag |
+| `components/<category>/<name>/frame.ts`, `view.ts` | framework | the structure in every design, and the headless look |
+| `components/<category>/<name>/<name>.md` | framework | purpose, usage, attributes: what holds in every design, naming none |
+| `components/<category>/<category>.md`, `fields.md`, `areas.md` | framework | a category or group, where it may compare the designs |
+| `components/shared/`, `components/shared/pickers/<picker>/` | framework | base classes, parts, texts, pickers; their descriptions as above |
+| `designs/<design>/<category>/<name>.ts` | design | the entry: styles, icons, options, defaults |
+| `designs/<design>/<category>/<name>.json` | design | the specification of the look: sizes, colors, anatomy, states |
+| `designs/<design>/pickers/<picker>.json` | design | the specification of the look of a picker |
+| `designs/<design>/<category>/<name>.md`, `pickers/<picker>.md` | design | its variants and its look, beside the framework's description |
+| `designs/<design>/*.ts`, `theme.css`, `package.json` | design | the shared looks, icons, the design, its colors, its package |
+
+The catalog shows the same split. A page of a component or a picker has, after its demo, a part
+"In every design", from the framework's description, behavior and keyboard, and a part "In
+<design>", from the design's description and specification. A headless page has the first part
+only. `test/spec.test.ts` checks both, and that the framework's descriptions name no design.
+
 ## Layers
 
 ```mermaid
@@ -74,7 +100,7 @@ repository with a `package.json` of its own:
 |---|---|
 | `<category>/<name>.ts` | the entry of a component |
 | `<category>/<name>.json` | its design specification ([ARCH-spec-beside-its-code](adr/ARCH-spec-beside-its-code.md)) |
-| `<category>/<name>.md` | the description of its drawing, where it differs from the component's `<name>.md` |
+| `<category>/<name>.md` | what the design says of its drawing, beside the component's `<name>.md`: its variants and its look |
 | `pickers/<picker>.json`, `pickers/<picker>.md` | the same for a picker, which has no category |
 | `css.ts`, `icons.ts`, `field.ts`, … | the looks that several components share, and the icons |
 | `design.ts` | the design with all its entries |

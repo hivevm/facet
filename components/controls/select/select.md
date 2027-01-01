@@ -2,13 +2,10 @@
 A select lets people choose one value from a fixed list. The list opens as a menu.
 
 ## Usage
-- **filled**: default in forms
-- **outlined**: for many fields or a colored background
 - Every select needs a label.
 - Use it for about five options or more, or where space is tight. For a single yes or no, use a
   checkbox or a switch.
-- Material 3 has no combobox. A select covers fixed lists. To filter a long list by typing, use the
-  option field.
+- A select covers fixed lists. To filter a long list by typing, use the option field.
 
 ## Options
 Options are ordinary `<option>` elements, optionally in an `<optgroup>`. They can be changed at any
@@ -21,8 +18,7 @@ time.
 </h5-select>
 ```
 
-Colors, item height and field dimensions follow the Material 3 tokens. The menu is the option list,
-see [Option list](../../shared/pickers/option-list/option-list.md).
+The menu is the option list, see [Option list](../../shared/pickers/option-list/option-list.md).
 
 ## Several options
 With `multiple`, people select several options. The menu stays open, Enter or Space selects or

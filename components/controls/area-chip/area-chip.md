@@ -16,8 +16,6 @@ own.
 - `free` also takes typed values that are none of the options, with Enter.
 - There is no clear button: every chip removes its own value. Of the areas, only the text area has
   one.
-- **filled** is the default in forms, **outlined** for many fields or a colored background.
-- Material 3 has no chip area. It is a filled or outlined text field with input chips in it.
 
 ## Values
 Like a select with `multiple`: the options are `<option>` children, `values` is the array of the

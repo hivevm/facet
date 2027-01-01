@@ -2,8 +2,6 @@
 A time field accepts one time of day, typed or chosen on a clock.
 
 ## Usage
-- **filled**: default in forms
-- **outlined**: for many fields or a colored background
 - Every field needs a label.
 - The value always has the format `14:30`, regardless of how it is shown. `min` and `max` have it
   too.

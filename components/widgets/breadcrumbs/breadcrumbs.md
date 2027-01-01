@@ -8,8 +8,7 @@ lead back to any place on it.
 - The last part is the current place. It is marked as the current page and is no link or action.
 - Give a `label` that says what the path is, such as "Folder". Without one, or `aria-label` from the
   page, it is "Breadcrumbs".
-- The separator is the design's: a chevron in Material and Compact, a slash in Carbon. Screen
-  readers do not read it.
+- The separator is the design's. Screen readers do not read it.
 - A path that does not fit its row folds the parts after the first into a menu, behind a button with
   three dots. The first and the last part stay, and those nearest the last as far as they fit. It
   folds again when the row or the parts change.
