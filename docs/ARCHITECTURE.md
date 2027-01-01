@@ -126,8 +126,8 @@ and the headless browser bundle exports it too; a design's browser bundle instal
 badge in every design, headless, with a design installed after it rendered and composed of
 entries, and under subclasses. `test/actions.browser.test.ts` checks the button and the icon
 button in every design and headless, and the defaults of a design installed later;
-`test/values.browser.test.ts` the values on the plugin headless, their state shown by shape, the
-icons and options of a design installed later, and the variant of each design.
+`test/values.browser.test.ts` the value controls on the plugin headless, their state shown by
+shape, the icons and options of a design installed later, and the variant of each design.
 `test/fields.browser.test.ts` the fields and the chip headless, and the icons of a design installed
 later; `test/pickers.browser.test.ts` the fields with a picker headless, and the flow each design
 chooses by its options; `test/options.browser.test.ts` select, option field, chip area and menu
@@ -191,7 +191,7 @@ is in a category, every binding builds on `FacetElement` and every view on `View
 Every category is described in `components/<category>/<category>.md`: its purpose and what its
 components have in common. The catalog makes a page of it, with a table of its components, their
 purpose and the classes they build on, read from the sources. A new category needs this file and its
-name in `CATEGORIES` of `catalog/generate.ts` and of `test/architecture.test.ts`.
+name in `TITLES` of `catalog/generate.ts` and in `CATEGORIES` of `test/architecture.test.ts`.
 
 ## Packages
 

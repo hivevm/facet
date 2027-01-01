@@ -3,7 +3,7 @@
  * (ARCH-framework-and-designs §2), and the buttons of its picker.
  */
 import { FieldColorElement } from './element';
-import '../../controls/button/tag';
+import '../button/tag';
 
 export class H5FieldColor extends FieldColorElement {}
 

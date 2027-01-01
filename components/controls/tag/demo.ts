@@ -1,6 +1,6 @@
 import type { TagElement } from './element';
-import type { FieldTextElement } from '../../controls/field-text/element';
-import type { SelectElement } from '../../controls/select/element';
+import type { FieldTextElement } from '../field-text/element';
+import type { SelectElement } from '../select/element';
 import { checked, create, demo } from '../../../catalog/demo';
 
 const tag = create<TagElement>();

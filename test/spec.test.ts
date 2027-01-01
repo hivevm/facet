@@ -53,6 +53,7 @@ test('every component has a headless page in the catalog, which installs no desi
   expect(wrong).toEqual([]);
 });
 
+// Verifies: CMP-categories-by-purpose
 test('the start page of each design and headless shows every component; it and the theme page of the design are in the menu', async () => {
   const { files } = await import('../catalog/generate');
   const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);
@@ -60,7 +61,8 @@ test('the start page of each design and headless shows every component; it and t
   for (const [face, file] of Object.entries(starts)) {
     const html = files[file]!;
     const main = html.split('<main')[1]!.split('</main>')[0]!;
-    expect({ face, missing: tags.filter((tag) => !main.includes(`<${tag}`)) }).toEqual({ face, missing: [] });
+    // A tag is followed by a space or >, so that h5-field-date is not found in h5-field-date-range.
+    expect({ face, missing: tags.filter((tag) => !new RegExp(`<${tag}[\\s>]`).test(main)) }).toEqual({ face, missing: [] });
     // The categories by purpose, in their order; layouts has no component yet, so no section.
     const order = ['controls', 'views', 'widgets', 'containers'];
     expect({ face, sections: [...main.matchAll(/<section id="([a-z-]+)">/g)].map((m) => m[1]) }).toEqual({ face, sections: order });
@@ -72,7 +74,19 @@ test('the start page of each design and headless shows every component; it and t
     const menu = html.split('<ul class="start">')[1]!.split('</ul>')[0]!;
     expect({ face, menu: [...menu.matchAll(/href="([^"]+)"/g)].map((m) => m[1]) }).toEqual({ face, menu: face === 'headless' ? [file] : [file, theme] });
     expect({ face, start: files['index.html']!.includes(`'${file}'`) }).toEqual({ face, start: true });
+    // The menu replaces the section Theming: the navigation links the theme page once.
+    const navigation = html.split('<nav id="navigation"')[1]!.split('</nav>')[0]!;
+    expect({ face, themeLinks: navigation.split(`href="${theme}"`).length - 1 }).toEqual({ face, themeLinks: face === 'headless' ? 0 : 1 });
   }
+});
+
+test('the design switch of every page lists Compact, Material, Carbon, then Headless', async () => {
+  const { files } = await import('../catalog/generate');
+  const wrong = Object.entries(files).filter(([file]) => file !== 'index.html').flatMap(([file, html]) => {
+    const names = [...html.split('<h5-segmented-button id="design-switch"')[1]!.split('</h5-segmented-button>')[0]!.matchAll(/<option value="([a-z]+)">/g)].map((m) => m[1]);
+    return names.join() === 'compact,material,carbon,headless' ? [] : [`${file}: ${names.join()}`];
+  });
+  expect(wrong).toEqual([]);
 });
 
 test('a page of the catalog registers every component and installs its design once, a headless page none', async () => {

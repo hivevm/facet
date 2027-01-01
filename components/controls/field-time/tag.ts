@@ -3,8 +3,8 @@
  * (ARCH-framework-and-designs §2), and the buttons of its picker.
  */
 import { FieldTimeElement } from './element';
-import '../../controls/button/tag';
-import '../../controls/icon-button/tag';
+import '../button/tag';
+import '../icon-button/tag';
 
 export class H5FieldTime extends FieldTimeElement {}
 

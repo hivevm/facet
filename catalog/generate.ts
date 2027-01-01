@@ -979,7 +979,7 @@ async function overview(look: Face, category: Category): Promise<string> {
   const groups = grouped(listed(look), category), named = groups.some((g) => g.group);
   const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
     if (!named) return componentTable(list);
-    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : '<h3>Others</h3>';
+    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group)).intro}` : `<h3>Other ${TITLES[category].toLowerCase()}</h3>`;
     return head + await componentTable(list);
   }));
   return frame({

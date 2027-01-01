@@ -35,12 +35,13 @@ beside them.
 - **Chip.** Without further properties a small button, with `selectable` on or off and part of the
   form, with `removable` an entered value with a button that removes it.
 - **Name and description.** The text names a button, an icon button needs its `aria-label`.
+  `aria-haspopup`, `aria-expanded` and `aria-description` of a button are set on the element.
   `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on the element reach
   the control inside, also with ids of the page. A visible `label` goes before them, the supporting
   text before the description from the page. See
   [ACC-names-from-page](../../docs/adr/ACC-names-from-page.md).
 - **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and
-  `focus()` reach it.
+  `focus()` reach it. The icon button is the one exception: it is the button itself.
 - **Show only.** Progress, badge and tag take no input, are not part of the form and report
   nothing. The badge shows that there is something new, or how much, on another component. The tag
   is a short rounded label, with a dot of color for a state when it has a tone

@@ -3,7 +3,7 @@
  * (ARCH-framework-and-designs §2), and the chip, which it shows every chosen file in.
  */
 import { AreaFileElement } from './element';
-import '../../controls/chip/tag';
+import '../chip/tag';
 
 export class H5AreaFile extends AreaFileElement {}
 
