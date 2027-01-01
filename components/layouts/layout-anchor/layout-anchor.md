@@ -30,10 +30,16 @@ and a content that scrolls by itself fill the window.](../../../docs/layout-anch
 | `anchors="left right bottom"` | a bar at the bottom, as high as its content |
 | `top="16" right="16"` | as `anchors="top:16 right:16"` |
 | `anchors="fill" top="56"` | everything but the upper 56 px |
+| `anchors="left:10%+5px"` | 5 px further right than a tenth of the width |
 
 A distance is a number in pixels, or a CSS length or percentage such as `2rem` or `10%`, also a
 negative one. A percentage is one of the container. An item that is not tied in an axis stands at
 its start: at the top, and where a line of text begins. A `width` or `height` in your CSS wins.
+
+A distance may also be calculated, as with `calc()` in CSS: with `+`, `-`, `*`, `/` and
+parentheses, such as `10%+5px`. In `anchors`, write it without spaces or put it in parentheses,
+`left:calc(10% + 5px)`. A number you add means pixels, one you multiply with stays a number. Other
+functions of CSS, such as `min()` or `var()`, are not known.
 
 ```html
 <body style="margin: 0; height: 100dvh">

@@ -305,6 +305,7 @@ Components that behave alike share a base class:
 | `texts.ts` | every binding with texts | `Texts`, the texts of `messages.ts` in the language of the page, see "Texts" |
 | `icon.ts` | calendar, time picker, data table, snackbar, breadcrumbs, entry list, theme editor | `iconOr()`: the icon of the design, or headless a glyph in its place |
 | `layout.ts`, `layout-area.ts`, `layouts/anchor.ts` | layouts; dialog, tabs | the layout managers and what applies them, see "Layouts" |
+| `length.ts` | anchor layout | `cssLength()`: reads a length, a percentage or a calculation such as `10%+5px` from a text of the page, and gives CSS that is safe in a stylesheet |
 | `reveal.ts`, `outside.ts` | list, tree; dialog | scrolling an item into view without scrolling the page; a press beside a dialog |
 | `image-colors.ts` | theme editor | the colors of an image that suit as a source color |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |

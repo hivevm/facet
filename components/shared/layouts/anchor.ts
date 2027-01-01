@@ -2,34 +2,40 @@
  * The layout manager anchor (CMP-anchor-layout-with-calc): ties each item to the sides of the area
  * that it names, in `anchors` or in attributes of their own. Without Lit, without DOM.
  */
+import { cssLength } from '../length';
 import type { LayoutManager, Placement } from '../layout';
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
 type Side = (typeof SIDES)[number];
-/** The distance to each side an item is tied to, as a CSS length or percentage. */
+/** The distance to each side an item is tied to, as a CSS length, percentage or calculation. */
 export type Anchors = Partial<Record<Side, string>>;
 
-const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?`;
-/** The units of a length in CSS, relative to a font, the window or a container, and absolute. */
-const UNITS = 'r?em|r?ex|r?cap|r?ch|r?ic|r?lh|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|cm|mm|q|in|pt|pc|px|%';
-const DISTANCE = new RegExp(`^(${NUMBER})(${UNITS})?$`, 'i');
-
-/** A distance as CSS: a number means pixels. Undefined for what is no distance. */
-function distance(text: string): string | undefined {
-  const [, number, unit] = DISTANCE.exec(text.trim()) ?? [];
-  return number === undefined ? undefined : `${number}${unit ?? 'px'}`;
+/**
+ * The entries of `anchors`, separated by spaces. Within parentheses, spaces belong to a
+ * calculation; where one is not closed, every space separates, so that the other sides count.
+ */
+function entries(list: string): string[] {
+  const found = [''];
+  let depth = 0;
+  for (const c of list) {
+    if (c === '(') depth++;
+    else if (c === ')' && depth) depth--;
+    if (!depth && /\s/.test(c)) found.push('');
+    else found[found.length - 1] += c;
+  }
+  return depth ? list.split(/\s+/) : found;
 }
 
 /** The sides an item is tied to, from its attributes. */
 export function anchorsOf(placement: Placement): Anchors {
   const anchors: Anchors = {};
   // A side alone is at 0. A wrong distance is ignored, the side still counts.
-  const tie = (side: Side, text: string) => { anchors[side] = (text.trim() ? distance(text) : '0px') ?? anchors[side] ?? '0px'; };
+  const tie = (side: Side, text: string) => { anchors[side] = (text.trim() ? cssLength(text) : '0px') ?? anchors[side] ?? '0px'; };
   const fill = () => { for (const side of SIDES) anchors[side] = '0px'; };
 
   const list = placement.anchors ?? null;
   if (list !== null) {
-    for (const entry of list.split(/\s+/)) {
+    for (const entry of entries(list)) {
       const [name, ...rest] = entry.split(':');
       const side = SIDES.find((s) => s === name);
       if (side) tie(side, rest.join(':'));

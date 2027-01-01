@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { LayoutRegistry, layoutRules, type LayoutManager } from '../components/shared/layout';
+import { cssLength } from '../components/shared/length';
 import { anchor, anchorsOf } from '../components/shared/layouts/anchor';
 
 const FILL = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
@@ -23,9 +24,32 @@ test('anchors: an attribute of its own does the same as the side in anchors, and
 
 // Verifies: CMP-anchor-layout-with-calc
 test('anchors: a distance is a number or a CSS length or percentage, also negative', () => {
-  for (const [text, css] of Object.entries({ '0': '0px', '-8': '-8px', '+4': '+4px', '1.5': '1.5px', '.5em': '.5em', '1e1px': '1e1px', '10%': '10%', '5dvh': '5dvh', '2cqmin': '2cqmin', '3Q': '3Q', '1rlh': '1rlh', '12PX': '12PX' })) {
+  for (const [text, css] of Object.entries({ '0': '0px', '-8': '-8px', '+4': '4px', '1.5': '1.5px', '.5em': '.5em', '1e1': '10px', '1e1px': '1e1px', '10%': '10%', '5dvh': '5dvh', '2cqmin': '2cqmin', '3Q': '3Q', '1rlh': '1rlh', '12PX': '12PX' })) {
     expect({ text, css: anchorsOf({ top: text }).top }).toEqual({ text, css });
   }
+});
+
+// Verifies: CMP-anchor-layout-with-calc
+test('a distance may be calculated: with or without calc and spaces, a number alone means pixels, one that multiplies or divides is plain', () => {
+  for (const [text, css] of Object.entries({
+    '10%+5px': 'calc(10% + 5px)', '10% + 5px': 'calc(10% + 5px)', 'calc(10% + 5px)': 'calc(10% + 5px)', '(10%+5px)': 'calc(10% + 5px)', 'CALC(1px)': '1px',
+    '10%-5': 'calc(10% - 5px)', '10%+-5px': 'calc(10% + -5px)', '10%+2*4': 'calc(10% + 8px)', '5+3': '8px', '10/4': '2.5px',
+    '50%-2rem/2': 'calc(50% - (2rem / 2))', '(50%-10px)*2': 'calc((50% - 10px) * 2)', '2*(1rem+4)': 'calc(2 * (1rem + 4px))', '1rem*(1+1)': 'calc(1rem * 2)',
+    '10px-2px-3px': 'calc((10px - 2px) - 3px)', 'calc(100% - calc(1em + 1px))': 'calc(100% - (1em + 1px))', '1em+1e1px': 'calc(1em + 1e1px)',
+  })) expect({ text, css: cssLength(text) }).toEqual({ text, css });
+  for (const text of ['', '2px*3px', '4/2px', '1px/0', '5px/(1-1)', '10%+', '+', '()', 'calc', 'calc(1px', '1px)', '10%5px', '1px 2px', 'min(1px,2px)', 'var(--x)', '1px+x', '1px;top:0', '-(1px)', '1e999']) {
+    expect({ text, css: cssLength(text) }).toEqual({ text, css: undefined });
+  }
+});
+
+// Verifies: CMP-anchor-layout-with-calc
+test('anchors: a calculation stands in anchors without spaces, or with them in parentheses, and in an attribute of its own', () => {
+  expect(anchorsOf({ anchors: 'left:10%+5px top' })).toEqual({ left: 'calc(10% + 5px)', top: '0px' });
+  expect(anchorsOf({ anchors: 'left:calc(10% + (5px * 2)) top:4' })).toEqual({ left: 'calc(10% + (5px * 2))', top: '4px' });
+  expect(anchorsOf({ left: '10% + 5px' })).toEqual({ left: 'calc(10% + 5px)' });
+  // Not closed: this distance is ignored, the other side counts.
+  expect(anchorsOf({ anchors: 'left:calc(10% right:4' })).toEqual({ left: '0px', right: '4px' });
+  expect(anchorsOf({ anchors: 'left:8', left: '2px*3px' })).toEqual({ left: '8px' });
 });
 
 // Verifies: CMP-anchor-layout-with-calc
@@ -33,7 +57,7 @@ test('anchors: what is no side or no distance is ignored, the rest counts, and n
   expect(anchorsOf({ anchors: 'top middle:4 right:16' })).toEqual({ top: '0px', right: '16px' });
   expect(anchorsOf({ anchors: 'middle' })).toEqual(FILL);
   expect(anchorsOf({ anchors: '' })).toEqual(FILL);
-  for (const text of ['wide', '4 px', '16pxx', '1.', 'calc(1px)', '4px; color: red', '4:5', '10deg', 'NaN']) {
+  for (const text of ['wide', '4 px', '16pxx', '1.', '4px; color: red', '4:5', '10deg', 'NaN']) {
     expect({ text, anchors: anchorsOf({ left: text }) }).toEqual({ text, anchors: { left: '0px' } });
   }
   expect(anchorsOf({ anchors: 'top:x left:4' })).toEqual({ top: '0px', left: '4px' });

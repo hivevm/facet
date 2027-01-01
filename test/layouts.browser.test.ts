@@ -17,6 +17,8 @@ const ITEMS: [id: string, markup: string, place: string][] = [
   ['bar', '<div anchors="left right bottom"><i></i></div>', '0 280 400 20'],
   ['below', '<div anchors="fill" top="56"></div>', '0 56 400 244'],
   ['start', '<div anchors="bottom:10%"><i></i></div>', '0 250 50 20'],
+  ['calculated', '<div anchors="left:10%+5px right:calc((100% - 20px) / 4) top:10%"><i></i></div>', '45 30 260 20'],
+  ['calculated-own', '<div left="10% + 5" top="2 * (10px + 1%)" anchors="bottom"><i></i></div>', '45 26 50 274'],
   ['top', '<div anchors="right:2em" style="font-size: 10px"><i></i></div>', '330 0 50 20'],
   ['beyond', '<div anchors="top:-10 left:-5"><i></i></div>', '-5 -10 50 20'],
   ['wide', '<div anchors="fill" class="wide"></div>', '0 0 70 300'],
