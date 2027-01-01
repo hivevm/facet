@@ -39,7 +39,8 @@ export abstract class ProgressElement extends FacetElement {
   /**
    * The measurements of the circle: those the frame of the design gives the host, else headless.
    * Read when the element is connected and when it takes a design, not while it renders, so that a
-   * render while it is disconnected keeps them.
+   * render while it is disconnected keeps them. An element in no slot yet, as in tabs that have not
+   * rendered, has no styles in most browsers: it is read when it gets a size.
    */
   private circle = { diameter: headlessProgressSize.diameter, width: headlessProgressSize.circleThickness, gap: headlessProgressSize.gap };
 
@@ -48,6 +49,13 @@ export abstract class ProgressElement extends FacetElement {
     this.readCircle();
   }
 
+  disconnectedCallback() {
+    super.disconnectedCallback();
+    this.placed.disconnect();
+  }
+
+  private placed = new ResizeObserver(() => this.readCircle());
+
   protected designAdopted() {
     this.readCircle();
   }
@@ -55,6 +63,11 @@ export abstract class ProgressElement extends FacetElement {
   private readCircle() {
     if (!this.isConnected) return;
     const style = getComputedStyle(this);
+    this.placed.disconnect();
+    if (!style.display) {
+      this.placed.observe(this);
+      return;
+    }
     const size = (name: string, own: number) => {
       const given = Number.parseFloat(style.getPropertyValue(`--h5-progress-${name}`));
       return Number.isFinite(given) ? given : own;

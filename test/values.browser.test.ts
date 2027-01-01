@@ -140,6 +140,23 @@ test.skipIf(!browser)('the values take the variant of the installed design, or t
   }
 }, 60_000);
 
+test.skipIf(!browser)('a circular progress takes the circle of its design when its slot comes later, as in tabs, in Compact and Chromium', async () => {
+  const page = await open('compact', '<div id="host"><h5-progress id="p" variant="circular" value="30" aria-label="Sync"></h5-progress></div>');
+  const width = () => page.evaluate(() => document.querySelector('#p')!.shadowRoot!.querySelector('circle')!.getAttribute('stroke-width'));
+  const own = await width();
+  // In a host without a slot nothing has a style; a new element then reads none.
+  await page.evaluate(() => {
+    const host = document.querySelector('#host')!;
+    host.attachShadow({ mode: 'open' });
+    host.innerHTML = '<h5-progress id="p" variant="circular" value="30" aria-label="Sync"></h5-progress>';
+  });
+  await page.evaluate(() => (document.querySelector('#p') as HTMLElement & { updateComplete: Promise<unknown> }).updateComplete);
+  expect(await width()).not.toBe(own);
+  await page.evaluate(() => { document.querySelector('#host')!.shadowRoot!.innerHTML = '<slot></slot>'; });
+  await page.waitForFunction((want) => document.querySelector('#p')!.shadowRoot!.querySelector('circle')!.getAttribute('stroke-width') === want, own, { timeout: 5000 });
+  await page.close();
+}, 60_000);
+
 // Verifies: ARCH-design-entry-shape
 test.skipIf(!browser)('a circular progress keeps the circle of its design when it renders while detached', async () => {
   // Compact draws a circle of 20 px, headless one of 40 px.
