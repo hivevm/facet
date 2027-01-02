@@ -43,8 +43,8 @@ one that takes what is left.](../../../docs/layout-row.svg)
 | `6` | half of the row, at every width |
 | `12 md:6 lg:4` | the whole row, from `md` half of it, from `lg` a third |
 | `md:6` | half of the row from `md`, and the whole row below |
-| `auto` | as wide as its content, at most the whole row |
-| `12 md:auto` | the whole row, and from `md` as wide as its content |
+| `auto` | as wide as it is by itself: a text as its content, a field as its design says. At most the whole row |
+| `12 md:auto` | the whole row, and from `md` as wide as it is by itself |
 
 ```html
 <h5-row gap="16">
