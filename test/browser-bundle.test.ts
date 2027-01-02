@@ -40,7 +40,7 @@ test('no file of a bundle imports a bare specifier: only relative imports', asyn
 });
 
 test('every component and every layout has an entry, and facet.js loads all of them', async () => {
-  const components = [...entries(root, 'compact').map((r) => r.name), 'layout-anchor', 'layout-column'];
+  const components = [...entries(root, 'compact').map((r) => r.name), 'layout-anchor', 'layout-column', 'row'];
   for (const design of BUNDLES) {
     const entries = (await files(out(design))).filter((f) => f.endsWith('.js') && !f.includes('/')).map((f) => f.slice(0, -3)).sort();
     expect(entries).toEqual([...components, 'facet'].sort());

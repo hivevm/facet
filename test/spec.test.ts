@@ -90,7 +90,9 @@ test('the start page of each design and headless shows every component under its
 test('a page in a design shows what the framework decides and what the design does in two tabs, and the framework\'s part names no design', async () => {
   const { files } = await import('../catalog/generate');
   const root = `${import.meta.dir}/..`;
-  const components = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!);
+  // A layout has no part of a design, so its page has no tabs.
+  const components = [...new Bun.Glob('components/{controls,views,widgets,containers}/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!);
+  expect(components.length).toBeGreaterThan(30);
   const pickers = [...new Bun.Glob('components/shared/pickers/*/spec/behavior.json').scanSync({ cwd: root })].map((f) => f.split('/')[3]!);
   expect(pickers.length).toBe(5);
   const main = (file: string) => files[file]!.split('<main')[1]!.split('</main>')[0]!;
@@ -164,6 +166,18 @@ test('the page of the column layout shows the sketch of docs/ with a text altern
     const [image = ''] = /<img [^>]*src="\.\.\/\.\.\/docs\/layout-column\.svg"[^>]*>/.exec(files[`${prefix}layout-column.html`]!) ?? [];
     const alt = (/alt="([^"]*)"/.exec(image)?.[1] ?? '').replace(/\s+/g, ' ');
     expect({ prefix, missing: ['as wide as the column', 'gap between them', 'hidden or has no height', 'no second gap', 'scrolls up and down', 'never to the side'].filter((words) => !alt.includes(words)) }).toEqual({ prefix, missing: [] });
+  }
+});
+
+// Verifies: CMP-row-with-columns-attribute
+test('the page of the row shows the sketch of docs/ with a text alternative, in every design and without one, and the page of the layouts lists it', async () => {
+  const { files } = await import('../catalog/generate');
+  expect(await Bun.file(`${import.meta.dir}/../docs/layout-row.svg`).exists()).toBe(true);
+  for (const prefix of ['', 'compact-', 'carbon-', 'headless-']) {
+    const [image = ''] = /<img [^>]*src="\.\.\/\.\.\/docs\/layout-row\.svg"[^>]*>/.exec(files[`${prefix}row.html`]!) ?? [];
+    const alt = (/alt="([^"]*)"/.exec(image)?.[1] ?? '').replace(/\s+/g, ' ');
+    expect({ prefix, missing: ['Twelve equal columns', 'gutter of 24 pixels', 'share the row equally', 'in a narrow row', 'in a wide row', 'a child of 8 columns beside one that takes what is left', 'at the end of a line', 'in the center of the row and at its two ends'].filter((words) => !alt.includes(words)) }).toEqual({ prefix, missing: [] });
+    expect(files[`${prefix}layouts.html`]).toContain(`<a href="${prefix}row.html">Row</a>`);
   }
 });
 

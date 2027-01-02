@@ -165,6 +165,7 @@ import carbonBreadcrumbs from '../designs/carbon/widgets/breadcrumbs.json';
 import carbonEntryList from '../designs/carbon/widgets/entry-list.json';
 import layoutAnchorBehavior from '../components/layouts/layout-anchor/spec/behavior.json';
 import layoutColumnBehavior from '../components/layouts/layout-column/spec/behavior.json';
+import rowBehavior from '../components/layouts/row/spec/behavior.json';
 import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
@@ -851,11 +852,14 @@ const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.comp
 /** The page of a component without a design. */
 const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
 /**
- * A layout is no component but a manager that any element takes (CMP-layout-on-any-element). No
- * design decides anything of it, so its page is the same in each, but for the theme.
+ * A layout is a manager that any element takes (CMP-layout-on-any-element), or a component, the row
+ * (CMP-row-with-columns-attribute). No design decides anything of it, so its page is the same in
+ * each, but for the theme.
  */
 interface LayoutPage {
   file: string; component: string; title: string; behavior: Behavior;
+  /** The tag of one that is a component. */
+  tag?: string;
   /** The layout in use, for the start page. */
   sample: string;
   controls: string; accessibility: string;
@@ -878,10 +882,23 @@ An item that scrolls by itself has to be reached with the keyboard: give it <cod
     accessibility: `<p>No role. The keyboard and screen readers follow the order of the items. While its items are higher than the column, it is a stop of the
 Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that is wider, such as a table, needs a scroll bar of its own (WCAG 1.4.10).</p>`,
   },
+  {
+    component: 'row', title: 'Row', tag: 'h5-row', behavior: rowBehavior,
+    sample: `<h5-row class="rowed" gap="8"><div class="item" columns="12 sm:8">columns="12 sm:8"</div><div class="item" columns="12 sm:4">columns="12 sm:4"</div>
+  <div class="item">Equal</div><div class="item">parts</div><div class="item">without</div><div class="item">columns</div></h5-row>`,
+    controls: [
+      select('row-width', 'Width of the row', [['400', '400 px'], ['600', '600 px, sm'], ['800', '800 px, md'], ['1100', '1100 px, lg']], 'value="600"'),
+      field('row-first', 'columns of the first', '12 lg:6'), field('row-others', 'columns of the others', '12 sm:6 lg:3'), field('row-gap', 'gap', '16'),
+      select('row-align', 'align', [['', 'none'], ...['start', 'center', 'end'].map((v) => [v, v] as const)], 'value=""'),
+      select('row-justify', 'justify', [['', 'none'], ...['start', 'center', 'end', 'around', 'between', 'evenly'].map((v) => [v, v] as const)], 'value=""'),
+    ].join('\n  '),
+    accessibility: `<p>No focus and no role. The keyboard and screen readers follow the order of the children in the page, line by line.
+In a window enlarged to 400% the row is narrow, so children with <code>columns="12 md:6"</code> stand one below the other (WCAG 1.4.10).</p>`,
+  },
 ];
 const layoutPages = (face: Face): LayoutPage[] => LAYOUTS.map((l) => ({ ...l, file: prefixed(face, `${l.component}.html`) }));
-/** How a layout is written, such as layout="anchor". */
-const written = (layout: string) => `layout="${layout.slice('layout-'.length)}"`;
+/** How a layout is written, such as layout="anchor" or <h5-row>. */
+const written = ({ tag, component }: LayoutPage) => (tag ? `<${tag}>` : `layout="${component.slice('layout-'.length)}"`);
 
 /** The component pages of a design, or those without one. */
 const componentPages = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
@@ -1012,8 +1029,8 @@ const componentTable = async (list: Page[]) => table(['Component', 'Tag', 'Purpo
   `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
 ])));
 /** Table of the layouts. */
-const layoutTable = async (list: LayoutPage[]) => table(['Layout', 'Attribute', 'Purpose'], await Promise.all(list.map(async (p) => [
-  `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p.component)), await purpose(p.component),
+const layoutTable = async (list: LayoutPage[]) => table(['Layout', 'Markup', 'Purpose'], await Promise.all(list.map(async (p) => [
+  `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p)), await purpose(p.component),
 ])));
 
 /** Description of a group, components/<category>/<id>.md. */
@@ -1205,8 +1222,8 @@ async function layoutPage(page: LayoutPage, face: Face): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), face);
   return frame({
     look: face, file: page.file, other: counterpart(page), title: page.title,
-    intro: `<p>${code(written(page.component))}</p>\n${intro}`,
-    sections: [demo(page.controls, 'div'), ...sections, accessible(page.accessibility, page.behavior), api(page.behavior)],
+    intro: `<p>${code(written(page))}</p>\n${intro}`,
+    sections: [demo(page.controls, page.tag ?? 'div'), ...sections, accessible(page.accessibility, page.behavior), api(page.behavior)],
     scripts: [`../${face}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }

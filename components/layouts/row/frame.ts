@@ -1,0 +1,47 @@
+import { css, unsafeCSS } from 'lit';
+
+const COLUMNS = 12;
+/** Between two columns, in pixels. */
+const GUTTER = 24;
+/**
+ * The sizes a value of `columns` may name, each with the width of the row from which it applies
+ * (CMP-row-with-columns-attribute §7). The same in every design, as they are part of the
+ * arrangement.
+ */
+const SIZES = [['sm', 576], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 1536]] as const;
+
+/** A rule per number of columns: so many of the row, with the gutters between them. */
+const spans = (prefix: string) => Array.from({ length: COLUMNS }, (_, i) =>
+  `::slotted([columns~="${prefix}${i + 1}"]) { width: calc((100% + ${GUTTER}px) * ${i + 1} / ${COLUMNS} - ${GUTTER}px); }`).join('\n');
+
+/**
+ * What the children take, from their attribute alone, so that the row writes nothing on them. The
+ * CSS of the page wins over ::slotted(). A later rule wins over an earlier one, so the sizes stand
+ * in their order.
+ */
+const columns = unsafeCSS([spans(''), ...SIZES.map(([size, from]) => `@container (min-width: ${from}px) {\n${spans(`${size}:`)}\n}`)].join('\n'));
+
+/**
+ * The row, the same in every design and without one (CMP-row-with-columns-attribute). The element
+ * is the container whose width the sizes measure. What the browser places itself, a <dialog> or a
+ * popover, is no column.
+ */
+export const rowHeadless = css`
+  :host { display: block; container-type: inline-size; }
+  :host([hidden]) { display: none; }
+  [part="row"] { display: flex; flex-wrap: wrap; column-gap: ${GUTTER}px; }
+  :host([align="start"]) [part="row"] { align-items: flex-start; }
+  :host([align="center"]) [part="row"] { align-items: center; }
+  :host([align="end"]) [part="row"] { align-items: flex-end; }
+  :host([justify="center"]) [part="row"] { justify-content: center; }
+  :host([justify="end"]) [part="row"] { justify-content: flex-end; }
+  :host([justify="around"]) [part="row"] { justify-content: space-around; }
+  :host([justify="between"]) [part="row"] { justify-content: space-between; }
+  :host([justify="evenly"]) [part="row"] { justify-content: space-evenly; }
+  ::slotted(:not(dialog, [popover])) { box-sizing: border-box; flex: 1 1 0; min-width: 0; max-width: 100%; margin-inline: 0; }
+  ::slotted([align-self="start"]) { align-self: flex-start; }
+  ::slotted([align-self="center"]) { align-self: center; }
+  ::slotted([align-self="end"]) { align-self: flex-end; }
+  ::slotted([columns]) { flex: none; width: 100%; }
+  ${columns}
+`;
