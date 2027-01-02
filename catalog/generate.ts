@@ -199,12 +199,13 @@ const ADR_URL = 'https://github.com/hivevm/facet/blob/main/docs/adr/';
 
 /**
  * Markdown to HTML. A link to a decision leads to it on GitHub. A link to the source of another
- * page, `…/<page>.md` beside a component or in a design, leads to that page of the catalog,
- * `<page>.html`. An image of docs/ is taken from there, seen from catalog/.out/.
+ * page, `…/<page>.md` beside a component or in a design, leads to that page of the catalog in the
+ * same design. An image of docs/ is taken from there, seen from catalog/.out/.
  */
-const markdown = (text: string) =>
+const markdown = (text: string, look: Face) =>
   Bun.markdown.html(text)
-    .replace(/src="(?:\.\.\/)+docs\//g, 'src="../../docs/').replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`).replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, 'href="$1.html$2"');
+    .replace(/src="(?:\.\.\/)+docs\//g, 'src="../../docs/').replace(/href="(?:\.\.\/)+docs\/adr\/([A-Z]+-[a-z0-9-]+\.md)"/g, `href="${ADR_URL}$1"`)
+    .replace(/href="(?:[^"]*\/)?([a-z-]+?)\.md(#[^"]*)?"/g, (_m, page: string, hash = '') => `href="${prefixed(look, `${page}.html`)}${hash}"`);
 
 const LOOKS = ['material', 'compact', 'carbon'] as const;
 type Look = (typeof LOOKS)[number];
@@ -1000,16 +1001,13 @@ async function drawn(look: Look, category: string, name: string): Promise<Sectio
  * sections.
  */
 function split(text: string, look: Face): { intro: string; sections: Section[] } {
-  // A link to the source of another page, `…/<page>.md`, goes to that page in the same design.
-  text = text.replace(/\]\((?:[^)\s]*\/)?([a-z-]+?)\.md(#[^)]*)?\)/g,
-    (_m, page: string, hash = '') => `](${prefixed(look, `${page}.html`)}${hash})`);
   const [before, ...parts] = text.split(/^## +/m);
   const sections = parts.map((part) => {
     const [title = '', ...body] = part.split('\n');
     const id = title.trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu, '-');
-    return { id, title: title.trim(), html: markdown(body.join('\n')) };
+    return { id, title: title.trim(), html: markdown(body.join('\n'), look) };
   });
-  return { intro: markdown(before ?? '') + (sections[0]?.html ?? ''), sections: sections.slice(1) };
+  return { intro: markdown(before ?? '', look) + (sections[0]?.html ?? ''), sections: sections.slice(1) };
 }
 
 /** Every class of the components to the class it extends. */
@@ -1030,19 +1028,19 @@ async function bases(component: string): Promise<string[]> {
 }
 
 /** The first paragraph of "Purpose" in the description of a component. */
-async function purpose(component: string): Promise<string> {
+async function purpose(component: string, look: Face): Promise<string> {
   const text = await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text();
   const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$(?![\s\S]))/m.exec(text) ?? [];
-  return markdown(first).replace(/^<p>|<\/p>\s*$/g, '');
+  return markdown(first, look).replace(/^<p>|<\/p>\s*$/g, '');
 }
 
 /** Table of components, with what they build on. */
-const componentTable = async (list: Page[]) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
-  `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
+const componentTable = async (list: Page[], look: Face) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
+  `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component, look), (await bases(p.component)).map(code).join(' → '),
 ])));
 /** Table of the layouts. */
-const layoutTable = async (list: LayoutPage[]) => table(['Layout', 'Markup', 'Purpose'], await Promise.all(list.map(async (p) => [
-  `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p)), await purpose(p.component),
+const layoutTable = async (list: LayoutPage[], look: Face) => table(['Layout', 'Markup', 'Purpose'], await Promise.all(list.map(async (p) => [
+  `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p)), await purpose(p.component, look),
 ])));
 
 /** Description of a group, components/<category>/<id>.md. */
@@ -1055,12 +1053,12 @@ async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text(), look);
   const tables = await Promise.all(grouped(componentPages(look), category).map(async ({ group, pages: list }) => {
     const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : '';
-    return head + await componentTable(list);
+    return head + await componentTable(list, look);
   }));
   return frame({
     look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: TITLES[category],
     intro, sections: [category === 'layouts'
-      ? { id: 'layouts', title: 'Layouts', html: await layoutTable(layoutPages(look)) }
+      ? { id: 'layouts', title: 'Layouts', html: await layoutTable(layoutPages(look), look) }
       : { id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1072,7 +1070,7 @@ async function groupPage(look: Face, category: Category, group: Group): Promise<
   const list = grouped(componentPages(look), category).find((g) => g.group === group)?.pages ?? [];
   return frame({
     look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
-    intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
+    intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list, look) }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
 }
@@ -1317,7 +1315,7 @@ async function pickerOverview(look: Face): Promise<string> {
   const rows = await Promise.all(pickersOf(look).map(async (p) => {
     const text = await Bun.file(`${ROOT}${pickerFolder(p.picker)}/${p.picker}.md`).text();
     const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
-    return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
+    return [`<a href="${p.file}">${esc(p.title)}</a>`, markdown(first, look).replace(/^<p>|<\/p>\s*$/g, ''), usedBy(look, p.picker).map((f) => `<a href="${f.file}">${esc(f.title)}</a>`).join(', ')];
   }));
   return frame({
     look, file: pickersFile(look), other: pickersFile, title: 'Pickers',

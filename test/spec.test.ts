@@ -228,6 +228,16 @@ test('every link between the pages of the catalog leads to a page and a section 
   expect(dead).toEqual([]);
 });
 
+test('a link in the content of a page stays in its design, or without one', async () => {
+  const { files } = await import('../catalog/generate');
+  const face = (file: string) => /^(compact|carbon|headless)-/.exec(file)?.[1] ?? 'material';
+  const pages = Object.entries(files).filter(([file]) => file !== 'index.html');
+  expect(pages.length).toBeGreaterThan(100);
+  const wrong = pages.flatMap(([file, html]) => [...html.split('<main')[1]!.split('</main>')[0]!.matchAll(/href="([a-z-]+\.html)/g)]
+    .filter((m) => face(m[1]!) !== face(file)).map((m) => `${file}: ${m[1]}`));
+  expect(wrong).toEqual([]);
+});
+
 test('the design switch of every page lists Compact, Material, Carbon, then No design', async () => {
   const { files } = await import('../catalog/generate');
   const wrong = Object.entries(files).filter(([file]) => file !== 'index.html').flatMap(([file, html]) => {
