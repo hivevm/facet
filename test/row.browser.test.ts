@@ -217,6 +217,10 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     expect(await places(page, 1100, row('<p columns="6" offset="12 auto -1 x:3">x</p>'))).toEqual([at(1100, 0, 6)]);
     // From right to left, the empty columns are on the right.
     expect(await places(page, 1100, row('<p columns="4" offset="2">x</p>', 'dir="rtl"'))).toEqual([at(1100, 6, 4)]);
+    // The direction of a child does not count, only that of the row.
+    for (const dir of ['dir="rtl"', 'dir="auto"', 'style="writing-mode: vertical-rl"']) expect({ dir, at: (await places(page, 1100, row(`<p columns="4">x</p><p columns="4" offset="2" ${dir}>\u05d0</p>`)))[1] }).toEqual({ dir, at: at(1100, 6, 4) });
+    expect((await places(page, 1100, row('<p columns="4">x</p><p columns="4" offset="2" dir="ltr">x</p>', 'dir="rtl"')))[1]).toBe(at(1100, 2, 4));
+    expect((await places(page, 1100, row('<p columns="6">x</p><h5-data-table offset="3"></h5-data-table>')))[1]).toBe(at(1100, 9, 3));
     // Over twelve, it reaches over the end, as the description says.
     expect(await places(page, 1100, row('<p columns="6" offset="9">x</p>'))).toEqual([at(1100, 9, 6)]);
     const broken = await page.evaluate(() => {
@@ -243,6 +247,39 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     expect(await places(page, 700, row(`<p columns="12 md:auto">${eighty}</p><p>x</p>`))).toEqual(['0 0 700', '0 20 700']);
     expect(await places(page, 800)).toEqual(['0 0 80', '104 0 696']);
     expect(await places(page, 800, row(`<p columns="auto md:6">${eighty}</p>`))).toEqual(split(800, [6]));
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-with-offsets
+  test.skipIf(!has)(`${engine}: columns="auto" keeps the width that a field, a list, or an image has by itself, in every design and without one`, async () => {
+    const image = '<img alt="" width="80" height="40" src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22100%22/%3E"';
+    for (const look of LOOKS) {
+      const page = await open(look, body(''), engine);
+      const widths = (markup: string) => page.evaluate(async (markup) => {
+        const box = document.querySelector<HTMLElement>('#box')!;
+        box.innerHTML = markup;
+        await Promise.all([...box.querySelectorAll('*')].map((e) => (e as Element & { updateComplete?: Promise<unknown> }).updateComplete));
+        return [...box.querySelectorAll('[data-id]')].map((e) => Math.round(e.getBoundingClientRect().width));
+      }, markup);
+      const children = (attributes: string) => ['<h5-field-text label="A"', '<h5-slider label="B"', '<h5-list label="C"', image].map((open) => `${open} data-id ${attributes}>${open.startsWith('<img') ? '' : `</${open.split(' ')[0]!.slice(1)}>`}`);
+      // By itself: in a flex container, where nothing stretches it.
+      const alone = await widths(`<div style="display: flex; flex-direction: column; align-items: flex-start">${children('').join('')}</div>`);
+      expect(alone[0]).toBeGreaterThan(150);
+      expect({ look, widths: await widths(children('columns="12 md:auto"').map((child) => row(child)).join('')) }).toEqual({ look, widths: alone });
+      await page.close();
+    }
+  }, 60_000);
+
+  // Verifies: CMP-row-with-offsets
+  test.skipIf(!has)(`${engine}: columns and offset have no effect on a dialog and a popover of the browser`, async () => {
+    const page = await open('compact', body(row('<dialog columns="6" offset="2">x</dialog><div popover columns="auto" offset="2">x</div><p>x</p>')), engine);
+    expect(await places(page)).toEqual(split(1100, [12]));
+    expect(await page.evaluate(() => {
+      const dialog = document.querySelector('dialog')!, popover = document.querySelector<HTMLElement>('[popover]')!;
+      dialog.showModal();
+      popover.showPopover();
+      return [dialog, popover].map((e) => { const r = e.getBoundingClientRect(); return Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2 && r.width < 200; });
+    })).toEqual([true, true]);
     await page.close();
   }, 60_000);
 }

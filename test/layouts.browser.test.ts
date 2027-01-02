@@ -532,12 +532,20 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a dialog and a popover of the browser stay closed and where the browser places them`, async () => {
     const page = await open('headless', `${STYLE}<dialog id="d" layout="column"><p>A</p></dialog><div popover id="p" layout="column"><p>A</p></div>
-      <div class="area" layout="anchor"><dialog id="child"><p>A</p></dialog></div>`, engine);
+      <div class="area" layout="anchor"><dialog id="child"><p>A</p></dialog><div popover id="pop" anchor="fill">A</div>
+      <div style="display: contents" id="none" anchor="bottom right"><p id="in">A</p></div></div>`, engine);
     const style = () => page.evaluate(() => ['d', 'p', 'child'].map((id) => { const s = getComputedStyle(document.getElementById(id)!); return [s.display, s.position].join(' '); }));
     expect((await style()).map((s) => s.split(' ')[0])).toEqual(['none', 'none', 'none']);
     await page.evaluate(() => { for (const id of ['d', 'child']) (document.getElementById(id) as HTMLDialogElement).showModal(); document.getElementById('p')!.showPopover(); });
     expect(await style()).toEqual(['flex fixed', 'flex fixed', 'block fixed']);
     expect(await page.evaluate(() => document.getElementById('child')!.getBoundingClientRect().height < 300)).toBe(true);
+    // A popover as a child, and an element without a box with what stands in it.
+    expect(await page.evaluate(() => {
+      const pop = document.getElementById('pop')!, closed = getComputedStyle(pop).display;
+      pop.showPopover();
+      const r = pop.getBoundingClientRect();
+      return [closed, Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2 && r.width < 200, getComputedStyle(document.getElementById('none')!).display, getComputedStyle(document.getElementById('in')!).position];
+    })).toEqual(['none', true, 'contents', 'static']);
     await page.close();
   }, 60_000);
 

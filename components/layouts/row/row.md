@@ -53,6 +53,9 @@ one that takes what is left.](../../../docs/layout-row.svg)
 </h5-row>
 ```
 
+`auto` needs a child that has a width by itself, such as text, a button, a field, or an image. A row
+in a row, tabs, and a progress bar have none and are 0 px wide.
+
 What does not fit into a line goes to the next one. A wrong value is ignored.
 
 Children without `columns` have equal parts if they have the same padding and border. One with more
@@ -75,8 +78,12 @@ child without `columns`, write `flex: none` beside it.
 
 An offset counts from the child before, or from the start of the line, and goes to the next line
 with its child. Keep `offset` and `columns` at twelve together at most, or the child reaches over
-the end of the row. A margin in your CSS does not change an offset, as a reset such as `* { margin:
-0 }` would remove them all. To push a child to the end of the row, `justify` is simpler.
+the end of the row. Below the first size in `columns`, a child takes all twelve, so give `offset`
+the same size. A child with `auto` reaches over the end when its content is wider than what the
+offset leaves. The empty columns are on the side where the row starts, which follows the attribute
+`dir` of the page or the row, not `direction` in your CSS. A margin in your CSS does not change an
+offset, also one of 0, as a reset such as `* { margin: 0 }` would remove them all. To push a child
+to the end of the row, `justify` is simpler.
 
 ## Sizes
 | Size | From a width of the row of |

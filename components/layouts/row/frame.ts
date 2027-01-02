@@ -13,18 +13,22 @@ const SIZES = [['sm', 576], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 153
 /** So many columns of the row, each with the gutter after it. */
 const share = (n: number) => `(100% + ${GUTTER}px) * ${n} / ${COLUMNS}`;
 
+/** What the browser places itself is no column. */
+const APART = 'dialog, [popover]';
 /** A child whose `columns` are those of the row: a data table names its own with it (§5). */
-const own = ':not(h5-data-table)';
+const own = `:not(h5-data-table, ${APART})`;
 
 /**
- * The rules of one size: a width per number of columns, with the gutters between them, or that of
- * the content, and a margin per number of columns left empty, with their gutters. The margin is
- * important, as a reset of the page such as `* { margin: 0 }` would remove it (§14).
+ * The rules of one size: a width per number of columns, with the gutters between them, or the width
+ * the child has by itself, and a margin per number of columns left empty, with their gutters. The
+ * margin is on the side where the row starts, whatever the direction of the child, and important,
+ * as a reset of the page such as `* { margin: 0 }` would remove it (§14).
  */
 const spans = (prefix: string) => [
-  `::slotted([columns~="${prefix}auto"]${own}) { width: auto; }`,
+  `::slotted([columns~="${prefix}auto"]${own}) { width: revert-layer; }`,
   ...Array.from({ length: COLUMNS }, (_, i) => `::slotted([columns~="${prefix}${i + 1}"]${own}) { width: calc(${share(i + 1)} - ${GUTTER}px); }`),
-  ...Array.from({ length: COLUMNS }, (_, i) => `::slotted([offset~="${prefix}${i}"]) { margin-inline-start: calc(${share(i)}) !important; }`),
+  ...[['ltr', 'left'], ['rtl', 'right']].flatMap(([dir, side]) => Array.from({ length: COLUMNS }, (_, i) =>
+    `:host(:dir(${dir})) ::slotted([offset~="${prefix}${i}"]:not(${APART})) { margin-${side}: calc(${share(i)}) !important; }`)),
 ].join('\n');
 
 /**
@@ -51,7 +55,7 @@ export const rowHeadless = css`
   :host([justify="around"]) [part="row"] { justify-content: space-around; }
   :host([justify="between"]) [part="row"] { justify-content: space-between; }
   :host([justify="evenly"]) [part="row"] { justify-content: space-evenly; }
-  ::slotted(:not(dialog, [popover])) { box-sizing: border-box; flex: 1 1 0; min-width: 0; max-width: 100%; margin-inline: 0; }
+  ::slotted(:not(${unsafeCSS(APART)})) { box-sizing: border-box; flex: 1 1 0; min-width: 0; max-width: 100%; margin-inline: 0; }
   ::slotted([align-self="start"]) { align-self: flex-start; }
   ::slotted([align-self="center"]) { align-self: center; }
   ::slotted([align-self="end"]) { align-self: flex-end; }
