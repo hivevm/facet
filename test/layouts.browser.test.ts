@@ -506,6 +506,23 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
       <div layout="column" id="s" height="100" style="width: 200px"><div height="300" style="width: 600px"><button id="b" style="margin-left: 500px">B</button></div></div>`, engine);
     await settle(page);
     expect(await page.evaluate(() => [getComputedStyle(document.querySelector('#c')!).overflowY, document.querySelector('#c')!.getAttribute('tabindex')])).toEqual(['auto', '0']);
+    // Filled later, as a framework renders a list, also in a dialog and in tabs.
+    const later = await page.evaluate(async () => {
+      const seen: string[] = [], wrapper = (slot = '') => `<div style="display: contents" class="w"${slot}></div>`;
+      const around = document.createElement('div');
+      around.innerHTML = `<style>h5-dialog::part(content) { flex: none; height: 100px } h5-tabs::part(panel) { height: 100px }</style><div layout="column" height="100">${wrapper()}</div>
+        <h5-dialog headline="D" layout="column">${wrapper()}</h5-dialog><h5-tabs layout="column"><option value="a">A</option>${wrapper(' slot="a"')}</h5-tabs>`;
+      document.body.append(around);
+      await new Promise((r) => setTimeout(r, 100));
+      around.querySelector<HTMLElement & { show(): void }>('h5-dialog')!.show();
+      await new Promise((r) => setTimeout(r, 250));
+      for (const w of around.querySelectorAll('.w')) w.innerHTML = '<p>Text</p>'.repeat(20);
+      await new Promise((r) => setTimeout(r, 100));
+      for (const e of [around.querySelector('[height]')!, ...[...around.querySelectorAll('h5-dialog, h5-tabs')].map((h) => h.shadowRoot!.querySelector('.column')!)]) seen.push([getComputedStyle(e).overflowY, e.getAttribute('tabindex')].join(' '));
+      around.remove();
+      return seen;
+    });
+    expect(later).toEqual(['auto 0', 'auto 0', 'auto 0']);
     await page.locator('#b').evaluate((e: HTMLElement) => e.focus());
     await page.waitForTimeout(200);
     expect(await page.evaluate(() => document.querySelector('#s')!.scrollLeft)).toBe(0);

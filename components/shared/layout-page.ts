@@ -6,7 +6,7 @@
  */
 import { FacetElement } from './facet-element';
 import { MARK, layouts, pageRules, type LayoutManager, type Placement } from './layout';
-import { Sizes, boxes, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
+import { Sizes, boxes, boxless, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
 
 const read = (element: Element, names: readonly string[]): Placement => Object.fromEntries(names.map((name) => [name, element.getAttribute(name)]));
 
@@ -40,7 +40,9 @@ class PageLayouts {
     if (this.containers.has(target as HTMLElement) || attributeName === 'layout') return true;
     if (type === 'attributes') return this.containers.has(target.parentElement!);
     const within = (node: Node) => node instanceof Element && ((node.matches(CONCERNED) || !!node.querySelector(CONCERNED)));
-    return [...addedNodes, ...removedNodes].some(within);
+    if ([...addedNodes, ...removedNodes].some(within)) return true;
+    // In an element without a box, its children stand in the container.
+    return target instanceof Element && !!target.closest(`[${MARK.layout}]`) && boxless(target) && around(target).some((e) => this.containers.has(e));
   }
 
   private arrange() {
@@ -85,7 +87,8 @@ class PageLayouts {
   private measure(elements: ReadonlySet<HTMLElement>) {
     const changed = new Set<HTMLElement>();
     const shown = [...elements].filter((e) => this.containers.has(e) && e.getClientRects().length);
-    for (const element of shown) if (this.containers.get(element)!.empty && markEmpty([...element.children])) changed.add(element);
+    const items = shown.filter((e) => this.containers.get(e)!.empty).flatMap((e) => [...e.children]);
+    for (const child of markEmpty(items)) changed.add(child.parentElement!);
     for (const element of shown) {
       if (!this.containers.get(element)!.scroll) continue;
       const before = element.hasAttribute(MARK.scrolls);

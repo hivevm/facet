@@ -15,21 +15,25 @@ export function mark(element: Element, name: string, value: string | null): bool
 export function boxes(children: Iterable<Element>): Element[] {
   return [...children].flatMap((child) => {
     if (child.matches(APART)) return [];
-    return !child.getClientRects().length && getComputedStyle(child).display === 'contents' ? boxes(child.children) : [child];
+    return boxless(child) ? boxes(child.children) : [child];
   });
 }
 
+/** Whether an element has no box of its own, so that its children stand in its place. */
+export const boxless = (element: Element) => !element.getClientRects().length && getComputedStyle(element).display === 'contents';
+
 /**
  * Marks the children that are displayed and 0 px high. Each is measured in the flow, as a height in
- * percent may have an effect only out of it. Tells whether a mark changed.
+ * percent may have an effect only out of it. Returns those whose mark changed.
  */
-export function markEmpty(children: readonly Element[]): boolean {
+export function markEmpty(children: readonly Element[]): Element[] {
   const before = children.map((child) => child.getAttribute(MARK.empty)), high = (child: Element) => child.getBoundingClientRect().height > 0;
   for (const child of children) mark(child, MARK.empty, null);
   const empty = children.filter((child) => child.getClientRects().length && !child.matches(APART) && !high(child));
   for (const child of empty) mark(child, MARK.empty, '');
+  // All at once, as each change between two measurements costs a layout of the page.
   for (const child of empty.filter(high)) mark(child, MARK.empty, 'hidden');
-  return children.some((child, i) => child.getAttribute(MARK.empty) !== before[i]);
+  return children.filter((child, i) => child.getAttribute(MARK.empty) !== before[i]);
 }
 
 /** Whether the children are higher than the area, in the size in which it is seen. */

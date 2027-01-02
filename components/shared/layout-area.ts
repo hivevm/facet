@@ -4,7 +4,7 @@
  */
 import { nothing, type ReactiveController, type ReactiveControllerHost } from 'lit';
 import { MARK, layouts, slottedRules, type LayoutManager, type Placement } from './layout';
-import { Sizes, boxes, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
+import { Sizes, boxes, boxless, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
 
 /** The class of an area whose children are arranged. Beside it stands the name of the layout. */
 const ARRANGED = 'arranged';
@@ -92,6 +92,8 @@ export class LayoutArea implements ReactiveController {
     }
     this.observer.observe(host, { childList: true, attributes: true, attributeFilter: [...manager.container ?? []] });
     for (const child of host.children) this.observer.observe(child, { attributes: true, attributeFilter: ['layout', 'slot', ...manager.attributes] });
+    // What comes into an element without a box stands in the area.
+    for (const child of items.filter(boxless)) this.observer.observe(child, { childList: true, subtree: true, attributes: true, attributeFilter: ['layout', 'slot', ...manager.attributes] });
     this.sheet ??= new CSSStyleSheet();
     // A design installed later replaces the stylesheets of the element.
     if (!root.adoptedStyleSheets.includes(this.sheet)) root.adoptedStyleSheets = [...root.adoptedStyleSheets, this.sheet];
@@ -116,7 +118,7 @@ export class LayoutArea implements ReactiveController {
     this.write(manager);
     const area = areas.find((a) => a.getClientRects().length);
     if (!area) return;
-    const marks = !!manager.empty && markEmpty(this.items(area));
+    const marks = !!manager.empty && markEmpty(this.items(area)).length > 0;
     if (manager.scroll) {
       const before = seen.scrolls, room = manager.room ?? 0;
       measureScroll(area, this.items(area), before, (scrolls) => {
