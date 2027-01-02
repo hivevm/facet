@@ -852,8 +852,8 @@ const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.comp
 /** The page of a component without a design. */
 const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
 /**
- * A layout is a manager that any element takes (CMP-layout-on-any-element), or a component, the row
- * (CMP-row-with-columns-attribute). No design decides anything of it, so its page is the same in
+ * A layout is a manager that any element takes (CMP-layout-by-attribute), or a component, the row
+ * (CMP-row-with-offsets). No design decides anything of it, so its page is the same in
  * each, but for the theme.
  */
 interface LayoutPage {

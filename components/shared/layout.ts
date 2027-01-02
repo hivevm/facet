@@ -1,5 +1,5 @@
 /**
- * What a layout manager is, and those the application has imported (CMP-layout-on-any-element). A
+ * What a layout manager is, and those the application has imported (CMP-layout-by-attribute). A
  * manager lies in shared/layouts/<name>.ts and says where a child goes, from attributes of the
  * child. layout-page.ts applies it to an element of the page, layout-area.ts to the area of a
  * dialog or of tabs. Without Lit, without DOM.
@@ -40,7 +40,7 @@ export interface LayoutManager {
   readonly room?: number;
 }
 
-/** What a layout sets on the page, besides a tabindex (CMP-layout-on-any-element §5). */
+/** What a layout sets on the page, besides a tabindex (CMP-layout-by-attribute §5). */
 export const MARK = {
   /** On a container of the page: the name of its layout. */
   layout: 'data-facet-layout',

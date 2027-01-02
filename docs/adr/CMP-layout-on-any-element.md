@@ -1,6 +1,6 @@
 # CMP-layout-on-any-element: `layout` on any element arranges its children by a layout manager
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by CMP-layout-by-attribute
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/`, `components/shared/layouts/`, `components/containers/dialog/`, `components/containers/tabs/`, `designs/*/layouts/`, a new layout, a new container

@@ -107,4 +107,4 @@ the width it has there.
 `FacetElement`. The styles alone split the row, with a container query per size, so nothing is
 measured by a script. A container query of your own for what stands in a row measures the row,
 unless it names another container. See
-[CMP-row-with-columns-attribute](../../../docs/adr/CMP-row-with-columns-attribute.md).
+[CMP-row-with-offsets](../../../docs/adr/CMP-row-with-offsets.md).

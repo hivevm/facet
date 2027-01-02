@@ -1,7 +1,7 @@
 /**
  * Binding of the row: a flex container around the children, which stay in the page. Its styles
  * split the width, see frame.ts. A design gives it nothing, so it names no component
- * (CMP-row-with-columns-attribute §2).
+ * (CMP-row-with-offsets §2).
  */
 import { html, type PropertyDeclarations, type PropertyValues } from 'lit';
 import { FacetElement } from '../../shared/facet-element';

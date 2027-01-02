@@ -1,6 +1,6 @@
 # CMP-layout-by-attribute: `layout` on any element arranges its children, but for dialogs, popovers, and children without a box
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/`, `components/shared/layouts/`, `components/containers/dialog/`, `components/containers/tabs/`, `designs/*/layouts/`, a new layout, a new container

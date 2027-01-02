@@ -86,7 +86,7 @@ test('anchor: width and height set the size in their axis and leave the sides, a
 
 const X: LayoutManager = { name: 'x', attributes: ['a', 'b'], container: ['c'], area: ({ c }) => `AREA ${c ?? '-'}`, item: 'ITEM', place: ({ a }) => `at: ${a === null ? 'none' : 'some'}` };
 
-// Verifies: CMP-layout-on-any-element
+// Verifies: CMP-layout-by-attribute
 test('the rules of a layout find a child by its attributes, one rule for the same ones, whatever the page writes into them', () => {
   expect(slottedRules(X, '.on', [{ a: '1', b: null }, { a: '1', b: null }, { a: null, b: null }]).split('\n')).toEqual([
     '.on { position: relative; margin: 0px 0px; padding: 0px 0px; AREA -  }', '.on ::slotted(:not(dialog, [popover])) { ITEM }',
@@ -95,7 +95,7 @@ test('the rules of a layout find a child by its attributes, one rule for the sam
   expect(slottedRules(X, '.on', [{ a: '"]) {} * { \\\n', b: null }])).toContain('[a="\\22 ]) {} * { \\5c \\a "]');
 });
 
-// Verifies: CMP-layout-on-any-element
+// Verifies: CMP-layout-by-attribute
 test('the rules for the page lie in the layer facet-layout, and find a container by its layout and its attributes', () => {
   const css = pageRules([{ manager: X, containers: [{ c: '1' }, { c: '1' }, { c: null }], placements: [{ a: '1', b: '2' }] }]);
   expect(css).toStartWith('@layer facet-layout {');
@@ -105,7 +105,7 @@ test('the rules for the page lie in the layer facet-layout, and find a container
   ]);
 });
 
-// Verifies: CMP-layout-on-any-element
+// Verifies: CMP-layout-by-attribute
 test('a layout manager is unknown until it is added, and who waits is told', () => {
   const registry = new LayoutRegistry();
   let told = 0;

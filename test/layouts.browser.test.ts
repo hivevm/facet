@@ -1,6 +1,6 @@
 /**
  * The layouts in a real browser: the anchor and the column layout in an element of the page, in a
- * dialog and in a tab (CMP-layout-on-any-element, CMP-anchor-layout-with-size,
+ * dialog and in a tab (CMP-layout-by-attribute, CMP-anchor-layout-with-size,
  * CMP-column-layout-by-attribute), in every engine.
  */
 import { expect, test } from 'bun:test';
@@ -54,7 +54,7 @@ const known = (all: Record<string, string>) => Object.fromEntries(Object.entries
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-layout-on-any-element, CMP-anchor-layout-with-size, G-9
+  // Verifies: CMP-layout-by-attribute, CMP-anchor-layout-with-size, G-9
   test.skipIf(!has)(`${engine}: the element, a dialog and a tab place the same items the same way, in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `${STYLE}<style>
@@ -77,7 +77,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a container without a layout, or with an unknown one, arranges nothing; the page gives the whole dialog or tabs a size`, async () => {
     for (const [look, forcedColors] of [...LOOKS.map((l) => [l, 'none'] as const), ['compact', 'active'] as const]) {
       const page = await open(look, `<h5-dialog id="plain" headline="A"><p id="p">Text</p></h5-dialog><h5-dialog id="unknown" headline="A" layout="later"><p id="q">Text</p></h5-dialog>
@@ -114,7 +114,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a layout writes nothing to a child and keeps the order of the keyboard, and follows a child that is added, moved or removed`, async () => {
     const markup = '<button id="c" anchor="bottom right">C</button><button id="a" anchor="top left" style="color: red" class="own">A</button><button id="b" anchor="bottom left">B</button>';
     const page = await open('headless', `${STYLE}<div class="around"><div class="area" layout="anchor" id="l">${markup}</div></div>`, engine);
@@ -172,7 +172,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 60_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a layout stays when a design is installed after it rendered`, async () => {
     const page = await open('headless', `${STYLE}<h5-dialog id="d" headline="D" layout="anchor"><div id="i" anchor="top:10 left:10 right:10 bottom:10"></div></h5-dialog><style>#d::part(content) { flex: none; width: 400px; height: 300px }</style>`, engine);
     const place = await page.evaluate(async () => {
@@ -218,7 +218,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a layout has no effect until it is imported, and then also on what is already there and comes later`, async () => {
     const page = await open('headless', '', engine), origin = await page.evaluate(() => location.origin);
     await page.route(`${origin}/late.html`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><script type="module" src="/headless/layout-column.js"></script>${STYLE}
@@ -242,7 +242,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: the CSS of the page wins over a layout, also in a layer named after facet-layout, and a hidden container stays hidden`, async () => {
     const page = await open('headless', `<style>@layer facet-layout, own; @layer own { .own { width: 50px } } div { height: 30px }</style>
       <section layout="anchor" style="height: 200px"><div id="a" class="own" anchor="left right top"></div></section>
@@ -251,7 +251,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a child can have a layout itself, in an element, a dialog and a tab, and another component of Facet takes none`, async () => {
     const inner = (id: string, slot = '') => `<div layout="anchor" id="${id}" anchor="fill" left="100"${slot}><div anchor="right bottom"><i></i></div></div>`;
     const page = await open('headless', `${STYLE}<style>#d::part(content) { flex: none; width: 400px; height: 300px } #t::part(panel) { height: 300px } #t { width: 400px }</style>
@@ -318,7 +318,7 @@ const tab = (engine: string) => (engine === 'webkit' ? 'Alt+Tab' : 'Tab');
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-column-layout-by-attribute, CMP-layout-on-any-element, G-9
+  // Verifies: CMP-column-layout-by-attribute, CMP-layout-by-attribute, G-9
   test.skipIf(!has)(`${engine}: the column stands the same items the same way as an element, in a dialog and in a tab, in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `${STYLE}<style>#dialog::part(container) { box-sizing: content-box; width: 400px; max-width: none; max-height: none; padding: 20px } #tabs, .column { width: 400px }</style>
@@ -529,7 +529,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: a dialog and a popover of the browser stay closed and where the browser places them`, async () => {
     const page = await open('headless', `${STYLE}<dialog id="d" layout="column"><p>A</p></dialog><div popover id="p" layout="column"><p>A</p></div>
       <div class="area" layout="anchor"><dialog id="child"><p>A</p></dialog></div>`, engine);
@@ -541,7 +541,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-layout-on-any-element
+  // Verifies: CMP-layout-by-attribute
   test.skipIf(!has)(`${engine}: what a layout sets is gone once it no longer applies, and a tabindex of the page stays`, async () => {
     const page = await open('headless', `${STYLE}<div layout="column" id="c" height="50"><div id="i" height="300"></div><p id="e"></p></div><div layout="column" id="own" height="50"><div height="300" id="o"></div></div>
       <h5-dialog id="d" headline="D" layout="anchor"><div layout="anchor" id="inner" style="height: 50px"><i></i></div></h5-dialog>`, engine);

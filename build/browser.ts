@@ -51,7 +51,7 @@ export async function checksums(dir: string, names: string[]): Promise<string> {
 /** Builds the bundle of a design into out, which is emptied first. root: the repository. */
 export async function buildBrowser(design: string, out: string, root: string, version: string): Promise<void> {
   // Every component registers its tag in the framework (ARCH-framework-and-designs §5), and every
-  // layout makes its manager known (CMP-layout-on-any-element §3). Headless
+  // layout makes its manager known (CMP-layout-by-attribute §3). Headless
   // has no design installed, and exports the call that installs one.
   const headless = design === 'headless';
   const sources = scan(root, 'components/*/*/{tag,layout}.ts').map((file) => ({ file, name: file.split('/')[2]! }));
