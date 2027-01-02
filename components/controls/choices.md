@@ -19,13 +19,15 @@ Where the options need a label, a supporting text and an error around them, take
 ## In common
 - **Value.** Checkbox and switch hold a state, `checked`. Segmented button, select and slider hold
   `value`, a select with `multiple` also `values`. The range slider holds `start` and `end`.
-- **Events.** `input` on every change by the user, `change` once it is completed: for the sliders on
-  release, for the others right after `input`.
+- **Events.** `input` on every change by the user, `change` once it is completed: for the sliders
+  when the handle is released or a key is pressed, in the range slider also on a press on the track.
+  For the others, it comes right after `input`.
 - **Name.** A checkbox and a switch stand in a `<label>` with their text. The others take `label`: a
   select shows it, while segmented button and sliders only have it read.
 - **Required.** Checkbox and select have `required`, the others have none.
-- **Form.** Each is sent under its `name`. The range slider sends two entries, first the start, and
-  a select with `multiple` one for every chosen option.
+- **Form.** Each is sent under its `name`, a checkbox and a switch only while they are on. The range
+  slider sends two entries, first the start, and a select with `multiple` one for every chosen
+  option.
 
 ## Builds on
 Checkbox and switch on `ToggleElement`, the sliders on `ControlElement`, the select on

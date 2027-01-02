@@ -38,18 +38,17 @@ it in their name.
   text before the description from the page. See
   [ACC-names-from-page](../../docs/adr/ACC-names-from-page.md).
 - **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and
-  `focus()` reach it. The icon button is the one exception: it is the button itself. Indicators take
-  no focus.
+  `focus()` reach it. Icon button, checkbox and switch are the exceptions: the element itself is the
+  control. Indicators take no focus.
 
 ## Builds on
 `ControlElement` in `components/shared/control-element.ts`; button and icon button share
-`ButtonBehavior`
-([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
+`ButtonBehavior` ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
 The fields on `FieldElement`. Text field, text area, number, date, time and color field on
 `TypedFieldElement` in `components/shared/field-element.ts`, the binding of `FieldBehavior`
 ([CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md)); those with a picker on
 `PickerFieldElement`. Select and option field on `OptionsFieldElement` in
-`components/shared/options-field-element.ts`. Segmented button and radio area share the choice of
-one option with the tabs, `ChoiceFieldElement`. The chip shares the toggle of checkbox and switch
-(`ToggleBehavior`). Progress, badge and tag on `FacetElement`. See
-[CMP-control-groups](../../docs/adr/CMP-control-groups.md).
+`components/shared/options-field-element.ts`. Segmented button and radio area on
+`ChoiceFieldElement`; they share the choice of one option with the tabs, `ChoiceElement`. The chip
+shares the toggle of checkbox and switch (`ToggleBehavior`). Progress, badge and tag on
+`FacetElement`. See [CMP-control-groups](../../docs/adr/CMP-control-groups.md).

@@ -106,10 +106,13 @@ test('every control stands in exactly one group, in the navigation and on the pa
     // Nothing after the last group either: its list ends the one of the category.
     expect({ prefix, after: links(groups.at(-1)!.split('</ul></li>')[1]!, prefix) }).toEqual({ prefix, after: [] });
     const page = files[`${prefix}controls.html`]!.split('<main')[1]!;
+    // The first column of a table: the purpose beside it may link other components.
+    const rows = (html: string) => links([...html.matchAll(/<tr><td><a href="[^"]+"/g)].join(' '), prefix);
     for (const [id, ...rest] of members) {
-      expect({ prefix, id, linked: page.includes(`<h3><a href="${prefix}${id}.html">`) }).toEqual({ prefix, id, linked: true });
+      const block = page.split(`<h3><a href="${prefix}${id}.html">`)[1]?.split(/<h3>|<\/section>/)[0] ?? '';
+      expect({ prefix, id, listed: rows(block) }).toEqual({ prefix, id, listed: rest });
       const table = files[`${prefix}${id}.html`]!.split('<section id="components">')[1]!.split('</section>')[0]!;
-      expect({ prefix, id, missing: rest.filter((c) => !table.includes(`href="${prefix}${c}.html"`)) }).toEqual({ prefix, id, missing: [] });
+      expect({ prefix, id, own: rows(table) }).toEqual({ prefix, id, own: rest });
     }
   }
   const group = (...components: string[]) => ({ id: 'x', title: 'X', components });
