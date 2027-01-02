@@ -1,0 +1,188 @@
+# CMP-row-of-twelve-columns: The row is a component that splits its width into twelve columns
+
+- **Status:** 🟡 proposed
+- **Date:** 2027-01-02
+- **Deciders:** @mbrigl (maintainer)
+- **Applies to:** `components/layouts/row/`, `components/layouts/layouts.md`, `designs/*/layouts/row.*`, `docs/layout-row.svg`, the breakpoints of a layout
+
+## Context
+
+G-9 asks for an arrangement that is the same in every design. The anchor layout and the column
+layout do not change with the room they have. The maintainer asks for a responsive layout, a row of
+a grid with twelve columns, for every device from a phone to a wide screen. It follows the grid of
+Bootstrap 6. The maintainer describes it:
+
+- only the direct children of a row are its columns;
+- a child names in `cols` how many of the twelve columns it takes, as a number, or as a text with a
+  number per size of the device. Without `cols` it is sized automatically;
+- a width is always given in columns, never in absolute values;
+- a row can stand in a column of another row;
+- between the columns is a gutter;
+- the horizontal and the vertical alignment can be set.
+
+Asked about what the description leaves open, the maintainer decided:
+
+- the row is a component of its own, not a layout manager;
+- the sizes and the gutter are those of Bootstrap 6;
+- the split follows the width of the row, not that of the window;
+- the row is always as wide as its container.
+
+[CMP-layout-on-any-element](CMP-layout-on-any-element.md) says that there is no element for a
+layout. It speaks of layout managers, and leaves arrangements that change with the width of the
+window out of its scope. The row is neither a layout manager nor a second way to write one.
+
+[DSGN-designs-share-one-interface §6](DSGN-designs-share-one-interface.md) lets a design give the
+width of the window at which a component changes its look. The sizes of the row measure the row, and
+they are part of the arrangement that G-9 wants to be the same.
+
+![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
+them children that take 3, 6, and 3 columns, and children that share the row equally. The same three
+children with cols 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
+medium row, and three in a line in a wide row. Children of different heights at the start, in the
+center, and at the end of a line, and two children in the center of the
+row.](../layout-row.svg)
+
+## Decision
+
+We will offer the row as the component `h5-row`, which splits its own width into twelve columns.
+Each child takes the number of columns that it names for that width.
+
+1. **Component.** The row must be a component of the category layouts, in `components/layouts/row/`,
+   with the tag `h5-row` and the entry point `row`. It must have no role for screen readers.
+2. **The same in every design.** The row draws nothing. A design must not change its arrangement,
+   and has no entry for it.
+3. **Width.** The row must be as wide as its container. It has no largest width.
+4. **Children.** Each direct child of the row is a column, whether an element of Facet or not. An
+   element deeper down is none. A child that is not displayed takes no place. A child may itself be
+   a row, and then splits its own width into twelve. Text must stand in an element.
+5. **`cols`.** The attribute `cols` of a child holds one or more values, with a space between them.
+   - A value is a whole number from 1 to 12, as in `cols="6"`. It applies from a width of 0.
+   - A value with a size in front, as in `md:6`, applies from the width of that size.
+   - Of the values that apply, the one of the largest size counts. `cols="12 md:6 lg:4"` takes the
+     whole row first, half of it from `md`, and a third from `lg`.
+   - A wrong value is ignored.
+   - Where no value applies, as with `cols="md:6"` in a narrow row, the child takes the whole row.
+6. **Without `cols`.** Children without `cols` must share the room that is left in their line in
+   equal parts, whatever they hold.
+7. **Sizes.** The sizes are widths of the row itself, not of the window:
+
+   | Size | From a width of |
+   |---|---|
+   | none | 0 |
+   | `sm` | 576 px |
+   | `md` | 768 px |
+   | `lg` | 1024 px |
+   | `xl` | 1280 px |
+   | `2xl` | 1536 px |
+
+8. **Gutter.** Between two columns must be 24 px. There is none at the edges of the row. A child
+   that takes several columns also takes the gutters between them, so that columns of different
+   lines stand one below the other.
+9. **Lines.** A child for which the line has no room left must go to the next line as a whole. The
+   attribute `gap` of the row sets the distance between two lines, as a length that is not negative.
+   A number means pixels. Without `gap`, the distance is 0.
+10. **Vertical alignment.** The attribute `align` of the row places the children in the height of
+    their line: `start`, `center`, or `end`. Without it, each child is as high as its line. The
+    attribute `align-self` of a child takes the same values for that child alone.
+11. **Horizontal alignment.** The attribute `justify` of the row places the children of a line that
+    is not full: `start`, `center`, `end`, `around`, `between`, or `evenly`. Without it, they stand
+    at the start. The start is the right edge in a page that reads from right to left.
+12. **Height.** The row is as high as its lines, and must not scroll.
+13. **CSS of the page.** The CSS of the page must win over what the row sets on a child. The row
+    must write no style and no attribute on a child.
+14. **Order.** The row must leave the order of the children, for the keyboard and for screen
+    readers, as the page wrote it.
+15. **Changes.** The split must follow the width of the row, a child that is added or removed, and a
+    change of one of the attributes.
+16. **Description.** The description of the row must show the sketch `docs/layout-row.svg`, also in
+    the catalog. Its text alternative must say what the sketch shows.
+
+**Out of scope:**
+
+- columns that are left empty before a child, the offsets of Bootstrap;
+- a child that is as wide as its content;
+- another number of columns than twelve, and another gutter;
+- hiding a child at a size;
+- a container with a largest width.
+
+## Latitude
+
+None.
+
+## Alternatives considered
+
+- **A layout manager**, `layout="row"` on any element, as the anchor and the column layout. The
+  maintainer wants a component. A component also needs no watching of the whole page: its own styles
+  reach its children.
+- **The tag `<row>`**, as the maintainer first wrote it. A custom element needs a hyphen in its
+  name, and every tag of Facet starts with `h5-`.
+- **The width of the window**, as Bootstrap does by default. A row in a dialog, in a side panel, or
+  in a column of another row would then split as if it had the whole window.
+- **A largest width per size**, 540 to 1140 px, as the description first had it. The row is then
+  narrower than what stands above and below it. A page can set a width on the container.
+- **A gutter of 30 px, 15 px on each side of a column**, as the description first had it. It leaves
+  15 px at the edges of the row, or needs negative margins that reach over them.
+- **The sizes of Bootstrap 4**, 576, 768, 992, and 1200 px, as the description first had them.
+  Bootstrap 6 has moved the larger ones and has one more.
+- **`align` on a child too.** In HTML, `align` on a `div` or a `p` is an old attribute that also
+  centers the text in it, and the row cannot undo that. On a row in a row, it would also mean
+  two things.
+- **A property on the children instead of an attribute.** Most children are no components of Facet.
+- **Sharing the room when no value of `cols` applies.** `cols="md:6"` on a phone would then put all
+  children into one line, each too narrow to read.
+- **An attribute for the order**, as the order classes of Bootstrap. The keyboard and screen readers
+  would follow another order than the eye (WCAG 1.3.2 and 2.4.3).
+- **The gutter between the lines too.** Bootstrap sets 0 there. `gap` gives a page the distance it
+  wants.
+- **Sizes and gutter from the design**, as G-9 allows for spacing. An application that changes its
+  design would find its children in other lines.
+- **CSS grid with twelve tracks.** Children without `cols` cannot share what is left of a line, and
+  `justify` cannot center a line that is not full.
+
+## Sources / Prior art
+
+- Bootstrap 6, the pages [Grid](https://getbootstrap.com/docs/6.0/layout/grid/) and
+  [Columns](https://getbootstrap.com/docs/6.0/layout/columns/), read for this ADR on 2027-01-02.
+- A trial on 2027-01-02 in Chromium, Firefox, and WebKit, with a component that splits its width by
+  container queries and no script:
+  - equal and named columns, a nested row, and the change at a size stood the same in the three, to
+    a tenth of a pixel;
+  - twelve children of one column stayed in one line at four widths;
+  - a row in a flex container or an absolute element without a width of its own was 0 px wide;
+  - `align="center"` centered the text of a `div` and a `p`.
+
+## Consequences
+
+- Positive:
+  - one markup fits a phone, a dialog, and a wide screen, without CSS of the page;
+  - the row needs no script to split, so it follows a change of its width at once;
+  - someone who knows Bootstrap knows the row.
+- Negative / trade-offs:
+  - Facet has two ways to arrange: `layout` on any element, and the row as an element. The
+    description of the layouts must say when to use which;
+  - the row has no width of its own from its content. In a container that is as wide as its content,
+    the page has to give the row a width, and the description must say so;
+  - a container query of the page for what stands in a row measures the row;
+  - below the first size that is named, children without a `gap` touch each other;
+  - what is wider than its column, such as a long word, reaches over the gutter.
+- Follow-ups:
+  - offsets, and a child that is as wide as its content;
+  - the wording "layout components" in G-9, which now fits the row but not the layout managers.
+
+## Enforcement
+
+The tests cite this ADR:
+
+- `test/row.browser.test.ts`, in Chromium, Firefox, and WebKit, checks:
+  - the width of the row, its children, and a row in a row (clauses 3 and 4);
+  - each number of `cols`, each size just below and at its width, wrong values, and children without
+    `cols` (clauses 5, 6, and 7);
+  - gutter, lines, and `gap` (clauses 8 and 9);
+  - each value of `align`, `align-self`, and `justify`, also from right to left (clauses 10 and 11);
+  - the height, the CSS of the page, the untouched children, the order of the keyboard, and changes
+    (clauses 12 to 15);
+  - equal places in every design and without one (clause 2).
+- `test/architecture.test.ts`: the row lies in its category with its tag, and no design has an entry
+  for it (clauses 1 and 2).
+- `test/spec.test.ts`: the page of the row in the catalog shows the sketch with a text alternative
+  (clause 16).
