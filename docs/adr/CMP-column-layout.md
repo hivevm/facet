@@ -1,6 +1,6 @@
 # CMP-column-layout: The column layout stands items one below the other, and scrolls when it has a height
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/layout-column/`, `components/shared/layouts/column.ts`, `designs/*/layouts/layout-column.*`, `docs/layout-column.svg`
