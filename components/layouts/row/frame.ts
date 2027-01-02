@@ -4,20 +4,33 @@ const COLUMNS = 12;
 /** Between two columns, in pixels. */
 const GUTTER = 24;
 /**
- * The sizes a value of `columns` may name, each with the width of the row from which it applies
- * (CMP-row-with-offsets §7). The same in every design, as they are part of the
+ * The sizes a value of `columns` and of `offset` may name, each with the width of the row from
+ * which it applies (CMP-row-with-offsets §7). The same in every design, as they are part of the
  * arrangement.
  */
 const SIZES = [['sm', 576], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 1536]] as const;
 
-/** A rule per number of columns: so many of the row, with the gutters between them. */
-const spans = (prefix: string) => Array.from({ length: COLUMNS }, (_, i) =>
-  `::slotted([columns~="${prefix}${i + 1}"]) { width: calc((100% + ${GUTTER}px) * ${i + 1} / ${COLUMNS} - ${GUTTER}px); }`).join('\n');
+/** So many columns of the row, each with the gutter after it. */
+const share = (n: number) => `(100% + ${GUTTER}px) * ${n} / ${COLUMNS}`;
+
+/** A child whose `columns` are those of the row: a data table names its own with it (§5). */
+const own = ':not(h5-data-table)';
+
+/**
+ * The rules of one size: a width per number of columns, with the gutters between them, or that of
+ * the content, and a margin per number of columns left empty, with their gutters. The margin is
+ * important, as a reset of the page such as `* { margin: 0 }` would remove it (§14).
+ */
+const spans = (prefix: string) => [
+  `::slotted([columns~="${prefix}auto"]${own}) { width: auto; }`,
+  ...Array.from({ length: COLUMNS }, (_, i) => `::slotted([columns~="${prefix}${i + 1}"]${own}) { width: calc(${share(i + 1)} - ${GUTTER}px); }`),
+  ...Array.from({ length: COLUMNS }, (_, i) => `::slotted([offset~="${prefix}${i}"]) { margin-inline-start: calc(${share(i)}) !important; }`),
+].join('\n');
 
 /**
  * What the children take, from their attribute alone, so that the row writes nothing on them. The
- * CSS of the page wins over ::slotted(). A later rule wins over an earlier one, so the sizes stand
- * in their order.
+ * CSS of the page wins over ::slotted(), but for what is important. A later rule wins over an
+ * earlier one, so the sizes stand in their order.
  */
 const columns = unsafeCSS([spans(''), ...SIZES.map(([size, from]) => `@container (min-width: ${from}px) {\n${spans(`${size}:`)}\n}`)].join('\n'));
 
@@ -42,6 +55,6 @@ export const rowHeadless = css`
   ::slotted([align-self="start"]) { align-self: flex-start; }
   ::slotted([align-self="center"]) { align-self: center; }
   ::slotted([align-self="end"]) { align-self: flex-end; }
-  ::slotted([columns]) { flex: none; width: 100%; }
+  ::slotted([columns]${unsafeCSS(own)}) { flex: none; width: 100%; }
   ${columns}
 `;

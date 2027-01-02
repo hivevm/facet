@@ -289,11 +289,12 @@ To add a layout manager, write it, its folder with `layout.ts`, and its page in 
 `catalog/generate.ts`, and import it in `catalog/tags.ts`. A design has no entry for it.
 
 The row, `h5-row`, is a component and no layout manager
-([CMP-row-with-offsets](adr/CMP-row-with-offsets.md)). Its children are slotted,
-so the styles of `components/layouts/row/frame.ts` alone place them: a rule
-`::slotted([columns~="md:6"])` per value, in a container query per size that measures the row. It
-names no `static component`, as no design has an entry for it. Its page stands in `LAYOUTS` too.
-`test/row.browser.test.ts` checks the places in every engine and design.
+([CMP-row-with-offsets](adr/CMP-row-with-offsets.md)). Its children are slotted, so the styles of
+`components/layouts/row/frame.ts` alone place them: a rule `::slotted([columns~="md:6"])` per value,
+in a container query per size that measures the row. An `offset` is a margin in the same way, but
+important, so that a reset of the page does not remove it. It names no `static component`, as no
+design has an entry for it. Its page stands in `LAYOUTS` too. `test/row.browser.test.ts` checks the
+places in every engine and design.
 
 ## Shared parts
 

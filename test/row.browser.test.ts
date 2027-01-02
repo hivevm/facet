@@ -155,8 +155,10 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     expect(await places(page, 1100, row(`<p>${long}</p><p>x</p>`))).toEqual(split(1100, [6, 6]));
     expect(await places(page, 1100, row('<p columns="6" style="padding: 0 20px; border: 1px solid">x</p><p columns="6">x</p>'))).toEqual(split(1100, [6, 6]));
     expect(await places(page, 400, row('<p columns="6" style="width: 900px">x</p>'))).toEqual(['0 0 400']);
-    // A data table has a `columns` of its own, so it stands in an element that names the row's.
-    const table = `<h5-data-table columns='[{"key":"a","label":"A"}]' rows='[{"a":"1"}]'></h5-data-table>`;
+    // A data table names its own columns with `columns`, whatever number stands in it. The row
+    // ignores them, and an element around it names those of the row.
+    const table = `<h5-data-table columns='[{"key":"a","label":"Top 6 cities"}]' rows='[{"a":"1"}]'></h5-data-table>`;
+    expect(await places(page, 1100, row(`<p>x</p>${table}<p>x</p>`))).toEqual(split(1100, [4, 4, 4]));
     expect(await places(page, 1100, row(`<div columns="8">${table}</div><p>x</p>`))).toEqual(split(1100, [8, 4]));
     expect(await page.evaluate(() => document.querySelector('h5-data-table')!.shadowRoot!.querySelectorAll('[role="columnheader"], th').length)).toBe(1);
     // Without columns, flex: none lets a width of the page win, as the description says.
@@ -197,5 +199,50 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
       expect({ look, large: await at(1280), small: await at(360) }).toEqual({ look, large: { wide: true, inside: true, line: true }, small: { wide: false, inside: true, line: true } });
       await page.close();
     }
+  }, 60_000);
+
+  // Verifies: CMP-row-with-offsets
+  test.skipIf(!has)(`${engine}: offset leaves columns empty before a child, per size, from either side, and under a reset of the page`, async () => {
+    const page = await open('compact', `<style>* { margin: 0 }</style>${body('')}`, engine);
+    const at = (width: number, skip: number, n: number, top = 0) => [(width + 24) * skip / 12, top, (width + 24) * n / 12 - 24].map(Math.round).join(' ');
+    for (let n = 0; n < 12; n++) expect({ n, at: await places(page, 1100, row(`<p columns="1" offset="${n}">x</p>`)) }).toEqual({ n, at: [at(1100, n, 1)] });
+    expect(await places(page, 1100, row('<p columns="4" offset="2">x</p><p columns="4" offset="2">x</p>'))).toEqual([at(1100, 2, 4), at(1100, 8, 4)]);
+    // No room left: the child goes to the next line with its offset.
+    expect(await places(page, 1100, row('<p columns="6">x</p><p columns="6" offset="3">x</p>'))).toEqual([at(1100, 0, 6), at(1100, 3, 6, 20)]);
+    // Without columns, it shares what the offset leaves.
+    expect(await places(page, 1100, row('<p offset="6">x</p><p>x</p>'))).toEqual([at(1100, 6, 3), at(1100, 9, 3)]);
+    for (const [width, skip] of [[575, 0], [576, 1], [768, 2], [1024, 0], [1280, 4], [1536, 5]] as const) {
+      expect({ width, at: await places(page, width, row('<p columns="6" offset="sm:1 md:2 lg:0 xl:4 2xl:5">x</p>')) }).toEqual({ width, at: [at(width, skip, 6)] });
+    }
+    expect(await places(page, 1100, row('<p columns="6" offset="12 auto -1 x:3">x</p>'))).toEqual([at(1100, 0, 6)]);
+    // From right to left, the empty columns are on the right.
+    expect(await places(page, 1100, row('<p columns="4" offset="2">x</p>', 'dir="rtl"'))).toEqual([at(1100, 6, 4)]);
+    // Over twelve, it reaches over the end, as the description says.
+    expect(await places(page, 1100, row('<p columns="6" offset="9">x</p>'))).toEqual([at(1100, 9, 6)]);
+    const broken = await page.evaluate(() => {
+      const box = document.querySelector<HTMLElement>('#box')!, found: string[] = [];
+      for (const [a, offset, b] of [[1, 8, 3], [1, 5, 6], [2, 1, 9], [4, 7, 1], [3, 2, 7]]) {
+        box.innerHTML = `<h5-row><p columns="${a}">x</p><p columns="${b}" offset="${offset}">x</p></h5-row>`;
+        for (let width = 300; width < 1700; width += 7.3) {
+          box.style.width = `${width}px`;
+          if (box.firstElementChild!.getBoundingClientRect().height > 20.5) found.push(`${a} ${offset} ${b} at ${width}`);
+        }
+      }
+      return found;
+    });
+    expect(broken).toEqual([]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-with-offsets
+  test.skipIf(!has)(`${engine}: columns="auto" is as wide as the content, per size, and never wider than the row`, async () => {
+    const page = await open('compact', body(''), engine), eighty = '<b style="display: inline-block; width: 80px"></b>';
+    expect(await places(page, 1100, row(`<p columns="auto">${eighty}</p><p>x</p>`))).toEqual(['0 0 80', '104 0 996']);
+    expect(await places(page, 1100, row(`<p columns="auto" offset="1">${eighty}</p><p columns="auto">${eighty}</p>`))).toEqual(['94 0 80', '198 0 80']);
+    expect(await places(page, 1100, row(`<p columns="auto">${'word '.repeat(400)}</p>`))).toEqual(['0 0 1100']);
+    expect(await places(page, 700, row(`<p columns="12 md:auto">${eighty}</p><p>x</p>`))).toEqual(['0 0 700', '0 20 700']);
+    expect(await places(page, 800)).toEqual(['0 0 80', '104 0 696']);
+    expect(await places(page, 800, row(`<p columns="auto md:6">${eighty}</p>`))).toEqual(split(800, [6]));
+    await page.close();
   }, 60_000);
 }

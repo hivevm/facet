@@ -2,13 +2,14 @@
 The row splits its width into twelve columns, and each child says how many of them it takes. The
 number may differ with the width of the row, from a phone to a wide screen.
 
-![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
-them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes
-what is left, and children that share the row equally. The same three
-children with columns 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
-medium row, and three in a line in a wide row. Children of different heights at the start, in the
-center, and at the end of a line, and two children in the center of the
-row and at its two ends.](../../../docs/layout-row.svg)
+![Four sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
+them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes what is
+left, and children that share the row equally. The same three children with columns 12, md:6, and
+lg:4 stand below each other in a narrow row, two in a line in a medium row, and three in a line in a
+wide row. Children of different heights at the start, in the center, and at the end of a line, and
+two children in the center of the row and at its two ends. A child of 4 columns after 4 empty ones,
+two children of 4 columns with 2 empty ones before each, and a child as wide as its content beside
+one that takes what is left.](../../../docs/layout-row.svg)
 
 ## Usage
 - Put the content into the direct children of the row. Only they are columns, and they may be any
@@ -29,9 +30,9 @@ row and at its two ends.](../../../docs/layout-row.svg)
   column.
 - An element with `display: contents` is no column, and neither is what stands in it. Give `columns`
   to an element with a box.
-- Put a data table into a `div` and give that the `columns`. The attribute `columns` of
-  `<h5-data-table>` names the columns of the table, which fails with a number. The table is as wide
-  as its content, until your CSS gives it `width: 100%`.
+- The attribute `columns` of a data table names the columns of the table, and the row ignores it.
+  The table takes an equal part of what is left. For a number of columns, put it into a `div` with
+  `columns`, and give the table `width: 100%`, as it is only as wide as its content there.
 - A checkbox or a switch takes presses over the whole width of its column. Put it into a `div` where
   that is too much.
 
@@ -42,6 +43,8 @@ row and at its two ends.](../../../docs/layout-row.svg)
 | `6` | half of the row, at every width |
 | `12 md:6 lg:4` | the whole row, from `md` half of it, from `lg` a third |
 | `md:6` | half of the row from `md`, and the whole row below |
+| `auto` | as wide as its content, at most the whole row |
+| `12 md:auto` | the whole row, and from `md` as wide as its content |
 
 ```html
 <h5-row gap="16">
@@ -57,6 +60,23 @@ is wider by a part of it. Give such children `columns`, or put the padding on an
 
 A `width` in your CSS wins over `columns`, also one of a reset such as `input { width: 100% }`. On a
 child without `columns`, write `flex: none` beside it.
+
+## Columns left empty
+| `offset` of a child | Effect |
+|---|---|
+| `3` | three columns stay empty before it |
+| `md:3 lg:0` | the same from `md`, and none from `lg` |
+
+```html
+<h5-row>
+  <p columns="12 md:6" offset="md:3">In the middle from md</p>
+</h5-row>
+```
+
+An offset counts from the child before, or from the start of the line, and goes to the next line
+with its child. Keep `offset` and `columns` at twelve together at most, or the child reaches over
+the end of the row. A margin in your CSS does not change an offset, as a reset such as `* { margin:
+0 }` would remove them all. To push a child to the end of the row, `justify` is simpler.
 
 ## Sizes
 | Size | From a width of the row of |

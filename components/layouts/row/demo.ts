@@ -15,4 +15,5 @@ demo(row, () => {
   const [first, ...others] = row.children;
   set(first!, 'columns', 'first');
   for (const child of others) set(child, 'columns', 'others');
+  set(others.at(-1)!, 'offset', 'offset');
 });

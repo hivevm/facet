@@ -885,10 +885,11 @@ Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that
   {
     component: 'row', title: 'Row', tag: 'h5-row', behavior: rowBehavior,
     sample: `<h5-row class="rowed" gap="8"><div class="item" columns="12 sm:8">columns="12 sm:8"</div><div class="item" columns="12 sm:4">columns="12 sm:4"</div>
-  <div class="item">Equal</div><div class="item">parts</div><div class="item">without</div><div class="item">columns</div></h5-row>`,
+  <div class="item">Equal</div><div class="item">parts</div><div class="item">without</div><div class="item">columns</div>
+  <div class="item" columns="4" offset="8">offset="8"</div></h5-row>`,
     controls: [
       select('row-width', 'Width of the row', [['400', '400 px'], ['600', '600 px, sm'], ['800', '800 px, md'], ['1100', '1100 px, lg']], 'value="600"'),
-      field('row-first', 'columns of the first', '12 lg:6'), field('row-others', 'columns of the others', '12 sm:6 lg:3'), field('row-gap', 'gap', '16'),
+      field('row-first', 'columns of the first', '12 lg:6'), field('row-others', 'columns of the others', '12 sm:6 lg:3'), field('row-offset', 'offset of the last'), field('row-gap', 'gap', '16'),
       select('row-align', 'align', [['', 'none'], ...['start', 'center', 'end'].map((v) => [v, v] as const)], 'value=""'),
       select('row-justify', 'justify', [['', 'none'], ...['start', 'center', 'end', 'around', 'between', 'evenly'].map((v) => [v, v] as const)], 'value=""'),
     ].join('\n  '),
