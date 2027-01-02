@@ -2,7 +2,7 @@
 Controls enter or show one datum, or trigger one action: buttons, checkboxes, switches, choices of
 options, sliders, fields for text, numbers, dates, times, colors and files, and the chip. Progress,
 badge and tag only show. See
-[CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).
+[CMP-control-groups](../../docs/adr/CMP-control-groups.md).
 
 The catalog shows two groups among them: the **fields**, one line with label, supporting text and
 error (text, number, option field, date, date range, time, color and file field), and the **areas**,
@@ -58,4 +58,4 @@ The fields on `FieldElement`. Text field, text area, number, date, time and colo
 `components/shared/options-field-element.ts`. Segmented button and radio area share the choice of
 one option with the tabs, `ChoiceFieldElement`. The chip shares the toggle of checkbox and switch
 (`ToggleBehavior`). Progress, badge and tag on `FacetElement`. See
-[CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).
+[CMP-control-groups](../../docs/adr/CMP-control-groups.md).

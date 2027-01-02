@@ -53,7 +53,7 @@ test('every component has a headless page in the catalog, which installs no desi
   expect(wrong).toEqual([]);
 });
 
-// Verifies: CMP-categories-by-purpose
+// Verifies: CMP-control-groups
 test('the start page of each design and headless shows every component under its name; it and the theme page of the design are in the menu', async () => {
   const { files } = await import('../catalog/generate');
   const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);

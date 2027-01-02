@@ -1,7 +1,7 @@
 # CMP-categories-by-purpose: Every component is a control, a view, a widget, a container, or a layout
 
-- **Status:** 🟢 accepted
-- **Date:** 2027-01-01
+- **Status:** ⚪ superseded by CMP-control-groups
+- **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/<category>/<name>/`, `components/<category>/<category>.md`, `components/controls/fields.md`, `components/controls/areas.md`, `designs/<design>/<category>/<name>.ts`, `components/shared/facet-element.ts`, `components/shared/control-element.ts`, `components/shared/view-element.ts`, `components/shared/choice-element.ts`, `components/shared/choice-field.ts`, `catalog/generate.ts`, `docs/GLOSSARY.md`, a new component, a move between categories
 

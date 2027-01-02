@@ -224,7 +224,7 @@ const TITLES = { controls: 'Controls', views: 'Views', widgets: 'Widgets', conta
 type Category = keyof typeof TITLES;
 /**
  * Groups within a category, only for the catalog: the folders stay components/<category>/<name>
- * (CMP-categories-by-purpose). Each one is described in components/<category>/<id>.md. Components
+ * (CMP-control-groups). Each one is described in components/<category>/<id>.md. Components
  * of a category in no group stand beside its groups.
  */
 interface Group { id: string; title: string; components: string[] }

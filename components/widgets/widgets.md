@@ -2,7 +2,7 @@
 Widgets do a task of their own: breadcrumbs lead back along the path to the current place, an entry
 list offers things to open, a menu offers actions, a tooltip and a snackbar tell something for a
 moment, and the theme editor changes the colors of the page. See
-[CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).
+[CMP-control-groups](../../docs/adr/CMP-control-groups.md).
 
 ## In common
 - **Lead to another place.** Breadcrumbs and entry list are each a `nav` landmark, named by its
@@ -16,4 +16,4 @@ moment, and the theme editor changes the colors of the page. See
 - **Not in a form.** No widget is part of a form.
 
 ## Builds on
-`FacetElement`. See [CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).
+`FacetElement`. See [CMP-control-groups](../../docs/adr/CMP-control-groups.md).
