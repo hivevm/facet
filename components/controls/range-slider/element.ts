@@ -45,8 +45,10 @@ export abstract class RangeSliderElement extends ControlElement {
   /** Texts in the language of the page, see shared/messages.ts. */
   protected texts = new Texts(this);
   protected behavior = new RangeSliderBehavior((reaction) => {
-    this.start = this.behavior.state.start;
-    this.end = this.behavior.state.end;
+    this.together(() => {
+      this.start = this.behavior.state.start;
+      this.end = this.behavior.state.end;
+    });
     this.requestUpdate();
     this.emit(reaction);
   });

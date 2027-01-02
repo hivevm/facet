@@ -4,7 +4,7 @@
  */
 import type { PropertyDeclarations } from 'lit';
 import type { ChoiceBehavior, ChoiceState, Reaction } from './choice';
-import { FacetElement } from './facet-element';
+import { FacetElement, TEXT } from './facet-element';
 import { observeOptions, readOptions } from './options';
 
 /**
@@ -15,7 +15,7 @@ import { observeOptions, readOptions } from './options';
 export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends FacetElement {
   static properties: PropertyDeclarations = {
     label: {},
-    value: {},
+    value: TEXT,
     disabled: { type: Boolean, reflect: true },
   };
   declare label: string;
@@ -53,8 +53,11 @@ export abstract class ChoiceElement<S extends ChoiceState = ChoiceState> extends
 
   /** Properties to behavior. */
   private push() {
-    const config = this.config();
-    if ((Object.keys(config) as (keyof S)[]).some((key) => this.behavior.state[key] !== config[key])) this.behavior.configure(config);
+    const config: Partial<S> = this.config();
+    // Options changed in this task, before the observer has reported them.
+    const pending = !!this.observer?.takeRecords().length;
+    if (pending) Object.assign(config, { options: readOptions(this, this.source) });
+    if (pending || (Object.keys(config) as (keyof S)[]).some((key) => this.behavior.state[key] !== config[key])) this.behavior.configure(config);
   }
 
   /** Behavior to properties and events. */

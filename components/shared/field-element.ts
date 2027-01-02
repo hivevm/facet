@@ -12,6 +12,7 @@ import type { PickerFieldState } from './picker';
 import { FieldElement } from './control-element';
 import { clearButton, leading, sides, trailing } from './field-parts';
 import type { AriaTarget } from './aria';
+import { TEXT } from './facet-element';
 
 /**
  * Hints of a native input that the page gives on the element and that reach its input
@@ -49,7 +50,7 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   declare protected readonly designIcon: (name: 'clear') => unknown;
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
-    value: {},
+    value: TEXT,
     readOnly: { type: Boolean, attribute: 'readonly', reflect: true },
   };
   /** A design may show several values the same way, but accepts all of them. */

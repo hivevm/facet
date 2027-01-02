@@ -57,7 +57,8 @@ export abstract class AreaCheckboxElement extends FieldElement {
 
   connectedCallback() {
     super.connectedCallback();
-    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); };
+    // Whether a required choice is missing depends on the options, so the form hears of them.
+    const read = () => { this.push(); this.behavior.configure({ options: readOptions(this) }); this.formState(); };
     this.observer = observeOptions(this, read);
     // As with a native select, <option selected> is the initial value, unless the application set
     // one.
@@ -84,7 +85,10 @@ export abstract class AreaCheckboxElement extends FieldElement {
   private push() {
     const s = this.behavior.state;
     const config: Partial<AreaCheckboxConfig> = { required: this.required, disabled: this.disabled, customError: this.error };
-    const changed = (Object.keys(config) as (keyof AreaCheckboxConfig)[]).some((key) => s[key] !== config[key]);
+    // Options changed in this task, before the observer has reported them.
+    const pending = !!this.observer?.takeRecords().length;
+    if (pending) config.options = readOptions(this);
+    const changed = pending || (Object.keys(config) as (keyof AreaCheckboxConfig)[]).some((key) => s[key] !== config[key]);
     if (changed || !same(s.value, this.value)) this.behavior.configure({ ...config, value: this.value });
   }
 

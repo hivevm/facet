@@ -22,6 +22,9 @@ function added(element: { readonly elementStyles: CSSResultOrNative[] }): CSSRes
   return base.every((s) => own.includes(s)) ? own.filter((s) => !base.includes(s)) : undefined;
 }
 
+/** A text property without null: removing its attribute empties it. */
+export const TEXT: PropertyDeclaration<string> = { converter: (value) => value ?? '' };
+
 /** The fields of an entry, read by name. */
 const named = (fields: unknown) => fields as Readonly<Record<string, unknown>> | undefined;
 
@@ -178,6 +181,21 @@ export abstract class FacetElement extends LitElement {
     } finally {
       this.syncing = false;
     }
+  }
+
+  /**
+   * Takes several properties over from the behavior, which then reach the form as one change. Set
+   * one by one, the first would pass the old value of the next back to the behavior.
+   */
+  protected together(take: () => void) {
+    const { syncing } = this;
+    this.syncing = true;
+    try {
+      take();
+    } finally {
+      this.syncing = syncing;
+    }
+    this.syncForm();
   }
 
   /**

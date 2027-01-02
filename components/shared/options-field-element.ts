@@ -11,7 +11,7 @@ import { reveal } from './reveal';
 import { observeOptions, readOptions } from './options';
 import { optionList } from './pickers/option-list/view';
 import { FieldElement } from './control-element';
-import { same } from './facet-element';
+import { same, TEXT } from './facet-element';
 
 export type Reaction = 'input' | 'change';
 
@@ -41,7 +41,7 @@ export interface OptionsBehavior {
 export abstract class OptionsFieldElement extends FieldElement {
   static properties: PropertyDeclarations = {
     variant: { reflect: true },
-    value: {},
+    value: TEXT,
     values: { attribute: false },
     multiple: { type: Boolean, reflect: true },
   };

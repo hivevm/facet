@@ -44,10 +44,12 @@ export abstract class AreaTextElement extends TextElement {
 
   render() {
     const { error } = this.behavior.state, buttons = this.buttons(), h = this.hints(), o = this.offers();
+    // Numbers only: a text from data would reach the style as CSS.
+    const rows = Number(this.rows) || 3, maxRows = Number(this.maxRows) || 10;
     return html`
       <div part="field" class="${error ? 'error' : ''} ${this.value || this.offered ? 'populated' : ''} ${buttons.length ? 'with-trailing' : ''}"
-        style="--rows: ${this.rows}; --max-rows: ${this.maxRows}; --buttons: ${buttons.length}">
-        <textarea part="input" id="input" class="control" rows=${this.rows} .value=${this.value} ?disabled=${this.disabled} ?readonly=${this.readOnly}
+        style="--rows: ${rows}; --max-rows: ${maxRows}; --buttons: ${buttons.length}">
+        <textarea part="input" id="input" class="control" rows=${rows} .value=${this.value} ?disabled=${this.disabled} ?readonly=${this.readOnly}
           spellcheck=${h.spellcheck ?? nothing} autocapitalize=${h.autocapitalize ?? nothing} autocomplete=${h.autocomplete ?? nothing} inputmode=${h.inputmode ?? nothing}
           ?required=${this.required} aria-invalid=${error ? 'true' : 'false'} aria-describedby="support counter${o.describedby}"
           placeholder=${o.placeholder || nothing} aria-autocomplete=${o.controls ? 'list' : nothing} aria-controls=${o.controls ?? nothing}

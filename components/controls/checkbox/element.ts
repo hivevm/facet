@@ -37,8 +37,10 @@ export abstract class CheckboxElement extends ToggleElement {
     });
   }
   protected pull() {
-    super.pull();
-    this.indeterminate = this.behavior.state.indeterminate;
+    this.together(() => {
+      super.pull();
+      this.indeterminate = this.behavior.state.indeterminate;
+    });
   }
 
   /**
