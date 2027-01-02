@@ -1,0 +1,84 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" width="1000" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">The column layout: items one below the other, as wide as the column</title>
+  <desc id="desc">Three sketches. First, a column without a height of its own: three items, each as wide as the column and as high as its content, with the gap between them; the column ends with the last item. Second, an item that is hidden or has no height takes no place and leaves no second gap. Third, a column with a height: an item has the height it names, and as the items are higher than the column, the column scrolls up and down, never to the side.</desc>
+  <style>
+    text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1b1d22; }
+    .h { font-size: 16px; font-weight: 600; }
+    .s { fill: #4a4f5a; }
+    .m { font-family: ui-monospace, "SFMono-Regular", Menlo, monospace; font-size: 12.5px; }
+    .bg { fill: #ffffff; }
+    .box { fill: #f1f3f6; stroke: #6b7280; stroke-width: 1.5; }
+    .frame { fill: none; stroke: #6b7280; stroke-width: 1.5; }
+    .item { fill: #dbe7fb; stroke: #3d6fd1; stroke-width: 1.5; }
+    .gone { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 4 4; }
+    .line { stroke: #b4540a; stroke-width: 1.5; fill: none; }
+    .tip { fill: #b4540a; }
+    .a { fill: #b4540a; font-weight: 600; }
+    .track { fill: #d5d9e0; }
+    .thumb { fill: #6b7280; }
+    @media (prefers-color-scheme: dark) {
+      text { fill: #e6e8ec; }
+      .s { fill: #aeb4bf; }
+      .bg { fill: #121317; }
+      .box { fill: #23262d; stroke: #9aa1ad; }
+      .frame, .gone { stroke: #9aa1ad; }
+      .item { fill: #1f3258; stroke: #6f9bf0; }
+      .line { stroke: #f0a35e; }
+      .tip, .a { fill: #f0a35e; }
+      .track { fill: #3a3f49; }
+      .thumb { fill: #9aa1ad; }
+    }
+  </style>
+  <defs>
+    <marker id="tip" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="tip" d="M0 0 8 4 0 8z"/></marker>
+    <clipPath id="window"><rect x="701" y="51" width="273" height="198"/></clipPath>
+  </defs>
+  <rect class="bg" width="1000" height="400" rx="12"/>
+
+  <!-- 1: as high as its items -->
+  <text class="h" x="24" y="34">1. One below the other</text>
+  <rect class="box" x="24" y="50" width="290" height="240"/>
+  <rect class="item" x="25" y="51" width="288" height="50"/>
+  <text x="169" y="80" text-anchor="middle">item</text>
+  <rect class="item" x="25" y="125" width="288" height="90"/>
+  <text x="169" y="174" text-anchor="middle">item, as high as its content</text>
+  <rect class="item" x="25" y="239" width="288" height="50"/>
+  <text x="169" y="268" text-anchor="middle">item</text>
+  <path class="line" d="M60 102V124" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <path class="line" d="M60 216V238" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text class="a" x="72" y="117">gap</text>
+  <text class="a" x="72" y="231">gap</text>
+  <text class="s" x="24" y="314">As wide as the column, which ends</text>
+  <text class="s" x="24" y="332">with the last item.</text>
+
+  <!-- 2: nothing for what is not there -->
+  <text class="h" x="362" y="34">2. No height, no place</text>
+  <rect class="box" x="362" y="50" width="290" height="126"/>
+  <rect class="item" x="363" y="51" width="288" height="50"/>
+  <text x="507" y="80" text-anchor="middle">item</text>
+  <rect class="item" x="363" y="125" width="288" height="50"/>
+  <text x="507" y="154" text-anchor="middle">item</text>
+  <path class="line" d="M398 102V124" marker-start="url(#tip)" marker-end="url(#tip)"/>
+  <text class="a" x="410" y="117">one gap</text>
+  <rect class="gone" x="363" y="206" width="288" height="40"/>
+  <text class="m" x="507" y="230" text-anchor="middle">&lt;div hidden&gt;</text>
+  <text class="s" x="362" y="270">Between the two, but hidden or 0 px high:</text>
+  <text class="s" x="362" y="288">it takes no place and leaves no gap.</text>
+
+  <!-- 3: a column with a height -->
+  <text class="h" x="700" y="34">3. A height, and it scrolls</text>
+  <rect class="box" x="700" y="50" width="276" height="200"/>
+  <g clip-path="url(#window)">
+    <rect class="item" x="701" y="51" width="258" height="80"/>
+    <text class="m" x="830" y="95" text-anchor="middle">height="80"</text>
+    <rect class="item" x="701" y="155" width="258" height="60"/>
+    <text x="830" y="189" text-anchor="middle">item</text>
+  </g>
+  <rect class="item" x="701" y="239" width="258" height="90" opacity=".45"/>
+  <text x="830" y="294" text-anchor="middle">reached by scrolling</text>
+  <rect class="track" x="962" y="51" width="13" height="198"/>
+  <rect class="thumb" x="965" y="54" width="7" height="126" rx="3.5"/>
+  <rect class="frame" x="700" y="50" width="276" height="200"/>
+  <text class="s" x="700" y="354">Only up and down, and only when the items</text>
+  <text class="s" x="700" y="372">are higher than the column.</text>
+</svg>

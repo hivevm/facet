@@ -69,7 +69,8 @@ export const EVERY_COMPONENT = `<style>html { background: Canvas; color: CanvasT
   <h5-tabs label="Account" value="profile"><option value="profile">Profile</option><option value="security">Security</option>
     <div slot="profile">Profile settings</div><div slot="security">Security settings</div></h5-tabs>
   <h5-dialog headline="Rename" id="dialog"><h5-field-text label="New name" value="Report"></h5-field-text><h5-button slot="actions">OK</h5-button></h5-dialog>
-  <div style="height: 160px"><h5-layout-anchor><div anchors="top left right">Bar</div><h5-button anchors="bottom:8 right:8">Add</h5-button></h5-layout-anchor></div>
+  <div layout="anchor" style="height: 160px"><div anchor="top left right">Bar</div><h5-button anchor="bottom:8 right:8">Add</h5-button></div>
+  <div layout="column" gap="8" height="80"><p>First</p><h5-button>Second</h5-button><p>Third</p><p>Fourth</p></div>
   <h5-snackbar id="snackbar"></h5-snackbar>
   <h5-theme-editor label="Colors"></h5-theme-editor>
 </section>

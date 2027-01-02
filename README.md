@@ -42,8 +42,8 @@ Every design has the same components, with the same tags, properties and events
 button, segmented button, chip, text field, text area, number field, select, option field, date
 field, date range field, time field, color field, file field, checkbox, checkbox area, file area,
 chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
-entry list, menu, dialog, tooltip, snackbar, badge, tag, progress, theme editor and
-anchor layout. To change the design, you install another one. The rest of your code stays the same.
+entry list, menu, dialog, tooltip, snackbar, badge, tag, progress and theme editor. To
+change the design, you install another one. The rest of your code stays the same.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -383,25 +383,41 @@ attributes on the page of each field, under "Framework" in the catalog.
 until you set `error` to an empty string.
 
 ### Arrange components
-A layout arranges elements of any kind in the area around it, the same in every design. The anchor
-layout ties each child to the sides it names, for a page that fills the window:
+The attribute `layout` arranges the children of any element, the same in every design, once the page
+has imported the layout, `@hivevm/facet/layout-anchor` or `@hivevm/facet/layout-column`. Your CSS
+wins over it. The anchor layout ties each child to the sides it names, for a page that fills the
+window:
 
 ```html
-<h5-layout-anchor>
-  <header anchors="top left right" style="height: 3.5rem">…</header>
-  <main anchors="fill" top="3.5rem" style="overflow: auto; outline-offset: -3px" tabindex="0">…</main>
-  <h5-button anchors="bottom:16 right:16">Add</h5-button>
-</h5-layout-anchor>
+<body layout="anchor" style="margin: 0; height: 100dvh">
+  <header anchor="top left right" height="3.5rem">…</header>
+  <main anchor="fill" top="3.5rem" style="overflow: auto; outline-offset: -3px" tabindex="0">…</main>
+  <h5-button anchor="bottom:16 right:16">Add</h5-button>
+</body>
 ```
 
-The layout takes its size from the element around it, so give that one a height. The dialog and the
-tabs take the same layout for their content, with `layout="anchor"`, once the page has imported
-`@hivevm/facet/layout-anchor`.
+A child may also have a `width` and a `height`. The container takes no height from its children, so
+give it one. The dialog and the tabs take `layout` for their content.
 
 ![Four sketches of the anchor layout. An item has four anchors, one per side of the container.
 Without anchors, or with fill, it covers the container. Tied on one side of an axis it keeps the
 size of its content, tied on both it is stretched between them. Put together, a bar, a navigation,
 and a content that scrolls by itself fill the window.](docs/layout-anchor.svg)
+
+The column layout stands its children one below the other, each as wide as the column. A child that
+is hidden or empty leaves no gap. With a height, the column scrolls up and down:
+
+```html
+<div layout="column" gap="16" height="20rem">
+  <h5-field-text label="Name"></h5-field-text>
+  <h5-field-text label="Street"></h5-field-text>
+</div>
+```
+
+![Three sketches of the column layout. Without a height, the column ends with its last item: each
+item is as wide as the column and as high as its content, with the gap between them. An item that is
+hidden or has no height takes no place and leaves no second gap. With a height, the column scrolls
+up and down while its items are higher, never to the side.](docs/layout-column.svg)
 
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for

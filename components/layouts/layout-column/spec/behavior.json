@@ -1,0 +1,19 @@
+{
+  "state": {
+    "layout": "column, on the container",
+    "gap": "on the container: the distance between two items, a number in pixels, a CSS length or percentage, or a calculation of these such as 5% + 4px",
+    "height": "on the container, but for a dialog or tabs, and on an item: its height. The values are those of gap"
+  },
+  "actions": {},
+  "reactions": {},
+  "keyboard": { "ArrowDown, ArrowUp, PageDown, PageUp, Home, End": "Scroll, while the column has the focus and its items are higher" },
+  "rules": [
+    "The items stand one below the other, each as wide as the column. A width or height in the CSS of the page wins",
+    "An item is as high as its content or as its attribute height says, and does not shrink",
+    "No other attribute of an item is read",
+    "An item that is not displayed or 0 px high takes no place and leaves no gap. Once it has a height, it stands in its place",
+    "A wrong or negative value is ignored. A percentage is one of the height of the column, and has no effect without one",
+    "Without a height, the column is as high as its items and does not scroll",
+    "With a height, it scrolls up and down while its items are higher, and is then reached with Tab. It never scrolls to the side: what is wider is cut off"
+  ]
+}

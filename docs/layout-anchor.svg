@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 660" width="1000" height="660" role="img" aria-labelledby="title desc">
   <title id="title">The anchor layout: an item is tied to the sides of its container that it names</title>
-  <desc id="desc">Four sketches. First, the four anchor lines of an item, top, right, bottom, and left, each a distance to the same side of the container. Second, an item without the attribute anchors, or with anchors fill, covers the whole container. Third, items tied to one side per axis keep the size of their content: top 16 right 16 stands in the upper right corner, bottom left in the lower left corner; an item tied to left and right is stretched between both, and its height comes from its content. Fourth, a page that fills the window: a bar at the top from left to right, a navigation at the left below it, and the content in the rest, which scrolls by itself.</desc>
+  <desc id="desc">Four sketches. First, the four anchor lines of an item, top, right, bottom, and left, each a distance to the same side of the container. Second, an item without the attribute anchor, or with anchor fill, covers the whole container. Third, items tied to one side per axis keep the size of their content: top 16 right 16 stands in the upper right corner, bottom left in the lower left corner; an item tied to left and right is stretched between both, and its height comes from its content. Fourth, a page that fills the window: a bar at the top from left to right, a navigation at the left below it, and the content in the rest, which scrolls by itself.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1b1d22; }
     .h { font-size: 16px; font-weight: 600; }
@@ -46,11 +46,11 @@
   <text class="s" x="24" y="312">A named side is tied to the same side of the container.</text>
 
   <!-- 2: fill -->
-  <text class="h" x="524" y="34">2. Without anchors, or fill</text>
+  <text class="h" x="524" y="34">2. Without anchor, or fill</text>
   <rect class="box" x="524" y="50" width="452" height="240"/>
   <rect class="item" x="527" y="53" width="446" height="234"/>
   <text class="m" x="750" y="162" text-anchor="middle">&lt;div&gt;</text>
-  <text class="m" x="750" y="184" text-anchor="middle">&lt;div anchors="fill"&gt;</text>
+  <text class="m" x="750" y="184" text-anchor="middle">&lt;div anchor="fill"&gt;</text>
   <text class="s" x="524" y="312">The item covers the whole container.</text>
 
   <!-- 3: one or two anchors per axis -->
@@ -72,13 +72,13 @@
   <text class="h" x="524" y="362">4. A page that fills the window</text>
   <rect class="box" x="524" y="378" width="452" height="240"/>
   <rect class="item" x="526" y="380" width="448" height="40"/>
-  <text class="m" x="750" y="405" text-anchor="middle">&lt;header anchors="top left right"&gt;</text>
+  <text class="m" x="750" y="405" text-anchor="middle">&lt;header anchor="top left right"&gt;</text>
   <rect class="item" x="526" y="424" width="130" height="192"/>
-  <text class="m" x="591" y="506" text-anchor="middle">&lt;nav anchors=</text>
+  <text class="m" x="591" y="506" text-anchor="middle">&lt;nav anchor=</text>
   <text class="m" x="591" y="524" text-anchor="middle">"top:56 left</text>
   <text class="m" x="591" y="542" text-anchor="middle">bottom"&gt;</text>
   <rect class="item" x="660" y="424" width="314" height="192"/>
-  <text class="m" x="817" y="506" text-anchor="middle">&lt;main anchors=</text>
+  <text class="m" x="817" y="506" text-anchor="middle">&lt;main anchor=</text>
   <text class="m" x="817" y="524" text-anchor="middle">"top:56 left:200 right bottom"&gt;</text>
   <text class="s" x="817" y="548" text-anchor="middle">scrolls by itself</text>
   <text class="s" x="524" y="640">The container does not scroll, an item in it may.</text>

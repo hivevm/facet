@@ -25,8 +25,8 @@ export abstract class TabsElement extends ChoiceElement {
    */
   declare variant: 'primary' | 'secondary';
   /**
-   * The layout that arranges each panel, such as "anchor" (CMP-layout-managers). It has an effect
-   * once the application has imported it, `@hivevm/facet/layout-<name>`.
+   * The layout that arranges each panel, such as "anchor" (CMP-layout-on-any-element). It has an
+   * effect once the application has imported it, `@hivevm/facet/layout-<name>`.
    */
   declare layout: string;
   protected behavior = new TabsBehavior((reaction) => this.react(reaction));
