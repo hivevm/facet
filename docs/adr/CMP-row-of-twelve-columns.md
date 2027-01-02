@@ -1,6 +1,6 @@
 # CMP-row-of-twelve-columns: The row is a component that splits its width into twelve columns
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by CMP-row-with-columns-attribute
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/row/`, `components/layouts/layouts.md`, `designs/*/layouts/row.*`, `docs/layout-row.svg`, the breakpoints of a layout

@@ -19,7 +19,7 @@ const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: r
 const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 /**
  * A component that no design draws: a layout, the same in every design. It has no entry in one, and
- * names none (CMP-row-of-twelve-columns §2).
+ * names none (CMP-row-with-columns-attribute §2).
  */
 const isUndrawn = (tag: string) => tag.startsWith('components/layouts/');
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
@@ -218,7 +218,7 @@ export * as views from '../../../components/shared/view-element';
 });
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
-// Verifies: G-1, CMP-field-and-area-names, CMP-row-of-twelve-columns
+// Verifies: G-1, CMP-field-and-area-names, CMP-row-with-columns-attribute
 test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it, but for a layout, and for nothing else, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
   for (const tag of files.filter(isTag)) {
@@ -384,7 +384,7 @@ test('no file of a design draws forced colors of its own, unless for a part no o
 
 // Verifies: DSGN-designs-share-one-interface
 // Verifies: ARCH-framework-and-designs
-// Verifies: CMP-row-of-twelve-columns
+// Verifies: CMP-row-with-columns-attribute
 test('icons and breakpoints belong to the designs, but for the sizes of the row, which measure the row', () => {
   const wrong = files.filter((f) => f !== 'components/layouts/row/frame.ts' && ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);

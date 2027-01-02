@@ -5,7 +5,8 @@ const COLUMNS = 12;
 const GUTTER = 24;
 /**
  * The sizes a value of `cols` may name, each with the width of the row from which it applies
- * (CMP-row-of-twelve-columns §7). The same in every design, as they are part of the arrangement.
+ * (CMP-row-with-columns-attribute §7). The same in every design, as they are part of the
+ * arrangement.
  */
 const SIZES = [['sm', 576], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 1536]] as const;
 
@@ -21,8 +22,8 @@ const spans = (prefix: string) => Array.from({ length: COLUMNS }, (_, i) =>
 const columns = unsafeCSS([spans(''), ...SIZES.map(([size, from]) => `@container (min-width: ${from}px) {\n${spans(`${size}:`)}\n}`)].join('\n'));
 
 /**
- * The row, the same in every design and without one (CMP-row-of-twelve-columns). The element is the
- * container whose width the sizes measure. What the browser places itself, a <dialog> or a
+ * The row, the same in every design and without one (CMP-row-with-columns-attribute). The element
+ * is the container whose width the sizes measure. What the browser places itself, a <dialog> or a
  * popover, is no column.
  */
 export const rowHeadless = css`

@@ -1,6 +1,6 @@
 # CMP-row-with-columns-attribute: The row splits its width into twelve columns, and each child names its `columns`
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/row/`, `components/layouts/layouts.md`, `designs/*/layouts/row.*`, `docs/layout-row.svg`, the breakpoints of a layout

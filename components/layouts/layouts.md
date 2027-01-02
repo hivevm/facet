@@ -42,4 +42,4 @@ below each other, and the anchor layout to tie something to a side.
 `layout-page.ts` applies a layout manager to the elements of the page, `layout-area.ts` to the
 content of the dialog and the tabs. See
 [CMP-layout-on-any-element](../../docs/adr/CMP-layout-on-any-element.md). The row stands on its own,
-see [CMP-row-of-twelve-columns](../../docs/adr/CMP-row-of-twelve-columns.md).
+see [CMP-row-with-columns-attribute](../../docs/adr/CMP-row-with-columns-attribute.md).

@@ -1,4 +1,4 @@
-/** The row in a real browser (CMP-row-of-twelve-columns), in every engine. */
+/** The row in a real browser (CMP-row-with-columns-attribute), in every engine. */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
 import { LOOKS, engines, open } from './browser/page';
@@ -37,7 +37,7 @@ const named = (...cols: string[]) => cols.map((c) => `<p cols="${c}">x</p>`).joi
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-row-of-twelve-columns, G-9
+  // Verifies: CMP-row-with-columns-attribute, G-9
   test.skipIf(!has)(`${engine}: a child takes the columns it names, the others share the rest, the same in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, body(row('')), engine);
@@ -50,7 +50,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: cols changes at the width of each size, which is that of the row and not of the window`, async () => {
     const page = await open('compact', body(row(named('12 sm:6 md:5 lg:4 xl:3 2xl:2', '12 sm:6 md:7 lg:8 xl:9 2xl:10'))), engine);
     for (const [size, below, from] of [[576, 12, 6], [768, 6, 5], [1024, 5, 4], [1280, 4, 3], [1536, 3, 2]] as const) {
@@ -64,7 +64,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: what fills twelve columns stays in one line, whatever the width`, async () => {
     const page = await open('headless', body(row('')), engine);
     const wrapped = await page.evaluate((sets) => {
@@ -82,7 +82,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 120_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: a row in a column of a row splits its own width; what is not displayed or the browser places takes no column`, async () => {
     const page = await open('compact', body(''), engine);
     const nested = row(`<h5-row cols="6" id="inner" gap="0">${named('12 sm:6', '12 sm:6')}</h5-row><div cols="6"><p cols="3">deep</p></div>`, 'gap="30"');
@@ -97,7 +97,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: gap, align, align-self and justify place the children, also from right to left`, async () => {
     const page = await open('compact', body(''), engine);
     const tops = async (attributes: string, own = '') => {
@@ -123,7 +123,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: the CSS of the page wins, the children stay untouched, and the split follows every change`, async () => {
     const page = await open('compact', body(`${row('<p cols="6" class="own">x</p><p>x</p>')}`), engine);
     expect(await places(page)).toEqual(['0 0 100', '124 0 976']);
@@ -149,7 +149,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: a column keeps its width whatever a child holds or sets for itself, and a hidden row and an open popover take no place`, async () => {
     const page = await open('compact', body(''), engine), long = 'x'.repeat(400);
     expect(await places(page, 1100, row(`<p>${long}</p><p>x</p>`))).toEqual(split(1100, [6, 6]));
@@ -175,7 +175,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-row-of-twelve-columns
+  // Verifies: CMP-row-with-columns-attribute
   test.skipIf(!has)(`${engine}: in a dialog, the width that the description names lets a row split`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `<style>h5-row { width: 30rem; max-width: 100% }</style><h5-dialog headline="Name">${row(named('6', '6'))}</h5-dialog>`, engine);

@@ -169,7 +169,7 @@ test('the page of the column layout shows the sketch of docs/ with a text altern
   }
 });
 
-// Verifies: CMP-row-of-twelve-columns
+// Verifies: CMP-row-with-columns-attribute
 test('the page of the row shows the sketch of docs/ with a text alternative, in every design and without one, and the page of the layouts lists it', async () => {
   const { files } = await import('../catalog/generate');
   expect(await Bun.file(`${import.meta.dir}/../docs/layout-row.svg`).exists()).toBe(true);
