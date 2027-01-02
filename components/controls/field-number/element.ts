@@ -26,8 +26,9 @@ export abstract class FieldNumberElement extends TypedFieldElement<FieldNumberSt
    * Empty: none.
    */
   declare value: string;
-  declare min: string;
-  declare max: string;
+  /** Limits, as a number or its text. Empty: none. */
+  declare min: string | number;
+  declare max: string | number;
   /** Allowed numbers are min, or 0, plus a multiple of step. "any" or 0: every number. */
   declare step: number;
   /** Decides how numbers are written. Without it: the language of the page. */

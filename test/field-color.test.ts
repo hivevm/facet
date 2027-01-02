@@ -56,7 +56,7 @@ test('empty at first: no color', () => {
   expect(b.state.value).toBe('');
 });
 
-// Verifies: CMP-fields-share-anatomy
+// Verifies: CMP-fields-on-one-base
 test('text that is not a color empties the value', () => {
   const react = mock(), b = new FieldColorBehavior(react);
   b.configure({ value: '#0000ff' });

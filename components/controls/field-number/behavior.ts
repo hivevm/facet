@@ -11,8 +11,8 @@ export interface FieldNumberState extends FieldState {
    */
   value: string;
   /** Limits, in the format of the value. Empty: none. */
-  min: string;
-  max: string;
+  min: string | number;
+  max: string | number;
   /**
    * Allowed numbers are min, or 0, plus a multiple of step. 0 or less: any number, the arrow keys
    * move by 1.
@@ -104,7 +104,10 @@ export class FieldNumberBehavior extends FieldBehavior<FieldNumberState> {
 
   /** Limits as numbers. */
   get limits(): { min?: number; max?: number } {
-    const read = (text: string) => (text.trim() !== '' && Number.isFinite(Number(text)) ? Number(text) : undefined);
+    const read = (limit: unknown) => {
+      const text = typeof limit === 'number' || typeof limit === 'string' ? String(limit).trim() : '';
+      return text !== '' && Number.isFinite(Number(text)) ? Number(text) : undefined;
+    };
     return { min: read(this.state.min), max: read(this.state.max) };
   }
 

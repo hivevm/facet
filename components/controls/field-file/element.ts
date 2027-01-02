@@ -1,6 +1,6 @@
 /**
  * Binding of the file field: one file, shown as a chip in the field, chosen with the button after
- * it or dropped onto the field. The anatomy of every field (CMP-fields-share-anatomy): an optional
+ * it or dropped onto the field. The anatomy of every field (CMP-fields-on-one-base): an optional
  * icon before the value, the clear button and the button that chooses after it. The native file
  * input opens the choice of the system and stays hidden. The entry of the installed design draws
  * it, with its icons `choose`, `file` and `clear` in a box of 24 × 24; without one, it renders
@@ -82,7 +82,7 @@ export abstract class FieldFileElement extends FieldElement {
 
   /**
    * Whether the field offers to remove its file: with a file, and when it is not required
-   * (CMP-fields-share-anatomy).
+   * (CMP-fields-on-one-base).
    */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 

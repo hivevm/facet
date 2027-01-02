@@ -41,8 +41,8 @@ test.skipIf(!browser)('without a design the date, date range, time and color fie
     await page.keyboard.press('Enter');
 
     // The date range: the start, then the end, in one calendar. Its days are framed above and
-    // below by borders, which forced colors keep. The keys give the same range as before the
-    // design plugin: Enter on the end day keeps the end the field had (see the hand-off).
+    // below by borders, which forced colors keep. Enter takes the day for the start, then for
+    // the end.
     await page.locator('#r input#start').focus();
     await page.keyboard.press('ArrowDown');
     const between = await page.locator('#r').evaluate((e) => getComputedStyle(e.shadowRoot!.querySelector('[part~="cell"][part~="between"]')!).borderTopStyle);
@@ -83,7 +83,7 @@ test.skipIf(!browser)('without a design the date, date range, time and color fie
     await page.keyboard.press('Enter');
 
     const form = await page.evaluate(() => [...new FormData(document.querySelector('form')!)].map(([k, v]) => `${k}=${v}`));
-    expect({ engine, form }).toEqual({ engine, form: ['d=2026-03-11', 'r=2026-03-03', 'r=2026-03-04', 't=08:30', 'c=#336499'] });
+    expect({ engine, form }).toEqual({ engine, form: ['d=2026-03-11', 'r=2026-03-03', 'r=2026-03-06', 't=08:30', 'c=#336499'] });
 
     if (engine === 'chromium') {
       const cdp = await page.context().newCDPSession(page);

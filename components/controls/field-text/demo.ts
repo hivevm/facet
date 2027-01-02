@@ -33,7 +33,7 @@ const icon = find('#anatomy [slot="leading-icon"]', 'leading-icon');
 Object.assign(field, { label: 'Address', value: 'facet', supporting: 'Address of your page', required: true });
 demo(field, () => {
   field.error = checked('error') ? 'This address is already taken' : '';
-  // Required: no clear button (CMP-fields-share-anatomy).
+  // Required: no clear button (CMP-fields-on-one-base).
   field.required = checked('required');
   field.maxLength = checked('counter') ? 20 : 0;
   field.prefixText = checked('affixes') ? 'www.' : '';

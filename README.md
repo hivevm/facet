@@ -321,6 +321,7 @@ describes it, after its own supporting text. See
 | checkbox area | `value` (array) | `input`, then `change` |
 | chip area | `values` (array), `value` (the first one) | `input`, then `change` when a value is added or removed |
 | file field | `file` (a `File` or `null`) | `input`, then `change`, when the file is chosen, replaced or removed |
+| general field | `value`, of the kind its `type` has | those of the component inside |
 | file area | `files` (array of `File`) | `input`, then `change`, on every file added or removed |
 | list | `value`, `values` (array) | `input`, then `change` on selection |
 | tree | `value`, `values` (array), `items`, `expanded` (array) | `input`, then `change` on selection; `toggle` when a node is expanded or collapsed |
@@ -381,6 +382,22 @@ attributes on the page of each field, under "Framework" in the catalog.
 
 **Errors** from your application or server: `field.error = 'Already taken'`. The field is invalid
 until you set `error` to an empty string.
+
+**Forms built from data** take the general field. `<h5-field>` creates the field, area or select of
+its `type` and passes the properties on. Import it and each component that the data may ask for:
+
+```js
+import '@hivevm/facet/field';
+import '@hivevm/facet/field-number';
+
+const field = document.createElement('h5-field');
+Object.assign(field, { type: 'number', name: 'guests', label: 'Guests', settings: { min: 1 } });
+document.querySelector('form')?.append(field);
+```
+
+Its types and the `value` of each stand on its page in the catalog, see
+[CMP-field-by-type](docs/adr/CMP-field-by-type.md). In a form written by hand, take the component
+itself.
 
 ### Arrange components
 The attribute `layout` arranges the children of any element, the same in every design, once the page

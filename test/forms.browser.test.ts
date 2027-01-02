@@ -56,6 +56,82 @@ test.skipIf(!engines.length)('an element made by a script, with its value set be
   }
 }, 60_000);
 
+// Verifies: ARCH-form-value-at-once, G-2
+test.skipIf(!engines.length)('a component with two properties takes both over at once: a range reset, cleared and chosen in the calendar, a checkbox no longer indeterminate', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', `<form><h5-field-date-range name="stay" label="Stay" start="2025-05-14" end="2025-05-18"></h5-field-date-range>
+      <h5-range-slider name="price" label="Price" start="20" end="80"></h5-range-slider><h5-checkbox name="all" aria-label="All"></h5-checkbox></form>`, engine);
+    const result = await page.evaluate(() => {
+      type Parts = HTMLElement & { start: unknown; end: unknown; checked: boolean; indeterminate: boolean };
+      const [stay, price, all] = ['h5-field-date-range', 'h5-range-slider', 'h5-checkbox'].map((tag) => document.querySelector<Parts>(tag)!) as [Parts, Parts, Parts], form = document.querySelector('form')!;
+      const range = (e: Parts) => [e.start, e.end], sent = (name: string) => new FormData(form).getAll(name);
+      const press = (e: Element | undefined) => (e as HTMLElement).click();
+      stay.start = '2026-01-01'; stay.end = '2026-01-05'; price.start = 30; price.end = 50;
+      form.reset();
+      const reset = [range(stay), sent('stay'), range(price), sent('price')];
+      press(stay.shadowRoot!.querySelector('[part="clear"]')!);
+      const cleared = [range(stay), sent('stay')];
+      all.indeterminate = true;
+      all.click();
+      return { reset, cleared, checkbox: [all.checked, all.indeterminate] };
+    });
+    expect(result).toEqual({
+      reset: [['2025-05-14', '2025-05-18'], ['2025-05-14', '2025-05-18'], [20, 80], ['20', '80']],
+      cleared: [['', ''], []], checkbox: [true, false],
+    });
+    await page.evaluate(() => {
+      const stay = document.querySelector('h5-field-date-range')!, heard: string[] = [];
+      Object.assign(stay, { start: '2025-05-14', end: '2025-05-18' });
+      Object.assign(window, { heard });
+      for (const type of ['input', 'change']) stay.addEventListener(type, () => heard.push(type));
+    });
+    await page.locator('h5-field-date-range [part="button"]').click();
+    for (const n of ['21', '23']) {
+      await page.evaluate((text) => { const root = document.querySelector('h5-field-date-range')!.shadowRoot!; [...root.querySelectorAll('button')].find((b) => b.textContent!.trim() === text)!.click(); }, n);
+      await page.evaluate(() => (document.querySelector('h5-field-date-range') as unknown as { updateComplete: Promise<unknown> }).updateComplete);
+    }
+    expect(await page.evaluate(() => { const stay = document.querySelector('h5-field-date-range') as unknown as { start: string; end: string }; return [stay.start, stay.end, (window as unknown as { heard: string[] }).heard]; }))
+      .toEqual(['2025-05-21', '2025-05-23', ['input', 'change']]);
+    await page.close();
+  }
+}, 60_000);
+
+// Verifies: ARCH-form-value-at-once
+test.skipIf(!engines.length)('a required checkbox area or radio area made by a script, or given other options, is valid in the same task', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', '<form></form>', engine);
+    const valid = await page.evaluate(() => [['h5-area-checkbox', ['a'], ['b']], ['h5-area-radio', 'a', 'b']].map(([tag, first, second]) => {
+      const form = document.querySelector('form')!, area = document.createElement(tag as string) as HTMLElement & { value: unknown; required: boolean };
+      area.innerHTML = '<option value="a">A</option>';
+      area.required = true;
+      area.value = first;
+      form.replaceChildren(area);
+      const made = form.checkValidity();
+      area.innerHTML = '<option value="b">B</option>';
+      area.value = second;
+      return [made, form.checkValidity()];
+    }));
+    expect(valid).toEqual([[true, true], [true, true]]);
+    await page.close();
+  }
+}, 60_000);
+
+// Verifies: ARCH-form-value-at-once
+test.skipIf(!engines.length)('without its attribute value a field is empty, not null, and rows of a text area are numbers, never CSS', async () => {
+  for (const engine of engines) {
+    const page = await open('compact', ['field-text', 'field-number', 'area-text', 'select', 'area-radio'].map((name) => `<h5-${name} label="L" value="1"></h5-${name}>`).join(''), engine);
+    const result = await page.evaluate(async () => {
+      const fields = [...document.querySelectorAll('[value]')] as (HTMLElement & { value: unknown; rows: unknown; maxRows: unknown; updateComplete: Promise<unknown> })[], area = fields[2]!;
+      for (const field of fields) field.removeAttribute('value');
+      area.rows = area.maxRows = '1; position: fixed';
+      await area.updateComplete;
+      return { values: fields.map((field) => field.value), position: getComputedStyle(area.shadowRoot!.querySelector('[part="field"]')!).position };
+    });
+    expect(result).toEqual({ values: ['', '', '', '', ''], position: 'relative' });
+    await page.close();
+  }
+}, 60_000);
+
 // Verifies: CMP-read-only-and-hints
 test.skipIf(!engines.length)('read-only: focusable, read-only for screen readers, sent, and not checked, in every design and browser (CMP-read-only-and-hints)', async () => {
   for (const engine of engines) for (const design of LOOKS) {

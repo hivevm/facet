@@ -96,8 +96,10 @@ export abstract class FieldDateRangeElement extends FieldElement {
 
   /** Behavior to properties and events. */
   protected react(reaction?: Reaction) {
-    this.start = this.behavior.state.start;
-    this.end = this.behavior.state.end;
+    this.together(() => {
+      this.start = this.behavior.state.start;
+      this.end = this.behavior.state.end;
+    });
     this.requestUpdate();
     this.emit(reaction);
   }

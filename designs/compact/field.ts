@@ -57,7 +57,7 @@ export const compactFieldStyles = (d: FieldSize, c: FieldColors) => css`
 interface SideSize { padding: number; icon: number; iconTarget: number; iconGap: number }
 
 /**
- * Compact look of the parts beside the input of every field (CMP-fields-share-anatomy, markup:
+ * Compact look of the parts beside the input of every field (CMP-fields-on-one-base, markup:
  * shared/field-parts.ts): the icon before it, the clear button and the button of a picker after it.
  * The buttons are larger than the icon and extend beyond its place. --leading and --end: the room
  * before and after the input.

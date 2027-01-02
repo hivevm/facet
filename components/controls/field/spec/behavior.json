@@ -1,0 +1,28 @@
+{
+  "state": {
+    "type": "text | number | date | date-range | time | color | option | file | select | area-text | area-chip | area-checkbox | area-radio | area-file",
+    "name": "string, the name of the value in the form",
+    "label": "string",
+    "supporting": "string",
+    "error": "string",
+    "required": "boolean",
+    "disabled": "boolean",
+    "value": "the value of the component, of the kind of its type",
+    "options": "{ value, label, group, disabled }[], a property only",
+    "settings": "the other properties of the component, such as { min: 0 }, a property only",
+    "control": "the component itself, or null while there is none, read-only"
+  },
+  "actions": { "focus": "gives the focus to the component" },
+  "reactions": {},
+  "keyboard": {},
+  "rules": [
+    "It has no event, no key, no role and no look of its own: those of the component inside apply, and its events bubble",
+    "Without a type it is a text field. Any other unknown type creates nothing, and the console names it",
+    "A component that the application has not imported is not created, until it is",
+    "A value that is not of the kind of the type counts as none",
+    "The order in which the properties are set does not matter",
+    "The attribute value is the initial value of a type with one text, to which a reset returns. A reset empties the others",
+    "Settings reach only what the component declares as its property, so neither innerHTML nor onclick nor style",
+    "Another type replaces the component. The value stays if it is of the kind of the new type"
+  ]
+}

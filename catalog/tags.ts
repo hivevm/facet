@@ -13,6 +13,7 @@ import '../components/controls/area-radio/tag';
 import '../components/controls/slider/tag';
 import '../components/controls/range-slider/tag';
 import '../components/controls/progress/tag';
+import '../components/controls/field/tag';
 import '../components/controls/field-text/tag';
 import '../components/controls/area-text/tag';
 import '../components/controls/field-number/tag';

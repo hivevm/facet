@@ -4,9 +4,12 @@ field, time field, color field and file field. They are as high as each other, s
 in a form. Their tags begin with `h5-field-`, for example `h5-field-text`
 ([CMP-field-and-area-names](../../docs/adr/CMP-field-and-area-names.md)).
 
+The [general field](field/field.md), `h5-field`, is none of them: it creates the one of its `type`,
+for forms built from data ([CMP-field-by-type](../../docs/adr/CMP-field-by-type.md)).
+
 ## In common
 - **Anatomy.** An input; before it an optional icon, `<svg slot="leading-icon">`; after it none, one
-  or two buttons ([CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md)):
+  or two buttons ([CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md)):
   - **Clear** empties the value. It appears when the field has a value and is not `required`; a
     required field cannot be emptied with one press. The focus stays in the input; in the file
     field, which has no input, it goes to its button.
@@ -46,12 +49,13 @@ in a form. Their tags begin with `h5-field-`, for example `h5-field-text`
   it, Escape closes it.
 
 ## Builds on
+The general field on `FacetElement`, as the component inside brings all the rest. The others on
 `FieldElement` in `components/shared/control-element.ts`. Text, number, date, time and color field
 write their field with `TypedFieldElement`, those with a picker with `PickerFieldElement`
 (`components/shared/field-element.ts`), the option field with `OptionsFieldElement`. The date range
 field has two inputs and writes its own, so does the file field, on `FileBehavior` in
 `components/shared/file.ts`, shared with the file area. See
-[CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md). Icon and buttons:
+[CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md). Icon and buttons:
 `components/shared/field-parts.ts`, the looks `sideStyles` and `compactSideStyles` in
 `designs/<design>/field.ts`, see
-[CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md).
+[CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md).

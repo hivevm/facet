@@ -73,7 +73,7 @@ test('counter: only with a maximum length, also beyond it', () => {
   expect(b.counter).toBe('4/3');
 });
 
-// Verifies: CMP-fields-share-anatomy
+// Verifies: CMP-fields-on-one-base
 test('reset returns to the given value, as to the attribute value of a form, and the field is untouched again', () => {
   const b = new FieldTextBehavior();
   b.configure({ value: 'Initial', required: true });

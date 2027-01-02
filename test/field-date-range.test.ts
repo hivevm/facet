@@ -62,8 +62,8 @@ test('disabled: does not open and does not react', () => {
   expect(events()).toEqual([]);
 });
 
-// Verifies: CMP-fields-share-anatomy
-test('the clear button empties both inputs, completed with commit (CMP-fields-share-anatomy)', () => {
+// Verifies: CMP-fields-on-one-base
+test('the clear button empties both inputs, completed with commit (CMP-fields-on-one-base)', () => {
   const { b, events } = create();
   b.configure({ start: '2025-05-01', end: '2025-05-03' });
   expect(b.canClear).toBe(true);

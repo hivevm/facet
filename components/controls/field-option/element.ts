@@ -40,7 +40,7 @@ export abstract class FieldOptionElement extends OptionsFieldElement {
 
   /**
    * Whether the clear button is there: with a text or a value, when the option field is not
-   * required (CMP-fields-share-anatomy).
+   * required (CMP-fields-on-one-base).
    */
   protected get clearable() { return !this.required && this.behavior.canClear; }
 

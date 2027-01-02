@@ -29,4 +29,4 @@ options. Their tags begin with `h5-area-`, for example `h5-area-text`
 Text area on `TypedFieldElement`, file area and checkbox area on `FieldElement`, chip area on the
 option field with `multiple` (`OptionsFieldElement`), whose chosen values it shows as `h5-chip` in
 the field, radio area on `ChoiceFieldElement` with the choice of the segmented button. See
-[CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md).
+[CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md).

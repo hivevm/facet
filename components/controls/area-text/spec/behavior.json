@@ -9,7 +9,7 @@
     "The character counter appears as soon as there is a maximum length. Longer input is possible, but an error",
     "Built-in errors are shown only after the first commit",
     "An own error (property error) is shown immediately, takes precedence and makes the field invalid until it is cleared",
-    "As the only area, the text area has the clear button of the fields (CMP-fields-share-anatomy), beside its first line. After a press, the focus is in the text",
+    "As the only area, the text area has the clear button of the fields (CMP-fields-on-one-base), beside its first line. After a press, the focus is in the text",
     "A read-only field shows and sends its value, stays in the tab order, but takes no input, offers no clear button and no picker, and is not checked (CMP-read-only-and-hints)",
     "A suggestion shows in the empty, enabled field that is not read-only, in the color of the supporting text, and describes the input. A typed character or a text of the page drops it until the page sets it anew (CMP-text-completions-and-suggestion)",
     "With completions, the field offers its <option> children in the design's option list under it once one types in the focused input, not on the focus alone; the page sets them as the text changes, the field does not filter them. The first option that is not disabled is marked (CMP-text-completions-and-suggestion)",

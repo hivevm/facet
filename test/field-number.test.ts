@@ -59,6 +59,14 @@ test('limits and steps, counted from the minimum', () => {
   expect(describe({ code: 'step', step: '3' }, en)).toBe('In steps of 3');
 });
 
+test('limits are numbers or their texts; empty and missing ones are none', () => {
+  expect(create({ min: 1, max: 8 }).b.limits).toEqual({ min: 1, max: 8 });
+  expect(create({ min: '1', max: ' 8 ' }).b.limits).toEqual({ min: 1, max: 8 });
+  expect(create({ min: 0, max: '' }).b.limits).toEqual({ min: 0, max: undefined });
+  expect(create({ min: { toString: 1 } as never, max: [] as never }).b.limits).toEqual({ min: undefined, max: undefined });
+  expect(create({ min: null as never, max: 'x' }).b.limits).toEqual({ min: undefined, max: undefined });
+});
+
 test('arrow keys go to the next allowed number and stay within the limits', () => {
   const { b, events } = create({ min: '0', max: '1', step: 0.1 });
   b.stepBy(1);
@@ -107,8 +115,8 @@ test('a disabled field does not accept input', () => {
   expect(b.state.value).toBe('');
 });
 
-// Verifies: CMP-fields-share-anatomy
-test('the clear button empties the number, completed with commit (CMP-fields-share-anatomy)', () => {
+// Verifies: CMP-fields-on-one-base
+test('the clear button empties the number, completed with commit (CMP-fields-on-one-base)', () => {
   const { b, events } = create({ value: '12' });
   expect(b.canClear).toBe(true);
   b.clear();

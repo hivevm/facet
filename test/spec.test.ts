@@ -125,8 +125,8 @@ test('every control stands in exactly one group, in the navigation and on the pa
 test('a page in a design shows what the framework decides and what the design does in two tabs, and the framework\'s part names no design', async () => {
   const { files } = await import('../catalog/generate');
   const root = `${import.meta.dir}/..`;
-  // A layout has no part of a design, so its page has no tabs.
-  const components = [...new Bun.Glob('components/{controls,views,widgets,containers}/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!);
+  // A layout and the general field have no part of a design, so their pages have no tabs.
+  const components = [...new Bun.Glob('components/{controls,views,widgets,containers}/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!).filter((c) => c !== 'field');
   expect(components.length).toBeGreaterThan(30);
   const pickers = [...new Bun.Glob('components/shared/pickers/*/spec/behavior.json').scanSync({ cwd: root })].map((f) => f.split('/')[3]!);
   expect(pickers.length).toBe(5);

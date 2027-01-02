@@ -1,7 +1,7 @@
 # CMP-fields-share-anatomy: The fields share one behavior, one binding per group, and one anatomy
 
-- **Status:** 🟢 accepted
-- **Date:** 2026-12-26
+- **Status:** ⚪ superseded by CMP-fields-on-one-base
+- **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/controls/field-*/`, `components/controls/area-text/`, `components/controls/area-file/`, `components/shared/field.ts`, `components/shared/text.ts`, `components/shared/picker.ts`, `components/shared/file.ts`, `components/shared/control-element.ts`, `components/shared/field-element.ts`, `components/shared/text-element.ts`, `components/shared/date-time-element.ts`, `components/shared/options-field-element.ts`, `components/shared/field-parts.ts`, `designs/<design>/field.ts`, `designs/<design>/picker-field.ts`, a new field
 
