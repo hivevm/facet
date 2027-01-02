@@ -37,6 +37,7 @@ import type {} from '../widgets/snackbar/element';
 import type {} from '../controls/tag/element';
 import type {} from '../widgets/theme-editor/element';
 import type {} from '../layouts/layout-anchor/element';
+import type {} from '../layouts/layout-column/element';
 import type {} from '../widgets/tooltip/element';
 import type {} from '../controls/area-checkbox/element';
 import type {} from '../controls/area-chip/element';

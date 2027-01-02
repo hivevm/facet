@@ -1,6 +1,6 @@
 /**
- * The layouts in a real browser: the anchor layout as an element, in a dialog and in a tab
- * (CMP-layout-managers, CMP-anchor-layout-with-calc), in every engine.
+ * The layouts in a real browser: the anchor and the column layout as an element, in a dialog and in
+ * a tab (CMP-layout-managers, CMP-anchor-layout-with-calc, CMP-column-layout), in every engine.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -205,6 +205,204 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
         out: document.elementFromPoint(20, 610)?.id === 'out', none: document.querySelector('#auto')!.getBoundingClientRect().height };
     });
     expect(seen).toEqual({ size: [400, 300], scrolled: [0, 0], above: 'over', out: false, none: 0 });
+    await page.close();
+  }, 60_000);
+}
+
+/** In a column 400 px wide with a gap of 10 px: its place as left, top, width and height. */
+const STACK: [id: string, markup: string, place: string][] = [
+  ['empty-first', '<div></div>', ''],
+  ['content', '<div><i></i></div>', '0 0 400 20'],
+  ['own', '<div height="80"><i></i></div>', '0 30 400 80'],
+  ['calculated', '<div height="2*(10px+5)"></div>', '0 120 400 30'],
+  ['hidden', '<div hidden><i></i></div>', ''],
+  ['empty', '<p></p>', ''],
+  ['anchored', '<div anchors="bottom" top="50" left="9"><i></i></div>', '0 160 400 20'],
+  ['narrow', '<div class="wide"><i></i></div>', '0 190 70 20'],
+  ['tall', '<div height="10" style="height: 30px"></div>', '0 220 400 30'],
+  ['wrong', '<div height="-5"><i></i></div>', '0 260 400 20'],
+  ['percent', '<div height="50%"><i></i></div>', '0 290 400 20'],
+  ['unseen', '<div style="visibility: hidden"><i></i></div>', '0 320 400 20'],
+  ['padded', '<p style="padding: 5px; border: 1px solid"><i></i></p>', '0 350 400 32'],
+  ['image', `<img alt="" src="${IMAGE}">`, '0 392 400 200'],
+  ['button', '<button height="40">B</button>', '0 602 400 40'],
+  ['input', '<input height="40">', '0 652 400 40'],
+  ['nested', '<h5-layout-column gap="5"><div><i></i></div><div><i></i></div></h5-layout-column>', '0 702 400 45'],
+  ['field', '<h5-button>Save</h5-button>', '0 757 400 *'],
+  ['empty-last', '<div></div>', ''],
+];
+const withId = (slot = '') => STACK.map(([id, markup]) => markup.replace(/^<([\w-]+)/, `<$1 data-id="${id}"${slot}`)).join('\n');
+const stacked = Object.fromEntries(STACK.filter(([, , place]) => place).map(([id, , place]) => [id, place]));
+/** The places in the column, without what takes none. A button of Facet has the design's height. */
+const column = (page: Page, host: string, part: string) => page.evaluate(([host, part]) => {
+  const element = document.querySelector(host!)!, area = element.shadowRoot!.querySelector(part!)!, { left, top } = area.getBoundingClientRect(), { paddingLeft, paddingTop } = getComputedStyle(area);
+  return Object.fromEntries([...element.querySelectorAll<HTMLElement>('[data-id]')].map((e) => [e, e.getBoundingClientRect()] as const).filter(([, r]) => r.height).map(([e, r]) =>
+    [e.dataset.id!, [r.left - left - parseFloat(paddingLeft), r.top - top - parseFloat(paddingTop), r.width].map((n) => Math.round(n) || 0).join(' ') + (e.dataset.id === 'field' ? ' *' : ` ${Math.round(r.height)}`)]));
+}, [host, part]);
+/** Two frames, for what follows a change of a size. */
+const settle = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+/** Collects what the page reports, such as a loop of its ResizeObserver. */
+const errors = (page: Page) => page.evaluate(() => { const seen: string[] = (window as never as { seen: string[] }).seen = []; addEventListener('error', (e) => seen.push((e as unknown as Error).message)); });
+const reported = (page: Page) => page.evaluate(() => (window as never as { seen: string[] }).seen);
+const tab = (engine: string) => (engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+
+for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  const has = engines.includes(engine);
+
+  // Verifies: CMP-column-layout, CMP-layout-managers, G-9
+  test.skipIf(!has)(`${engine}: the column stands the same items the same way as an element, in a dialog and in a tab, in every design and without one`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, `${STYLE}<style>#dialog::part(container) { box-sizing: content-box; width: 400px; max-width: none; max-height: none; padding: 20px } #tabs, .column { width: 400px }</style>
+        <div class="column"><h5-layout-column gap="10">${withId()}</h5-layout-column></div>
+        <h5-tabs id="tabs" layout="column" gap="10"><option value="a">A</option><option value="b">B</option><div slot="b">Other</div>${withId(' slot="a"')}</h5-tabs>
+        <h5-dialog id="dialog" headline="Place" layout="column" gap="10">${withId()}<button slot="actions" value="ok" height="3">OK</button></h5-dialog>`, engine);
+      await settle(page);
+      expect({ look, element: await column(page, '.column > h5-layout-column', '[part="container"]') }).toEqual({ look, element: stacked });
+      expect({ look, tab: await column(page, '#tabs', '#panel-0') }).toEqual({ look, tab: stacked });
+      await page.evaluate(() => (document.querySelector('#dialog') as HTMLElement & { show(): void }).show());
+      await page.waitForTimeout(250);
+      expect({ look, dialog: await column(page, '#dialog', '[part="content"]') }).toEqual({ look, dialog: stacked });
+      // As high as the last item, with no gap after it, and nothing to scroll.
+      const ends = await page.evaluate(() => [['.column > h5-layout-column', '[part="container"]'], ['#tabs', '#panel-0'], ['#dialog', '[part="content"]']].map(([host, part]) => {
+        const element = document.querySelector(host!)!, area = element.shadowRoot!.querySelector(part!)!;
+        const last = element.querySelector('[data-id="field"]')!.getBoundingClientRect().bottom;
+        return [Math.round(area.getBoundingClientRect().bottom - parseFloat(getComputedStyle(area).paddingBottom) - last), getComputedStyle(area).overflowY];
+      }));
+      expect({ look, ends }).toEqual({ look, ends: [[0, 'visible'], [0, 'visible'], [0, 'visible']] });
+      await page.close();
+    }
+  }, 120_000);
+
+  // Verifies: CMP-column-layout
+  test.skipIf(!has)(`${engine}: an item without a height leaves no gap also where the page sets every margin to 0, and takes its place once it gets one`, async () => {
+    const page = await open('headless', `${STYLE}<style>* { margin: 0 }</style><h5-layout-column id="c" gap="10" style="width: 400px"><div id="a"></div><div id="b"><i></i></div><div id="d" hidden><i></i></div><div id="e"><i></i></div></h5-layout-column>`, engine);
+    await errors(page);
+    const tops = () => page.evaluate(() => [...document.querySelectorAll('#c > *')].map((e) => { const r = e.getBoundingClientRect(); return r.height ? r.top - document.querySelector('#c')!.getBoundingClientRect().top : null; }));
+    const after = async (change: () => void) => { await page.evaluate(change); await settle(page); return tops(); };
+    await settle(page);
+    expect(await tops()).toEqual([null, 0, null, 30]);
+    expect(await after(() => { document.querySelector('#a')!.innerHTML = '<i></i>'; })).toEqual([0, 30, null, 60]);
+    expect(await after(() => { (document.querySelector('#d') as HTMLElement).hidden = false; })).toEqual([0, 30, 60, 90]);
+    expect(await after(() => { document.querySelector('#b')!.innerHTML = ''; document.querySelector('#d')!.setAttribute('height', '50'); })).toEqual([0, null, 30, 90]);
+    expect(await after(() => { document.querySelector('#c')!.setAttribute('gap', '4'); })).toEqual([0, null, 24, 78]);
+    expect(await after(() => { document.querySelector('#a')!.before(document.querySelector('#e')!); })).toEqual([0, 24, null, 48]);
+    expect(await after(() => { document.querySelector('#c')!.removeAttribute('gap'); })).toEqual([0, 20, null, 40]);
+    // Shown only later, with an item that is filled meanwhile.
+    expect(await after(() => { const c = document.querySelector('#c') as HTMLElement; c.hidden = true; c.setAttribute('gap', '6'); document.querySelector('#b')!.innerHTML = '<i></i>'; })).toEqual([null, null, null, null]);
+    expect(await after(() => { (document.querySelector('#c') as HTMLElement).hidden = false; })).toEqual([0, 26, 52, 78]);
+    expect(await reported(page)).toEqual([]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-column-layout
+  test.skipIf(!has)(`${engine}: a height comes from the attribute, the page or the layout around it, and percentages refer to it; without one they have no effect`, async () => {
+    const items = '<div class="p" height="50%"><i></i></div><div class="q" height="50%-20px"><i></i></div><div height="100"></div>';
+    const page = await open('headless', `${STYLE}<h5-layout-column id="attribute" height="200" gap="10%">${items}</h5-layout-column>
+      <h5-layout-column id="css" height="50" gap="10%" style="height: 200px">${items}</h5-layout-column>
+      <div style="height: 300px"><h5-layout-anchor><h5-layout-column id="anchored" gap="10%" anchors="fill" bottom="100">${items}</h5-layout-column></h5-layout-anchor></div>
+      <h5-layout-column id="none" gap="10%">${items}</h5-layout-column>
+      <h5-tabs id="tab" layout="column" gap="10%"><option value="a">A</option>${items.replaceAll('<div', '<div slot="a"')}</h5-tabs><style>#tab::part(panel) { height: 200px }</style>`, engine);
+    await settle(page);
+    const seen = await page.evaluate(() => Object.fromEntries(['attribute', 'css', 'anchored', 'none', 'tab'].map((id) => {
+      const host = document.getElementById(id)!, area = host.shadowRoot!.querySelector('.column')!, [p, q] = ['.p', '.q'].map((c) => host.querySelector(c)!.getBoundingClientRect());
+      const { paddingTop, paddingBottom } = getComputedStyle(area);
+      return [id, [area.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom), p!.height, q!.height, q!.top - p!.bottom, area.scrollHeight > area.clientHeight, area.getAttribute('tabindex')].join(' ')];
+    })));
+    const high = '200 100 80 20 true 0';
+    expect(seen).toEqual({ attribute: high, css: high, anchored: high, none: '140 20 20 0 false ', tab: high });
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-column-layout, ACC-wcag-in-the-framework
+  test.skipIf(!has)(`${engine}: while its items are higher the column is reached and scrolled with the keyboard, never to the side, and then it is no tab stop`, async () => {
+    const page = await open('headless', `${STYLE}<button id="before">B</button><h5-layout-column id="c" height="100" style="width: 200px"><div height="300" id="i" style="width: 500px"></div></h5-layout-column>`, engine);
+    await settle(page);
+    await errors(page);
+    const area = page.locator('#c [part="container"]');
+    await page.locator('#before').focus();
+    await page.keyboard.press(tab(engine));
+    expect(await area.evaluate((e) => e.matches(':focus-visible') && getComputedStyle(e).outlineStyle)).toBe('solid');
+    await page.keyboard.press('End');
+    await page.waitForTimeout(600);
+    expect(await area.evaluate((e) => [e.scrollTop, e.scrollTop + e.clientHeight === e.scrollHeight])).toEqual([200, true]);
+    await page.keyboard.press('ArrowRight');
+    await page.mouse.move(100, 60);
+    await page.mouse.wheel(200, 0);
+    await page.waitForTimeout(300);
+    expect(await area.evaluate((e) => [e.scrollLeft, getComputedStyle(e).overflowX, getComputedStyle(e).overflowY])).toEqual([0, 'hidden', 'auto']);
+    // Another layout, or none, has no such stop.
+    const stops = await page.evaluate(async () => {
+      const dialog = Object.assign(document.createElement('h5-dialog'), { headline: 'D', layout: 'column' }) as unknown as HTMLElement & { layout: string; show(): void; updateComplete: Promise<unknown> }, seen: boolean[] = [];
+      dialog.innerHTML = '<div height="5000"></div>';
+      document.body.append(dialog);
+      await dialog.updateComplete;
+      dialog.show();
+      for (const layout of ['column', 'anchor', 'column', '']) {
+        dialog.layout = layout;
+        await dialog.updateComplete;
+        await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+        seen.push(dialog.shadowRoot!.querySelector('[part="content"]')!.hasAttribute('tabindex'));
+      }
+      dialog.remove();
+      return seen;
+    });
+    expect(stops).toEqual([true, false, true, false]);
+    await page.evaluate(() => document.querySelector('#i')!.setAttribute('height', '60'));
+    await settle(page);
+    expect(await area.evaluate((e) => [e.hasAttribute('tabindex'), getComputedStyle(e).overflowY])).toEqual([false, 'visible']);
+    expect(await reported(page)).toEqual([]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-column-layout, ACC-wcag-in-the-framework
+  test.skipIf(!has)(`${engine}: the focus ring of an item is seen on every side at the edge of the column, in a dialog and a tab too`, async () => {
+    const items = ['first', 'middle', 'last'].map((id) => `<button id="${id}" height="80">${id}</button>`).join('');
+    const ring = '<style>button { outline-offset: 2px !important; border: 0 } button:focus { outline: 3px solid rgb(255, 0, 0) !important }</style>';
+    for (const [name, markup, show] of [
+      ['element', `<div style="padding: 40px"><h5-layout-column height="120" gap="12" style="width: 200px">${items}</h5-layout-column></div>`, false],
+      ['tab', `<h5-tabs id="t" layout="column" gap="12" label="T" style="display: block; width: 200px; margin: 40px"><option value="a">A</option>${items.replaceAll('<button', '<button slot="a"')}</h5-tabs><style>#t::part(panel) { height: 120px }</style>`, false],
+      ['dialog', `<h5-dialog id="d" headline="D" layout="column" gap="12">${items}</h5-dialog><style>#d::part(content) { flex: none; height: 120px }</style>`, true],
+    ] as const) {
+      const page = await open('headless', ring + markup, engine);
+      if (show) await page.evaluate(() => (document.querySelector('#d') as HTMLElement & { show(): void }).show());
+      await page.waitForTimeout(250);
+      const seen: Record<string, boolean[]> = {};
+      for (const id of ['first', 'middle', 'last']) {
+        // Firefox leaves an item where it is when a part of it is in view.
+        await page.locator(`#${id}`).evaluate((e: HTMLElement) => { e.focus(); e.scrollIntoView({ block: 'nearest' }); });
+        await page.waitForTimeout(100);
+        const r = (await page.locator(`#${id}`).boundingBox())!, shot = (await page.screenshot()).toString('base64');
+        seen[id] = await page.evaluate(async ([src, points]) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob()), context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return points.map(([x, y]) => { const [red, green] = context.getImageData(Math.round(x!), Math.round(y!), 1, 1).data; return red! > 200 && green! < 60; });
+        // The outermost pixel of the ring above, below, left and right of the item.
+        }, [shot, [[r.x + r.width / 2, r.y - 5], [r.x + r.width / 2, r.y + r.height + 4], [r.x - 5, r.y + r.height / 2], [r.x + r.width + 4, r.y + r.height / 2]]] as [string, number[][]]);
+      }
+      const all = [true, true, true, true];
+      expect({ name, seen }).toEqual({ name, seen: { first: all, middle: all, last: all } });
+      await page.close();
+    }
+  }, 60_000);
+
+  // Verifies: CMP-column-layout
+  test.skipIf(!has)(`${engine}: the room for the focus ring makes nothing around the column scroll, and takes no press beside it`, async () => {
+    const items = '<div height="900"></div>';
+    for (const [name, markup] of [
+      ['window', `<h5-layout-column style="height: 100vh">${items}</h5-layout-column>`],
+      ['right to left', `<div dir="rtl"><h5-layout-column style="height: 100vh">${items}</h5-layout-column></div>`],
+      ['scroller', `<div id="s" style="overflow: auto; width: 300px; height: 200px"><h5-layout-column height="200">${items}</h5-layout-column></div>`],
+    ] as const) {
+      const page = await open('headless', `<style>body { margin: 0 }</style>${markup}`, engine);
+      await settle(page);
+      const over = await page.evaluate(() => { const s = document.querySelector('#s') ?? document.scrollingElement!; return [s.scrollWidth - s.clientWidth, s.scrollHeight - s.clientHeight]; });
+      expect({ name, over }).toEqual({ name, over: [0, 0] });
+      await page.close();
+    }
+    const page = await open('headless', `<style>body { margin: 0 }</style><div id="above" style="height: 50px"></div><h5-layout-column height="100">${items}</h5-layout-column><div id="below" style="height: 50px"></div>`, engine);
+    await settle(page);
+    await page.evaluate(() => { document.querySelector('h5-layout-column')!.shadowRoot!.querySelector('.column')!.scrollTop = 50; });
+    expect(await page.evaluate(() => [document.elementFromPoint(50, 48)?.id, document.elementFromPoint(50, 152)?.id])).toEqual(['above', 'below']);
     await page.close();
   }, 60_000);
 }

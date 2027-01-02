@@ -42,8 +42,9 @@ Every design has the same components, with the same tags, properties and events
 button, segmented button, chip, text field, text area, number field, select, option field, date
 field, date range field, time field, color field, file field, checkbox, checkbox area, file area,
 chip area, switch, radio area, slider, range slider, list, tree, data table, tabs, breadcrumbs,
-entry list, menu, dialog, tooltip, snackbar, badge, tag, progress, theme editor and
-anchor layout. To change the design, you install another one. The rest of your code stays the same.
+entry list, menu, dialog, tooltip, snackbar, badge, tag, progress, theme editor,
+anchor layout and column layout. To change the design, you install another one. The rest of your
+code stays the same.
 
 ## Name
 **Facet** (intended npm package `@hivevm/facet`, tag prefix `h5-`).
@@ -402,6 +403,21 @@ tabs take the same layout for their content, with `layout="anchor"`, once the pa
 Without anchors, or with fill, it covers the container. Tied on one side of an axis it keeps the
 size of its content, tied on both it is stretched between them. Put together, a bar, a navigation,
 and a content that scrolls by itself fill the window.](docs/layout-anchor.svg)
+
+The column layout stands its children one below the other, each as wide as the column. A child that
+is hidden or empty leaves no gap. With a height, the column scrolls up and down:
+
+```html
+<h5-layout-column gap="16" height="20rem">
+  <h5-field-text label="Name"></h5-field-text>
+  <h5-field-text label="Street"></h5-field-text>
+</h5-layout-column>
+```
+
+![Three sketches of the column layout. Without a height, the column ends with its last item: each
+item is as wide as the column and as high as its content, with the gap between them. An item that is
+hidden or has no height takes no place and leaves no second gap. With a height, the column scrolls
+up and down while its items are higher, never to the side.](docs/layout-column.svg)
 
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for

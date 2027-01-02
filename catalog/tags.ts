@@ -39,3 +39,4 @@ import '../components/controls/tag/tag';
 import '../components/widgets/snackbar/tag';
 import '../components/widgets/theme-editor/tag';
 import '../components/layouts/layout-anchor/tag';
+import '../components/layouts/layout-column/tag';

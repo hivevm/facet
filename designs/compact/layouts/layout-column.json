@@ -1,0 +1,7 @@
+{
+  "sizes": { "default": { "gap": 0 } },
+  "variants": { "column": {} },
+  "anatomy": [{ "name": "Container", "part": "container", "side": "left", "ring": true }],
+  "measurements": [{ "name": "Gap", "size": "gap", "part": "container", "style": "row-gap" }],
+  "states": { "enabled": "Draws nothing: no fill, no border and no color. Only its items are seen, and the scroll bar of the browser while they are higher than the column" }
+}

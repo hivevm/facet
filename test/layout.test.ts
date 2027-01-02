@@ -1,7 +1,8 @@
 import { expect, test } from 'bun:test';
-import { LayoutRegistry, layoutRules, type LayoutManager } from '../components/shared/layout';
+import { LayoutRegistry, emptyRule, layoutRules, type LayoutManager } from '../components/shared/layout';
 import { cssLength } from '../components/shared/length';
 import { anchor, anchorsOf } from '../components/shared/layouts/anchor';
+import { column } from '../components/shared/layouts/column';
 
 const FILL = { top: '0px', right: '0px', bottom: '0px', left: '0px' };
 
@@ -76,7 +77,7 @@ test('anchor: per axis an item is stretched, at a side, or at the start', () => 
 
 // Verifies: CMP-layout-managers
 test('the rules of a layout find a child by its attributes, one rule for the same ones, whatever the page writes into them', () => {
-  const manager: LayoutManager = { name: 'x', attributes: ['a', 'b'], area: 'AREA', item: 'ITEM', place: ({ a }) => `at: ${a === null ? 'none' : 'some'}` };
+  const manager: LayoutManager = { name: 'x', attributes: ['a', 'b'], area: () => 'AREA', item: 'ITEM', place: ({ a }) => `at: ${a === null ? 'none' : 'some'}` };
   expect(layoutRules(manager, '.on', [{ a: '1', b: null }, { a: '1', b: null }, { a: null, b: null }]).split('\n')).toEqual([
     '.on { AREA }', '.on ::slotted(*) { ITEM }',
     '.on ::slotted([a="1"]:not([b])) { at: some }', '.on ::slotted(:not([a]):not([b])) { at: none }',
@@ -95,4 +96,33 @@ test('a layout manager is unknown until it is added, and who waits is told', () 
   stop();
   registry.add(anchor);
   expect(told).toBe(1);
+});
+
+// Verifies: CMP-column-layout
+test('column: an item and the element have the height they name: a number, a length, a percentage or a calculation, no negative and no wrong one', () => {
+  for (const of of [column.place, column.host!]) {
+    for (const [text, css] of Object.entries({ '80': 'height: 80px;', '2rem': 'height: 2rem;', '50%-8px': 'height: calc(50% - 8px);', '0': 'height: 0px;' })) {
+      expect({ text, css: of({ height: text }) }).toEqual({ text, css });
+    }
+    for (const text of [null, '', '-8', '-10%', '2-5', 'auto', 'x', '4px; color: red']) expect({ text, css: of({ height: text }) }).toEqual({ text, css: '' });
+  }
+  expect(column.attributes).toEqual(['height']);
+});
+
+// Verifies: CMP-column-layout
+test('column: the gap is 0 without a value or with a wrong one, and a percentage of it is one of the height of the column', () => {
+  const gap = (text: string | null, base = 0) => /; gap: (.*?); /.exec(column.area({ gap: text }, base, false))![1];
+  for (const text of [null, '', '-8', 'x']) expect({ text, gap: gap(text, 200) }).toEqual({ text, gap: '0px' });
+  expect(gap('8')).toBe('8px');
+  expect(gap('1rem')).toBe('1rem');
+  expect(gap('10%', 200)).toBe('20px');
+  expect(gap('1e1%+2.5%-4px', 200)).toBe('calc((20px + 5px) - 4px)');
+  expect(gap('10%')).toBe('0px');
+});
+
+// Verifies: CMP-column-layout
+test('the rule for children without a height names their positions, and takes back the gap', () => {
+  expect(emptyRule(column, '.on', [], { gap: '8' }, 0)).toBe('');
+  expect(emptyRule(column, '.on', [1, 3], { gap: '8' }, 0)).toBe('\n.on ::slotted(:nth-child(1)), .on ::slotted(:nth-child(3)) { margin: calc(-1 * max(0px, 8px)) 0 0 !important; }');
+  expect(emptyRule(anchor, '.on', [1], {}, 0)).toBe('');
 });

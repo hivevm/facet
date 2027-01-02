@@ -167,6 +167,10 @@ import layoutAnchorDesign from '../designs/material/layouts/layout-anchor.json';
 import layoutAnchorCompact from '../designs/compact/layouts/layout-anchor.json';
 import layoutAnchorCarbon from '../designs/carbon/layouts/layout-anchor.json';
 import layoutAnchorBehavior from '../components/layouts/layout-anchor/spec/behavior.json';
+import layoutColumnDesign from '../designs/material/layouts/layout-column.json';
+import layoutColumnCompact from '../designs/compact/layouts/layout-column.json';
+import layoutColumnCarbon from '../designs/carbon/layouts/layout-column.json';
+import layoutColumnBehavior from '../components/layouts/layout-column/spec/behavior.json';
 import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
 import { CONTRASTS, OVERRIDES, PALETTES, ROLES, STYLES } from './themes/material';
@@ -783,6 +787,18 @@ Own colors keep the tones of the theme, so the contrasts of the theme stay. A co
     accessibility: `<p>Not a control: no focus and no role. The keyboard and screen readers follow the order of the items in the page, wherever they stand.
 An item that scrolls by itself has to be reached with the keyboard: give it <code>tabindex="0"</code> where nothing in it takes the focus.</p>`,
   },
+  {
+    file: 'layout-column.html', component: 'layout-column', title: 'Column layout', tag: 'h5-layout-column',
+    design: layoutColumnDesign, behavior: layoutColumnBehavior, wide: true,
+    anatomy: [{ variant: 'column', html: '<h5-layout-column class="stacked"><div class="item">First</div><div class="item">Second</div></h5-layout-column>' }],
+    sample: () => `<h5-layout-column class="stacked" gap="8"><div class="item">First</div>
+  <div class="item" height="48">48 px high</div><div class="item">Third</div></h5-layout-column>`,
+    controls: [['gap', '8'], ['height', '160'], ['item', '48']].map(([name, value]) =>
+      `<h5-field-text id="column-${name}" label="${name === 'item' ? 'height of the second item' : name}" value="${value}"></h5-field-text>`).join('\n  ')
+      + `\n  ${toggle('h5-checkbox', 'column-hidden', 'Second item hidden')}`,
+    accessibility: `<p>No role. The keyboard and screen readers follow the order of the items. While its items are higher than the column, it is a stop of the
+Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that is wider, such as a table, needs a scroll bar of its own (WCAG 1.4.10).</p>`,
+  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -847,9 +863,10 @@ const compacts: Page[] = [
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact),
   compact('layout-anchor', layoutAnchorCompact),
+  compact('layout-column', layoutColumnCompact),
 ];
 /** Specifications of the Carbon design, by component. */
-const CARBON: Record<string, Design> = { 'layout-anchor': layoutAnchorCarbon, 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+const CARBON: Record<string, Design> = { 'layout-anchor': layoutAnchorCarbon, 'layout-column': layoutColumnCarbon, 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,

@@ -69,7 +69,7 @@ export const anchor: LayoutManager = {
   name: 'anchor',
   attributes: ['anchors', ...SIDES],
   // Not hidden: an area with hidden overflow still scrolls to what gets the focus.
-  area: 'position: relative; overflow: clip;',
+  area: () => 'position: relative; margin: 0; padding: 0; overflow: clip;',
   // Isolated, so that a z-index within an item does not lift it above a later one.
   item: 'position: absolute; box-sizing: border-box; margin: 0; isolation: isolate;',
   place(placement) {

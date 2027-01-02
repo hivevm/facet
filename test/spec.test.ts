@@ -156,6 +156,17 @@ test('the page of the anchor layout shows the sketch of docs/ with a text altern
   }
 });
 
+// Verifies: CMP-column-layout
+test('the page of the column layout shows the sketch of docs/ with a text alternative, in every design and without one', async () => {
+  const { files } = await import('../catalog/generate');
+  expect(await Bun.file(`${import.meta.dir}/../docs/layout-column.svg`).exists()).toBe(true);
+  for (const prefix of ['', 'compact-', 'carbon-', 'headless-']) {
+    const [image = ''] = /<img [^>]*src="\.\.\/\.\.\/docs\/layout-column\.svg"[^>]*>/.exec(files[`${prefix}layout-column.html`]!) ?? [];
+    const alt = (/alt="([^"]*)"/.exec(image)?.[1] ?? '').replace(/\s+/g, ' ');
+    expect({ prefix, missing: ['as wide as the column', 'gap between them', 'hidden or has no height', 'no second gap', 'scrolls up and down', 'never to the side'].filter((words) => !alt.includes(words)) }).toEqual({ prefix, missing: [] });
+  }
+});
+
 test('every link between the pages of the catalog leads to a page and a section that exist', async () => {
   const { files } = await import('../catalog/generate');
   const ids = Object.fromEntries(Object.entries(files).map(([file, html]) => [file, new Set([...html.matchAll(/\bid="([^"]+)"/g)].map((m) => m[1]!))]));

@@ -21,12 +21,11 @@ export const tabsFrame = (d: TabsSize) => css`
    * Arranged by a layout: the items give no size, so a panel takes the rest of the height that the
    * page gives the tabs, or a height of its own from the page.
    */
-  [part="panel"].arranged { padding: 0; }
-  /* The items lie above the panel, and would hide the focus ring that a design draws inside it. */
-  [part="panel"].arranged:focus-visible::after {
+  ${rest(d.height)}
+  /* Anchored items lie above the panel, and would hide the focus ring a design draws inside it. */
+  [part="panel"].anchor:focus-visible::after {
     content: ""; position: absolute; inset: 0; z-index: 1; outline: inherit; outline-offset: inherit; pointer-events: none;
   }
-  ${rest(d.height)}
   [part="panel"][hidden] { display: none; }
   @media (forced-colors: active) {
     [part="list"] { border-bottom: ${px(d.divider)} solid CanvasText; }

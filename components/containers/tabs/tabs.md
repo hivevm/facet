@@ -9,8 +9,10 @@ Tabs divide related content into areas, of which one is visible at a time.
 - **secondary**: for areas within one of them
 - Without a `label`, screen readers do not announce what the tabs are about.
 - **layout**: arranges the content of every tab by a layout, such as `layout="anchor"`, once the
-  application has imported it. The tabs then need a height from your CSS. See
-  [anchor layout](../../layouts/layout-anchor/layout-anchor.md).
+  application has imported it. Anchored items give the tabs no height, so they need one from your
+  CSS. With `layout="column"` a tab is as high as its items, with `gap` between them. See
+  [anchor layout](../../layouts/layout-anchor/layout-anchor.md) and
+  [column layout](../../layouts/layout-column/layout-column.md).
 - Icons in tabs do not exist here yet.
 
 ## Content

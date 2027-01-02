@@ -27,10 +27,10 @@ export const dialogFrame = (d: DialogSize) => css`
    */
   [part="content"] { flex: 0 1 auto; min-height: 0; margin: 0 ${px(-d.padding)}; padding: 0 ${px(d.padding)}; overflow-y: auto; overscroll-behavior: contain; }
   /*
-   * Arranged by a layout: the items give no size, so it takes what the page gives the container or
-   * the content. Nothing scrolls, and the area ends where the headline does.
+   * Arranged by a layout: it takes what the page gives the container or the content. The layout
+   * says whether it scrolls, and how far it extends.
    */
-  [part="content"].arranged { flex-grow: 1; margin: 0; padding: 0; }
+  [part="content"].arranged { flex-grow: 1; }
   ::slotted(p:first-of-type) { margin-top: 0; }
   ::slotted(p:last-of-type) { margin-bottom: 0; }
   [part="actions"] { flex: none; display: flex; flex-wrap: wrap; justify-content: flex-end; gap: ${px(d.gap)}; margin-top: ${px(d.actionsGap)}; }
