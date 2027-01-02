@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 644" width="1000" height="644" role="img" aria-labelledby="title desc">
   <title id="title">The row: twelve columns, split by the width of the row</title>
-  <desc id="desc">Three sketches. First, a row with twelve equal columns and a gutter of 24 pixels between two of them, none at the edges: children that take 3, 6, and 3 columns, a child that takes 8 columns beside one without cols that takes what is left, and three children without cols with an equal part each. Second, the same three children with cols 12, md:6, and lg:4: one below the other in a narrow row, two in a line from 768 pixels, three in a line from 1024 pixels. Third, alignment: children of different heights at the start, in the center, and at the end of their line, and two children of 3 columns in the center of the row and at its two edges.</desc>
+  <desc id="desc">Three sketches. First, a row with twelve equal columns and a gutter of 24 pixels between two of them, none at the edges: children that take 3, 6, and 3 columns, a child that takes 8 columns beside one without columns that takes what is left, and three children without columns with an equal part each. Second, the same three children with columns 12, md:6, and lg:4: one below the other in a narrow row, two in a line from 768 pixels, three in a line from 1024 pixels. Third, alignment: children of different heights at the start, in the center, and at the end of their line, and two children of 3 columns in the center of the row and at its two edges.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1b1d22; }
     .h { font-size: 16px; font-weight: 600; }
@@ -50,25 +50,25 @@
   <text class="s" x="866" y="70" text-anchor="middle">11</text>
   <text class="s" x="947.3" y="70" text-anchor="middle">12</text>
   <rect class="item" x="24" y="84" width="220" height="42"/>
-  <text class="m" x="134" y="110" text-anchor="middle">cols="3"</text>
+  <text class="m" x="134" y="110" text-anchor="middle">columns="3"</text>
   <rect class="item" x="268" y="84" width="464" height="42"/>
-  <text class="m" x="500" y="110" text-anchor="middle">cols="6"</text>
+  <text class="m" x="500" y="110" text-anchor="middle">columns="6"</text>
   <rect class="item" x="756" y="84" width="220" height="42"/>
-  <text class="m" x="866" y="110" text-anchor="middle">cols="3"</text>
+  <text class="m" x="866" y="110" text-anchor="middle">columns="3"</text>
   <rect class="item" x="24" y="136" width="626.7" height="42"/>
-  <text class="m" x="337.3" y="162" text-anchor="middle">cols="8"</text>
+  <text class="m" x="337.3" y="162" text-anchor="middle">columns="8"</text>
   <rect class="item" x="674.7" y="136" width="301.3" height="42"/>
-  <text x="825.3" y="162" text-anchor="middle">without cols: what is left</text>
+  <text x="825.3" y="162" text-anchor="middle">without columns: what is left</text>
   <rect class="item" x="24" y="188" width="301.3" height="42"/>
-  <text x="174.7" y="214" text-anchor="middle">without cols: an equal part</text>
+  <text x="174.7" y="214" text-anchor="middle">without columns: an equal part</text>
   <rect class="item" x="349.3" y="188" width="301.3" height="42"/>
-  <text x="500" y="214" text-anchor="middle">without cols: an equal part</text>
+  <text x="500" y="214" text-anchor="middle">without columns: an equal part</text>
   <rect class="item" x="674.7" y="188" width="301.3" height="42"/>
-  <text x="825.3" y="214" text-anchor="middle">without cols: an equal part</text>
+  <text x="825.3" y="214" text-anchor="middle">without columns: an equal part</text>
 
   <!-- 2: the same children at three widths -->
   <text class="h" x="24" y="284">2. The width of the row decides</text>
-  <text class="m" x="340" y="284">cols="12 md:6 lg:4"</text>
+  <text class="m" x="340" y="284">columns="12 md:6 lg:4"</text>
   <rect class="box" x="24" y="300" width="150" height="132"/>
   <rect class="item" x="24" y="301" width="150" height="38"/>
   <text x="99" y="325" text-anchor="middle">A</text>
