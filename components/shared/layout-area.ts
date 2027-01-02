@@ -1,6 +1,6 @@
 /**
- * Applies a layout manager to an area of a container (CMP-layout-managers): the slot in its shadow
- * root whose parent has the class `arranged`.
+ * Applies a layout manager to an area of a container (CMP-layout-on-any-element): the slot in its
+ * shadow root whose parent has the class `arranged`.
  */
 import { nothing, type ReactiveController, type ReactiveControllerHost } from 'lit';
 import { emptyRule, layoutRules, layouts, roomRules, type LayoutManager, type Placement } from './layout';

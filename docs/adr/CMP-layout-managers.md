@@ -1,6 +1,6 @@
 # CMP-layout-managers: A layout manager arranges the children of a container, as an element or by `layout`
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by CMP-layout-on-any-element
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/`, `components/shared/layouts/`, `components/containers/dialog/`, `components/containers/tabs/`, a new layout, a new container

@@ -1,6 +1,6 @@
 /**
  * Binding of the column layout: a free area whose children the layout manager column arranges
- * (CMP-column-layout). It has no state, so no behavior of its own: the manager is
+ * (CMP-column-layout-by-attribute). It has no state, so no behavior of its own: the manager is
  * shared/layouts/column.ts. The entry of the installed design changes nothing of it.
  */
 import { html } from 'lit';
@@ -11,7 +11,7 @@ import { column } from '../../shared/layouts/column';
 import { layoutColumnHeadless } from './frame';
 import type { DesignIcon } from '../../shared/design';
 
-// Now a container takes it with layout="column" (CMP-layout-managers §2).
+// Now a container takes it with layout="column" (CMP-layout-on-any-element §2).
 layouts.add(column);
 
 /** As wide as the element around it, and as high as its items unless it is given a height. */

@@ -1,6 +1,6 @@
 # CMP-anchor-layout-with-size: The anchor layout ties each item to the sides it names, and takes its width and height
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/layout-anchor/`, `components/shared/layouts/anchor.ts`, `designs/*/layouts/layout-anchor.*`, `docs/layout-anchor.svg`

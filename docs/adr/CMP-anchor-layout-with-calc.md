@@ -1,6 +1,6 @@
 # CMP-anchor-layout-with-calc: The anchor layout ties each item to the sides it names, at a distance that may be calculated
 
-- **Status:** 🟢 accepted
+- **Status:** ⚪ superseded by CMP-anchor-layout-with-size
 - **Date:** 2027-01-01
 - **Deciders:** @mbrigl (maintainer)
 - **Supersedes:** [CMP-anchor-layout](CMP-anchor-layout.md)

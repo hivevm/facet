@@ -16,4 +16,4 @@ only says where it stands and how large it is.
 
 ## Builds on
 `FacetElement`, and `LayoutArea`, which applies a layout manager to the slot of a container. See
-[CMP-layout-managers](../../docs/adr/CMP-layout-managers.md).
+[CMP-layout-on-any-element](../../docs/adr/CMP-layout-on-any-element.md).

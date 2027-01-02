@@ -1,6 +1,7 @@
 /**
  * The layouts in a real browser: the anchor and the column layout as an element, in a dialog and in
- * a tab (CMP-layout-managers, CMP-anchor-layout-with-calc, CMP-column-layout), in every engine.
+ * a tab (CMP-layout-on-any-element, CMP-anchor-layout-with-size, CMP-column-layout-by-attribute),
+ * in every engine.
  */
 import { expect, test } from 'bun:test';
 import type { Page } from 'playwright-core';
@@ -50,7 +51,7 @@ const known = (all: Record<string, string>) => Object.fromEntries(Object.entries
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-layout-managers, CMP-anchor-layout-with-calc, G-9
+  // Verifies: CMP-layout-on-any-element, CMP-anchor-layout-with-size, G-9
   test.skipIf(!has)(`${engine}: the element, a dialog and a tab place the same items the same way, in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `${STYLE}<style>
@@ -73,7 +74,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-layout-managers
+  // Verifies: CMP-layout-on-any-element
   test.skipIf(!has)(`${engine}: a container without a layout, or with an unknown one, arranges nothing; the page gives the whole dialog or tabs a size`, async () => {
     for (const [look, forcedColors] of [...LOOKS.map((l) => [l, 'none'] as const), ['compact', 'active'] as const]) {
       const page = await open(look, `<h5-dialog id="plain" headline="A"><p id="p">Text</p></h5-dialog><h5-dialog id="unknown" headline="A" layout="later"><p id="q">Text</p></h5-dialog>
@@ -110,7 +111,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-layout-managers
+  // Verifies: CMP-layout-on-any-element
   test.skipIf(!has)(`${engine}: a layout writes nothing to a child and keeps the order of the keyboard, and follows a child that is added, moved or removed`, async () => {
     const markup = '<button id="c" anchors="bottom right">C</button><button id="a" anchors="top left" style="color: red" class="own">A</button><button id="b" anchors="bottom left">B</button>';
     const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor id="l">${markup}</h5-layout-anchor></div>`, engine);
@@ -168,7 +169,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 60_000);
 
-  // Verifies: CMP-layout-managers
+  // Verifies: CMP-layout-on-any-element
   test.skipIf(!has)(`${engine}: a layout stays when a design is installed after it rendered`, async () => {
     const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor><div id="i" anchors="top:10 left:10 right:10 bottom:10"></div></h5-layout-anchor></div>`, engine);
     const place = await page.evaluate(async () => {
@@ -184,7 +185,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-anchor-layout-with-calc
+  // Verifies: CMP-anchor-layout-with-size
   test.skipIf(!has)(`${engine}: left and right stay the sides of the screen from right to left, and an item tied to neither stands where its text begins`, async () => {
     const page = await open('headless', `${STYLE}<div class="area" dir="rtl" style="position: absolute; left: 0"><h5-layout-anchor>
       <div data-id="left" anchors="left:10"><i></i></div><div data-id="right" anchors="right:10"><i></i></div><div data-id="start" anchors="top"><i></i></div></h5-layout-anchor></div>`, engine);
@@ -192,7 +193,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-anchor-layout-with-calc
+  // Verifies: CMP-anchor-layout-with-size
   test.skipIf(!has)(`${engine}: the anchor layout fills the element around it, does not scroll, cuts off what lies beyond, and a later item lies above an earlier one`, async () => {
     const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor id="l">
       <div id="under" anchors="fill"><b style="position: absolute; z-index: 5; inset: 0">x</b></div><div id="over" anchors="top:10 left:10"><i></i></div>
@@ -249,7 +250,7 @@ const tab = (engine: string) => (engine === 'webkit' ? 'Alt+Tab' : 'Tab');
 for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
   const has = engines.includes(engine);
 
-  // Verifies: CMP-column-layout, CMP-layout-managers, G-9
+  // Verifies: CMP-column-layout-by-attribute, CMP-layout-on-any-element, G-9
   test.skipIf(!has)(`${engine}: the column stands the same items the same way as an element, in a dialog and in a tab, in every design and without one`, async () => {
     for (const look of LOOKS) {
       const page = await open(look, `${STYLE}<style>#dialog::part(container) { box-sizing: content-box; width: 400px; max-width: none; max-height: none; padding: 20px } #tabs, .column { width: 400px }</style>
@@ -273,7 +274,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 120_000);
 
-  // Verifies: CMP-column-layout
+  // Verifies: CMP-column-layout-by-attribute
   test.skipIf(!has)(`${engine}: an item without a height leaves no gap also where the page sets every margin to 0, and takes its place once it gets one`, async () => {
     const page = await open('headless', `${STYLE}<style>* { margin: 0 }</style><h5-layout-column id="c" gap="10" style="width: 400px"><div id="a"></div><div id="b"><i></i></div><div id="d" hidden><i></i></div><div id="e"><i></i></div></h5-layout-column>`, engine);
     await errors(page);
@@ -294,7 +295,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-column-layout
+  // Verifies: CMP-column-layout-by-attribute
   test.skipIf(!has)(`${engine}: a height comes from the attribute, the page or the layout around it, and percentages refer to it; without one they have no effect`, async () => {
     const items = '<div class="p" height="50%"><i></i></div><div class="q" height="50%-20px"><i></i></div><div height="100"></div>';
     const page = await open('headless', `${STYLE}<h5-layout-column id="attribute" height="200" gap="10%">${items}</h5-layout-column>
@@ -313,7 +314,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-column-layout, ACC-wcag-in-the-framework
+  // Verifies: CMP-column-layout-by-attribute, ACC-wcag-in-the-framework
   test.skipIf(!has)(`${engine}: while its items are higher the column is reached and scrolled with the keyboard, never to the side, and then it is no tab stop`, async () => {
     const page = await open('headless', `${STYLE}<button id="before">B</button><h5-layout-column id="c" height="100" style="width: 200px"><div height="300" id="i" style="width: 500px"></div></h5-layout-column>`, engine);
     await settle(page);
@@ -354,7 +355,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     await page.close();
   }, 60_000);
 
-  // Verifies: CMP-column-layout, ACC-wcag-in-the-framework
+  // Verifies: CMP-column-layout-by-attribute, ACC-wcag-in-the-framework
   test.skipIf(!has)(`${engine}: the focus ring of an item is seen on every side at the edge of the column, in a dialog and a tab too`, async () => {
     const items = ['first', 'middle', 'last'].map((id) => `<button id="${id}" height="80">${id}</button>`).join('');
     const ring = '<style>button { outline-offset: 2px !important; border: 0 } button:focus { outline: 3px solid rgb(255, 0, 0) !important }</style>';
@@ -385,7 +386,7 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     }
   }, 60_000);
 
-  // Verifies: CMP-column-layout
+  // Verifies: CMP-column-layout-by-attribute
   test.skipIf(!has)(`${engine}: the room for the focus ring makes nothing around the column scroll, and takes no press beside it`, async () => {
     const items = '<div height="900"></div>';
     for (const [name, markup] of [

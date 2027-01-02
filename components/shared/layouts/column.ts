@@ -1,6 +1,6 @@
 /**
- * The layout manager column (CMP-column-layout): stands the items one below the other, each as wide
- * as the column, which scrolls where it has a height. Without Lit, without DOM.
+ * The layout manager column (CMP-column-layout-by-attribute): stands the items one below the other,
+ * each as wide as the column, which scrolls where it has a height. Without Lit, without DOM.
  */
 import { cssLength } from '../length';
 import type { LayoutManager, Placement } from '../layout';

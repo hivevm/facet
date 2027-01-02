@@ -421,7 +421,7 @@ test('every component is in a category', () => {
   expect(wrong).toEqual([]);
 });
 
-// Verifies: CMP-layout-managers
+// Verifies: CMP-layout-on-any-element
 test('a layout manager lies in components/shared/layouts/, without a tag, and has its element, which makes it known; no layout is without one', () => {
   const managers = files.filter((f) => f.startsWith('components/shared/layouts/')).map((f) => f.slice('components/shared/layouts/'.length, -'.ts'.length));
   expect(managers).toContain('anchor');

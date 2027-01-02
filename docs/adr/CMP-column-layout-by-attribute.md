@@ -1,6 +1,6 @@
 # CMP-column-layout-by-attribute: The column layout stands the children of a container one below the other
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/layouts/layout-column/`, `components/shared/layouts/column.ts`, `designs/*/layouts/layout-column.*`, `docs/layout-column.svg`

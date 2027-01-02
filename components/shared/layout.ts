@@ -1,7 +1,7 @@
 /**
- * What a layout manager is, and those the application has imported (CMP-layout-managers). A manager
- * lies in shared/layouts/<name>.ts and says where a child goes, from attributes of the child.
- * layout-area.ts applies it to the area of a container. Without Lit, without DOM.
+ * What a layout manager is, and those the application has imported (CMP-layout-on-any-element). A
+ * manager lies in shared/layouts/<name>.ts and says where a child goes, from attributes of the
+ * child. layout-area.ts applies it to the area of a container. Without Lit, without DOM.
  */
 
 /**

@@ -1,6 +1,6 @@
 /**
  * Binding of the anchor layout: a free area whose children the layout manager anchor arranges
- * (CMP-anchor-layout-with-calc). It has no state, so no behavior of its own: the manager is
+ * (CMP-anchor-layout-with-size). It has no state, so no behavior of its own: the manager is
  * shared/layouts/anchor.ts. The entry of the installed design changes nothing of it.
  */
 import { html } from 'lit';
@@ -11,7 +11,7 @@ import { anchor } from '../../shared/layouts/anchor';
 import { layoutAnchorHeadless } from './frame';
 import type { DesignIcon } from '../../shared/design';
 
-// Now a container takes it with layout="anchor" (CMP-layout-managers §2).
+// Now a container takes it with layout="anchor" (CMP-layout-on-any-element §2).
 layouts.add(anchor);
 
 /** Fills the element around it, which needs a height: its items give it none. */
