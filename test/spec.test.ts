@@ -70,8 +70,8 @@ test('the start page of each design and headless shows every component under its
     // catalog/samples.ts fills the samples HTML cannot, and keeps the theme editor to its block.
     expect({ face, samples: html.includes('<script type="module" src="../samples.ts">'), editor: /data-component="theme-editor">(?:(?!class="sample")[^])*<h5-theme-editor data-sample/.test(main) })
       .toEqual({ face, samples: true, editor: true });
-    // The categories by purpose, in their order; layouts has no component yet, so no section.
-    const order = ['controls', 'views', 'widgets', 'containers'];
+    // The categories by purpose, in their order.
+    const order = ['controls', 'views', 'widgets', 'containers', 'layouts'];
     expect({ face, sections: [...main.matchAll(/<section id="([a-z-]+)">/g)].map((m) => m[1]) }).toEqual({ face, sections: order });
     expect({ face, navigation: [...html.matchAll(/<div class="category" data-category="([a-z-]+)">/g)].map((m) => m[1]) })
       .toEqual({ face, navigation: [...order, 'pickers'] });
@@ -142,6 +142,18 @@ test('a page in a design shows what the framework decides and what the design do
 test('no page of the catalog has content with the id of the stylesheet of the frame', async () => {
   const { files } = await import('../catalog/generate');
   expect(Object.keys(files).filter((file) => /\bid="theme-css"/.test(files[file]!))).toEqual([]);
+});
+
+// Verifies: CMP-anchor-layout-with-calc
+test('the page of the anchor layout shows the sketch of docs/ with a text alternative, in every design and without one', async () => {
+  const { files } = await import('../catalog/generate');
+  expect(await Bun.file(`${import.meta.dir}/../docs/layout-anchor.svg`).exists()).toBe(true);
+  for (const prefix of ['', 'compact-', 'carbon-', 'headless-']) {
+    const [image = ''] = /<img [^>]*src="\.\.\/\.\.\/docs\/layout-anchor\.svg"[^>]*>/.exec(files[`${prefix}layout-anchor.html`]!) ?? [];
+    const alt = /alt="([^"]*)"/.exec(image)?.[1] ?? '';
+    // It says what the sketch shows: the anchors, an item that fills, one tied to sides, a page.
+    expect({ prefix, missing: ['four anchors', 'covers the container', 'one side', 'stretched', 'window'].filter((words) => !alt.replace(/\s+/g, ' ').includes(words)) }).toEqual({ prefix, missing: [] });
+  }
 });
 
 test('every link between the pages of the catalog leads to a page and a section that exist', async () => {

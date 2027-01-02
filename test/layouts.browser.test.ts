@@ -1,0 +1,210 @@
+/**
+ * The layouts in a real browser: the anchor layout as an element, in a dialog and in a tab
+ * (CMP-layout-managers, CMP-anchor-layout-with-calc), in every engine.
+ */
+import { expect, test } from 'bun:test';
+import type { Page } from 'playwright-core';
+import { LOOKS, engines, open } from './browser/page';
+
+const IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
+/** In an area of 400 × 300 px: its place as left, top, width and height. */
+const ITEMS: [id: string, markup: string, place: string][] = [
+  ['none', '<div></div>', '0 0 400 300'],
+  ['fill', '<div anchors="fill"></div>', '0 0 400 300'],
+  ['corner', '<div anchors="top right"><i></i></div>', '350 0 50 20'],
+  ['apart', '<div anchors="top:16 right:16"><i></i></div>', '334 16 50 20'],
+  ['own', '<div top="16" right="16"><i></i></div>', '334 16 50 20'],
+  ['bar', '<div anchors="left right bottom"><i></i></div>', '0 280 400 20'],
+  ['below', '<div anchors="fill" top="56"></div>', '0 56 400 244'],
+  ['start', '<div anchors="bottom:10%"><i></i></div>', '0 250 50 20'],
+  ['calculated', '<div anchors="left:10%+5px right:calc((100% - 20px) / 4) top:10%"><i></i></div>', '45 30 260 20'],
+  ['calculated-own', '<div left="10% + 5" top="2 * (10px + 1%)" anchors="bottom"><i></i></div>', '45 26 50 274'],
+  ['vertical', '<div anchors="bottom" style="writing-mode: vertical-rl"><i></i></div>', '0 280 50 20'],
+  ['top', '<div anchors="right:2em" style="font-size: 10px"><i></i></div>', '330 0 50 20'],
+  ['beyond', '<div anchors="top:-10 left:-5"><i></i></div>', '-5 -10 50 20'],
+  ['wide', '<div anchors="fill" class="wide"></div>', '0 0 70 300'],
+  ['padded', '<div anchors="left:10 right:10 top:0" style="padding: 5px; border: 1px solid"><i></i></div>', '10 0 380 32'],
+  ['spaced', '<p anchors="top left"><i></i></p>', '0 0 50 20'],
+  ['image', `<img alt="" src="${IMAGE}" anchors="left:10 right:10 top:0">`, '10 0 380 190'],
+  ['image-own', `<img alt="" src="${IMAGE}" anchors="bottom right">`, '360 280 40 20'],
+  ...['button', 'textarea', 'select', 'iframe'].map((tag): [string, string, string] => [tag, `<${tag} anchors="fill" left="40"></${tag}>`, '40 0 360 300']),
+  ['input', '<input anchors="left:5 right:5 top bottom:200">', '5 0 390 100'],
+  ['field', '<h5-button anchors="left right top:0" id="field">Save</h5-button>', ''],
+  ['nested', '<h5-layout-anchor anchors="fill" bottom="100"></h5-layout-anchor>', '0 0 400 200'],
+];
+const STYLE = '<style>body { margin: 0 } i { display: block; width: 50px; height: 20px } .wide { width: 70px } [data-id="field"] { font: 16px/20px sans-serif } .area { width: 400px; height: 300px }</style>';
+const marked = ITEMS.map(([id, markup]) => markup.replace(/^<([\w-]+)/, `<$1 data-id="${id}"`)).join('\n');
+
+/** The places of the items below the selector, relative to the area that holds them. */
+const places = (page: Page, host: string, part: string) => page.evaluate(([host, part]) => {
+  const element = document.querySelector(host!)!, area = element.shadowRoot!.querySelector(part!)!.getBoundingClientRect();
+  return Object.fromEntries([...element.querySelectorAll('[data-id]')].map((e) => {
+    const r = e.getBoundingClientRect();
+    return [(e as HTMLElement).dataset.id!, [r.left - area.left, r.top - area.top, r.width, r.height].map((n) => Math.round(n) || 0).join(' ')];
+  }));
+}, [host, part]);
+const expected = Object.fromEntries(ITEMS.filter(([, , place]) => place).map(([id, , place]) => [id, place]));
+/** Without the button of Facet, whose height is the design's. */
+const known = (all: Record<string, string>) => Object.fromEntries(Object.entries(all).filter(([id]) => id in expected));
+
+for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  const has = engines.includes(engine);
+
+  // Verifies: CMP-layout-managers, CMP-anchor-layout-with-calc, G-9
+  test.skipIf(!has)(`${engine}: the element, a dialog and a tab place the same items the same way, in every design and without one`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, `${STYLE}<style>
+        #dialog::part(container) { box-sizing: content-box; width: 400px; max-width: none; height: 400px } #dialog::part(content) { flex: none; height: 300px }
+        #tabs { width: 400px } #tabs::part(panel) { height: 300px }</style>
+        <div class="area"><h5-layout-anchor>${marked}</h5-layout-anchor></div>
+        <h5-tabs id="tabs" layout="anchor"><option value="a">A</option><option value="b">B</option><div slot="b">Other</div>
+          ${ITEMS.map(([id, markup]) => markup.replace(/^<([\w-]+)/, `<$1 slot="a" data-id="${id}"`)).join('\n')}</h5-tabs>
+        <h5-dialog id="dialog" headline="Place" layout="anchor">${marked}<button slot="actions" value="ok" top="3">OK</button></h5-dialog>`, engine);
+      const element = await places(page, '.area > h5-layout-anchor', '[part="container"]');
+      expect({ look, element: known(element) }).toEqual({ look, element: expected });
+      expect({ look, field: element.field }).toEqual({ look, field: expect.stringMatching(/^0 0 400 [1-9]/) });
+      expect({ look, tab: await places(page, '#tabs', '#panel-0') }).toEqual({ look, tab: element });
+      await page.evaluate(() => (document.querySelector('#dialog') as HTMLElement & { show(): void }).show());
+      await page.waitForTimeout(250);
+      expect({ look, dialog: await places(page, '#dialog', '[part="content"]') }).toEqual({ look, dialog: element });
+      // The actions of the dialog are not in its area.
+      expect({ look, action: await page.locator('#dialog > button[slot]').evaluate((e) => getComputedStyle(e).position) }).toEqual({ look, action: 'static' });
+      await page.close();
+    }
+  }, 120_000);
+
+  // Verifies: CMP-layout-managers
+  test.skipIf(!has)(`${engine}: a container without a layout, or with an unknown one, arranges nothing; the page gives the whole dialog or tabs a size`, async () => {
+    for (const [look, forcedColors] of [...LOOKS.map((l) => [l, 'none'] as const), ['compact', 'active'] as const]) {
+      const page = await open(look, `<h5-dialog id="plain" headline="A"><p id="p">Text</p></h5-dialog><h5-dialog id="unknown" headline="A" layout="later"><p id="q">Text</p></h5-dialog>
+        <h5-tabs id="tabs" layout="anchor" style="height: 300px"><option value="a">A</option><div slot="a" id="t"></div></h5-tabs>
+        <h5-dialog id="sized" headline="Map" layout="anchor"><div id="m"></div></h5-dialog><style>#sized::part(container) { width: 400px; height: 300px }</style>`, engine);
+      // In forced colors, the tabs have a line below them in every design.
+      await page.emulateMedia({ forcedColors });
+      const seen = await page.evaluate(async () => {
+        const style = (id: string) => { const s = getComputedStyle(document.getElementById(id)!); return [s.position, s.boxSizing, s.isolation].join(' '); };
+        const box = (e: Element) => e.getBoundingClientRect();
+        const before = [style('p'), style('q')];
+        // A layout taken away again leaves the content as it was.
+        const plain = document.querySelector('#plain') as HTMLElement & { layout: string; updateComplete: Promise<unknown> };
+        plain.layout = 'anchor'; await plain.updateComplete;
+        const arranged = style('p');
+        plain.layout = ''; await plain.updateComplete;
+        const after = [style('p'), plain.shadowRoot!.querySelector('[part="content"]')!.hasAttribute('class')];
+        const sized = document.querySelector('#sized') as HTMLElement & { show(): void };
+        sized.show();
+        await new Promise((r) => setTimeout(r, 250));
+        const tabs = document.querySelector('#tabs')!, dialog = sized.shadowRoot!.querySelector('dialog')!, padding = parseFloat(getComputedStyle(dialog).paddingBottom);
+        const border = parseFloat(getComputedStyle(dialog).borderBottomWidth);
+        return { before, arranged, after,
+          tabs: Math.round(box(tabs).bottom - box(document.querySelector('#t')!).bottom),
+          dialog: Math.round(box(dialog).bottom - padding - border - box(document.querySelector('#m')!).bottom),
+          side: Math.round(box(document.querySelector('#m')!).left - box(sized.shadowRoot!.querySelector('[part="headline"]')!).left),
+          high: box(document.querySelector('#m')!).height > 100 };
+      });
+      expect({ look, seen }).toEqual({ look, seen: {
+        before: ['static content-box auto', 'static content-box auto'], arranged: 'absolute border-box isolate', after: ['static content-box auto', false],
+        tabs: 0, dialog: 0, side: 0, high: true,
+      } });
+      await page.close();
+    }
+  }, 120_000);
+
+  // Verifies: CMP-layout-managers
+  test.skipIf(!has)(`${engine}: a layout writes nothing to a child and keeps the order of the keyboard, and follows a child that is added, moved or removed`, async () => {
+    const markup = '<button id="c" anchors="bottom right">C</button><button id="a" anchors="top left" style="color: red" class="own">A</button><button id="b" anchors="bottom left">B</button>';
+    const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor id="l">${markup}</h5-layout-anchor></div>`, engine);
+    expect(await page.locator('#l').evaluate((e) => e.innerHTML)).toBe(markup);
+    const order = [];
+    await page.locator('#c').focus();
+    for (let i = 0; i < 3; i++) {
+      order.push(await page.evaluate(() => document.activeElement!.id));
+      // WebKit reaches buttons with Alt+Tab, as Safari does.
+      await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+    }
+    expect(order).toEqual(['c', 'a', 'b']);
+    const moved = await page.evaluate(async () => {
+      const layout = document.querySelector('#l')!, frame = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const place = (e: Element) => { const r = e.getBoundingClientRect(); return [r.left, r.top, r.width, r.height].map(Math.round).join(' '); };
+      const added = Object.assign(document.createElement('div'), { id: 'n' });
+      added.setAttribute('anchors', 'fill'); added.setAttribute('left', '100');
+      layout.append(added); await frame();
+      const seen = [place(added)];
+      added.setAttribute('left', '150'); await frame(); seen.push(place(added));
+      added.removeAttribute('left'); added.setAttribute('anchors', 'left:5 right:5 top:5 bottom:5'); await frame(); seen.push(place(added));
+      // Changed while the layout is not in the page.
+      const around = layout.parentElement!;
+      layout.remove(); added.setAttribute('anchors', 'top:7 left:7 right bottom'); around.append(layout); await frame(); seen.push(place(added));
+      added.remove(); await frame(); added.setAttribute('anchors', 'top:9'); layout.append(added); added.style.width = '10px'; await frame(); seen.push(place(added));
+      return seen;
+    });
+    expect(moved).toEqual(['100 0 300 300', '150 0 250 300', '5 5 390 290', '7 7 393 293', '0 9 10 0']);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: ACC-wcag-in-the-framework
+  test.skipIf(!has)(`${engine}: the focus ring of a tab panel stays visible above an item that fills it, in every design and without one`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, '<h5-tabs id="t" layout="anchor" label="T" style="display: block; width: 300px; height: 200px"><option value="a">A</option><div slot="a" style="background: rgb(1, 2, 3)"></div></h5-tabs>', engine);
+      const panel = page.locator('#t [part="panel"]'), plain = await panel.screenshot();
+      await page.locator('#t button').focus();
+      await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab');
+      expect({ look, focused: await panel.evaluate((e) => e.matches(':focus-visible')) }).toEqual({ look, focused: true });
+      // The pixels of the panel that are no longer those of the item, on each of its four sides.
+      const ring = await page.evaluate(async ([a, b]) => {
+        const pixels = async (src: string) => {
+          const image = await createImageBitmap(await (await fetch(`data:image/png;base64,${src}`)).blob());
+          const context = new OffscreenCanvas(image.width, image.height).getContext('2d')!;
+          context.drawImage(image, 0, 0);
+          return context.getImageData(0, 0, image.width, image.height);
+        };
+        const before = await pixels(a!), after = await pixels(b!), { width, height } = before;
+        const changed = (x: number, y: number) => [0, 1, 2].some((i) => before.data[(y * width + x) * 4 + i] !== after.data[(y * width + x) * 4 + i]);
+        const near = [2, 1, 0];
+        return { top: near.some((n) => changed(width >> 1, n)), bottom: near.some((n) => changed(width >> 1, height - 1 - n)), left: near.some((n) => changed(n, height >> 1)), right: near.some((n) => changed(width - 1 - n, height >> 1)) };
+      }, [plain.toString('base64'), (await panel.screenshot()).toString('base64')]);
+      expect({ look, ring }).toEqual({ look, ring: { top: true, bottom: true, left: true, right: true } });
+      await page.close();
+    }
+  }, 60_000);
+
+  // Verifies: CMP-layout-managers
+  test.skipIf(!has)(`${engine}: a layout stays when a design is installed after it rendered`, async () => {
+    const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor><div id="i" anchors="top:10 left:10 right:10 bottom:10"></div></h5-layout-anchor></div>`, engine);
+    const place = await page.evaluate(async () => {
+      const { install } = await import('/headless/facet.js' as string) as { install: (design: object) => void };
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(':host { display: block; height: 100% } [part="container"] { height: 100% }');
+      install({ 'layout-anchor': { styles: [sheet] } });
+      await new Promise((r) => setTimeout(r, 50));
+      const r = document.querySelector('#i')!.getBoundingClientRect();
+      return [r.left, r.top, r.width, r.height].join(' ');
+    });
+    expect(place).toBe('10 10 380 280');
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-anchor-layout-with-calc
+  test.skipIf(!has)(`${engine}: left and right stay the sides of the screen from right to left, and an item tied to neither stands where its text begins`, async () => {
+    const page = await open('headless', `${STYLE}<div class="area" dir="rtl" style="position: absolute; left: 0"><h5-layout-anchor>
+      <div data-id="left" anchors="left:10"><i></i></div><div data-id="right" anchors="right:10"><i></i></div><div data-id="start" anchors="top"><i></i></div></h5-layout-anchor></div>`, engine);
+    expect(await places(page, 'h5-layout-anchor', '[part="container"]')).toEqual({ left: '10 0 50 20', right: '340 0 50 20', start: '350 0 50 20' });
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-anchor-layout-with-calc
+  test.skipIf(!has)(`${engine}: the anchor layout fills the element around it, does not scroll, cuts off what lies beyond, and a later item lies above an earlier one`, async () => {
+    const page = await open('headless', `${STYLE}<div class="area"><h5-layout-anchor id="l">
+      <div id="under" anchors="fill"><b style="position: absolute; z-index: 5; inset: 0">x</b></div><div id="over" anchors="top:10 left:10"><i></i></div>
+      <button id="out" anchors="left:10 top:600">Out</button></h5-layout-anchor></div><div id="auto"><h5-layout-anchor><div>Text</div></h5-layout-anchor></div>`, engine);
+    const seen = await page.evaluate(() => {
+      const layout = document.querySelector('#l')!, area = layout.shadowRoot!.querySelector('[part="container"]')!, { width, height } = layout.getBoundingClientRect();
+      (document.querySelector('#out') as HTMLElement).focus();
+      area.scrollTop = 50;
+      return { size: [width, height], scrolled: [area.scrollTop, layout.scrollTop], above: document.elementFromPoint(20, 20)!.closest('#over, #under')!.id,
+        out: document.elementFromPoint(20, 610)?.id === 'out', none: document.querySelector('#auto')!.getBoundingClientRect().height };
+    });
+    expect(seen).toEqual({ size: [400, 300], scrolled: [0, 0], above: 'over', out: false, none: 0 });
+    await page.close();
+  }, 60_000);
+}

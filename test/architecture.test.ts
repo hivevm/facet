@@ -421,6 +421,24 @@ test('every component is in a category', () => {
   expect(wrong).toEqual([]);
 });
 
+// Verifies: CMP-layout-managers
+test('a layout manager lies in components/shared/layouts/, without a tag, and has its element, which makes it known; no layout is without one', () => {
+  const managers = files.filter((f) => f.startsWith('components/shared/layouts/')).map((f) => f.slice('components/shared/layouts/'.length, -'.ts'.length));
+  expect(managers).toContain('anchor');
+  expect(files.filter((f) => f.startsWith('components/layouts/') && isTag(f)).map((f) => f.split('/')[2])).toEqual(managers.map((name) => `layout-${name}`));
+  for (const name of managers) {
+    const source = sources[`components/shared/layouts/${name}.ts`]!;
+    expect({ name, declared: source.includes(`: LayoutManager = {\n  name: '${name}',`), behavior: behaviors.has(`components/shared/layouts/${name}.ts`) }).toEqual({ name, declared: true, behavior: true });
+    expect({ name, added: new RegExp(`^layouts\\.add\\(${name}\\);$`, 'm').test(sources[`components/layouts/layout-${name}/element.ts`]!) }).toEqual({ name, added: true });
+    // The entry of a design takes the styles of the frame only.
+    const frame = `layout${name[0]!.toUpperCase()}${name.slice(1)}Frame`;
+    for (const design of DESIGNS) expect({ design, name, frame: sources[`designs/${design}/layouts/layout-${name}.ts`]!.includes(`{ styles: [${frame}] };`) }).toEqual({ design, name, frame: true });
+  }
+  // Declared nowhere else, and a container names no manager it did not get from the application.
+  expect(files.filter((f) => /: LayoutManager = \{/.test(sources[f]!) && !f.startsWith('components/shared/layouts/'))).toEqual([]);
+  expect(files.filter((f) => !f.startsWith('components/layouts/') && imports(f).local.some((i) => i.startsWith('components/shared/layouts/')))).toEqual([]);
+});
+
 // Verifies: CMP-categories-by-purpose
 test('every binding builds on FacetElement, every view on ViewElement', () => {
   // Class to the class it extends, from the declarations of all files.

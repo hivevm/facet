@@ -1,0 +1,7 @@
+{
+  "sizes": { "default": { "padding": 0 } },
+  "variants": { "anchor": {} },
+  "anatomy": [{ "name": "Container", "part": "container", "side": "left", "ring": true }],
+  "measurements": [{ "name": "Padding", "size": "padding", "part": "container", "style": "padding-top" }],
+  "states": { "enabled": "Draws nothing: no fill, no border and no color. Only its items are seen" }
+}

@@ -1,5 +1,5 @@
 {
-  "state": { "options": "{ value, label, group, disabled }[]", "value": "string", "disabled": "boolean" },
+  "state": { "options": "{ value, label, group, disabled }[]", "value": "string", "disabled": "boolean", "layout": "string, such as anchor: the layout that arranges each panel" },
   "actions": { "select": "select a tab (click)", "move": "select the next, previous, first or last tab" },
   "reactions": { "input": "on selection, if changed", "change": "on selection, if changed, after input" },
   "keyboard": { "Tab": "focus the selected tab, then its content", "Arrow right, Arrow left": "select the next or previous tab", "Home, End": "select the first or last tab" },

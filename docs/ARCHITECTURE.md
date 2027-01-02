@@ -24,10 +24,6 @@ design, Material 3, Compact, Carbon, a derived one or one of its own, which plug
 component. The application switches the theme of the design at run time. Without a design the
 components render headless.](framework-and-designs.svg)
 
-Where the code stands apart from the target today:
-
-- There are no layout components yet.
-
 This page is the overview. The reasons behind it are in the [architecture decisions](adr/), above
 all [ARCH-framework-and-designs](adr/ARCH-framework-and-designs.md) and
 [DSGN-designs-share-one-interface](adr/DSGN-designs-share-one-interface.md). Every component
@@ -177,7 +173,7 @@ the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `layouts`: arrange components in a container | none yet; the folder comes with the first layout component | — |
+| `layouts`: arrange components in a container ([CMP-layout-managers](adr/CMP-layout-managers.md)) | anchor layout ([CMP-anchor-layout-with-calc](adr/CMP-anchor-layout-with-calc.md)) | `FacetElement`, and `LayoutArea` with a layout manager, see "Layouts" |
 
 ```mermaid
 classDiagram
@@ -255,6 +251,29 @@ add languages with `defineMessages` from `@hivevm/facet/messages`. See
 [ARCH-texts-and-languages](adr/ARCH-texts-and-languages.md). A new text goes into `Messages` and
 `en`, never into a behavior, a binding or a design.
 
+## Layouts
+
+A layout manager holds an arrangement: which attributes of a child it reads, and where the child
+goes ([CMP-layout-managers](adr/CMP-layout-managers.md)). The same manager arranges a free area and
+the content of a container:
+
+| File | Contains |
+|---|---|
+| `components/shared/layouts/<name>.ts` | the manager, without Lit and the DOM, so that its reading of the attributes is tested without a browser |
+| `components/shared/layout.ts` | `LayoutManager`; `layouts`, the managers the application has imported; `layoutRules()`, the CSS rules of a manager for children with given attributes |
+| `components/shared/layout-area.ts` | `LayoutArea`, a controller of Lit: it puts the rules into a stylesheet of the shadow root and follows the children |
+| `components/layouts/layout-<name>/` | the element, a container with this one manager. Its `element.ts` adds the manager to `layouts` |
+
+Dialog and tabs have a `LayoutArea` whose manager `layout` names. Without one that is known, the
+area has no class `arranged` and the shadow root no stylesheet of it. A rule finds its children by
+the values of their attributes, `::slotted([anchors="top right"]:not([top])…)`. So nothing is
+written to a child, and the CSS of the page wins. A distance that the manager does not know never
+reaches the stylesheet, and the values in a selector are escaped. `test/layout.test.ts` checks the
+manager, `test/layouts.browser.test.ts` the places in every engine and design.
+
+To add a layout, write its manager and its element, and the entry of each design with the styles of
+the frame only. It has no `behavior.ts`: the manager is its behavior.
+
 ## Shared parts
 
 `components/shared` contains what is the same in every design. What belongs to one design is in
@@ -285,6 +304,8 @@ Components that behave alike share a base class:
 | `aria.ts` | every binding with a control in its shadow root | names and descriptions from the page reach that control ([ACC-names-from-page](adr/ACC-names-from-page.md)) |
 | `texts.ts` | every binding with texts | `Texts`, the texts of `messages.ts` in the language of the page, see "Texts" |
 | `icon.ts` | calendar, time picker, data table, snackbar, breadcrumbs, entry list, theme editor | `iconOr()`: the icon of the design, or headless a glyph in its place |
+| `layout.ts`, `layout-area.ts`, `layouts/anchor.ts` | layouts; dialog, tabs | the layout managers and what applies them, see "Layouts" |
+| `length.ts` | anchor layout | `cssLength()`: reads a length, a percentage or a calculation such as `10%+5px` from a text of the page, and gives CSS that is safe in a stylesheet |
 | `reveal.ts`, `outside.ts` | list, tree; dialog | scrolling an item into view without scrolling the page; a press beside a dialog |
 | `image-colors.ts` | theme editor | the colors of an image that suit as a source color |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |

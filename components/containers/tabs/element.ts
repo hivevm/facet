@@ -5,6 +5,7 @@
 import { html, nothing, type PropertyDeclarations } from 'lit';
 import { TabsBehavior } from './behavior';
 import { ChoiceElement } from '../../shared/choice-element';
+import { LayoutArea } from '../../shared/layout-area';
 import type { AriaTarget } from '../../shared/aria';
 import { tabsHeadless } from './frame';
 import type { DesignIcon } from '../../shared/design';
@@ -17,21 +18,28 @@ export abstract class TabsElement extends ChoiceElement {
   declare protected readonly designIcon: DesignIcon<'tabs'>;
   /** Without a design: the headless tabs. An entry of the installed design replaces it. */
   static styles = tabsHeadless;
-  static properties: PropertyDeclarations = { variant: { reflect: true } };
+  static properties: PropertyDeclarations = { variant: { reflect: true }, layout: {} };
   /**
    * primary: for the main areas of a page. secondary: within such an area. A design may show both
    * the same way.
    */
   declare variant: 'primary' | 'secondary';
+  /**
+   * The layout that arranges each panel, such as "anchor" (CMP-layout-managers). It has an effect
+   * once the application has imported it, `@hivevm/facet/layout-<name>`.
+   */
+  declare layout: string;
   protected behavior = new TabsBehavior((reaction) => this.react(reaction));
   /** Only its own: a panel may contain a select. */
   protected readonly source = ':scope > option';
   protected readonly steps = { ArrowRight: 1, ArrowLeft: -1, Home: -Infinity, End: Infinity };
   private shown = '';
+  private readonly area = new LayoutArea(this, () => this.layout);
 
   constructor() {
     super();
     this.variant = 'primary';
+    this.layout = '';
   }
 
   private hasPanel(value: string) { return [...this.children].some((el) => el.slot === value); }
@@ -53,7 +61,7 @@ export abstract class TabsElement extends ChoiceElement {
           </button>`)}
       </div>
       ${state.options.map((option, i) => (this.hasPanel(option.value) ? html`
-        <div part="panel" id="panel-${i}" role="tabpanel" aria-labelledby="tab-${i}" tabindex="0" ?hidden=${i !== selected}>
+        <div part="panel" class=${this.area.className} id="panel-${i}" role="tabpanel" aria-labelledby="tab-${i}" tabindex="0" ?hidden=${i !== selected}>
           <slot name=${option.value}></slot></div>` : nothing))}`;
   }
 
