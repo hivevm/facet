@@ -107,8 +107,8 @@ test('a disabled field does not accept input', () => {
   expect(b.state.value).toBe('');
 });
 
-// Verifies: CMP-fields-share-anatomy
-test('the clear button empties the number, completed with commit (CMP-fields-share-anatomy)', () => {
+// Verifies: CMP-fields-on-one-base
+test('the clear button empties the number, completed with commit (CMP-fields-on-one-base)', () => {
   const { b, events } = create({ value: '12' });
   expect(b.canClear).toBe(true);
   b.clear();

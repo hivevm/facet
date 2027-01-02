@@ -1,6 +1,6 @@
 # CMP-field-by-type: `h5-field` creates the field of its type, for forms built from data
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2027-01-02
 - **Deciders:** @mbrigl (maintainer)
 - **Applies to:** `components/controls/field/`, `components/controls/fields.md`, `catalog/generate.ts`, `docs/GLOSSARY.md`, a new field or area, a new property of a field or area

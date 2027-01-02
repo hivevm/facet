@@ -1,6 +1,6 @@
 /**
  * Binding of the text area: the markup, everything else comes from the common part with the text
- * field. As the only area it has the clear button of the fields (CMP-fields-share-anatomy), beside
+ * field. As the only area it has the clear button of the fields (CMP-fields-on-one-base), beside
  * its first line. The entry of the installed design draws it; without one, it renders headless.
  */
 import { html, nothing, type PropertyDeclarations } from 'lit';

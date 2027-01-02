@@ -29,7 +29,7 @@ it in their name.
   picker beside them: a calendar, times, colors or options. Material shows the times always, and the
   calendar in narrow windows, in a modal dialog. The pickers are parts of the fields, not components
   of their own, and are described in the chapter "Pickers" of the catalog: the pages of the fields
-  only refer to them. See [CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md) and
+  only refer to them. See [CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md) and
   [ARCH-views-render-into-host](../../docs/adr/ARCH-views-render-into-host.md).
 - **Name and description.** The text names a button, an icon button needs its `aria-label`.
   `aria-haspopup`, `aria-expanded` and `aria-description` of a button are set on the element.
@@ -46,7 +46,7 @@ it in their name.
 `ButtonBehavior` ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
 The fields on `FieldElement`. Text field, text area, number, date, time and color field on
 `TypedFieldElement` in `components/shared/field-element.ts`, the binding of `FieldBehavior`
-([CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md)); those with a picker on
+([CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md)); those with a picker on
 `PickerFieldElement`. Select and option field on `OptionsFieldElement` in
 `components/shared/options-field-element.ts`. Segmented button and radio area on
 `ChoiceFieldElement`; they share the choice of one option with the tabs, `ChoiceElement`. The chip

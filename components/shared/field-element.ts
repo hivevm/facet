@@ -1,8 +1,8 @@
 /**
- * Common binding of the fields on FieldBehavior (CMP-fields-share-anatomy): text field, text area,
+ * Common binding of the fields on FieldBehavior (CMP-fields-on-one-base): text field, text area,
  * number, date, time and color field. TypedFieldElement exchanges value and configuration with the
  * behavior, gives the form value and validity, completes and resets, and writes the field with one
- * input (group A of CMP-fields-share-anatomy); PickerFieldElement adds the button and what it opens
+ * input (group A of CMP-fields-on-one-base); PickerFieldElement adds the button and what it opens
  * beside the input (group B).
  */
 import { html, nothing, type PropertyDeclarations, type TemplateResult } from 'lit';
@@ -139,8 +139,8 @@ export abstract class TypedFieldElement<S extends FieldState = FieldState> exten
   }
 
   /**
-   * The field with one input (CMP-fields-share-anatomy): before it the icon of the slot
-   * leading-icon, after it the buttons (CMP-fields-share-anatomy). See InputAttributes and the
+   * The field with one input (CMP-fields-on-one-base): before it the icon of the slot
+   * leading-icon, after it the buttons (CMP-fields-on-one-base). See InputAttributes and the
    * parts beforeInput, afterInput, buttons, popup and below. The text area writes its own.
    */
   protected ariaTargets(): AriaTarget[] {

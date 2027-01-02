@@ -1,5 +1,5 @@
 /**
- * The parts beside the input that every field has (CMP-fields-share-anatomy): before it an optional
+ * The parts beside the input that every field has (CMP-fields-on-one-base): before it an optional
  * icon, slot leading-icon; after it the clear button, when the field has a value and is not
  * required, and the button of a picker. The looks: sideStyles in designs/<design>/field.ts;
  * headless, fieldHeadless in shared/css.ts.

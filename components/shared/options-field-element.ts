@@ -1,6 +1,6 @@
 /**
  * Common binding of select and option field, a choice of options (group C of
- * CMP-fields-share-anatomy): value and values, the options from <option> and <optgroup> children,
+ * CMP-fields-on-one-base): value and values, the options from <option> and <optgroup> children,
  * form value and validity, reset, and the menu with the option list. Each one writes its field
  * itself.
  */

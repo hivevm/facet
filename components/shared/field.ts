@@ -1,5 +1,5 @@
 /**
- * Common part of every field, see CMP-fields-share-anatomy. Without Lit, without DOM.
+ * Common part of every field, see CMP-fields-on-one-base. Without Lit, without DOM.
  * CheckedBehavior: what every field checks, whatever its value, and when it shows a problem. The
  * file area builds on it. FieldBehavior: a value that is typed as text. A field reads a text as a
  * value and writes a value as text, in the format of its type. The value is empty while the text is
@@ -128,7 +128,7 @@ export abstract class FieldBehavior<S extends FieldState = FieldState> extends C
 
   /**
    * Whether there is something to clear. The field offers it only when it is not required
-   * (CMP-fields-share-anatomy).
+   * (CMP-fields-on-one-base).
    */
   get canClear(): boolean { return !this.locked && this.state.text !== ''; }
 
