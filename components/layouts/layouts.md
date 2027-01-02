@@ -22,6 +22,8 @@ below each other, and the anchor layout to tie something to a side.
 - **Your CSS wins** over a layout.
 - **Any child.** A child may be any element, and may be a layout itself. Text that stands in no
   element is not arranged, and neither is a `<dialog>` or a popover, which the browser places.
+- **No element without a box.** What stands in an element with `display: contents` is not arranged,
+  though a column scrolls for it.
 
 ## The attribute
 - **An attribute, no component.** `layout="<name>"` on any element arranges its direct children. In
@@ -29,8 +31,6 @@ below each other, and the anchor layout to tie something to a side.
   none.
 - **Imported.** The application imports `@hivevm/facet/layout-<name>`. Until then, the attribute has
   no effect.
-- **No element without a box.** What stands in an element with `display: contents` is not arranged,
-  though a column scrolls for it.
 - **Marks.** What a layout has to note stands in attributes that start with `data-facet-`. A
   container that scrolls gets a `tabindex`, unless it has one.
 - **Layers.** The rules lie in the layer `facet-layout`. If your CSS has layers itself, name that

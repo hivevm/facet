@@ -3,11 +3,12 @@ The row splits its width into twelve columns, and each child says how many of th
 number may differ with the width of the row, from a phone to a wide screen.
 
 ![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
-them children that take 3, 6, and 3 columns, and children that share the row equally. The same three
+them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes
+what is left, and children that share the row equally. The same three
 children with cols 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
 medium row, and three in a line in a wide row. Children of different heights at the start, in the
 center, and at the end of a line, and two children in the center of the
-row.](../../../docs/layout-row.svg)
+row and at its two ends.](../../../docs/layout-row.svg)
 
 ## Usage
 - Put the content into the direct children of the row. Only they are columns, and they may be any
@@ -17,10 +18,18 @@ row.](../../../docs/layout-row.svg)
 - Give a width in columns, not in pixels.
 - For items below each other, take the [column layout](../layout-column/layout-column.md), and to
   tie an item to a side, the [anchor layout](../layout-anchor/layout-anchor.md). A row can be an
-  item of both.
-- The row is as wide as its container, whatever it holds. In a container that is only as wide as its
-  content, such as an item of a flex container, the row is 0 px wide until your CSS gives it a
-  width: `h5-row { width: 100% }` or `flex: 1`.
+  item of both, in the anchor layout tied left and right.
+- The row is as wide as its container, whatever it holds. So a container that is only as wide as its
+  content gets no width from it, and your CSS has to give the row one:
+  - in a dialog `width: 30rem; max-width: 100%`. Without it, the dialog shrinks to its least width.
+    Most dialogs stay narrower than `sm`, so there the value without a size counts;
+  - in a flex container `flex: 1`, as the row is 0 px wide there.
+- What the browser or Facet shows above the page, a dialog, a popover, or a snackbar, takes no
+  column.
+- An element with `display: contents` is no column, and neither is what stands in it. Give `cols` to
+  an element with a box.
+- A checkbox or a switch takes presses over the whole width of its column. Put it into a `div` where
+  that is too much.
 
 ## Columns
 | `cols` of a child | Effect |
@@ -37,8 +46,14 @@ row.](../../../docs/layout-row.svg)
 </h5-row>
 ```
 
-What does not fit into a line goes to the next one. A wrong value is ignored. A `width` in your CSS
-wins.
+What does not fit into a line goes to the next one. A wrong value is ignored, such as the 40 of a
+`<textarea cols="40">`, which then takes the whole row: put a `textarea` into a `div`.
+
+Children without `cols` have equal parts if they have the same padding and border. One with more is
+wider by a part of it. Give such children `cols`, or put the padding on an element inside.
+
+A `width` in your CSS wins over `cols`, also one of a reset such as `input { width: 100% }`. On a
+child without `cols`, write `flex: none` beside it.
 
 ## Sizes
 | Size | From a width of the row of |
@@ -50,8 +65,8 @@ wins.
 | `xl` | 1280 px |
 | `2xl` | 1536 px |
 
-The width is that of the row, not of the window. So a row in a dialog or in a column of another row
-splits by the room it has there.
+The width is that of the row without its padding, not of the window. So a row in a dialog or in a
+column of another row splits by the room it has there.
 
 ## Gutter and lines
 - Between two columns are 24 px, and none at the edges of the row. In a row narrower than 264 px,

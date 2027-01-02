@@ -431,13 +431,16 @@ names in `cols` how many it takes, also per width of the row: `sm` from 576 px, 
 ```
 
 `gap` is the distance between the lines. `align` and `justify` place the children in them, and
-`align-self` one child. The row takes the width of its container and none from its children.
+`align-self` one child. The row takes the width of its container and none from its children,
+so in a dialog your CSS gives it one: `h5-row { width: 30rem; max-width: 100% }`.
 
 ![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
-them children that take 3, 6, and 3 columns, and children that share the row equally. The same three
+them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes
+what is left, and children that share the row equally. The same three
 children with cols 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
 medium row, and three in a line in a wide row. Children of different heights at the start, in the
-center, and at the end of a line, and two children in the center of the row.](docs/layout-row.svg)
+center, and at the end of a line, and two children in the center of the
+row and at its two ends.](docs/layout-row.svg)
 
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for

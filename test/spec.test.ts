@@ -176,7 +176,7 @@ test('the page of the row shows the sketch of docs/ with a text alternative, in 
   for (const prefix of ['', 'compact-', 'carbon-', 'headless-']) {
     const [image = ''] = /<img [^>]*src="\.\.\/\.\.\/docs\/layout-row\.svg"[^>]*>/.exec(files[`${prefix}row.html`]!) ?? [];
     const alt = (/alt="([^"]*)"/.exec(image)?.[1] ?? '').replace(/\s+/g, ' ');
-    expect({ prefix, missing: ['Twelve equal columns', 'gutter of 24 pixels', 'share the row equally', 'in a narrow row', 'in a wide row', 'at the end of a line'].filter((words) => !alt.includes(words)) }).toEqual({ prefix, missing: [] });
+    expect({ prefix, missing: ['Twelve equal columns', 'gutter of 24 pixels', 'share the row equally', 'in a narrow row', 'in a wide row', 'a child of 8 columns beside one that takes what is left', 'at the end of a line', 'in the center of the row and at its two ends'].filter((words) => !alt.includes(words)) }).toEqual({ prefix, missing: [] });
     expect(files[`${prefix}layouts.html`]).toContain(`<a href="${prefix}row.html">Row</a>`);
   }
 });

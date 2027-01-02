@@ -148,4 +148,49 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     })).toEqual([50, 824, 824, 'end', null]);
     await page.close();
   }, 60_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: a column keeps its width whatever a child holds or sets for itself, and a hidden row and an open popover take no place`, async () => {
+    const page = await open('compact', body(''), engine), long = 'x'.repeat(400);
+    expect(await places(page, 1100, row(`<p>${long}</p><p>x</p>`))).toEqual(split(1100, [6, 6]));
+    expect(await places(page, 1100, row('<p cols="6" style="padding: 0 20px; border: 1px solid">x</p><p cols="6">x</p>'))).toEqual(split(1100, [6, 6]));
+    expect(await places(page, 400, row('<p cols="6" style="width: 900px">x</p>'))).toEqual(['0 0 400']);
+    // Without cols, flex: none lets a width of the page win, as the description says.
+    expect(await places(page, 1100, row('<p style="width: 100px; flex: none">x</p><p>x</p>'))).toEqual(['0 0 100', '124 0 976']);
+    // Parts are equal with the same padding, and a wider padding adds to its part.
+    expect(await places(page, 1100, row('<p style="padding: 0 9px">x</p><p style="padding: 0 9px">x</p>'))).toEqual(split(1100, [6, 6]));
+    expect(await places(page, 1100, row('<p>x</p><div popover id="pop" style="width: auto">x</div><p>x</p>'))).toEqual(split(1100, [6, 6]));
+    expect(await page.evaluate(() => {
+      const pop = document.querySelector<HTMLElement>('#pop')!;
+      pop.showPopover();
+      const r = pop.getBoundingClientRect();
+      return [Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2, [...document.querySelectorAll('h5-row p')].map((p) => Math.round(p.getBoundingClientRect().width))];
+    })).toEqual([true, [538, 538]]);
+    await places(page, 1100, row(`<p cols="6">${long}${long}</p>`, 'style="height: 10px"'));
+    expect(await page.evaluate(() => {
+      const r = document.querySelector<HTMLElement>('h5-row')!, { overflowX, overflowY } = getComputedStyle(r);
+      r.hidden = true;
+      return [overflowX, overflowY, r.getClientRects().length];
+    })).toEqual(['visible', 'visible', 0]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: in a dialog, the width that the description names lets a row split`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, `<style>h5-row { width: 30rem; max-width: 100% }</style><h5-dialog headline="Name">${row(named('6', '6'))}</h5-dialog>`, engine);
+      const at = async (width: number) => {
+        await page.setViewportSize({ width, height: 700 });
+        return page.evaluate(async () => {
+          const d = document.querySelector<HTMLElement & { show(): void; open: boolean }>('h5-dialog')!;
+          if (!d.open) d.show();
+          await new Promise((r) => setTimeout(r, 300));
+          const r = document.querySelector('h5-row')!.getBoundingClientRect(), [a, b] = [...document.querySelectorAll('h5-row p')].map((p) => p.getBoundingClientRect());
+          return { wide: r.width > 400, inside: r.left >= 0 && r.right <= innerWidth, line: a!.top === b!.top };
+        });
+      };
+      expect({ look, large: await at(1280), small: await at(360) }).toEqual({ look, large: { wide: true, inside: true, line: true }, small: { wide: false, inside: true, line: true } });
+      await page.close();
+    }
+  }, 60_000);
 }

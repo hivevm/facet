@@ -12,7 +12,7 @@
   "rules": [
     "The row is as wide as its container and splits its own width into twelve columns, with 24 px between two of them and none at its edges",
     "Of the values of cols that the row is wide enough for, the one of the largest size counts. Without one, the child takes the whole row",
-    "Children without cols share what is left of their line in equal parts",
+    "Children without cols share what is left of their line in equal parts, if their padding and border are the same",
     "A child that has no room left in its line goes to the next one as a whole",
     "Without align, a child is as high as its line. Without justify, the children stand at the start. Without gap, the lines touch",
     "A wrong value is ignored, and so is a negative gap or one in percent",
