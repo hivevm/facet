@@ -4,7 +4,7 @@ const COLUMNS = 12;
 /** Between two columns, in pixels. */
 const GUTTER = 24;
 /**
- * The sizes a value of `cols` may name, each with the width of the row from which it applies
+ * The sizes a value of `columns` may name, each with the width of the row from which it applies
  * (CMP-row-with-columns-attribute §7). The same in every design, as they are part of the
  * arrangement.
  */
@@ -12,7 +12,7 @@ const SIZES = [['sm', 576], ['md', 768], ['lg', 1024], ['xl', 1280], ['2xl', 153
 
 /** A rule per number of columns: so many of the row, with the gutters between them. */
 const spans = (prefix: string) => Array.from({ length: COLUMNS }, (_, i) =>
-  `::slotted([cols~="${prefix}${i + 1}"]) { width: calc((100% + ${GUTTER}px) * ${i + 1} / ${COLUMNS} - ${GUTTER}px); }`).join('\n');
+  `::slotted([columns~="${prefix}${i + 1}"]) { width: calc((100% + ${GUTTER}px) * ${i + 1} / ${COLUMNS} - ${GUTTER}px); }`).join('\n');
 
 /**
  * What the children take, from their attribute alone, so that the row writes nothing on them. The
@@ -42,6 +42,6 @@ export const rowHeadless = css`
   ::slotted([align-self="start"]) { align-self: flex-start; }
   ::slotted([align-self="center"]) { align-self: center; }
   ::slotted([align-self="end"]) { align-self: flex-end; }
-  ::slotted([cols]) { flex: none; width: 100%; }
+  ::slotted([columns]) { flex: none; width: 100%; }
   ${columns}
 `;

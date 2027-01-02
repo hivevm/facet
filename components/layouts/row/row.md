@@ -5,7 +5,7 @@ number may differ with the width of the row, from a phone to a wide screen.
 ![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
 them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes
 what is left, and children that share the row equally. The same three
-children with cols 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
+children with columns 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
 medium row, and three in a line in a wide row. Children of different heights at the start, in the
 center, and at the end of a line, and two children in the center of the
 row and at its two ends.](../../../docs/layout-row.svg)
@@ -26,13 +26,16 @@ row and at its two ends.](../../../docs/layout-row.svg)
   - in a flex container `flex: 1`, as the row is 0 px wide there.
 - What the browser or Facet shows above the page, a dialog, a popover, or a snackbar, takes no
   column.
-- An element with `display: contents` is no column, and neither is what stands in it. Give `cols` to
-  an element with a box.
+- An element with `display: contents` is no column, and neither is what stands in it. Give `columns`
+  to an element with a box.
+- Put a data table into a `div` and give that the `columns`. The attribute `columns` of
+  `<h5-data-table>` names the columns of the table. The table is as wide as its content,
+  until your CSS gives it `width: 100%`.
 - A checkbox or a switch takes presses over the whole width of its column. Put it into a `div` where
   that is too much.
 
 ## Columns
-| `cols` of a child | Effect |
+| `columns` of a child | Effect |
 |---|---|
 | none | an equal part of what the line has left |
 | `6` | half of the row, at every width |
@@ -41,19 +44,18 @@ row and at its two ends.](../../../docs/layout-row.svg)
 
 ```html
 <h5-row gap="16">
-  <h5-field-text cols="12 md:8" label="Street"></h5-field-text>
-  <h5-field-text cols="12 md:4" label="Number"></h5-field-text>
+  <h5-field-text columns="12 md:8" label="Street"></h5-field-text>
+  <h5-field-text columns="12 md:4" label="Number"></h5-field-text>
 </h5-row>
 ```
 
-What does not fit into a line goes to the next one. A wrong value is ignored, such as the 40 of a
-`<textarea cols="40">`, which then takes the whole row: put a `textarea` into a `div`.
+What does not fit into a line goes to the next one. A wrong value is ignored.
 
-Children without `cols` have equal parts if they have the same padding and border. One with more is
-wider by a part of it. Give such children `cols`, or put the padding on an element inside.
+Children without `columns` have equal parts if they have the same padding and border. One with more
+is wider by a part of it. Give such children `columns`, or put the padding on an element inside.
 
-A `width` in your CSS wins over `cols`, also one of a reset such as `input { width: 100% }`. On a
-child without `cols`, write `flex: none` beside it.
+A `width` in your CSS wins over `columns`, also one of a reset such as `input { width: 100% }`. On a
+child without `columns`, write `flex: none` beside it.
 
 ## Sizes
 | Size | From a width of the row of |
@@ -87,14 +89,14 @@ A picture that is as high as its line is out of proportion. Give it an `align-se
 an element. `align` on a child is an old attribute of HTML, which centers the text in it.
 
 ## A row in a row
-A child may be a row, with `cols` of its own. It has twelve columns again, and its sizes measure the
-width it has there.
+A child may be a row, with `columns` of its own. It has twelve columns again, and its sizes measure
+the width it has there.
 
 ```html
 <h5-row>
-  <h5-row cols="8" gap="16">
-    <div cols="12 sm:6">One</div>
-    <div cols="12 sm:6">Two</div>
+  <h5-row columns="8" gap="16">
+    <div columns="12 sm:6">One</div>
+    <div columns="12 sm:6">Two</div>
   </h5-row>
   <div>Beside it</div>
 </h5-row>

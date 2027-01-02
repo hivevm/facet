@@ -884,16 +884,16 @@ Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that
   },
   {
     component: 'row', title: 'Row', tag: 'h5-row', behavior: rowBehavior,
-    sample: `<h5-row class="rowed" gap="8"><div class="item" cols="12 sm:8">cols="12 sm:8"</div><div class="item" cols="12 sm:4">cols="12 sm:4"</div>
-  <div class="item">Equal</div><div class="item">parts</div><div class="item">without</div><div class="item">cols</div></h5-row>`,
+    sample: `<h5-row class="rowed" gap="8"><div class="item" columns="12 sm:8">columns="12 sm:8"</div><div class="item" columns="12 sm:4">columns="12 sm:4"</div>
+  <div class="item">Equal</div><div class="item">parts</div><div class="item">without</div><div class="item">columns</div></h5-row>`,
     controls: [
       select('row-width', 'Width of the row', [['400', '400 px'], ['600', '600 px, sm'], ['800', '800 px, md'], ['1100', '1100 px, lg']], 'value="600"'),
-      field('row-first', 'cols of the first', '12 lg:6'), field('row-others', 'cols of the others', '12 sm:6 lg:3'), field('row-gap', 'gap', '16'),
+      field('row-first', 'columns of the first', '12 lg:6'), field('row-others', 'columns of the others', '12 sm:6 lg:3'), field('row-gap', 'gap', '16'),
       select('row-align', 'align', [['', 'none'], ...['start', 'center', 'end'].map((v) => [v, v] as const)], 'value=""'),
       select('row-justify', 'justify', [['', 'none'], ...['start', 'center', 'end', 'around', 'between', 'evenly'].map((v) => [v, v] as const)], 'value=""'),
     ].join('\n  '),
     accessibility: `<p>No focus and no role. The keyboard and screen readers follow the order of the children in the page, line by line.
-In a window enlarged to 400% the row is narrow, so children with <code>cols="12 md:6"</code> stand one below the other (WCAG 1.4.10).</p>`,
+In a window enlarged to 400% the row is narrow, so children with <code>columns="12 md:6"</code> stand one below the other (WCAG 1.4.10).</p>`,
   },
 ];
 const layoutPages = (face: Face): LayoutPage[] => LAYOUTS.map((l) => ({ ...l, file: prefixed(face, `${l.component}.html`) }));

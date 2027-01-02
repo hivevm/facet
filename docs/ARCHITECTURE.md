@@ -291,8 +291,8 @@ To add a layout manager, write it, its folder with `layout.ts`, and its page in 
 The row, `h5-row`, is a component and no layout manager
 ([CMP-row-with-columns-attribute](adr/CMP-row-with-columns-attribute.md)). Its children are slotted,
 so the styles of `components/layouts/row/frame.ts` alone place them: a rule
-`::slotted([cols~="md:6"])` per value, in a container query per size that measures the row. It names
-no `static component`, as no design has an entry for it. Its page stands in `LAYOUTS` too.
+`::slotted([columns~="md:6"])` per value, in a container query per size that measures the row. It
+names no `static component`, as no design has an entry for it. Its page stands in `LAYOUTS` too.
 `test/row.browser.test.ts` checks the places in every engine and design.
 
 ## Shared parts

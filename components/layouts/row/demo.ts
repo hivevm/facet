@@ -13,6 +13,6 @@ demo(row, () => {
   row.style.width = `${document.querySelector<HTMLInputElement>('#row-width')!.value}px`;
   for (const name of ['gap', 'align', 'justify']) set(row, name, name);
   const [first, ...others] = row.children;
-  set(first!, 'cols', 'first');
-  for (const child of others) set(child, 'cols', 'others');
+  set(first!, 'columns', 'first');
+  for (const child of others) set(child, 'columns', 'others');
 });
