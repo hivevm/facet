@@ -170,7 +170,7 @@ category. The groups of the controls, such as actions, are only in the catalog, 
 
 | Category | Components | Builds on |
 |---|---|---|
-| `controls`: enter or show one datum, or trigger one action ([CMP-control-groups](adr/CMP-control-groups.md)) | **Actions**: button, icon button, chip. **Fields**: text, number, option, date, date range, time, color and file field. **Areas**: text, file, chip, checkbox and radio area. **Choices**: checkbox, switch, segmented button, select, slider, range slider. **Indicators**: progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the field groups A to C of [CMP-fields-on-one-base](adr/CMP-fields-on-one-base.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
+| `controls`: enter or show one datum, or trigger one action ([CMP-control-groups](adr/CMP-control-groups.md)) | **Actions**: button, icon button, chip. **Fields**: general field, which holds another one ([CMP-field-by-type](adr/CMP-field-by-type.md)), text, number, option, date, date range, time, color and file field. **Areas**: text, file, chip, checkbox and radio area. **Choices**: checkbox, switch, segmented button, select, slider, range slider. **Indicators**: progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the field groups A to C of [CMP-fields-on-one-base](adr/CMP-fields-on-one-base.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-control-groups](adr/CMP-control-groups.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
@@ -286,7 +286,7 @@ CSS alone does not do all that the column needs, so a manager may ask for a meas
 `test/layout.test.ts` checks the managers and their rules, `test/layouts.browser.test.ts` the places
 in every engine and design.
 
-To add a layout manager, write it, its folder with `layout.ts`, and its page in `LAYOUTS` of
+To add a layout manager, write it, its folder with `layout.ts`, and its page in `UNDRAWN` of
 `catalog/generate.ts`, and import it in `catalog/tags.ts`. A design has no entry for it.
 
 The row, `h5-row`, is a component and no layout manager
@@ -294,8 +294,18 @@ The row, `h5-row`, is a component and no layout manager
 `components/layouts/row/frame.ts` alone place them: a rule `::slotted([columns~="md:6"])` per value,
 in a container query per size that measures the row. An `offset` is a margin in the same way, but
 important, so that a reset of the page does not remove it. It names no `static component`, as no
-design has an entry for it. Its page stands in `LAYOUTS` too. `test/row.browser.test.ts` checks the
+design has an entry for it. Its page stands in `UNDRAWN` too. `test/row.browser.test.ts` checks the
 places in every engine and design.
+
+## The general field
+`h5-field` creates the component of its `type` as its child in the page
+([CMP-field-by-type](adr/CMP-field-by-type.md)). `components/controls/field/behavior.ts` holds the
+table `TYPES`, from a type to its tag and to the kind of its value, and which settings pass.
+`element.ts` creates the component once it is registered, and passes every property on in its
+setter. It imports no other component, and no design has an entry for it, so its page stands in
+`UNDRAWN` of `catalog/generate.ts`. A new control with `label`, `supporting`, `error` and `required`
+needs a row in `TYPES`, which `test/architecture.test.ts` checks. `test/field.browser.test.ts`
+checks each type in a form, in every engine and design.
 
 ## Shared parts
 
@@ -306,7 +316,7 @@ Components that behave alike share a base class:
 
 | Shared part | Used by | Contains |
 |---|---|---|
-| `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories" |
+| `facet-element.ts` | every binding | internals, events, value and validity in the form, see "Categories". A binding that writes two properties back from its behavior does so in `together()`, or the first passes the old value of the second on |
 | `control-element.ts` | actions, values, chip | `ControlElement` and `FieldElement`: label, supporting text and its line below the field (`supportText`), own error, `required` |
 | `view-element.ts` | list, tree, data table | label and the selection with `value` and `values` |
 | `toggle.ts`, `toggle-element.ts` | checkbox, switch | on and off |

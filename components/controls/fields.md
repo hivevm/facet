@@ -4,6 +4,9 @@ field, time field, color field and file field. They are as high as each other, s
 in a form. Their tags begin with `h5-field-`, for example `h5-field-text`
 ([CMP-field-and-area-names](../../docs/adr/CMP-field-and-area-names.md)).
 
+The [general field](field/field.md), `h5-field`, is none of them: it creates the one of its `type`,
+for forms built from data ([CMP-field-by-type](../../docs/adr/CMP-field-by-type.md)).
+
 ## In common
 - **Anatomy.** An input; before it an optional icon, `<svg slot="leading-icon">`; after it none, one
   or two buttons ([CMP-fields-on-one-base](../../docs/adr/CMP-fields-on-one-base.md)):
@@ -46,6 +49,7 @@ in a form. Their tags begin with `h5-field-`, for example `h5-field-text`
   it, Escape closes it.
 
 ## Builds on
+The general field on `FacetElement`, as the component inside brings all the rest. The others on
 `FieldElement` in `components/shared/control-element.ts`. Text, number, date, time and color field
 write their field with `TypedFieldElement`, those with a picker with `PickerFieldElement`
 (`components/shared/field-element.ts`), the option field with `OptionsFieldElement`. The date range

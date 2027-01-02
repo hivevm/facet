@@ -35,6 +35,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   design: behaviors, bindings, frames, views, internal components, texts and the specification of
   the behavior. An application framework, such as React or Vue, is another thing.
   _Avoid:_ core.
+- **General field** — the component `h5-field`, which creates the field, area or select of its type
+  and holds it, for forms built from data. It is no field itself.
 - **Group** — what a control belongs to in the catalog by what it does for the user: actions,
   fields, areas, choices, indicators. It is no folder, and part of no import.
 - **Headless** — how a component renders without a design: the markup of its binding and frame,

@@ -165,6 +165,8 @@ import carbonBreadcrumbs from '../designs/carbon/widgets/breadcrumbs.json';
 import carbonEntryList from '../designs/carbon/widgets/entry-list.json';
 import layoutAnchorBehavior from '../components/layouts/layout-anchor/spec/behavior.json';
 import layoutColumnBehavior from '../components/layouts/layout-column/spec/behavior.json';
+import generalFieldBehavior from '../components/controls/field/spec/behavior.json';
+import { TYPES } from '../components/controls/field/behavior';
 import rowBehavior from '../components/layouts/row/spec/behavior.json';
 import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
@@ -232,7 +234,7 @@ interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
   controls: [
     { id: 'actions', title: 'Actions', components: ['button', 'icon-button', 'chip'] },
-    { id: 'fields', title: 'Fields', components: ['field-text', 'field-number', 'field-option', 'field-date', 'field-date-range', 'field-time', 'field-color', 'field-file'] },
+    { id: 'fields', title: 'Fields', components: ['field', 'field-text', 'field-number', 'field-option', 'field-date', 'field-date-range', 'field-time', 'field-color', 'field-file'] },
     { id: 'areas', title: 'Areas', components: ['area-text', 'area-file', 'area-chip', 'area-checkbox', 'area-radio'] },
     { id: 'choices', title: 'Choices', components: ['checkbox', 'switch', 'segmented-button', 'select', 'slider', 'range-slider'] },
     { id: 'indicators', title: 'Indicators', components: ['progress', 'badge', 'tag'] },
@@ -866,18 +868,29 @@ const headlessOf = (component: string) => headless.find((p) => p.component === c
 /**
  * A layout is a manager that any element takes (CMP-layout-by-attribute), or a component, the row
  * (CMP-row-with-offsets). No design decides anything of it, so its page is the same in
- * each, but for the theme.
+ * each, but for the theme. So is that of the general field, which holds another component
+ * (CMP-field-by-type).
  */
-interface LayoutPage {
+interface UndrawnPage {
   file: string; component: string; title: string; behavior: Behavior;
   /** The tag of one that is a component. */
   tag?: string;
-  /** The layout in use, for the start page. */
+  /** It in use, for the start page. */
   sample: string;
   controls: string; accessibility: string;
 }
 const field = (id: string, label: string, value = '') => `<h5-field-text id="${id}" label="${label}"${value && ` value="${value}"`}></h5-field-text>`;
-const LAYOUTS: Omit<LayoutPage, 'file'>[] = [
+const UNDRAWN: Omit<UndrawnPage, 'file'>[] = [
+  {
+    component: 'field', title: 'General field', tag: 'h5-field', behavior: generalFieldBehavior,
+    sample: `<h5-field style="width: 220px" label="A text"></h5-field><h5-field style="width: 220px" type="number" label="A number" value="3"></h5-field><h5-field style="width: 220px" type="date" label="A date"></h5-field>`,
+    controls: [
+      select('field-type', 'type', Object.keys(TYPES).map((type) => [type, type] as const), 'value="text"'),
+      field('field-supporting', 'supporting', 'Supporting text'), toggle('h5-checkbox', 'field-required', 'Required'), toggle('h5-checkbox', 'field-disabled', 'Disabled'),
+    ].join('\n  '),
+    accessibility: `<p>No role and no focus of its own: screen readers and the keyboard meet the component inside, as if it stood there alone.
+Give every field a <code>label</code>. An <code>aria-label</code> on the general field does not reach the component.</p>`,
+  },
   {
     component: 'layout-anchor', title: 'Anchor layout', behavior: layoutAnchorBehavior,
     sample: `<div layout="anchor" class="anchored"><div class="item" anchor="top left right">Bar</div>
@@ -909,14 +922,14 @@ Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that
 In a window enlarged to 400% the row is narrow, so children with <code>columns="12 md:6"</code> stand one below the other (WCAG 1.4.10).</p>`,
   },
 ];
-const layoutPages = (face: Face): LayoutPage[] => LAYOUTS.map((l) => ({ ...l, file: prefixed(face, `${l.component}.html`) }));
-/** How a layout is written, such as layout="anchor" or <h5-row>. */
-const written = ({ tag, component }: LayoutPage) => (tag ? `<${tag}>` : `layout="${component.slice('layout-'.length)}"`);
+const undrawnPages = (face: Face): UndrawnPage[] => UNDRAWN.map((l) => ({ ...l, file: prefixed(face, `${l.component}.html`) }));
+/** How it is written, such as layout="anchor" or <h5-row>. */
+const written = ({ tag, component }: UndrawnPage) => (tag ? `<${tag}>` : `layout="${component.slice('layout-'.length)}"`);
 
 /** The component pages of a design, or those without one. */
 const componentPages = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
-/** The same with the pages of the layouts. */
-const listed = (face: Face): (Page | LayoutPage)[] => [...componentPages(face), ...layoutPages(face)];
+/** The same with the pages of what no design draws. */
+const listed = (face: Face): (Page | UndrawnPage)[] => [...componentPages(face), ...undrawnPages(face)];
 
 /**
  * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page
@@ -1035,11 +1048,11 @@ async function purpose(component: string, look: Face): Promise<string> {
 }
 
 /** Table of components, with what they build on. */
-const componentTable = async (list: Page[], look: Face) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
+const componentTable = async (list: (Page | UndrawnPage)[], look: Face) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
   `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component, look), (await bases(p.component)).map(code).join(' → '),
 ])));
 /** Table of the layouts. */
-const layoutTable = async (list: LayoutPage[], look: Face) => table(['Layout', 'Markup', 'Purpose'], await Promise.all(list.map(async (p) => [
+const layoutTable = async (list: UndrawnPage[], look: Face) => table(['Layout', 'Markup', 'Purpose'], await Promise.all(list.map(async (p) => [
   `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p)), await purpose(p.component, look),
 ])));
 
@@ -1051,14 +1064,14 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
  */
 async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text(), look);
-  const tables = await Promise.all(grouped(componentPages(look), category).map(async ({ group, pages: list }) => {
+  const tables = category === 'layouts' ? [] : await Promise.all(grouped(listed(look), category).map(async ({ group, pages: list }) => {
     const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : '';
     return head + await componentTable(list, look);
   }));
   return frame({
     look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: TITLES[category],
     intro, sections: [category === 'layouts'
-      ? { id: 'layouts', title: 'Layouts', html: await layoutTable(layoutPages(look), look) }
+      ? { id: 'layouts', title: 'Layouts', html: await layoutTable(undrawnPages(look).filter((p) => CATEGORY[p.component] === category), look) }
       : { id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
@@ -1067,7 +1080,7 @@ async function overview(look: Face, category: Category): Promise<string> {
 /** Page of a group: what its components have in common, and the components. */
 async function groupPage(look: Face, category: Category, group: Group): Promise<string> {
   const { intro, sections } = split(await groupText(category, group), look);
-  const list = grouped(componentPages(look), category).find((g) => g.group === group)?.pages ?? [];
+  const list = grouped(listed(look), category).find((g) => g.group === group)?.pages ?? [];
   return frame({
     look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
     intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list, look) }, ...sections],
@@ -1128,7 +1141,7 @@ const demo = (controls: string, tag: string): Section => ({
 });
 
 /** The same component in another design, or without one. */
-const counterpart = (page: Page | LayoutPage) => (l: Face) =>
+const counterpart = (page: Page | UndrawnPage) => (l: Face) =>
   listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!);
 
 /** Accessibility of a component or a picker, with its keyboard. */
@@ -1226,7 +1239,7 @@ async function headlessPage(page: Page): Promise<string> {
 }
 
 /** Page of a layout, the same in every design and without one. */
-async function layoutPage(page: LayoutPage, face: Face): Promise<string> {
+async function undrawnPage(page: UndrawnPage, face: Face): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), face);
   return frame({
     look: face, file: page.file, other: counterpart(page), title: page.title,
@@ -1405,7 +1418,7 @@ const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component 
  */
 function startPage(face: Face): string {
   const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
-  const block = (p: Page | LayoutPage) => `<div class="sample" data-component="${p.component}"><h3><a href="${p.file}">${esc(p.title)}</a></h3>
+  const block = (p: Page | UndrawnPage) => `<div class="sample" data-component="${p.component}"><h3><a href="${p.file}">${esc(p.title)}</a></h3>
 <div class="controls">${'design' in p ? samplesOf([p]) : p.sample}</div></div>`;
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
@@ -1630,7 +1643,7 @@ export const files: Record<string, string> = {
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 for (const page of headless) files[page.file] = await headlessPage(page);
-for (const face of FACES) for (const page of layoutPages(face)) files[page.file] = await layoutPage(page, face);
+for (const face of FACES) for (const page of undrawnPages(face)) files[page.file] = await undrawnPage(page, face);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const page of headlessPickers) files[page.file] = await headlessPicker(page);
 for (const face of FACES) files[pickersFile(face)] = await pickerOverview(face);

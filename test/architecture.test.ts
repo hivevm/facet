@@ -18,10 +18,11 @@ const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: r
  */
 const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
 /**
- * A component that no design draws: a layout, the same in every design. It has no entry in one, and
- * names none (CMP-row-with-offsets §2).
+ * A component that no design draws: a layout, the same in every design, and the general field,
+ * which holds another component. It has no entry in one, and names none (CMP-row-with-offsets §2,
+ * CMP-field-by-type §1).
  */
-const isUndrawn = (tag: string) => tag.startsWith('components/layouts/');
+const isUndrawn = (tag: string) => tag.startsWith('components/layouts/') || tag === 'components/controls/field/tag.ts';
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
 
 /**
@@ -460,6 +461,34 @@ test('every binding builds on FacetElement, every view on ViewElement', () => {
     if (!bases.includes(needed) || bases.at(-1) !== 'LitElement') wrong.push(`${file}: ${bases.join(' → ')}`);
   }
   expect(wrong).toEqual([]);
+});
+
+// Verifies: CMP-field-by-type
+test('the general field imports no other component, and knows every control with label, supporting, error and required', async () => {
+  const seen = new Set<string>(), visit = (path: string) => {
+    if (seen.has(path)) return;
+    seen.add(path);
+    // Only what is imported as code: the types of every component belong to those of a design.
+    for (const next of valueImports(sources[tsFile(path)]!)) {
+      const file = relative(root, resolve(root, dirname(path), next));
+      if (next.startsWith('.') && sources[tsFile(file)]) visit(file);
+    }
+  };
+  visit('components/controls/field/tag');
+  expect(seen.size).toBeGreaterThan(4);
+  expect([...seen].filter((path) => /^components\/\w+\/[\w-]+\//.test(path) && !path.startsWith('components/controls/field/') && !path.startsWith('components/shared/'))).toEqual([]);
+
+  const parent = new Map<string, string>(), body = new Map<string, string>();
+  for (const source of Object.values(sources)) for (const part of source.split(/^(?=export (?:abstract )?class )/m)) {
+    const [, name, base] = /^export (?:abstract )?class (\w+)(?:<[^{]*>)? extends (\w+)/.exec(part) ?? [];
+    if (name) { parent.set(name, base!); body.set(name, part); }
+  }
+  const declares = (name: string | undefined, property: string): boolean => !!name && (new RegExp(`^ {4}${property}: \\{`, 'm').test(body.get(name) ?? '') || declares(parent.get(name), property));
+  const { TYPES } = await import('../components/controls/field/behavior');
+  const fit = files.filter((f) => isTag(f) && f.startsWith('components/controls/') && f !== 'components/controls/field/tag.ts')
+    .filter((f) => { const name = /class (\w+) extends/.exec(sources[f]!)![1]; return ['label', 'supporting', 'error', 'required'].every((p) => declares(name, p)); })
+    .map((f) => `h5-${f.split('/')[2]}`);
+  expect(Object.values(TYPES).map((type) => type.tag as string).sort()).toEqual(fit.sort());
 });
 
 // Verifies: NUC-documents-are-fixed
