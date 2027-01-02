@@ -19,8 +19,11 @@ export function boxes(children: Iterable<Element>): Element[] {
   });
 }
 
-/** Whether an element has no box of its own, so that its children stand in its place. */
-export const boxless = (element: Element) => !element.getClientRects().length && getComputedStyle(element).display === 'contents';
+/**
+ * Whether an element has no box of its own, so that its children stand in its place. Measures
+ * nothing, as it is asked at every change in a container.
+ */
+export const boxless = (element: Element) => getComputedStyle(element).display === 'contents';
 
 /**
  * Marks the children that are displayed and 0 px high. Each is measured in the flow, as a height in
