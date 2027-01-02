@@ -77,8 +77,8 @@ none and styles the headless components itself.
 8. **G-8** — When a project builds a design of its own on the framework's package alone, without a
    change to Facet, its components have the same tags, properties, events, keys, and form values
    as those of Facet's designs.
-9. **G-9** — When an application arranges components with Facet's layout components, the
-   arrangement is the same in every design; only sizes, spacing, and colors follow the design.
+9. **G-9** — When an application arranges components with one of Facet's layouts, the arrangement
+   is the same in every design; only sizes, spacing, and colors follow the design.
 10. **G-10** — When an application installs no design, every component renders, with every part
     named for `::part()`, and keeps its behavior, keyboard, form value, and ARIA.
 11. **G-11** — When a project replaces the entry of one component in a design, that component
@@ -108,7 +108,7 @@ none and styles the headless components itself.
 - No pixel-exact copy of a design system's own implementation; a design follows its specification
   in measurements, colors, and states.
 - No page structure: title, landmarks, headings, and the order of content are the
-  application's. Facet's layout components arrange components within it.
+  application's. Facet's layouts arrange components within it.
 - No server-side rendering for now.
 
 ## Constraints

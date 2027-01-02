@@ -40,8 +40,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   design.
 - **Internal component** — a component that only other components use: it has no tag and no
   entry point for applications.
-- **Layout component** — in the specification, a layout: an arrangement that the framework offers,
-  the same in every design. It is a layout manager, or the row, a component with a tag.
+- **Layout** — an arrangement that the framework offers, the same in every design: a layout manager,
+  or the row, a component with a tag. _Avoid:_ layout component.
 - **Layout manager** — the arrangement of a layout, in `components/shared/layouts/<name>.ts`: which
   attributes of a child it reads, and where the child goes. Any element takes it with the attribute
   `layout`.
