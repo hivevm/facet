@@ -29,7 +29,7 @@ export abstract class DialogElement extends FacetElement {
    */
   declare alert: boolean;
   /**
-   * The layout that arranges the content, such as "anchor" (CMP-layout-on-any-element). It has an
+   * The layout that arranges the content, such as "anchor" (CMP-layout-by-attribute). It has an
    * effect once the application has imported it, `@hivevm/facet/layout-<name>`.
    */
   declare layout: string;

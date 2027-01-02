@@ -1,5 +1,5 @@
 /**
- * Applies a layout manager to an area of a dialog or of tabs (CMP-layout-on-any-element): the slot
+ * Applies a layout manager to an area of a dialog or of tabs (CMP-layout-by-attribute): the slot
  * in the shadow root whose parent has the class `arranged`.
  */
 import { nothing, type ReactiveController, type ReactiveControllerHost } from 'lit';

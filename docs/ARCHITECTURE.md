@@ -173,8 +173,8 @@ the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `layouts`: arrange components in a container ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)) | anchor layout ([CMP-anchor-layout-with-size](adr/CMP-anchor-layout-with-size.md)), column layout ([CMP-column-layout-by-attribute](adr/CMP-column-layout-by-attribute.md)) | a layout manager each, no component and no tag, see "Layouts" |
-| the same | row ([CMP-row-with-columns-attribute](adr/CMP-row-with-columns-attribute.md)) | `FacetElement` |
+| `layouts`: arrange components in a container ([CMP-layout-by-attribute](adr/CMP-layout-by-attribute.md)) | anchor layout ([CMP-anchor-layout-with-size](adr/CMP-anchor-layout-with-size.md)), column layout ([CMP-column-layout-by-attribute](adr/CMP-column-layout-by-attribute.md)) | a layout manager each, no component and no tag, see "Layouts" |
+| the same | row ([CMP-row-with-offsets](adr/CMP-row-with-offsets.md)) | `FacetElement` |
 
 ```mermaid
 classDiagram
@@ -255,7 +255,7 @@ add languages with `defineMessages` from `@hivevm/facet/messages`. See
 ## Layouts
 
 A layout manager holds an arrangement: which attributes of a child it reads, and where the child
-goes ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)). It is no component: any
+goes ([CMP-layout-by-attribute](adr/CMP-layout-by-attribute.md)). It is no component: any
 element takes it with `layout="<name>"`, and so do the dialog and the tabs for their content:
 
 | File | Contains |
@@ -289,11 +289,12 @@ To add a layout manager, write it, its folder with `layout.ts`, and its page in 
 `catalog/generate.ts`, and import it in `catalog/tags.ts`. A design has no entry for it.
 
 The row, `h5-row`, is a component and no layout manager
-([CMP-row-with-columns-attribute](adr/CMP-row-with-columns-attribute.md)). Its children are slotted,
-so the styles of `components/layouts/row/frame.ts` alone place them: a rule
-`::slotted([columns~="md:6"])` per value, in a container query per size that measures the row. It
-names no `static component`, as no design has an entry for it. Its page stands in `LAYOUTS` too.
-`test/row.browser.test.ts` checks the places in every engine and design.
+([CMP-row-with-offsets](adr/CMP-row-with-offsets.md)). Its children are slotted, so the styles of
+`components/layouts/row/frame.ts` alone place them: a rule `::slotted([columns~="md:6"])` per value,
+in a container query per size that measures the row. An `offset` is a margin in the same way, but
+important, so that a reset of the page does not remove it. It names no `static component`, as no
+design has an entry for it. Its page stands in `LAYOUTS` too. `test/row.browser.test.ts` checks the
+places in every engine and design.
 
 ## Shared parts
 

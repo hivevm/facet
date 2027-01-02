@@ -1,6 +1,6 @@
 /**
  * Applies the layout managers to the elements of the page that name one in `layout`
- * (CMP-layout-on-any-element). The rules lie in one stylesheet of the page, in the layer
+ * (CMP-layout-by-attribute). The rules lie in one stylesheet of the page, in the layer
  * facet-layout, and find containers and children by their attributes. The dialog and the tabs do it
  * for their own content, with layout-area.ts.
  */

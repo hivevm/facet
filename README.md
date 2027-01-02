@@ -421,7 +421,8 @@ up and down while its items are higher, never to the side.](docs/layout-column.s
 
 The row is a component, `@hivevm/facet/row`. It splits its width into twelve columns, and each child
 names in `columns` how many it takes, also per width of the row: `sm` from 576 px, `md` from 768,
-`lg` from 1024, `xl` from 1280, `2xl` from 1536. Children without `columns` share what is left.
+`lg` from 1024, `xl` from 1280, `2xl` from 1536. Children without `columns` share what is left, and
+`auto` is as wide as the content. `offset` leaves columns empty before a child, also per width.
 
 ```html
 <h5-row gap="16">
@@ -434,13 +435,14 @@ names in `columns` how many it takes, also per width of the row: `sm` from 576 p
 `align-self` one child. The row takes the width of its container and none from its children,
 so in a dialog your CSS gives it one: `h5-dialog > h5-row { width: 30rem; max-width: 100% }`.
 
-![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
-them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes
-what is left, and children that share the row equally. The same three
-children with columns 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
-medium row, and three in a line in a wide row. Children of different heights at the start, in the
-center, and at the end of a line, and two children in the center of the
-row and at its two ends.](docs/layout-row.svg)
+![Four sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
+them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes what is
+left, and children that share the row equally. The same three children with columns 12, md:6, and
+lg:4 stand below each other in a narrow row, two in a line in a medium row, and three in a line in a
+wide row. Children of different heights at the start, in the center, and at the end of a line, and
+two children in the center of the row and at its two ends. A child of 4 columns after 4 empty ones,
+two children of 4 columns with 2 empty ones before each, and a child as wide as its content beside
+one that takes what is left.](docs/layout-row.svg)
 
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for

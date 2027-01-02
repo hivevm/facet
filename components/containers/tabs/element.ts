@@ -25,7 +25,7 @@ export abstract class TabsElement extends ChoiceElement {
    */
   declare variant: 'primary' | 'secondary';
   /**
-   * The layout that arranges each panel, such as "anchor" (CMP-layout-on-any-element). It has an
+   * The layout that arranges each panel, such as "anchor" (CMP-layout-by-attribute). It has an
    * effect once the application has imported it, `@hivevm/facet/layout-<name>`.
    */
   declare layout: string;
