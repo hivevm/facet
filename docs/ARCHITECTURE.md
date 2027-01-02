@@ -164,12 +164,13 @@ the plugin.
 ## Categories
 
 Every component is in one of five categories by its purpose, the folder
-`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not
-the category. See [CMP-control-groups](adr/CMP-control-groups.md).
+`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not the
+category. The groups of the controls, such as actions, are only in the catalog, the list `GROUPS` in
+`catalog/generate.ts`. See [CMP-control-groups](adr/CMP-control-groups.md).
 
 | Category | Components | Builds on |
 |---|---|---|
-| `controls`: enter or show one datum, or trigger one action ([CMP-control-groups](adr/CMP-control-groups.md)) | button, icon button, segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, chip, progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
+| `controls`: enter or show one datum, or trigger one action ([CMP-control-groups](adr/CMP-control-groups.md)) | **Actions**: button, icon button, chip. **Fields**: text, number, option, date, date range, time, color and file field. **Areas**: text, file, chip, checkbox and radio area. **Choices**: checkbox, switch, segmented button, select, slider, range slider. **Indicators**: progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-control-groups](adr/CMP-control-groups.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |

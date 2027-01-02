@@ -4,19 +4,18 @@ options, sliders, fields for text, numbers, dates, times, colors and files, and 
 badge and tag only show. See
 [CMP-control-groups](../../docs/adr/CMP-control-groups.md).
 
-The catalog shows two groups among them: the **fields**, one line with label, supporting text and
-error (text, number, option field, date, date range, time, color and file field), and the **areas**,
-which take more room (text area, file area, chip area, checkbox area, radio area). The others stand
-beside them.
+The catalog shows them in five groups, each with a page of its own:
+
+- [Actions](actions.md) trigger something.
+- [Fields](fields.md) take one value in one line.
+- [Areas](areas.md) take a value that needs more room.
+- [Choices](choices.md) set a value from what is given, without typing.
+- [Indicators](indicators.md) only show.
+
+The group is only an order in the catalog. It is part of no import, and only fields and areas carry
+it in their name.
 
 ## In common
-- **Actions.** Button and icon button trigger exactly one action and have no value. `type="submit"`
-  sends the form, `type="reset"` resets it, `disabled` stops them, like a native button. A press,
-  Enter and Space give `click`; there is no `input`. An icon button with `toggle` is on or off, and
-  fires `change` when a press flips `pressed`; that state is not sent with the form
-  ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
-  The button passes the focus to the native button inside; the icon button is the button itself
-  ([CMP-buttons-and-icon-buttons](../../docs/adr/CMP-buttons-and-icon-buttons.md)).
 - **Part of a form.** Every control that takes input is a form control like a native one: `name`,
   `disabled`, validation, reset and `FormData`. Several values, such as those of a multiple select,
   are an entry each under the same name.
@@ -32,8 +31,6 @@ beside them.
   of their own, and are described in the chapter "Pickers" of the catalog: the pages of the fields
   only refer to them. See [CMP-fields-share-anatomy](../../docs/adr/CMP-fields-share-anatomy.md) and
   [ARCH-views-render-into-host](../../docs/adr/ARCH-views-render-into-host.md).
-- **Chip.** Without further properties a small button, with `selectable` on or off and part of the
-  form, with `removable` an entered value with a button that removes it.
 - **Name and description.** The text names a button, an icon button needs its `aria-label`.
   `aria-haspopup`, `aria-expanded` and `aria-description` of a button are set on the element.
   `aria-label`, `aria-labelledby`, `aria-describedby` and `aria-description` on the element reach
@@ -41,11 +38,8 @@ beside them.
   text before the description from the page. See
   [ACC-names-from-page](../../docs/adr/ACC-names-from-page.md).
 - **Focus.** The focus goes to the native control inside, so that a surrounding `<label>` and
-  `focus()` reach it. The icon button is the one exception: it is the button itself.
-- **Show only.** Progress, badge and tag take no input, are not part of the form and report
-  nothing. The badge shows that there is something new, or how much, on another component. The tag
-  is a short rounded label, with a dot of color for a state when it has a tone
-  ([DSGN-tones-by-meaning](../../docs/adr/DSGN-tones-by-meaning.md)).
+  `focus()` reach it. The icon button is the one exception: it is the button itself. Indicators take
+  no focus.
 
 ## Builds on
 `ControlElement` in `components/shared/control-element.ts`; button and icon button share

@@ -9,16 +9,16 @@ One term per concept, only terms specific to this domain.
 List each synonym under _Avoid:_ as one to three words, without prose around them. A synonym
 inside a longer term of this glossary, such as "shape" in **Node shape**, is no synonym there.
 
-- **Area** — a value control that shows its options at once, such as the checkbox area; its tag
-  starts with `h5-area-`.
+- **Area** — a control that takes a value which needs more room than one line, such as the text area
+  or the checkbox area; its tag starts with `h5-area-`.
 - **Behavior** — the state, actions and reactions of a component, in `behavior.ts`, without Lit
   and without the DOM.
 - **Binding** — the element of a component, `element.ts`: it binds the behavior to properties,
   events, the form, the keyboard and ARIA, the same in every design.
 - **Catalog** — the pages with the demo, specification and documentation of every component, built
   by `catalog/generate.ts`.
-- **Category** — the group of components a component belongs to by its purpose on a page:
-  controls, views, widgets, containers, layouts.
+- **Category** — what a component belongs to by its purpose on a page, and its folder: controls,
+  views, widgets, containers, layouts.
 - **Design** — one face of the components, such as Material 3, Compact or Carbon: a plugin that the
   application loads apart from the framework and installs once: an entry per component, its looks,
   its specification, and its theme.
@@ -26,8 +26,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
 - **Design entry** — what a design gives one component, in `designs/<design>/<category>/<name>.ts`:
   its styles, defaults, icons, and options. It holds no logic and no markup, and registers no tag.
   _Avoid:_ renderer.
-- **Field** — a value control with an input, a label and supporting text; its tag starts
-  with `h5-field-`.
+- **Field** — a control that takes one value in one line, with a label and supporting text; its tag
+  starts with `h5-field-`.
 - **Frame** — the neutral presentation of a component in `frame.ts`: the shape, placement and
   arrangement of its parts, the same in every design, with the sizes of a design as parameters,
   and the headless look of the component.
@@ -35,6 +35,8 @@ inside a longer term of this glossary, such as "shape" in **Node shape**, is no 
   design: behaviors, bindings, frames, views, internal components, texts and the specification of
   the behavior. An application framework, such as React or Vue, is another thing.
   _Avoid:_ core.
+- **Group** — what a control belongs to in the catalog by what it does for the user: actions,
+  fields, areas, choices, indicators. It is no folder, and part of no import.
 - **Headless** — how a component renders without a design: the markup of its binding and frame,
   every part named, with no colors but `currentColor` and the system colors, and no icons of a
   design.

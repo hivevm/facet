@@ -224,14 +224,17 @@ const TITLES = { controls: 'Controls', views: 'Views', widgets: 'Widgets', conta
 type Category = keyof typeof TITLES;
 /**
  * Groups within a category, only for the catalog: the folders stay components/<category>/<name>
- * (CMP-control-groups). Each one is described in components/<category>/<id>.md. Components
- * of a category in no group stand beside its groups.
+ * (CMP-control-groups). Each one is described in components/<category>/<id>.md. In a category with
+ * groups, every component stands in exactly one.
  */
 interface Group { id: string; title: string; components: string[] }
 const GROUPS: Partial<Record<Category, Group[]>> = {
   controls: [
+    { id: 'actions', title: 'Actions', components: ['button', 'icon-button', 'chip'] },
     { id: 'fields', title: 'Fields', components: ['field-text', 'field-number', 'field-option', 'field-date', 'field-date-range', 'field-time', 'field-color', 'field-file'] },
     { id: 'areas', title: 'Areas', components: ['area-text', 'area-file', 'area-chip', 'area-checkbox', 'area-radio'] },
+    { id: 'choices', title: 'Choices', components: ['checkbox', 'switch', 'segmented-button', 'select', 'slider', 'range-slider'] },
+    { id: 'indicators', title: 'Indicators', components: ['progress', 'badge', 'tag'] },
   ],
 };
 const ROOT = new URL('..', import.meta.url).pathname;
@@ -239,15 +242,23 @@ const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('
   .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
 /** The categories with a component: one without has no page and no entry in the navigation. */
 const CATEGORIES = Object.fromEntries(Object.entries(TITLES).filter(([c]) => Object.values(CATEGORY).includes(c as Category))) as Partial<typeof TITLES>;
-/** The pages of a category in a design: its groups, then the pages in none. */
-function grouped<P extends { component: string }>(list: P[], category: Category): { group?: Group; pages: P[] }[] {
-  const own = list.filter((p) => CATEGORY[p.component] === category);
-  const groups = (GROUPS[category] ?? []).map((group) => {
-    for (const c of group.components) if (CATEGORY[c] !== category) throw new Error(`Group ${group.title}: ${c} is not in ${category}`);
-    return { group, pages: group.components.flatMap((c) => own.filter((p) => p.component === c)) };
+/** What is wrong with the groups: a component outside its category, in no group, or in several. */
+export function groupFaults(groups: Partial<Record<string, Group[]>>, categories: Record<string, string>): string[] {
+  return Object.entries(groups).flatMap(([category, list = []]) => {
+    const named = list.flatMap((group) => group.components), own = Object.keys(categories).filter((c) => categories[c] === category);
+    return [
+      ...[...new Set(named)].filter((c) => categories[c] !== category).map((c) => `${c} is not in ${category}`),
+      ...own.map((c) => [c, named.filter((n) => n === c).length] as const).filter(([, times]) => times !== 1).map(([c, times]) => `${c} is in ${times} groups of ${category}`),
+    ];
   });
-  const inGroup = new Set(groups.flatMap((g) => g.pages));
-  return [...groups, { pages: own.filter((p) => !inGroup.has(p)) }].filter((g) => g.pages.length);
+}
+const faults = groupFaults(GROUPS, CATEGORY);
+if (faults.length) throw new Error(`Groups: ${faults.join(', ')}`);
+/** The pages of a category in a design, by group. Without groups they are one list. */
+function grouped<P extends { component: string }>(list: P[], category: Category): { group?: Group; pages: P[] }[] {
+  const groups = GROUPS[category];
+  if (!groups) return [{ pages: list.filter((p) => CATEGORY[p.component] === category) }];
+  return groups.map((group) => ({ group, pages: group.components.flatMap((c) => list.filter((p) => p.component === c)) }));
 }
 /** Page of a group in a design. */
 const groupFile = (look: Face, group: Group) => prefixed(look, `${group.id}.html`);
@@ -1042,10 +1053,8 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
  */
 async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text(), look);
-  const groups = grouped(componentPages(look), category), named = groups.some((g) => g.group);
-  const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
-    if (!named) return componentTable(list);
-    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : `<h3>Other ${TITLES[category].toLowerCase()}</h3>`;
+  const tables = await Promise.all(grouped(componentPages(look), category).map(async ({ group, pages: list }) => {
+    const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : '';
     return head + await componentTable(list);
   }));
   return frame({
