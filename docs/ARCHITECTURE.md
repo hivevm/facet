@@ -43,7 +43,7 @@ normalization moves it to `framework/` ([ARCH-framework-folder](adr/ARCH-framewo
 | `components/<category>/<name>/element.ts`, `tag.ts` | framework | properties, events, form, keyboard, ARIA, markup; the tag |
 | `components/<category>/<name>/frame.ts`, `view.ts` | framework | the structure in every design, and the headless look |
 | `components/<category>/<name>/<name>.md` | framework | purpose, usage, attributes: what holds in every design, naming none |
-| `components/<category>/<category>.md`, `fields.md`, `areas.md` | framework | a category or group, where it may compare the designs |
+| `components/<category>/<category>.md`, `components/controls/<group>.md` | framework | a category or group, where it may compare the designs |
 | `components/shared/`, `components/shared/pickers/<picker>/` | framework | base classes, parts, texts, pickers; their descriptions as above |
 | `designs/<design>/<category>/<name>.ts` | design | the entry: styles, icons, options, defaults |
 | `designs/<design>/<category>/<name>.json` | design | the specification of the look: sizes, colors, anatomy, states |
@@ -164,14 +164,15 @@ the plugin.
 ## Categories
 
 Every component is in one of five categories by its purpose, the folder
-`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not
-the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
+`components/<category>/<name>`. The base classes in `components/shared` follow the behavior, not the
+category. The groups of the controls, such as actions, are only in the catalog, the list `GROUPS` in
+`catalog/generate.ts`. See [CMP-control-groups](adr/CMP-control-groups.md).
 
 | Category | Components | Builds on |
 |---|---|---|
-| `controls`: enter or show one datum, or trigger one action ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | button, icon button, segmented button, checkbox, checkbox area, switch, radio area, slider, range slider, text field, text area, number field, date field, date range field, time field, select, option field, color field, file field, file area, chip area, chip, progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the groups of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
+| `controls`: enter or show one datum, or trigger one action ([CMP-control-groups](adr/CMP-control-groups.md)) | **Actions**: button, icon button, chip. **Fields**: text, number, option, date, date range, time, color and file field. **Areas**: text, file, chip, checkbox and radio area. **Choices**: checkbox, switch, segmented button, select, slider, range slider. **Indicators**: progress, badge, tag | `ControlElement`: part of a form, `disabled`, the focus goes inside. Button and icon button share `ButtonBehavior` ([CMP-buttons-and-icon-buttons](adr/CMP-buttons-and-icon-buttons.md)). `FieldElement` adds `label`, `supporting`, `error` and `required`, the field groups A to C of [CMP-fields-share-anatomy](adr/CMP-fields-share-anatomy.md) the rest. Progress, badge and tag only show and build on `FacetElement` |
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
-| `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
+| `widgets`: do a task of their own ([CMP-control-groups](adr/CMP-control-groups.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
 | `layouts`: arrange components in a container ([CMP-layout-by-attribute](adr/CMP-layout-by-attribute.md)) | anchor layout ([CMP-anchor-layout-with-size](adr/CMP-anchor-layout-with-size.md)), column layout ([CMP-column-layout-by-attribute](adr/CMP-column-layout-by-attribute.md)) | a layout manager each, no component and no tag, see "Layouts" |
 | the same | row ([CMP-row-with-offsets](adr/CMP-row-with-offsets.md)) | `FacetElement` |

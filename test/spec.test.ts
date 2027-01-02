@@ -53,7 +53,7 @@ test('every component has a headless page in the catalog, which installs no desi
   expect(wrong).toEqual([]);
 });
 
-// Verifies: CMP-categories-by-purpose
+// Verifies: CMP-control-groups
 test('the start page of each design and headless shows every component under its name; it and the theme page of the design are in the menu', async () => {
   const { files } = await import('../catalog/generate');
   const tags = [...new Bun.Glob('components/*/*/tag.ts').scanSync({ cwd: `${import.meta.dir}/..` })].map((f) => `h5-${f.split('/')[2]!}`);
@@ -85,6 +85,41 @@ test('the start page of each design and headless shows every component under its
     const navigation = html.split('<nav id="navigation"')[1]!.split('</nav>')[0]!;
     expect({ face, themeLinks: navigation.split(`href="${theme}"`).length - 1 }).toEqual({ face, themeLinks: face === 'headless' ? 0 : 1 });
   }
+});
+
+// Verifies: CMP-control-groups
+test('every control stands in exactly one group, in the navigation and on the page of its group', async () => {
+  const { files, groupFaults } = await import('../catalog/generate');
+  const root = `${import.meta.dir}/..`;
+  const controls = [...new Bun.Glob('components/controls/*/tag.ts').scanSync({ cwd: root })].map((f) => f.split('/')[2]!).sort();
+  expect(controls.length).toBeGreaterThan(20);
+  const order = ['actions', 'fields', 'areas', 'choices', 'indicators'];
+  // Both as lists of pages, without the design in front.
+  const links = (html: string, prefix: string) => [...html.matchAll(/href="([a-z-]+)\.html"/g)].map((m) => m[1]!.slice(prefix.length));
+  for (const prefix of ['', 'compact-', 'carbon-', 'headless-']) {
+    const nav = files[`${prefix}controls.html`]!.split('<ul id="nav-controls">')[1]!.split('<div class="category"')[0]!;
+    const [before, ...groups] = nav.split('<li class="group">');
+    expect({ prefix, before: links(before!, prefix) }).toEqual({ prefix, before: [] });
+    const members = groups.map((group) => links(group, prefix));
+    expect({ prefix, groups: members.map(([id]) => id) }).toEqual({ prefix, groups: order });
+    expect({ prefix, controls: members.flatMap(([, ...rest]) => rest).sort() }).toEqual({ prefix, controls });
+    // Nothing after the last group either: its list ends the one of the category.
+    expect({ prefix, after: links(groups.at(-1)!.split('</ul></li>')[1]!, prefix) }).toEqual({ prefix, after: [] });
+    const page = files[`${prefix}controls.html`]!.split('<main')[1]!;
+    // The first column of a table: the purpose beside it may link other components.
+    const rows = (html: string) => links([...html.matchAll(/<tr><td><a href="[^"]+"/g)].join(' '), prefix);
+    for (const [id, ...rest] of members) {
+      const block = page.split(`<h3><a href="${prefix}${id}.html">`)[1]?.split(/<h3>|<\/section>/)[0] ?? '';
+      expect({ prefix, id, listed: rows(block) }).toEqual({ prefix, id, listed: rest });
+      const table = files[`${prefix}${id}.html`]!.split('<section id="components">')[1]!.split('</section>')[0]!;
+      expect({ prefix, id, own: rows(table) }).toEqual({ prefix, id, own: rest });
+    }
+  }
+  const group = (...components: string[]) => ({ id: 'x', title: 'X', components });
+  const categories = { button: 'controls', tag: 'controls', list: 'views' };
+  expect(groupFaults({ controls: [group('button'), group('tag')] }, categories)).toEqual([]);
+  expect(groupFaults({ controls: [group('button', 'list'), group('button')] }, categories))
+    .toEqual(['list is not in controls', 'button is in 2 groups of controls', 'tag is in 0 groups of controls']);
 });
 
 test('a page in a design shows what the framework decides and what the design does in two tabs, and the framework\'s part names no design', async () => {

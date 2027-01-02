@@ -419,7 +419,7 @@ test('behaviors compile without the DOM', async () => {
   expect(run.exitCode).toBe(0);
 }, 60_000);
 
-// Verifies: CMP-categories-by-purpose
+// Verifies: CMP-control-groups
 test('every component is in a category', () => {
   const folders = new Set(files.filter((f) => f.startsWith('components/')).map((f) => f.split('/')[1]!));
   expect([...folders].filter((f) => f !== 'shared' && !CATEGORIES.includes(f))).toEqual([]);
@@ -444,7 +444,7 @@ test('a layout manager lies in components/shared/layouts/, without a tag; its en
   expect(files.filter((f) => !f.startsWith('components/layouts/') && imports(f).local.some((i) => i.startsWith('components/shared/layouts/')))).toEqual([]);
 });
 
-// Verifies: CMP-categories-by-purpose
+// Verifies: CMP-control-groups
 test('every binding builds on FacetElement, every view on ViewElement', () => {
   // Class to the class it extends, from the declarations of all files.
   const parent = new Map<string, string>();

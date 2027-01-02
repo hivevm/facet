@@ -671,7 +671,7 @@ How the parts work together, and how to add a design or a component:
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
 
 - components/<category>: the components by purpose, controls, views, widgets and containers,
-  see [CMP-categories-by-purpose](docs/adr/CMP-categories-by-purpose.md); fields are named
+  see [CMP-control-groups](docs/adr/CMP-control-groups.md); fields are named
   `field-<type>`, areas `area-<type>`
   ([CMP-field-and-area-names](docs/adr/CMP-field-and-area-names.md))
 - components/<category>/<name>/spec/behavior.json: the specification of the behavior

@@ -16,4 +16,4 @@ the page.
 ## Builds on
 `FacetElement`. Tabs and dialog share no behavior yet, so there is no base class of the category.
 The tabs share the choice of one option with segmented button and radio area, `ChoiceElement`. See
-[CMP-categories-by-purpose](../../docs/adr/CMP-categories-by-purpose.md).
+[CMP-control-groups](../../docs/adr/CMP-control-groups.md).
