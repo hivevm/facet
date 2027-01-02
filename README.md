@@ -419,6 +419,26 @@ item is as wide as the column and as high as its content, with the gap between t
 hidden or has no height takes no place and leaves no second gap. With a height, the column scrolls
 up and down while its items are higher, never to the side.](docs/layout-column.svg)
 
+The row is a component, `@hivevm/facet/row`. It splits its width into twelve columns, and each child
+names in `cols` how many it takes, also per width of the row: `sm` from 576 px, `md` from 768,
+`lg` from 1024, `xl` from 1280, `2xl` from 1536. Children without `cols` share what is left.
+
+```html
+<h5-row gap="16">
+  <h5-field-text cols="12 md:8" label="Street"></h5-field-text>
+  <h5-field-text cols="12 md:4" label="Number"></h5-field-text>
+</h5-row>
+```
+
+`gap` is the distance between the lines. `align` and `justify` place the children in them, and
+`align-self` one child. The row takes the width of its container and none from its children.
+
+![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
+them children that take 3, 6, and 3 columns, and children that share the row equally. The same three
+children with cols 12, md:6, and lg:4 stand below each other in a narrow row, two in a line in a
+medium row, and three in a line in a wide row. Children of different heights at the start, in the
+center, and at the end of a line, and two children in the center of the row.](docs/layout-row.svg)
+
 ### Languages
 The components show their own texts, such as "Required field", "Cancel" or the names of buttons for
 screen readers, in the language of the page: the `lang` of the component or of the closest element

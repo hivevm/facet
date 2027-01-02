@@ -17,6 +17,11 @@ const files = [...new Bun.Glob('{components,designs}/**/*.ts').scanSync({ cwd: r
  * the component "tag" in a design, designs/<design>/controls/tag.ts.
  */
 const isTag = (file: string) => /^components\/\w+\/[\w-]+\/tag\.ts$/.test(file);
+/**
+ * A component that no design draws: a layout, the same in every design. It has no entry in one, and
+ * names none (CMP-row-of-twelve-columns §2).
+ */
+const isUndrawn = (tag: string) => tag.startsWith('components/layouts/');
 const sources = Object.fromEntries(await Promise.all(files.map(async (f) => [f, await Bun.file(`${root}/${f}`).text()] as const)));
 
 /**
@@ -213,8 +218,8 @@ export * as views from '../../../components/shared/view-element';
 });
 
 // Verifies: ARCH-framework-and-designs, DSGN-designs-share-one-interface
-// Verifies: G-1, CMP-field-and-area-names
-test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it and for nothing else, and the catalog registers it', async () => {
+// Verifies: G-1, CMP-field-and-area-names, CMP-row-of-twelve-columns
+test('the tag of a component registers h5-<folder> as H5<Name>, and the components it renders, nothing else; every design has an entry for it, but for a layout, and for nothing else, and the catalog registers it', async () => {
   const catalogTags = await Bun.file(`${root}/catalog/tags.ts`).text();
   for (const tag of files.filter(isTag)) {
     const dir = tag.slice(0, -'/tag.ts'.length);
@@ -230,8 +235,8 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
     // Of its element it exports only types, for its package entry.
     expect({ tag, values: /^export\s*[{*]/m.test(sources[tag]!) }).toEqual({ tag, values: false });
     const name = sources[`${dir}/element.ts`]!.match(/static readonly component(?:: string)? = '([\w-]+)'/)?.[1];
-    expect({ dir, name }).toEqual({ dir, name: expect.any(String) });
-    for (const design of DESIGNS) {
+    expect({ dir, name }).toEqual({ dir, name: isUndrawn(tag) ? undefined : expect.any(String) });
+    if (name) for (const design of DESIGNS) {
       const at = designDir(design);
       const installed = (await import(`../${at}/design`))[design] as Record<string, { styles?: unknown }>;
       expect({ design, dir, styles: installed[name!]?.styles !== undefined }).toEqual({ design, dir, styles: true });
@@ -241,7 +246,7 @@ test('the tag of a component registers h5-<folder> as H5<Name>, and the componen
   }
   // And the other way: a design has an entry only for a component, or its package would ship one
   // for a component that does not exist.
-  const components = files.filter(isTag).map((tag) => tag.split('/').slice(1, 3).join('/'));
+  const components = files.filter((f) => isTag(f) && !isUndrawn(f)).map((tag) => tag.split('/').slice(1, 3).join('/'));
   for (const design of DESIGNS) {
     expect({ design, entries: entries(root, design).map((p) => `${p.category}/${p.name}`) }).toEqual({ design, entries: components });
   }
@@ -279,9 +284,9 @@ test('every binding types its hooks for its component: designIcon always, option
       if (options !== after.includes(`option: DesignOption<'${name}'>`)) wrong.push(`${f}: option of ${name}`);
     }
   }
-  // Every component was found, one per tag and the entry and entry group, which have no folder:
-  // a changed form of the name fails here.
-  expect(bindings).toBe(files.filter(isTag).length + 2);
+  // Every component that a design draws was found, one per tag and the entry and entry group, which
+  // have no folder: a changed form of the name fails here.
+  expect(bindings).toBe(files.filter((f) => isTag(f) && !isUndrawn(f)).length + 2);
   expect(wrong).toEqual([]);
 });
 
@@ -379,8 +384,9 @@ test('no file of a design draws forced colors of its own, unless for a part no o
 
 // Verifies: DSGN-designs-share-one-interface
 // Verifies: ARCH-framework-and-designs
-test('icons and breakpoints belong to the designs', () => {
-  const wrong = files.filter((f) => ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
+// Verifies: CMP-row-of-twelve-columns
+test('icons and breakpoints belong to the designs, but for the sizes of the row, which measure the row', () => {
+  const wrong = files.filter((f) => f !== 'components/layouts/row/frame.ts' && ['behavior', 'binding', 'look'].includes(layer(f)) && /<path\b|\bd="|\((min-|max-)?(width|height)\s*[:<>]/.test(sources[f]!));
   expect(wrong).toEqual([]);
 });
 
@@ -432,7 +438,7 @@ test('a layout manager lies in components/shared/layouts/, without a tag; its en
     expect({ name, added: new RegExp(`^layouts\\.add\\(${name}\\);\narrangePage\\(\\);$`, 'm').test(sources[`${dir}/layout.ts`]!) }).toEqual({ name, added: true });
     expect({ name, described: await Bun.file(`${root}/${dir}/layout-${name}.md`).exists() }).toEqual({ name, described: true });
   }
-  expect(files.filter((f) => /^components\/layouts\/.*\/(element|tag|frame)\.ts$/.test(f) || /^designs\/\w+\/layouts\//.test(f))).toEqual([]);
+  expect(files.filter((f) => /^components\/layouts\/layout-.*\/(element|tag|frame)\.ts$/.test(f) || /^designs\/\w+\/layouts\//.test(f))).toEqual([]);
   // Declared nowhere else, and a container names no manager it did not get from the application.
   expect(files.filter((f) => /: LayoutManager = \{/.test(sources[f]!) && !f.startsWith('components/shared/layouts/'))).toEqual([]);
   expect(files.filter((f) => !f.startsWith('components/layouts/') && imports(f).local.some((i) => i.startsWith('components/shared/layouts/')))).toEqual([]);

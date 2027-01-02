@@ -40,3 +40,4 @@ import '../components/widgets/snackbar/tag';
 import '../components/widgets/theme-editor/tag';
 import '../components/layouts/layout-anchor/layout';
 import '../components/layouts/layout-column/layout';
+import '../components/layouts/row/tag';

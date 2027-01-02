@@ -1,0 +1,151 @@
+/** The row in a real browser (CMP-row-of-twelve-columns), in every engine. */
+import { expect, test } from 'bun:test';
+import type { Page } from 'playwright-core';
+import { LOOKS, engines, open } from './browser/page';
+
+const STYLE = '<style>body { margin: 0 } p, i { margin: 0; height: 20px } figure { margin-block: 0 } .own { width: 100px } #box { width: 1100px }</style>';
+const body = (row: string) => `${STYLE}<div id="box">${row}</div>`;
+
+/**
+ * The children of the first row, after the box has the width and the row the content: left, top and
+ * width of each. Without a width or a content, as they are.
+ */
+const places = (page: Page, width?: number, markup?: string, selector = 'h5-row') => page.evaluate(async ([width, markup, selector]) => {
+  const box = document.querySelector<HTMLElement>('#box')!;
+  if (markup !== undefined) box.innerHTML = markup as string;
+  if (width) box.style.width = `${width}px`;
+  const row = box.querySelector(selector as string)! as Element & { updateComplete: Promise<unknown> };
+  await row.updateComplete;
+  const from = row.getBoundingClientRect();
+  return [...row.children].filter((c) => c.getClientRects().length).map((c) => {
+    const r = c.getBoundingClientRect();
+    return [r.left - from.left, r.top - from.top, r.width].map((n) => Math.round(n) || 0).join(' ');
+  });
+}, [width, markup, selector] as const);
+/** Where children of so many columns stand in a row of this width, as the decision says it. */
+const split = (width: number, spans: number[], top = 0) => {
+  let left = 0;
+  return spans.map((n) => {
+    const own = (width + 24) * n / 12 - 24, place = [left, top, own].map(Math.round).join(' ');
+    left += own + 24;
+    return place;
+  });
+};
+const row = (children: string, attributes = '') => `<h5-row ${attributes}>${children}</h5-row>`;
+const named = (...cols: string[]) => cols.map((c) => `<p cols="${c}">x</p>`).join('');
+
+for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
+  const has = engines.includes(engine);
+
+  // Verifies: CMP-row-of-twelve-columns, G-9
+  test.skipIf(!has)(`${engine}: a child takes the columns it names, the others share the rest, the same in every design and without one`, async () => {
+    for (const look of LOOKS) {
+      const page = await open(look, body(row('')), engine);
+      for (let n = 1; n < 12; n++) expect({ look, n, at: await places(page, 1100, row(named(`${n}`, `${12 - n}`))) }).toEqual({ look, n, at: split(1100, [n, 12 - n]) });
+      expect(await places(page, 1100, row(named('12', '3', '6', '3')))).toEqual([...split(1100, [12]), ...split(1100, [3, 6, 3], 20)]);
+      expect(await places(page, 1100, row('<p>x</p><p>longer text</p><p></p>'))).toEqual(split(1100, [4, 4, 4]));
+      expect(await places(page, 1100, row('<p cols="6">x</p><p>x</p><h5-button>Save</h5-button>'))).toEqual(split(1100, [6, 3, 3]));
+      expect(await places(page, 1100, row('<p cols="8">x</p><p cols="6">x</p>'))).toEqual([...split(1100, [8]), ...split(1100, [6], 20)]);
+      await page.close();
+    }
+  }, 120_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: cols changes at the width of each size, which is that of the row and not of the window`, async () => {
+    const page = await open('compact', body(row(named('12 sm:6 md:5 lg:4 xl:3 2xl:2', '12 sm:6 md:7 lg:8 xl:9 2xl:10'))), engine);
+    for (const [size, below, from] of [[576, 12, 6], [768, 6, 5], [1024, 5, 4], [1280, 4, 3], [1536, 3, 2]] as const) {
+      const at = (n: number, width: number) => (n === 12 ? [...split(width, [12]), ...split(width, [12], 20)] : split(width, [n, 12 - n]));
+      expect({ size, places: [await places(page, size - 1), await places(page, size)] }).toEqual({ size, places: [at(below, size - 1), at(from, size)] });
+    }
+    // The order in the attribute does not count, and a wrong value is as if it were not there.
+    expect(await places(page, 800, row(named('lg:3 md:4 2', '13 md:4 0 x:5 md:0 sm:6', 'foo 4')))).toEqual(split(800, [4, 4, 4]));
+    // None applies yet: the whole row.
+    expect(await places(page, 700, row(named('md:6', 'md:6')))).toEqual([...split(700, [12]), ...split(700, [12], 20)]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: what fills twelve columns stays in one line, whatever the width`, async () => {
+    const page = await open('headless', body(row('')), engine);
+    const wrapped = await page.evaluate((sets) => {
+      const box = document.querySelector<HTMLElement>('#box')!, found: string[] = [];
+      for (const set of sets) {
+        box.innerHTML = `<h5-row>${set.map((n) => `<p cols="${n}">x</p>`).join('')}</h5-row>`;
+        for (let width = 300; width < 1700; width += 7.3) {
+          box.style.width = `${width}px`;
+          if (box.firstElementChild!.getBoundingClientRect().height > 20.5) found.push(`${set} at ${width}`);
+        }
+      }
+      return found;
+    }, [Array(12).fill(1), Array(6).fill(2), [4, 4, 4], [5, 7], [1, 10, 1], [2, 3, 7]] as number[][]);
+    expect(wrapped).toEqual([]);
+    await page.close();
+  }, 120_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: a row in a column of a row splits its own width; what is not displayed or the browser places takes no column`, async () => {
+    const page = await open('compact', body(''), engine);
+    const nested = row(`<h5-row cols="6" id="inner" gap="0">${named('12 sm:6', '12 sm:6')}</h5-row><div cols="6"><p cols="3">deep</p></div>`, 'gap="30"');
+    expect(await places(page, 1100, nested)).toEqual(split(1100, [6, 6]));
+    // 538 px wide, below sm, although the row around it is above lg.
+    expect(await places(page, 1100, nested, '#inner')).toEqual(['0 0 538', '0 20 538']);
+    expect(await places(page, 1400, nested, '#inner')).toEqual(split(688, [6, 6]));
+    expect(await page.evaluate(() => Math.round(document.querySelector('[cols="3"]')!.getBoundingClientRect().width))).toBe(688);
+    expect(await places(page, 1100, row('<p>x</p><p hidden>x</p><p style="display: none" cols="3">x</p><dialog>x</dialog><div popover>x</div><p>x</p>'))).toEqual(split(1100, [6, 6]));
+    // An open dialog stands where the browser puts it.
+    expect(await page.evaluate(() => { const d = document.querySelector('dialog')!; d.showModal(); const r = d.getBoundingClientRect(); return Math.abs(r.left + r.right - document.documentElement.clientWidth) < 2; })).toBe(true);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: gap, align, align-self and justify place the children, also from right to left`, async () => {
+    const page = await open('compact', body(''), engine);
+    const tops = async (attributes: string, own = '') => {
+      await places(page, 1100, row(`<p ${own}>x</p><i style="height: 60px"></i>`, attributes));
+      return page.evaluate(() => { const r = document.querySelector('h5-row')!, c = r.firstElementChild as HTMLElement; c.style.height = c.hasAttribute('data-auto') ? 'auto' : ''; const a = c.getBoundingClientRect(); return [a.top - r.getBoundingClientRect().top, a.height].map(Math.round).join(' '); });
+    };
+    expect(await tops('', 'data-auto')).toBe('0 60');
+    expect([await tops('align="start"'), await tops('align="center"'), await tops('align="end"')]).toEqual(['0 20', '20 20', '40 20']);
+    expect([await tops('align="end"', 'align-self="start"'), await tops('', 'align-self="center"'), await tops('', 'align-self="end"')]).toEqual(['0 20', '20 20', '40 20']);
+    const lefts = async (justify: string, dir = 'ltr') => (await places(page, 1100, row(named('3', '3'), `justify="${justify}" dir="${dir}"`))).map((p) => Number(p.split(' ')[0]));
+    // Two children of 257 px and the gutter leave 562 px.
+    expect(await lefts('start')).toEqual([0, 281]);
+    expect(await lefts('center')).toEqual([281, 562]);
+    expect(await lefts('end')).toEqual([562, 843]);
+    expect(await lefts('between')).toEqual([0, 843]);
+    expect(await lefts('around')).toEqual([141, 703]);
+    expect(await lefts('evenly')).toEqual([187, 656]);
+    expect(await lefts('wrong')).toEqual([0, 281]);
+    expect(await lefts('start', 'rtl')).toEqual([843, 562]);
+    expect(await lefts('end', 'rtl')).toEqual([281, 0]);
+    const two = async (gap: string) => (await places(page, 1100, row(named('12', '12'), gap)))[1];
+    expect([await two(''), await two('gap="16"'), await two('gap="1rem"'), await two('gap="-4"'), await two('gap="10%"')]).toEqual(['0 20 1100', '0 36 1100', '0 36 1100', '0 20 1100', '0 20 1100']);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-row-of-twelve-columns
+  test.skipIf(!has)(`${engine}: the CSS of the page wins, the children stay untouched, and the split follows every change`, async () => {
+    const page = await open('compact', body(`${row('<p cols="6" class="own">x</p><p>x</p>')}`), engine);
+    expect(await places(page)).toEqual(['0 0 100', '124 0 976']);
+    const markup = '<p cols="12 md:6" class="a" style="color: red"><button>A</button></p><p><button>B</button></p><figure cols="3"><button>C</button></figure>';
+    await places(page, 1100, row(markup));
+    expect(await page.evaluate(() => document.querySelector('h5-row')!.innerHTML)).toBe(markup);
+    const reached: string[] = [];
+    for (let i = 0; i < 3; i++) { await page.keyboard.press(engine === 'webkit' ? 'Alt+Tab' : 'Tab'); reached.push(await page.evaluate(() => document.activeElement!.textContent!)); }
+    expect(reached).toEqual(['A', 'B', 'C']);
+    expect(await places(page)).toEqual(split(1100, [6, 3, 3]));
+    await page.evaluate(() => { document.querySelector('p')!.setAttribute('cols', '3'); document.querySelector('figure')!.remove(); });
+    expect(await places(page)).toEqual(split(1100, [3, 9]));
+    await page.evaluate(() => document.querySelector('h5-row')!.append(Object.assign(document.createElement('p'), { textContent: 'new' })));
+    expect(await places(page, 824)).toEqual(['0 0 188', '212 0 294', '530 0 294']);
+    // As high as its lines, never wider than its container, and properties work as attributes.
+    expect(await page.evaluate(async () => {
+      const r = document.querySelector('h5-row')! as HTMLElement & { gap: unknown; justify: string; updateComplete: Promise<unknown> };
+      r.innerHTML = `<p cols="12">${'x'.repeat(500)}</p><p cols="12">x</p>`;
+      r.gap = 10; r.justify = 'end';
+      await r.updateComplete;
+      return [r.offsetHeight, r.offsetWidth, r.firstElementChild!.getBoundingClientRect().width, r.getAttribute('justify'), r.getAttribute('role')];
+    })).toEqual([50, 824, 824, 'end', null]);
+    await page.close();
+  }, 60_000);
+}
