@@ -1,7 +1,8 @@
 {
   "state": {
-    "gap": "the distance between two items, a number in pixels, a CSS length or percentage, or a calculation of these such as 5% + 4px. Also on a dialog or tabs with this layout",
-    "height": "on h5-layout-column: its height. On an item: the height of the item. The values are those of gap"
+    "layout": "column, on the container",
+    "gap": "on the container: the distance between two items, a number in pixels, a CSS length or percentage, or a calculation of these such as 5% + 4px",
+    "height": "on the container, but for a dialog or tabs, and on an item: its height. The values are those of gap"
   },
   "actions": {},
   "reactions": {},

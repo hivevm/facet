@@ -4,12 +4,12 @@
  */
 import type { LitElement } from 'lit';
 
-type Demo = LitElement & { variant?: string; size?: string; disabled?: boolean };
+type Demo = HTMLElement & { variant?: string; size?: string; disabled?: boolean };
 const control = (id: string) => document.querySelector<HTMLInputElement>(`#demo #${id}`);
 export const checked = (id: string) => !!control(id)?.checked;
 
 /** The component of this page. Tag and demo are the same in every design. */
-export const create = <T extends LitElement = LitElement>() =>
+export const create = <T extends HTMLElement = LitElement>() =>
   document.createElement(document.querySelector<HTMLElement>('#stage')!.dataset.tag!) as T;
 
 /** apply: for controls that only this component has. Gets the control that changed. */

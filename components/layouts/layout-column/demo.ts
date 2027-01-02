@@ -1,9 +1,9 @@
-import type { LayoutColumnElement } from './element';
 import { checked, create, demo } from '../../../catalog/demo';
 
 /** Four items, the second one and the column follow the controls. */
-const layout = create<LayoutColumnElement>();
+const layout = create<HTMLElement>();
 layout.className = 'stacked';
+layout.setAttribute('layout', 'column');
 layout.innerHTML = ['First', 'Second', 'Third', 'Fourth'].map((name) => `<div class="item">${name}</div>`).join('');
 const second = layout.querySelectorAll<HTMLElement>('.item')[1]!;
 demo(layout, () => {

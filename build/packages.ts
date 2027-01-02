@@ -41,6 +41,7 @@ const js = (file: string) => `./${file.slice(0, -'.ts'.length)}.js`;
  * The entry point of the framework that a file of it is, without its extension; undefined for a
  * file that is none (OPS-framework-and-design-packages §1):
  * - components/<category>/<name>/tag → @hivevm/facet/<name>, which registers the tag;
+ * - components/layouts/<name>/layout → @hivevm/facet/<name>, which makes the layout known;
  * - components/<category>/<name>/<part> → @hivevm/facet/<name>/<part>: behavior, element (the
  *   binding), frame, view;
  * - components/shared/pickers/<picker>/<part> → @hivevm/facet/pickers/<picker>/<part>;
@@ -60,7 +61,7 @@ export function frameworkEntry(path: string): string | undefined {
   }
   if (parts.length !== 4) return undefined;
   const [, , name, part] = parts;
-  if (part === 'tag') return `${FRAMEWORK}/${name}`;
+  if (part === 'tag' || part === 'layout') return `${FRAMEWORK}/${name}`;
   return PARTS.includes(part!) ? `${FRAMEWORK}/${name}/${part}` : undefined;
 }
 

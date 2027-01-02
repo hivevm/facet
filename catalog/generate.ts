@@ -163,13 +163,7 @@ import carbonSlider from '../designs/carbon/controls/slider.json';
 import carbonTabs from '../designs/carbon/containers/tabs.json';
 import carbonBreadcrumbs from '../designs/carbon/widgets/breadcrumbs.json';
 import carbonEntryList from '../designs/carbon/widgets/entry-list.json';
-import layoutAnchorDesign from '../designs/material/layouts/layout-anchor.json';
-import layoutAnchorCompact from '../designs/compact/layouts/layout-anchor.json';
-import layoutAnchorCarbon from '../designs/carbon/layouts/layout-anchor.json';
 import layoutAnchorBehavior from '../components/layouts/layout-anchor/spec/behavior.json';
-import layoutColumnDesign from '../designs/material/layouts/layout-column.json';
-import layoutColumnCompact from '../designs/compact/layouts/layout-column.json';
-import layoutColumnCarbon from '../designs/carbon/layouts/layout-column.json';
 import layoutColumnBehavior from '../components/layouts/layout-column/spec/behavior.json';
 import carbonThemeEditor from '../designs/carbon/widgets/theme-editor.json';
 import carbonTree from '../designs/carbon/views/tree.json';
@@ -240,7 +234,7 @@ const GROUPS: Partial<Record<Category, Group[]>> = {
   ],
 };
 const ROOT = new URL('..', import.meta.url).pathname;
-const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/element.ts').scanSync({ cwd: ROOT })]
+const CATEGORY: Record<string, Category> = Object.fromEntries([...new Bun.Glob('components/*/*/{element,layout}.ts').scanSync({ cwd: ROOT })]
   .map((path) => path.split('/')).map(([, category, component]) => [component, category as Category]));
 /** The categories with a component: one without has no page and no entry in the navigation. */
 const CATEGORIES = Object.fromEntries(Object.entries(TITLES).filter(([c]) => Object.values(CATEGORY).includes(c as Category))) as Partial<typeof TITLES>;
@@ -776,29 +770,6 @@ Own colors keep the tones of the theme, so the contrasts of the theme stay. A co
       html: '<p>Changes in the demo give this CSS. Load it after the theme file of the design, or store <code>value</code> and set it again.</p>\n<pre id="own-css" tabindex="0"></pre>',
     }],
   },
-  {
-    file: 'layout-anchor.html', component: 'layout-anchor', title: 'Anchor layout', tag: 'h5-layout-anchor',
-    design: layoutAnchorDesign, behavior: layoutAnchorBehavior, wide: true,
-    anatomy: [{ variant: 'anchor', html: '<h5-layout-anchor class="anchored"><div class="item" anchors="top:16 right:16">Item</div></h5-layout-anchor>' }],
-    sample: () => `<h5-layout-anchor class="anchored"><div class="item" anchors="top left right">Bar</div>
-  <div class="item" anchors="top:48 left bottom">Navigation</div><div class="item" anchors="bottom:8 right:8">Corner</div></h5-layout-anchor>`,
-    controls: ['anchors', 'top', 'right', 'bottom', 'left'].map((name) =>
-      `<h5-field-text id="anchor-${name}" label="${name}"${name === 'anchors' ? ' value="top:16 right:16"' : ''}></h5-field-text>`).join('\n  '),
-    accessibility: `<p>Not a control: no focus and no role. The keyboard and screen readers follow the order of the items in the page, wherever they stand.
-An item that scrolls by itself has to be reached with the keyboard: give it <code>tabindex="0"</code> where nothing in it takes the focus.</p>`,
-  },
-  {
-    file: 'layout-column.html', component: 'layout-column', title: 'Column layout', tag: 'h5-layout-column',
-    design: layoutColumnDesign, behavior: layoutColumnBehavior, wide: true,
-    anatomy: [{ variant: 'column', html: '<h5-layout-column class="stacked"><div class="item">First</div><div class="item">Second</div></h5-layout-column>' }],
-    sample: () => `<h5-layout-column class="stacked" gap="8"><div class="item">First</div>
-  <div class="item" height="48">48 px high</div><div class="item">Third</div></h5-layout-column>`,
-    controls: [['gap', '8'], ['height', '160'], ['item', '48']].map(([name, value]) =>
-      `<h5-field-text id="column-${name}" label="${name === 'item' ? 'height of the second item' : name}" value="${value}"></h5-field-text>`).join('\n  ')
-      + `\n  ${toggle('h5-checkbox', 'column-hidden', 'Second item hidden')}`,
-    accessibility: `<p>No role. The keyboard and screen readers follow the order of the items. While its items are higher than the column, it is a stop of the
-Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that is wider, such as a table, needs a scroll bar of its own (WCAG 1.4.10).</p>`,
-  },
 ] satisfies Omit<Page, 'look'>[]).map((page) => ({ ...page, look: 'material' }));
 
 const CLOSE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4l5.6 5.6L5 17.6 6.4 19l5.6-5.6 5.6 5.6 1.4-1.4-5.6-5.6z"/></svg>';
@@ -862,11 +833,9 @@ const compacts: Page[] = [
   compact('menu', menuCompact),
   compact('dialog', dialogCompact),
   compact('theme-editor', themeEditorCompact),
-  compact('layout-anchor', layoutAnchorCompact),
-  compact('layout-column', layoutColumnCompact),
 ];
 /** Specifications of the Carbon design, by component. */
-const CARBON: Record<string, Design> = { 'layout-anchor': layoutAnchorCarbon, 'layout-column': layoutColumnCarbon, 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
+const CARBON: Record<string, Design> = { 'badge': carbonBadge, 'tag': carbonTag, 'data-table': carbonDataTable, 'list': carbonList, 'progress': carbonProgress, 'range-slider': carbonRangeSlider, 'slider': carbonSlider, 'tabs': carbonTabs, 'breadcrumbs': carbonBreadcrumbs, 'entry-list': carbonEntryList, 'theme-editor': carbonThemeEditor, 'tree': carbonTree, 'button': carbonButton, 'icon-button': carbonIconButton, 'dialog': carbonDialog, 'chip': carbonChip, 'menu': carbonMenu, 'snackbar': carbonSnackbar, 'tooltip': carbonTooltip, 'area-checkbox': carbonAreaCheckbox, 'area-chip': carbonAreaChip, 'area-file': carbonAreaFile, 'area-radio': carbonAreaRadio, 'area-text': carbonAreaText, 'checkbox': carbonCheckbox, 'field-color': carbonFieldColor, 'field-date-range': carbonFieldDateRange, 'field-date': carbonFieldDate, 'field-file': carbonFieldFile, 'field-number': carbonFieldNumber, 'field-option': carbonFieldOption, 'field-text': carbonFieldText, 'field-time': carbonFieldTime, 'segmented-button': carbonSegmentedButton, 'select': carbonSelect, 'switch': carbonSwitch };
 /** Page of the Carbon design: that of compact, with the Carbon specification. */
 const carbons: Page[] = compacts.filter((p) => p.component in CARBON).map((p) => ({
   ...p, look: 'carbon', file: `carbon-${p.component}.html`, design: CARBON[p.component]!,
@@ -881,8 +850,43 @@ const pages: Record<Look, Page[]> = { material, compact: compacts, carbon: carbo
 const headless = compacts.map((p) => ({ ...p, file: prefixed(HEADLESS, `${p.component}.html`) }));
 /** The page of a component without a design. */
 const headlessOf = (component: string) => headless.find((p) => p.component === component)!.file;
+/**
+ * A layout is no component but a manager that any element takes (CMP-layout-on-any-element). No
+ * design decides anything of it, so its page is the same in each, but for the theme.
+ */
+interface LayoutPage {
+  file: string; component: string; title: string; behavior: Behavior;
+  /** The layout in use, for the start page. */
+  sample: string;
+  controls: string; accessibility: string;
+}
+const field = (id: string, label: string, value = '') => `<h5-field-text id="${id}" label="${label}"${value && ` value="${value}"`}></h5-field-text>`;
+const LAYOUTS: Omit<LayoutPage, 'file'>[] = [
+  {
+    component: 'layout-anchor', title: 'Anchor layout', behavior: layoutAnchorBehavior,
+    sample: `<div layout="anchor" class="anchored"><div class="item" anchor="top left right">Bar</div>
+  <div class="item" anchor="top:48 left bottom">Navigation</div><div class="item" anchor="bottom:8 right:8">Corner</div></div>`,
+    controls: ['anchor', 'top', 'right', 'bottom', 'left', 'width', 'height'].map((name) => field(`anchor-${name}`, name, name === 'anchor' ? 'top:16 right:16' : '')).join('\n  '),
+    accessibility: `<p>Not a control: no focus and no role. The keyboard and screen readers follow the order of the items in the page, wherever they stand.
+An item that scrolls by itself has to be reached with the keyboard: give it <code>tabindex="0"</code> where nothing in it takes the focus.</p>`,
+  },
+  {
+    component: 'layout-column', title: 'Column layout', behavior: layoutColumnBehavior,
+    sample: `<div layout="column" class="stacked" gap="8"><div class="item">First</div>
+  <div class="item" height="48">48 px high</div><div class="item">Third</div></div>`,
+    controls: [field('column-gap', 'gap', '8'), field('column-height', 'height', '160'), field('column-item', 'height of the second item', '48'), toggle('h5-checkbox', 'column-hidden', 'Second item hidden')].join('\n  '),
+    accessibility: `<p>No role. The keyboard and screen readers follow the order of the items. While its items are higher than the column, it is a stop of the
+Tab key, and the arrow keys scroll it. Nothing scrolls to the side: an item that is wider, such as a table, needs a scroll bar of its own (WCAG 1.4.10).</p>`,
+  },
+];
+const layoutPages = (face: Face): LayoutPage[] => LAYOUTS.map((l) => ({ ...l, file: prefixed(face, `${l.component}.html`) }));
+/** How a layout is written, such as layout="anchor". */
+const written = (layout: string) => `layout="${layout.slice('layout-'.length)}"`;
+
 /** The component pages of a design, or those without one. */
-const listed = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
+const componentPages = (face: Face): Page[] => (face === HEADLESS ? headless : pages[face]);
+/** The same with the pages of the layouts. */
+const listed = (face: Face): (Page | LayoutPage)[] => [...componentPages(face), ...layoutPages(face)];
 
 /**
  * A picker is a part of the fields, not a component (ARCH-views-render-into-host). Its page
@@ -947,7 +951,7 @@ const headlessPickers = pickerPages.compact.map((p) => ({ ...p, file: prefixed(H
 /** The pages of the pickers of a design, or those without one. */
 const pickersOf = (face: Face): PickerPage[] => (face === HEADLESS ? headlessPickers : pickerPages[face]);
 /** The fields that open a picker, from their design. */
-const usedBy = (face: Face, picker: string) => listed(face).filter((p) => p.design.picker === picker);
+const usedBy = (face: Face, picker: string) => componentPages(face).filter((p) => p.design.picker === picker);
 const THEME_FILES = { material: 'theme.html', compact: 'compact-theme.html', carbon: 'carbon-theme.html' };
 
 /**
@@ -999,13 +1003,17 @@ async function bases(component: string): Promise<string[]> {
 /** The first paragraph of "Purpose" in the description of a component. */
 async function purpose(component: string): Promise<string> {
   const text = await Bun.file(`${ROOT}${folder(component)}/${component}.md`).text();
-  const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$)/m.exec(text) ?? [];
+  const [, first = ''] = /^## +Purpose\n+([\s\S]*?)(?:\n\s*\n|$(?![\s\S]))/m.exec(text) ?? [];
   return markdown(first).replace(/^<p>|<\/p>\s*$/g, '');
 }
 
 /** Table of components, with what they build on. */
 const componentTable = async (list: Page[]) => table(['Component', 'Tag', 'Purpose', 'Builds on'], await Promise.all(list.map(async (p) => [
   `<a href="${p.file}">${esc(p.title)}</a>`, code(`<${p.tag}>`), await purpose(p.component), (await bases(p.component)).map(code).join(' → '),
+])));
+/** Table of the layouts. */
+const layoutTable = async (list: LayoutPage[]) => table(['Layout', 'Attribute', 'Purpose'], await Promise.all(list.map(async (p) => [
+  `<a href="${p.file}">${esc(p.title)}</a>`, code(written(p.component)), await purpose(p.component),
 ])));
 
 /** Description of a group, components/<category>/<id>.md. */
@@ -1016,7 +1024,7 @@ const groupText = (category: Category, group: Group) => Bun.file(`${ROOT}compone
  */
 async function overview(look: Face, category: Category): Promise<string> {
   const { intro, sections } = split(await Bun.file(`${ROOT}components/${category}/${category}.md`).text(), look);
-  const groups = grouped(listed(look), category), named = groups.some((g) => g.group);
+  const groups = grouped(componentPages(look), category), named = groups.some((g) => g.group);
   const tables = await Promise.all(groups.map(async ({ group, pages: list }) => {
     if (!named) return componentTable(list);
     const head = group ? `<h3><a href="${groupFile(look, group)}">${esc(group.title)}</a></h3>${split(await groupText(category, group), look).intro}` : `<h3>Other ${TITLES[category].toLowerCase()}</h3>`;
@@ -1024,7 +1032,9 @@ async function overview(look: Face, category: Category): Promise<string> {
   }));
   return frame({
     look, file: categoryFile(look, category), other: (l) => categoryFile(l, category), title: TITLES[category],
-    intro, sections: [{ id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
+    intro, sections: [category === 'layouts'
+      ? { id: 'layouts', title: 'Layouts', html: await layoutTable(layoutPages(look)) }
+      : { id: 'components', title: 'Components', html: tables.join('\n') }, ...sections],
     scripts: [`../${look}.ts`, '../shell.ts'],
   });
 }
@@ -1032,7 +1042,7 @@ async function overview(look: Face, category: Category): Promise<string> {
 /** Page of a group: what its components have in common, and the components. */
 async function groupPage(look: Face, category: Category, group: Group): Promise<string> {
   const { intro, sections } = split(await groupText(category, group), look);
-  const list = grouped(listed(look), category).find((g) => g.group === group)?.pages ?? [];
+  const list = grouped(componentPages(look), category).find((g) => g.group === group)?.pages ?? [];
   return frame({
     look, file: groupFile(look, group), other: (l) => groupFile(l, group), title: group.title,
     intro, sections: [{ id: 'components', title: 'Components', html: await componentTable(list) }, ...sections],
@@ -1081,17 +1091,19 @@ const api = (behavior: Page['behavior'], reactions = 'Reactions', title = 'API')
 });
 
 /** The component of a page, following its controls. */
-const stage = (page: Page, controls = page.controls): Section => ({
+const stage = (page: Page, controls = page.controls): Section => demo(`${controls}
+  ${'disabled' in page.design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}`, page.tag);
+/** What a demo.ts fills: an element with the tag, which follows the controls. */
+const demo = (controls: string, tag: string): Section => ({
   id: 'demo', title: 'Interactive demo',
   html: `<div class="controls">
   ${controls}
-  ${'disabled' in page.design.states ? toggle('h5-checkbox', 'disabled', 'Disabled') : ''}
 </div>
-<div class="scroll frame"><div id="stage" data-tag="${page.tag}"></div></div>`,
+<div class="scroll frame"><div id="stage" data-tag="${tag}"></div></div>`,
 });
 
 /** The same component in another design, or without one. */
-const counterpart = (page: Page) => (l: Face) =>
+const counterpart = (page: Page | LayoutPage) => (l: Face) =>
   listed(l).find((p) => p.component === page.component)?.file ?? categoryFile(l, CATEGORY[page.component]!);
 
 /** Accessibility of a component or a picker, with its keyboard. */
@@ -1185,6 +1197,17 @@ async function headlessPage(page: Page): Promise<string> {
     intro: `${intro}
 <p>Shown without a design, in the colors and controls of the system, also in forced colors. Targets are at least 24 px (WCAG 2.5.8). Most variants and sizes are a design's and look alike here.</p>`,
     scripts: ['../headless.ts', '../shell.ts', `../../${folder(page.component)}/demo.ts`],
+  });
+}
+
+/** Page of a layout, the same in every design and without one. */
+async function layoutPage(page: LayoutPage, face: Face): Promise<string> {
+  const { intro, sections } = split(await Bun.file(`${ROOT}${folder(page.component)}/${page.component}.md`).text(), face);
+  return frame({
+    look: face, file: page.file, other: counterpart(page), title: page.title,
+    intro: `<p>${code(written(page.component))}</p>\n${intro}`,
+    sections: [demo(page.controls, 'div'), ...sections, accessible(page.accessibility, page.behavior), api(page.behavior)],
+    scripts: [`../${face}.ts`, '../shell.ts', `../../${folder(page.component)}/demo.ts`],
   });
 }
 
@@ -1347,11 +1370,8 @@ ${
 }
 /** A sample of every variant of the pages. */
 const samplesOf = (list: Page[]) => list.flatMap((p) => Object.keys(p.design.variants).map(p.sample)).join('\n');
-/**
- * Without the theme editor, as the theme page has its own settings, and without the layouts, which
- * have no color.
- */
-const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor' && CATEGORY[p.component] !== 'layouts'));
+/** Without the theme editor, as the theme page has its own settings. */
+const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component !== 'theme-editor'));
 
 /**
  * Start page of a design, or without one: every component by category, under its name
@@ -1360,8 +1380,8 @@ const samples = (look: Look) => samplesOf(pages[look].filter((p) => p.component 
  */
 function startPage(face: Face): string {
   const theme = face === HEADLESS ? '' : ` The <a href="${THEME_FILES[face]}">theme page</a> configures its colors.`;
-  const block = (p: Page) => `<div class="sample" data-component="${p.component}"><h3><a href="${p.file}">${esc(p.title)}</a></h3>
-<div class="controls">${samplesOf([p])}</div></div>`;
+  const block = (p: Page | LayoutPage) => `<div class="sample" data-component="${p.component}"><h3><a href="${p.file}">${esc(p.title)}</a></h3>
+<div class="controls">${'design' in p ? samplesOf([p]) : p.sample}</div></div>`;
   return frame({
     look: face, file: startFile(face), other: startFile, title: 'Overview',
     intro: face === HEADLESS
@@ -1585,6 +1605,7 @@ export const files: Record<string, string> = {
 };
 for (const page of Object.values(pages).flat()) files[page.file] = await component(page);
 for (const page of headless) files[page.file] = await headlessPage(page);
+for (const face of FACES) for (const page of layoutPages(face)) files[page.file] = await layoutPage(page, face);
 for (const page of Object.values(pickerPages).flat()) files[page.file] = await pickerPage(page);
 for (const page of headlessPickers) files[page.file] = await headlessPicker(page);
 for (const face of FACES) files[pickersFile(face)] = await pickerOverview(face);

@@ -1,8 +1,8 @@
 /**
  * The layout manager anchor (CMP-anchor-layout-with-size): ties each item to the sides of the area
- * that it names, in `anchors` or in attributes of their own. Without Lit, without DOM.
+ * that it names, in `anchor` or in attributes of their own. Without Lit, without DOM.
  */
-import { cssLength } from '../length';
+import { cssLength, positive } from '../length';
 import type { LayoutManager, Placement } from '../layout';
 
 const SIDES = ['top', 'right', 'bottom', 'left'] as const;
@@ -11,7 +11,7 @@ type Side = (typeof SIDES)[number];
 export type Anchors = Partial<Record<Side, string>>;
 
 /**
- * The entries of `anchors`, separated by spaces. Between a pair of parentheses, spaces belong to a
+ * The entries of `anchor`, separated by spaces. Between a pair of parentheses, spaces belong to a
  * calculation; one without its pair holds no entry together, so that the other sides count.
  */
 function entries(list: string): string[] {
@@ -35,7 +35,7 @@ export function anchorsOf(placement: Placement): Anchors {
   const tie = (side: Side, text: string) => { anchors[side] = (text.trim() ? cssLength(text) : '0px') ?? anchors[side] ?? '0px'; };
   const fill = () => { for (const side of SIDES) anchors[side] = '0px'; };
 
-  const list = placement.anchors ?? null;
+  const list = placement.anchor ?? null;
   if (list !== null) {
     for (const entry of entries(list)) {
       const [name, ...rest] = entry.split(':');
@@ -54,27 +54,29 @@ export function anchorsOf(placement: Placement): Anchors {
 
 /**
  * One axis: between both sides, at one, or at its start. The size between both sides is given, as
- * an image, a field or an iframe would keep its own. The start is that of a line of text in the
- * item, which is at the top or bottom in vertical text: the free side is auto, to take it back.
+ * an image, a field or an iframe would keep its own. With a size of its own, an item between both
+ * stands at the first. The start is that of a line of text in the item, which is at the top or
+ * bottom in vertical text: the free side is auto, to take it back.
  */
-function axis(anchors: Anchors, from: Side, to: Side, size: string, start: string): string[] {
-  const a = anchors[from], b = anchors[to];
+function axis(anchors: Anchors, from: Side, to: Side, size: 'width' | 'height', start: string, text: string | null | undefined): string[] {
+  const a = anchors[from], b = anchors[to], own = positive(text);
   return [
-    ...(a || b ? [`${from}: ${a ?? 'auto'}`, `${to}: ${b ?? 'auto'}`] : [`${start}: 0`]),
-    ...(a && b ? [`${size}: calc(100% - ${a} - ${b})`] : []),
+    ...(a || b ? [`${from}: ${a ?? 'auto'}`, `${to}: ${(own && a ? undefined : b) ?? 'auto'}`] : [`${start}: 0`]),
+    ...(own ? [`${size}: ${own}`] : a && b ? [`${size}: calc(100% - ${a} - ${b})`] : []),
   ];
 }
 
 export const anchor: LayoutManager = {
   name: 'anchor',
-  attributes: ['anchors', ...SIDES],
+  attributes: ['anchor', ...SIDES, 'width', 'height'],
   // Not hidden: an area with hidden overflow still scrolls to what gets the focus.
-  area: () => 'position: relative; margin: 0; padding: 0; overflow: clip;',
+  area: () => 'overflow: clip;',
   // Isolated, so that a z-index within an item does not lift it above a later one.
   item: 'position: absolute; box-sizing: border-box; margin: 0; isolation: isolate;',
+  positions: true,
   place(placement) {
     const anchors = anchorsOf(placement);
-    return [...axis(anchors, 'left', 'right', 'width', 'inset-inline-start'), ...axis(anchors, 'top', 'bottom', 'height', 'top')]
+    return [...axis(anchors, 'left', 'right', 'width', 'inset-inline-start', placement.width), ...axis(anchors, 'top', 'bottom', 'height', 'top', placement.height)]
       .map((declaration) => `${declaration};`).join(' ');
   },
 };

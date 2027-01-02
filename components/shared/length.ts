@@ -69,3 +69,9 @@ export function cssLength(text: string): string | undefined {
   if (term === undefined || text.slice(at).trim()) return undefined;
   return typeof term === 'string' && term.startsWith('(') ? `calc${term}` : px(term);
 }
+
+/** The same for a size or a gap: undefined also without a text, and for a negative value. */
+export function positive(text: string | null | undefined): string | undefined {
+  const css = cssLength(text ?? '');
+  return css?.startsWith('-') ? undefined : css;
+}

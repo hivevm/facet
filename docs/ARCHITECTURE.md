@@ -173,7 +173,7 @@ the category. See [CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md).
 | `views`: show a set of data and select in it | list, tree, data table | `ViewElement`: `label`, `value` (the first selected entry), `values` (all of them), `disabled` |
 | `widgets`: do a task of their own ([CMP-categories-by-purpose](adr/CMP-categories-by-purpose.md)) | breadcrumbs, entry list ([CMP-entry-list-and-breadcrumbs](adr/CMP-entry-list-and-breadcrumbs.md)), menu, tooltip, snackbar, theme editor | `FacetElement` |
 | `containers`: organize other components | tabs, dialog | `FacetElement`. They have nothing else in common yet, tabs share the choice of an option with segmented button and radio area |
-| `layouts`: arrange components in a container ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)) | anchor layout ([CMP-anchor-layout-with-size](adr/CMP-anchor-layout-with-size.md)), column layout ([CMP-column-layout-by-attribute](adr/CMP-column-layout-by-attribute.md)) | `FacetElement`, and `LayoutArea` with a layout manager, see "Layouts" |
+| `layouts`: arrange components in a container ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)) | anchor layout ([CMP-anchor-layout-with-size](adr/CMP-anchor-layout-with-size.md)), column layout ([CMP-column-layout-by-attribute](adr/CMP-column-layout-by-attribute.md)) | no component and no tag: a layout manager each, see "Layouts" |
 
 ```mermaid
 classDiagram
@@ -254,34 +254,38 @@ add languages with `defineMessages` from `@hivevm/facet/messages`. See
 ## Layouts
 
 A layout manager holds an arrangement: which attributes of a child it reads, and where the child
-goes ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)). The same manager arranges a
-free area and the content of a container:
+goes ([CMP-layout-on-any-element](adr/CMP-layout-on-any-element.md)). It is no component: any
+element takes it with `layout="<name>"`, and so do the dialog and the tabs for their content:
 
 | File | Contains |
 |---|---|
 | `components/shared/layouts/<name>.ts` | the manager, without Lit and the DOM, so that its reading of the attributes is tested without a browser |
-| `components/shared/layout.ts` | `LayoutManager`; `layouts`, the managers the application has imported; `layoutRules()`, the CSS rules of a manager for children with given attributes |
-| `components/shared/layout-area.ts` | `LayoutArea`, a controller of Lit: it puts the rules into a stylesheet of the shadow root, follows the children, and measures what a manager depends on |
-| `components/layouts/layout-<name>/` | the element, a container with this one manager. Its `element.ts` adds the manager to `layouts` |
+| `components/shared/layout.ts` | `LayoutManager`; `layouts`, the managers the application has imported; `pageRules()` and `slottedRules()`, the CSS rules of a manager for children with given attributes, in the page and in a shadow root; `MARK`, the attributes that a layout sets |
+| `components/shared/layout-page.ts` | `arrangePage()`: one stylesheet and one observer for all elements of the page with a `layout` |
+| `components/shared/layout-area.ts` | `LayoutArea`, a controller of Lit, which does the same for the area in the shadow root of the dialog and the tabs |
+| `components/shared/layout-size.ts` | what both measure: children that are 0 px high, and whether the children are higher than the container |
+| `components/layouts/layout-<name>/` | `layout.ts`, the entry point that adds the manager to `layouts`; its description, `spec/behavior.json`, and `demo.ts` |
 
-Dialog and tabs have a `LayoutArea` whose manager `layout` names. Without one that is known, the
-area has no class `arranged` and the shadow root no stylesheet of it. A rule finds its children by
-the values of their attributes, `::slotted([anchors="top right"]:not([top])…)`. So nothing is
-written to a child, and the CSS of the page wins. A distance that the manager does not know never
-reaches the stylesheet, and the values in a selector are escaped. `test/layout.test.ts` checks the
-manager, `test/layouts.browser.test.ts` the places in every engine and design.
+A rule finds its children by the values of their attributes,
+`[data-facet-layout="anchor"] > [anchor="top right"]:not([top])…`. So no `style` and no class is
+written. The rules for the page lie in the cascade layer `facet-layout`, in which where an element
+stands as a child wins over what it is as a container. A value that the manager does not know never
+reaches the stylesheet, and the values in a selector are escaped. Without a manager that is known,
+the dialog and the tabs have no class `arranged` and no stylesheet of it.
 
 CSS alone does not do all that the column needs, so a manager may ask for a measurement:
 
-- `empty()`: rules for a child that is 0 px high. The heights of the children are then observed.
-- `room`: pixels around the children for their focus ring, as an area that scrolls cuts it off. They
-  lie outside the area, and are left out where they would make the page itself scroll. While such an
-  area scrolls, it is a tab stop.
-- `area(container, base)`: `base` is the height that a percentage in an attribute of the container
-  refers to.
+- `empty`: the rules for a child that is 0 px high. The heights of the children are then observed.
+- `scroll`: the rules for a container while its children are higher. It is a tab stop meanwhile.
+- `room`: pixels around the children for their focus ring, as an area that scrolls cuts it off. Only
+  the dialog and the tabs have it. It lies outside the area, and is left out where it would make the
+  page itself scroll.
 
-To add a layout, write its manager and its element, and the entry of each design with the styles of
-the frame only. It has no `behavior.ts`: the manager is its behavior.
+`test/layout.test.ts` checks the managers and their rules, `test/layouts.browser.test.ts` the places
+in every engine and design.
+
+To add a layout, write its manager, its folder with `layout.ts`, and its page in `LAYOUTS` of
+`catalog/generate.ts`, and import it in `catalog/tags.ts`. A design has no entry for it.
 
 ## Shared parts
 
@@ -313,8 +317,8 @@ Components that behave alike share a base class:
 | `aria.ts` | every binding with a control in its shadow root | names and descriptions from the page reach that control ([ACC-names-from-page](adr/ACC-names-from-page.md)) |
 | `texts.ts` | every binding with texts | `Texts`, the texts of `messages.ts` in the language of the page, see "Texts" |
 | `icon.ts` | calendar, time picker, data table, snackbar, breadcrumbs, entry list, theme editor | `iconOr()`: the icon of the design, or headless a glyph in its place |
-| `layout.ts`, `layout-area.ts`, `layouts/anchor.ts`, `layouts/column.ts` | layouts; dialog, tabs | the layout managers and what applies them, see "Layouts" |
-| `length.ts` | anchor layout, column layout | `cssLength()`: reads a length, a percentage or a calculation such as `10%+5px` from a text of the page, and gives CSS that is safe in a stylesheet |
+| `layout.ts`, `layout-area.ts`, `layout-page.ts`, `layout-size.ts`, `layouts/anchor.ts`, `layouts/column.ts` | layouts; dialog, tabs | the layout managers and what applies them, see "Layouts" |
+| `length.ts` | anchor layout, column layout | `cssLength()`: reads a length, a percentage or a calculation such as `10%+5px` from a text of the page, and gives CSS that is safe in a stylesheet. `positive()`: the same for a size or a gap |
 | `reveal.ts`, `outside.ts` | list, tree; dialog | scrolling an item into view without scrolling the page; a press beside a dialog |
 | `image-colors.ts` | theme editor | the colors of an image that suit as a source color |
 | `tones.ts` | theme editor | tonal palettes of a color, with the same tones and contrasts in every hue, see [DSGN-theme-editor](adr/DSGN-theme-editor.md) |

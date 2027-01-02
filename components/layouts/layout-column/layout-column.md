@@ -8,6 +8,8 @@ hidden or has no height takes no place and leaves no second gap. With a height, 
 up and down while its items are higher, never to the side.](../../../docs/layout-column.svg)
 
 ## Usage
+- Set `layout="column"` on the element that holds the items, such as a `div`. Its direct children
+  are the items.
 - Use it for a series of items below each other: fields, cards, the sections of a side panel.
 - Do not use it to put items side by side, or to tie one to the lower edge. That is what the
   [anchor layout](../layout-anchor/layout-anchor.md) does, and a column can be one of its items.
@@ -20,23 +22,23 @@ up and down while its items are higher, never to the side.](../../../docs/layout
 ## Attributes
 | Markup | Effect |
 |---|---|
-| `gap="8"` on the layout | 8 px between two items. Without it, nothing |
-| `height="20rem"` on the layout | the column is 20 rem high and scrolls |
+| `gap="8"` on the column | 8 px between two items. Without it, nothing |
+| `height="20rem"` on the column | the column is 20 rem high and scrolls |
 | `height="80"` on an item | the item is 80 px high, whatever its content |
 | `height="50%-4px"` on an item | half the height of the column, less 4 px |
 
 A value is a number in pixels, a CSS length or percentage such as `2rem` or `10%`, or a calculation
 of these as in the [anchor layout](../layout-anchor/layout-anchor.md#anchors). It is never negative.
 A percentage is one of the height of the column, and has no effect where the column has none. A
-wrong value is ignored. No other attribute of an item is read, and a `width` or `height` in your CSS
-wins.
+wrong value is ignored. No other attribute of an item is read: those of the anchor layout, `width`
+among them, have no effect. A `width` or `height` in your CSS wins.
 
 ```html
-<h5-layout-column gap="1rem">
+<div layout="column" gap="1rem">
   <h5-field-text label="Name"></h5-field-text>
   <h5-field-text label="Street"></h5-field-text>
   <h5-button>Save</h5-button>
-</h5-layout-column>
+</div>
 ```
 
 ## Hidden items
@@ -49,13 +51,13 @@ a height, for example because its text arrives, it stands in its place with its 
   CSS, or the layout around it.
 - While its items are higher, it shows the scroll bar of the browser and is a stop of the Tab key.
   The arrow keys, Page Up, Page Down, Home and End then scroll it.
-- The focus ring of an item is seen whole at the edge of the column, which leaves 5 px around it for
-  that. At the edge of the window, or of an element that scrolls, there is no such room: keep the
-  column a few pixels away from it.
+- The column cuts off what extends beyond its edge, also the focus ring of an item. Give it a
+  padding of at least 5 px where an item takes the focus. A dialog and a tab leave that room
+  themselves, but for the edge of the window or of an element that scrolls.
 
-## In a container
-Once `@hivevm/facet/layout-column` is imported, the dialog and the tabs arrange their content the
-same way, with `layout="column"` and a `gap` of their own. They take a height from your CSS alone:
+## In a dialog and in tabs
+The dialog and the tabs arrange their content the same way, with a `gap` of their own. They take a
+height from your CSS alone:
 
 ```html
 <h5-dialog headline="Address" layout="column" gap="16">

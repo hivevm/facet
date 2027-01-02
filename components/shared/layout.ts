@@ -1,7 +1,8 @@
 /**
  * What a layout manager is, and those the application has imported (CMP-layout-on-any-element). A
  * manager lies in shared/layouts/<name>.ts and says where a child goes, from attributes of the
- * child. layout-area.ts applies it to the area of a container. Without Lit, without DOM.
+ * child. layout-page.ts applies it to an element of the page, layout-area.ts to the area of a
+ * dialog or of tabs. Without Lit, without DOM.
  */
 
 /**
@@ -10,36 +11,46 @@
  */
 export type Placement = Readonly<Record<string, string | null>>;
 
+/** Every text it returns is CSS declarations. Of a value of the page, only what it has checked. */
 export interface LayoutManager {
-  /** The value of `layout` that chooses it. Its element is h5-layout-<name>. */
+  /** The value of `layout` that chooses it. */
   readonly name: string;
   /** The attributes of a child it reads. */
   readonly attributes: readonly string[];
   /** The attributes of the container it reads, if any. */
   readonly container?: readonly string[];
-  /**
-   * CSS declarations of the area that holds the children. base: the height that a percentage of a
-   * height refers to, 0 where the children decide it. It is measured only for a container with a
-   * percentage in an attribute. scrolls: with a room, the children are higher than the area.
-   */
-  area(container: Placement, base: number, scrolls: boolean): string;
-  /** CSS declarations of an element h5-layout-<name> itself, from its attributes. */
-  host?(container: Placement): string;
-  /** CSS declarations of every child. */
+  /** Of the area that holds the children. */
+  area(container: Placement): string;
+  /** Of an element of the page that is the container: its own size, from its attributes. */
+  size?(container: Placement): string;
+  /** Of every child. */
   readonly item: string;
-  /**
-   * CSS declarations of a child with these attributes. A value comes from the page: only what the
-   * manager has checked may go into them.
-   */
+  /** Of a child with these attributes. */
   place(placement: Placement): string;
-  /** CSS declarations of a child that is 0 px high. With it, their heights are observed. */
-  empty?(container: Placement, base: number): string;
+  /** It gives each child a CSS position, which also holds what stands in the child. */
+  readonly positions?: boolean;
+  /** Of a child that is 0 px high. With it, the heights of the children are observed. */
+  readonly empty?: string;
+  /** Of the area while its children are higher. */
+  readonly scroll?: string;
   /**
-   * For an area that scrolls while its children are higher: the room around them for their focus
+   * For an area that scrolls, in a dialog or in tabs: the room around the children for their focus
    * ring, in pixels, as the area cuts off what extends beyond it. It lies outside its place.
    */
   readonly room?: number;
 }
+
+/** What a layout sets on the page, besides a tabindex (CMP-layout-on-any-element §5). */
+export const MARK = {
+  /** On a container of the page: the name of its layout. */
+  layout: 'data-facet-layout',
+  /** On a container of the page while its children are higher. */
+  scrolls: 'data-facet-scrolls',
+  /** On a child that is 0 px high. */
+  empty: 'data-facet-empty',
+  /** On a child of a dialog or of tabs that has a position from there, and a layout of its own. */
+  item: 'data-facet-item',
+} as const;
 
 /** Holds the layout managers of an application. The framework has one, `layouts`. */
 export class LayoutRegistry {
@@ -54,6 +65,9 @@ export class LayoutRegistry {
 
   get(name: string): LayoutManager | undefined { return this.managers.get(name); }
 
+  /** Every attribute that a manager reads, of a child or of a container. */
+  get attributes(): string[] { return [...new Set([...this.managers.values()].flatMap((m) => [...m.attributes, ...m.container ?? []]))]; }
+
   /** Calls back when a manager is added. Returns the function that stops it. */
   onAdd(listener: () => void): () => void {
     this.listeners.add(listener);
@@ -66,30 +80,63 @@ export const layouts = new LayoutRegistry();
 /** A text as a CSS string, whatever characters it has. */
 const quoted = (text: string) => `"${text.replace(/["\\\0-\x1f\x7f]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `)}"`;
 
+/** The selector of an element with these values, and without the attributes that are null. */
+const having = (names: readonly string[], values: Placement) => names.map((name) => {
+  const value = values[name] ?? null;
+  return value === null ? `:not([${name}])` : `[${name}=${quoted(value)}]`;
+}).join('');
+
 /**
- * The rules of a manager for children with these placements, in the area that the selector names.
- * A rule finds its children by their attributes, so nothing is written to a child. Children with
- * the same attributes share a rule.
+ * The rules of a manager for children with these placements. item: the selector of a child for
+ * which the given one holds. A rule finds the children by their attributes, and those with the same
+ * ones share a rule.
  */
-export function layoutRules(manager: LayoutManager, area: string, placements: readonly Placement[], container: Placement = {}, base = 0, scrolls = false): string {
-  const rules = new Set<string>();
-  for (const placement of placements) {
-    const selector = manager.attributes.map((name) => {
-      const value = placement[name] ?? null;
-      return value === null ? `:not([${name}])` : `[${name}=${quoted(value)}]`;
-    }).join('');
-    rules.add(`${area} ::slotted(${selector}) { ${manager.place(placement)} }`);
-  }
-  return [`${area} { ${manager.area(container, base, scrolls)} }`, `${area} ::slotted(*) { ${manager.item} }`, ...rules].join('\n');
+function itemRules(manager: LayoutManager, item: (selector: string) => string, placements: readonly Placement[]): string[] {
+  return [
+    `${item('*')} { ${manager.item} }`,
+    ...new Set(placements.map((placement) => `${item(having(manager.attributes, placement))} { ${manager.place(placement)} }`)),
+    ...(manager.empty ? [`${item(`[${MARK.empty}]`)} { ${manager.empty} }`] : []),
+  ];
 }
 
 /**
- * The rules for the room around the children, x on the sides and y above and below. Without the
- * focus in it, the area shows and takes nothing there, so it does not lie over what is beside it.
+ * The rules for an area in a shadow root, which the selector names, and for the children slotted
+ * into it. x and y: the room on the sides, and above and below. Without the focus in it, the area
+ * shows and takes nothing there, so it does not lie over what is beside it.
  */
-export const roomRules = (area: string, x: number, y: number): string =>
-  `\n${area} { margin: ${-y}px ${-x}px; padding: ${y}px ${x}px; }\n${area}:not(:focus-within) { clip-path: inset(${y}px ${x}px); }`;
+export function slottedRules(manager: LayoutManager, area: string, placements: readonly Placement[], container: Placement = {}, scrolls = false, x = 0, y = 0): string {
+  return [
+    `${area} { position: relative; margin: ${-y}px ${-x}px; padding: ${y}px ${x}px; ${manager.area(container)} ${scrolls ? manager.scroll : ''} }`,
+    ...(x || y ? [`${area}:not(:focus-within) { clip-path: inset(${y}px ${x}px); }`] : []),
+    ...itemRules(manager, (selector) => `${area} ::slotted(${selector})`, placements),
+  ].join('\n');
+}
 
-/** The rule for the children that are 0 px high, by their position among the children, from 1. */
-export const emptyRule = (manager: LayoutManager, area: string, positions: readonly number[], container: Placement, base: number): string =>
-  (manager.empty && positions.length ? `\n${positions.map((n) => `${area} ::slotted(:nth-child(${n}))`).join(', ')} { ${manager.empty(container, base)} }` : '');
+/** The containers of the page with one layout: their attributes, and those of their children. */
+export interface Arranged { manager: LayoutManager; containers: readonly Placement[]; placements: readonly Placement[] }
+
+/**
+ * The rules for the containers of the page, in a layer, so that every rule of the page outside one
+ * wins. A container can be a child of another: where it stands wins over what it is.
+ */
+export function pageRules(arranged: readonly Arranged[]): string {
+  const of = ({ name }: LayoutManager) => `[${MARK.layout}=${quoted(name)}]`;
+  const areas = arranged.flatMap(({ manager, containers }) =>
+    // A hidden one stays hidden, whatever display its layout needs.
+    [...new Set(containers.map((c) => `${of(manager)}:not([hidden])${having(manager.container ?? [], c)} { ${manager.area(c)} ${manager.size?.(c) ?? ''} }`))]);
+  const scrolling = arranged.flatMap(({ manager }) => (manager.scroll ? [`${of(manager)}[${MARK.scrolls}] { ${manager.scroll} }`] : []));
+  const items = arranged.flatMap(({ manager, placements }) => itemRules(manager, (selector) => `${of(manager)} > ${selector}`, placements));
+  return `@layer facet-layout {
+@layer area, scroll, item;
+@layer area {
+[${MARK.layout}]:not([${MARK.item}]) { position: relative; }
+${areas.join('\n')}
+}
+@layer scroll {
+${scrolling.join('\n')}
+}
+@layer item {
+${items.join('\n')}
+}
+}`;
+}

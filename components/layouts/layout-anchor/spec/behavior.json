@@ -1,19 +1,22 @@
 {
   "state": {
-    "anchors": "on an item: fill, or sides with a distance each, such as top:16 right:16 or left:10%+5px",
-    "top, right, bottom, left": "on an item: the distance to this side, a number in pixels, a CSS length or percentage, or a calculation of these such as 10% + 5px"
+    "layout": "anchor, on the container",
+    "anchor": "on an item: fill, or sides with a distance each, such as top:16 right:16 or left:10%+5px",
+    "top, right, bottom, left": "on an item: the distance to this side, a number in pixels, a CSS length or percentage, or a calculation of these such as 10% + 5px",
+    "width, height": "on an item: its size, with the same values but no negative ones"
   },
   "actions": {},
   "reactions": {},
   "keyboard": {},
   "rules": [
-    "An item without any of these attributes, or with anchors=\"fill\", covers the whole container",
-    "An attribute of its own wins over the same side in anchors",
+    "An item without any of these attributes, or with anchor=\"fill\", covers the whole container",
+    "An attribute of its own wins over the same side in anchor",
     "Tied on both sides of an axis, an item is stretched between them. Tied on one, it is as large as its content. Tied on none, it is as large as its content and stands at the start",
-    "A side without a distance, or with a wrong one, is at 0. After a wrong one in an attribute of its own, the distance in anchors counts. A name that is no side is ignored",
+    "A side without a distance, or with a wrong one, is at 0. After a wrong one in an attribute of its own, the distance in anchor counts. A name that is no side is ignored",
     "left and right are the sides of the screen, also in text from right to left",
+    "width and height set the size in their axis and leave the sides. Tied on both, the item then stands at the left or the top. A wrong one has no effect",
     "A width or height in the CSS of the page wins",
-    "The container fills the element around it, does not scroll, and cuts off what lies beyond its edge",
+    "The container takes no height from its items, does not scroll, and cuts off what lies beyond its edge",
     "A later item lies above an earlier one. The order for the keyboard and for screen readers stays that of the page"
   ]
 }
