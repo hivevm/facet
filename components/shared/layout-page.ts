@@ -6,22 +6,25 @@
  */
 import { FacetElement } from './facet-element';
 import { MARK, layouts, pageRules, type LayoutManager, type Placement } from './layout';
-import { Sizes, TabStops, higher, mark, markEmpty } from './layout-size';
+import { Sizes, boxes, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
 
 const read = (element: Element, names: readonly string[]): Placement => Object.fromEntries(names.map((name) => [name, element.getAttribute(name)]));
+
+/** A container, or the copy of one that no longer is. */
+const CONCERNED = `[layout], [${MARK.layout}]`;
 
 class PageLayouts {
   private readonly sheet = new CSSStyleSheet();
   private css = '';
   private readonly containers = new Map<HTMLElement, LayoutManager>();
-  /** The elements that have an attribute of a layout. */
-  private marked = new Set<Element>();
-  private readonly stops = new TabStops();
+  /** The children that may have a mark. */
+  private items = new Set<Element>();
   private readonly observer = new MutationObserver((records) => { if (records.some((r) => this.concerns(r))) this.arrange(); });
-  private readonly sizes = new Sizes((elements) => this.measure(new Set(elements.flatMap((e) => [e, e.parentElement!]) as HTMLElement[])));
+  private readonly sizes = new Sizes((elements) => this.measure(new Set(elements.flatMap(around))));
 
   constructor() {
     layouts.onAdd(() => this.start());
+    document.addEventListener('scroll', ({ target }) => { if (this.containers.get(target as HTMLElement)?.scroll) onlyDown(target as HTMLElement); }, true);
     this.start();
   }
 
@@ -36,7 +39,7 @@ class PageLayouts {
   private concerns({ type, target, attributeName, addedNodes, removedNodes }: MutationRecord): boolean {
     if (this.containers.has(target as HTMLElement) || attributeName === 'layout') return true;
     if (type === 'attributes') return this.containers.has(target.parentElement!);
-    const within = (node: Node) => node instanceof Element && (node.matches('[layout]') || !!node.querySelector('[layout]'));
+    const within = (node: Node) => node instanceof Element && ((node.matches(CONCERNED) || !!node.querySelector(CONCERNED)));
     return [...addedNodes, ...removedNodes].some(within);
   }
 
@@ -56,38 +59,49 @@ class PageLayouts {
     // The page may replace its list of stylesheets.
     if (!document.adoptedStyleSheets.includes(this.sheet)) document.adoptedStyleSheets = [...document.adoptedStyleSheets, this.sheet];
 
-    const before = this.marked;
-    this.marked = new Set();
+    for (const element of document.querySelectorAll<HTMLElement>(`[${MARK.layout}]`)) {
+      if (!this.containers.has(element)) mark(element, MARK.layout, null);
+      if (!this.containers.get(element)?.scroll) this.scroll(element, false);
+    }
+    const items = new Set<Element>();
     for (const [element, manager] of this.containers) {
-      this.marked.add(element);
       mark(element, MARK.layout, manager.name);
-      if (manager.empty) for (const child of element.children) this.marked.add(child);
+      if (manager.empty) for (const child of element.children) items.add(child);
     }
-    for (const element of before) {
-      const manager = this.containers.get(element as HTMLElement);
-      if (!manager) mark(element, MARK.layout, null);
-      if (!manager?.scroll) { mark(element, MARK.scrolls, null); this.stops.set(element, false); }
-      // Also a child that is no longer in the page, or that a dialog has taken over.
-      if (!this.containers.get(element.parentElement!)?.empty) mark(element, MARK.empty, null);
-    }
+    // One that a dialog or tabs have taken over is marked by them.
+    for (const child of this.items) if (!items.has(child) && !child.assignedSlot?.closest('.arranged')) mark(child, MARK.empty, null);
+    this.items = items;
     const sized = [...this.containers].filter(([, m]) => m.empty || m.scroll).map(([element]) => element);
     this.measure(new Set(sized));
-    this.sizes.observe(sized.flatMap((element) => [element, ...element.children]));
+    this.sizes.observe(sized.flatMap((element) => [element, ...element.children, ...boxes(element.children)]));
+  }
+
+  private scroll(element: HTMLElement, scrolls: boolean) {
+    mark(element, MARK.scrolls, scrolls ? '' : null);
+    tabStop(element, scrolls);
   }
 
   /** What depends on the sizes that the rules give. One that is not displayed stays as it was. */
   private measure(elements: ReadonlySet<HTMLElement>) {
-    const changed = new Set<Element>();
+    const changed = new Set<HTMLElement>();
     const shown = [...elements].filter((e) => this.containers.has(e) && e.getClientRects().length);
     for (const element of shown) if (this.containers.get(element)!.empty && markEmpty([...element.children])) changed.add(element);
     for (const element of shown) {
       if (!this.containers.get(element)!.scroll) continue;
-      const scrolls = higher(element, [...element.children]);
-      if (mark(element, MARK.scrolls, scrolls ? '' : null)) changed.add(element);
-      this.stops.set(element, scrolls);
+      const before = element.hasAttribute(MARK.scrolls);
+      const scrolls = measureScroll(element, element.children, before, (s) => { mark(element, MARK.scrolls, s ? '' : null); });
+      tabStop(element, scrolls);
+      if (scrolls !== before) changed.add(element);
     }
-    if (changed.size) this.sizes.later([...changed]);
+    if (changed.size) this.sizes.later([...changed].flatMap((element) => [element, ...boxes(element.children)]));
   }
+}
+
+/** The element and every one around it that may be its container, past those without a box. */
+function around(element: Element): HTMLElement[] {
+  const found = [element as HTMLElement];
+  for (let e = element.parentElement; e; e = e.parentElement) { found.push(e); if (e.getClientRects().length) break; }
+  return found;
 }
 
 let page: PageLayouts | undefined;

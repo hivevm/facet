@@ -16,7 +16,7 @@ react.
 - **layout**: arranges the content by a layout, such as `layout="anchor"`, once the application has
   imported it. Anchored items give the dialog no size, so it needs one from your CSS, on
   `::part(container)`. With `layout="column"` it is as high as its items, with `gap` between them.
-  See   [anchor layout](../../layouts/layout-anchor/layout-anchor.md) and
+  See [anchor layout](../../layouts/layout-anchor/layout-anchor.md) and
   [column layout](../../layouts/layout-column/layout-column.md).
 
 ## Actions

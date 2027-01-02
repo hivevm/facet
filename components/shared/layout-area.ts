@@ -4,7 +4,7 @@
  */
 import { nothing, type ReactiveController, type ReactiveControllerHost } from 'lit';
 import { MARK, layouts, slottedRules, type LayoutManager, type Placement } from './layout';
-import { Sizes, TabStops, higher, mark, markEmpty } from './layout-size';
+import { Sizes, boxes, mark, markEmpty, measureScroll, onlyDown, tabStop } from './layout-size';
 
 /** The class of an area whose children are arranged. Beside it stands the name of the layout. */
 const ARRANGED = 'arranged';
@@ -31,7 +31,6 @@ export class LayoutArea implements ReactiveController {
   /** The children, and the attributes that the manager reads of them and of the container. */
   private readonly observer = new MutationObserver(() => this.arrange());
   private readonly sizes = new Sizes((elements) => this.measure(elements.some((e) => this.areas.includes(e as HTMLElement))));
-  private readonly stops = new TabStops();
   /** The children that may have an attribute of the layout. */
   private marked: Element[] = [];
   /** Whether the children are higher than the area, and the room for their focus ring. */
@@ -63,6 +62,14 @@ export class LayoutArea implements ReactiveController {
     this.stopWaiting?.();
     this.observer.disconnect();
     this.sizes.observe([]);
+    // The children may go elsewhere without it.
+    this.release();
+  }
+
+  /** Takes the marks from the children but these. */
+  private release(but: Element[] = []) {
+    for (const child of this.marked) if (!but.includes(child)) for (const name of [MARK.empty, MARK.item]) mark(child, name, null);
+    this.marked = but;
   }
 
   hostUpdated() { this.arrange(); }
@@ -72,14 +79,13 @@ export class LayoutArea implements ReactiveController {
     this.observer.disconnect();
     if (!root || !host.isConnected) return;
     const areas = manager ? this.areas : [], items = areas.flatMap((area) => this.items(area));
-    for (const child of this.marked) if (!items.includes(child)) for (const name of [MARK.empty, MARK.item]) mark(child, name, null);
-    this.marked = items;
+    this.release(items);
     for (const child of items) {
       mark(child, MARK.item, manager!.positions && child.hasAttribute('layout') ? '' : null);
       if (!manager!.empty) mark(child, MARK.empty, null);
     }
-    if (!manager?.scroll) for (const area of root.querySelectorAll('[tabindex]')) this.stops.set(area, false);
-    this.sizes.observe(manager?.empty || manager?.scroll ? [...areas, ...items] : []);
+    if (!manager?.scroll) for (const area of root.querySelectorAll<HTMLElement>(`[${MARK.stop}]`)) { mark(area, MARK.scrolls, null); tabStop(area, false); }
+    this.sizes.observe(manager?.empty || manager?.scroll ? [...areas, ...items, ...boxes(items)] : []);
     if (!manager) {
       if (this.sheet) root.adoptedStyleSheets = root.adoptedStyleSheets.filter((s) => s !== this.sheet);
       return;
@@ -113,9 +119,11 @@ export class LayoutArea implements ReactiveController {
     const marks = !!manager.empty && markEmpty(this.items(area));
     if (manager.scroll) {
       const before = seen.scrolls, room = manager.room ?? 0;
-      seen.scrolls = higher(area, this.items(area));
-      if (!seen.scrolls) seen.y = 0;
-      this.write(manager);
+      measureScroll(area, this.items(area), before, (scrolls) => {
+        seen.scrolls = scrolls;
+        if (!scrolls) seen.y = 0;
+        this.write(manager);
+      });
       if (edges || seen.scrolls !== before) {
         // At the edge of what scrolls around it, the room would make that scroll: none there.
         const around = scroller(area), over = () => [around.scrollWidth - around.clientWidth, around.scrollHeight - around.clientHeight] as const;
@@ -126,8 +134,10 @@ export class LayoutArea implements ReactiveController {
           take(x > x0 ? 0 : room, y > y0 ? 0 : wanted);
         }
       }
-      this.stops.set(area, seen.scrolls);
+      mark(area, MARK.scrolls, seen.scrolls ? '' : null);
+      tabStop(area, seen.scrolls);
+      area.onscroll = () => onlyDown(area);
     }
-    if (marks || this.css !== old) this.sizes.later(areas);
+    if (marks || this.css !== old) this.sizes.later([...areas, ...boxes(this.items(area))]);
   }
 }

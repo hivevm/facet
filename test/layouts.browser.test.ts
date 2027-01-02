@@ -4,7 +4,7 @@
  * CMP-column-layout-by-attribute), in every engine.
  */
 import { expect, test } from 'bun:test';
-import type { Page } from 'playwright-core';
+import { chromium, type Page } from 'playwright-core';
 import { LOOKS, engines, open } from './browser/page';
 
 const IMAGE = 'data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2240%22 height=%2220%22/%3E';
@@ -478,4 +478,106 @@ for (const engine of ['chromium', 'firefox', 'webkit'] as const) {
     expect(beside).toEqual([5, false, 'below']);
     await page.close();
   }, 60_000);
+
+  // Verifies: CMP-column-layout-by-attribute
+  test.skipIf(!has)(`${engine}: an empty item with a height in percent takes no place where the column has no height, and comes to rest`, async () => {
+    const items = '<div class="e" height="50%"></div><div class="t"><i></i></div>';
+    const page = await open('headless', `${STYLE}<div layout="column" id="c" gap="20">${items}</div><h5-tabs id="t" layout="column" gap="20"><option value="a">A</option>${items.replaceAll('<div', '<div slot="a"')}</h5-tabs>`, engine);
+    await errors(page);
+    const seen = await page.evaluate(async () => {
+      let changes = 0;
+      const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+      await wait(100);
+      new MutationObserver((r) => { changes += r.length; }).observe(document.body, { subtree: true, attributes: true });
+      await wait(300);
+      const c = document.querySelector('#c')!, e = c.querySelector('.e')!, t = c.querySelector('.t')!, top = () => t.getBoundingClientRect().top - c.getBoundingClientRect().top;
+      const rest = [changes, top(), getComputedStyle(e).visibility];
+      c.setAttribute('height', '200'); await wait(50);
+      return [...rest, top(), e.getBoundingClientRect().height];
+    });
+    expect(seen).toEqual([0, 0, 'hidden', 120, 100]);
+    expect(await reported(page)).toEqual([]);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-column-layout-by-attribute
+  test.skipIf(!has)(`${engine}: a column scrolls for what stands in an item without a box, and the focus does not scroll it to the side`, async () => {
+    const page = await open('headless', `${STYLE}<div layout="column" id="c" height="100" style="width: 200px"><div style="display: contents"><div style="flex: none; height: 400px"></div></div></div>
+      <div layout="column" id="s" height="100" style="width: 200px"><div height="300" style="width: 600px"><button id="b" style="margin-left: 500px">B</button></div></div>`, engine);
+    await settle(page);
+    expect(await page.evaluate(() => [getComputedStyle(document.querySelector('#c')!).overflowY, document.querySelector('#c')!.getAttribute('tabindex')])).toEqual(['auto', '0']);
+    await page.locator('#b').evaluate((e: HTMLElement) => e.focus());
+    await page.waitForTimeout(200);
+    expect(await page.evaluate(() => document.querySelector('#s')!.scrollLeft)).toBe(0);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-layout-on-any-element
+  test.skipIf(!has)(`${engine}: a dialog and a popover of the browser stay closed and where the browser places them`, async () => {
+    const page = await open('headless', `${STYLE}<dialog id="d" layout="column"><p>A</p></dialog><div popover id="p" layout="column"><p>A</p></div>
+      <div class="area" layout="anchor"><dialog id="child"><p>A</p></dialog></div>`, engine);
+    const style = () => page.evaluate(() => ['d', 'p', 'child'].map((id) => { const s = getComputedStyle(document.getElementById(id)!); return [s.display, s.position].join(' '); }));
+    expect((await style()).map((s) => s.split(' ')[0])).toEqual(['none', 'none', 'none']);
+    await page.evaluate(() => { for (const id of ['d', 'child']) (document.getElementById(id) as HTMLDialogElement).showModal(); document.getElementById('p')!.showPopover(); });
+    expect(await style()).toEqual(['flex fixed', 'flex fixed', 'block fixed']);
+    expect(await page.evaluate(() => document.getElementById('child')!.getBoundingClientRect().height < 300)).toBe(true);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-layout-on-any-element
+  test.skipIf(!has)(`${engine}: what a layout sets is gone once it no longer applies, and a tabindex of the page stays`, async () => {
+    const page = await open('headless', `${STYLE}<div layout="column" id="c" height="50"><div id="i" height="300"></div><p id="e"></p></div><div layout="column" id="own" height="50"><div height="300" id="o"></div></div>
+      <h5-dialog id="d" headline="D" layout="anchor"><div layout="anchor" id="inner" style="height: 50px"><i></i></div></h5-dialog>`, engine);
+    await settle(page);
+    const seen = await page.evaluate(async () => {
+      const $ = (id: string) => document.getElementById(id)!, tick = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      const own = (e: Element) => e.getAttributeNames().filter((n) => n.startsWith('data-facet') || n === 'tabindex').sort().join();
+      const out = [own($('c')), own($('e'))];
+      // A copy has what the original had: without the layout, nothing of it stays.
+      const copy = $('c').cloneNode() as Element; copy.removeAttribute('layout'); document.body.append(copy);
+      $('c').focus(); $('i').setAttribute('height', '10'); await tick();
+      out.push(own(copy), String(document.activeElement === $('c')));
+      $('c').blur(); await tick(); out.push(own($('c')));
+      $('i').setAttribute('height', '300'); await tick(); $('c').removeAttribute('layout'); await tick(); out.push(own($('c')), own($('e')));
+      $('own').setAttribute('tabindex', '-1'); $('o').setAttribute('height', '10'); await tick(); out.push($('own').getAttribute('tabindex')!);
+      const inner = $('inner'); out.push(own(inner)); $('d').remove(); document.body.append(inner); await tick(); out.push(own(inner), getComputedStyle(inner).position);
+      return out;
+    });
+    const scrolling = 'data-facet-layout,data-facet-scrolls,data-facet-stop,tabindex';
+    expect(seen).toEqual([scrolling, 'data-facet-empty', '', 'true', 'data-facet-layout', '', '', '-1', 'data-facet-item,data-facet-layout', 'data-facet-layout', 'relative']);
+    await page.close();
+  }, 60_000);
+
+  // Verifies: CMP-anchor-layout-with-size
+  test.skipIf(!has)(`${engine}: the CSS of the page may let out what lies beyond an anchor container`, async () => {
+    const page = await open('headless', `<style>body { margin: 0 }</style><div layout="anchor" style="height: 50px; overflow: visible"><button id="out" anchor="top:80 left:10">Out</button></div>`, engine);
+    expect(await page.evaluate(() => document.elementFromPoint(15, 85)?.id)).toBe('out');
+    await page.close();
+  }, 60_000);
 }
+
+// Verifies: CMP-column-layout-by-attribute
+test.skipIf(!engines.includes('chromium'))('with scroll bars that take room, a column comes to rest whose items are lower beside the bar', async () => {
+  // Playwright hides the scroll bars of Chromium.
+  const classic = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
+  try {
+    const first = await open('headless', '', 'chromium'), origin = await first.evaluate(() => location.origin);
+    await first.close();
+    const page = await classic.newPage(), image = `<img alt="" src="${IMAGE}">`;
+    await page.route(`${origin}/bars.html`, (r) => r.fulfill({ contentType: 'text/html', body: `<!doctype html><script>seen = []; addEventListener('error', (e) => seen.push(e.message));</script><script type="module" src="/headless/facet.js"></script>
+      <div layout="column" id="c" height="196" style="width: 400px">${image}</div><h5-tabs id="t" layout="column" style="display: block; width: 400px"><option value="a">A</option>${image.replace('<img', '<img slot="a"')}</h5-tabs><style>#t::part(panel) { height: 196px }</style>` }));
+    await page.goto(`${origin}/bars.html`);
+    await page.waitForTimeout(300);
+    const seen = await page.evaluate(async () => {
+      const c = document.querySelector<HTMLElement>('#c')!, panel = document.querySelector('#t')!.shadowRoot!.querySelector<HTMLElement>('.column')!;
+      let changes = 0;
+      const replace = CSSStyleSheet.prototype.replaceSync;
+      CSSStyleSheet.prototype.replaceSync = function (css) { changes++; replace.call(this, css); };
+      const observer = new MutationObserver((r) => { changes += r.length; });
+      for (const e of [c, panel]) observer.observe(e, { attributes: true });
+      await new Promise((r) => setTimeout(r, 400));
+      return [changes, getComputedStyle(c).overflowY, getComputedStyle(panel).overflowY, (window as never as { seen: string[] }).seen];
+    });
+    expect(seen).toEqual([0, 'auto', 'auto', []]);
+  } finally { await classic.close(); }
+}, 60_000);

@@ -17,10 +17,10 @@ and a content that scrolls by itself fill the window.](../../../docs/layout-anch
   1.4.4 and 1.4.10). Give a distance that has to grow with the text in `rem`.
 - The container takes no height from its items. Give it one in your CSS, or it shows nothing. The
   items lie over its padding.
-- The container does not scroll and cuts off what lies beyond its edge. An item that may be longer
-  than its place scrolls by itself, with `overflow: auto` in your CSS. A focus ring at the edge is
-  cut off too: keep what takes the focus a few pixels away from it, or draw its ring inside with a
-  negative `outline-offset`.
+- The container does not scroll and cuts off what lies beyond its edge, unless your CSS allows it
+  with `overflow: visible`. An item that may be longer than its place scrolls by itself, with
+  `overflow: auto` in your CSS. A focus ring at the edge is cut off too: keep what takes the focus a
+  few pixels away from it, or draw its ring inside with a negative `outline-offset`.
 - A later item lies above an earlier one. Write the items in the order in which they are read: the
   keyboard and screen readers follow it, wherever the items stand.
 

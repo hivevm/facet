@@ -89,8 +89,8 @@ const X: LayoutManager = { name: 'x', attributes: ['a', 'b'], container: ['c'], 
 // Verifies: CMP-layout-on-any-element
 test('the rules of a layout find a child by its attributes, one rule for the same ones, whatever the page writes into them', () => {
   expect(slottedRules(X, '.on', [{ a: '1', b: null }, { a: '1', b: null }, { a: null, b: null }]).split('\n')).toEqual([
-    '.on { position: relative; margin: 0px 0px; padding: 0px 0px; AREA -  }', '.on ::slotted(*) { ITEM }',
-    '.on ::slotted([a="1"]:not([b])) { at: some }', '.on ::slotted(:not([a]):not([b])) { at: none }',
+    '.on { position: relative; margin: 0px 0px; padding: 0px 0px; AREA -  }', '.on ::slotted(:not(dialog, [popover])) { ITEM }',
+    '.on ::slotted(:not(dialog, [popover])[a="1"]:not([b])) { at: some }', '.on ::slotted(:not(dialog, [popover]):not([a]):not([b])) { at: none }',
   ]);
   expect(slottedRules(X, '.on', [{ a: '"]) {} * { \\\n', b: null }])).toContain('[a="\\22 ]) {} * { \\5c \\a "]');
 });
@@ -100,8 +100,8 @@ test('the rules for the page lie in the layer facet-layout, and find a container
   const css = pageRules([{ manager: X, containers: [{ c: '1' }, { c: '1' }, { c: null }], placements: [{ a: '1', b: '2' }] }]);
   expect(css).toStartWith('@layer facet-layout {');
   expect(css.split('\n').filter((line) => line.includes('"x"'))).toEqual([
-    '[data-facet-layout="x"]:not([hidden])[c="1"] { AREA 1  }', '[data-facet-layout="x"]:not([hidden]):not([c]) { AREA -  }',
-    '[data-facet-layout="x"] > * { ITEM }', '[data-facet-layout="x"] > [a="1"][b="2"] { at: some }',
+    '[data-facet-layout="x"]:not([hidden], dialog:not([open]), [popover]:not(:popover-open))[c="1"] { AREA 1  }', '[data-facet-layout="x"]:not([hidden], dialog:not([open]), [popover]:not(:popover-open)):not([c]) { AREA -  }',
+    '[data-facet-layout="x"] > :not(dialog, [popover]) { ITEM }', '[data-facet-layout="x"] > :not(dialog, [popover])[a="1"][b="2"] { at: some }',
   ]);
 });
 

@@ -46,8 +46,10 @@ export const MARK = {
   layout: 'data-facet-layout',
   /** On a container of the page while its children are higher. */
   scrolls: 'data-facet-scrolls',
-  /** On a child that is 0 px high. */
+  /** On a child that is 0 px high: "hidden" where it is not so once it is out of the flow. */
   empty: 'data-facet-empty',
+  /** On a container whose tabindex is from the layout. */
+  stop: 'data-facet-stop',
   /** On a child of a dialog or of tabs that has a position from there, and a layout of its own. */
   item: 'data-facet-item',
 } as const;
@@ -77,6 +79,11 @@ export class LayoutRegistry {
 
 export const layouts = new LayoutRegistry();
 
+/** What the browser itself takes out of the flow of its parent, and hides while it is closed. */
+export const APART = 'dialog, [popover]';
+/** Not displayed by the browser, which a display from a layout would undo. */
+const CLOSED = '[hidden], dialog:not([open]), [popover]:not(:popover-open)';
+
 /** A text as a CSS string, whatever characters it has. */
 const quoted = (text: string) => `"${text.replace(/["\\\0-\x1f\x7f]/g, (c) => `\\${c.charCodeAt(0).toString(16)} `)}"`;
 
@@ -93,9 +100,9 @@ const having = (names: readonly string[], values: Placement) => names.map((name)
  */
 function itemRules(manager: LayoutManager, item: (selector: string) => string, placements: readonly Placement[]): string[] {
   return [
-    `${item('*')} { ${manager.item} }`,
-    ...new Set(placements.map((placement) => `${item(having(manager.attributes, placement))} { ${manager.place(placement)} }`)),
-    ...(manager.empty ? [`${item(`[${MARK.empty}]`)} { ${manager.empty} }`] : []),
+    `${item(`:not(${APART})`)} { ${manager.item} }`,
+    ...new Set(placements.map((placement) => `${item(`:not(${APART})${having(manager.attributes, placement)}`)} { ${manager.place(placement)} }`)),
+    ...(manager.empty ? [`${item(`[${MARK.empty}]`)} { ${manager.empty} }`, `${item(`[${MARK.empty}="hidden"]`)} { visibility: hidden; }`] : []),
   ];
 }
 
@@ -122,14 +129,14 @@ export interface Arranged { manager: LayoutManager; containers: readonly Placeme
 export function pageRules(arranged: readonly Arranged[]): string {
   const of = ({ name }: LayoutManager) => `[${MARK.layout}=${quoted(name)}]`;
   const areas = arranged.flatMap(({ manager, containers }) =>
-    // A hidden one stays hidden, whatever display its layout needs.
-    [...new Set(containers.map((c) => `${of(manager)}:not([hidden])${having(manager.container ?? [], c)} { ${manager.area(c)} ${manager.size?.(c) ?? ''} }`))]);
+    // One that is closed or hidden stays so, whatever display its layout needs.
+    [...new Set(containers.map((c) => `${of(manager)}:not(${CLOSED})${having(manager.container ?? [], c)} { ${manager.area(c)} ${manager.size?.(c) ?? ''} }`))]);
   const scrolling = arranged.flatMap(({ manager }) => (manager.scroll ? [`${of(manager)}[${MARK.scrolls}] { ${manager.scroll} }`] : []));
   const items = arranged.flatMap(({ manager, placements }) => itemRules(manager, (selector) => `${of(manager)} > ${selector}`, placements));
   return `@layer facet-layout {
 @layer area, scroll, item;
 @layer area {
-[${MARK.layout}]:not([${MARK.item}]) { position: relative; }
+[${MARK.layout}]:not([${MARK.item}], ${APART}) { position: relative; }
 ${areas.join('\n')}
 }
 @layer scroll {

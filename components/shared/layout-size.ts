@@ -1,5 +1,5 @@
 /** What a layout measures of its children, for an element of the page and for a dialog or tabs. */
-import { MARK } from './layout';
+import { APART, MARK } from './layout';
 
 /** Sets or removes an attribute of Facet. Tells whether that changed it. */
 export function mark(element: Element, name: string, value: string | null): boolean {
@@ -8,30 +8,68 @@ export function mark(element: Element, name: string, value: string | null): bool
   return true;
 }
 
-/** Marks the children that are displayed and 0 px high. Tells whether a mark changed. */
+/**
+ * The boxes that children have in the flow of their container: of one with display: contents, those
+ * of its children, and none of what the browser takes out of it.
+ */
+export function boxes(children: Iterable<Element>): Element[] {
+  return [...children].flatMap((child) => {
+    if (child.matches(APART)) return [];
+    return !child.getClientRects().length && getComputedStyle(child).display === 'contents' ? boxes(child.children) : [child];
+  });
+}
+
+/**
+ * Marks the children that are displayed and 0 px high. Each is measured in the flow, as a height in
+ * percent may have an effect only out of it. Tells whether a mark changed.
+ */
 export function markEmpty(children: readonly Element[]): boolean {
-  const empty = children.map((child) => child.getClientRects().length > 0 && !child.getBoundingClientRect().height);
-  return children.map((child, i) => mark(child, MARK.empty, empty[i] ? '' : null)).includes(true);
+  const before = children.map((child) => child.getAttribute(MARK.empty)), high = (child: Element) => child.getBoundingClientRect().height > 0;
+  for (const child of children) mark(child, MARK.empty, null);
+  const empty = children.filter((child) => child.getClientRects().length && !child.matches(APART) && !high(child));
+  for (const child of empty) mark(child, MARK.empty, '');
+  for (const child of empty.filter(high)) mark(child, MARK.empty, 'hidden');
+  return children.some((child, i) => child.getAttribute(MARK.empty) !== before[i]);
 }
 
 /** Whether the children are higher than the area, in the size in which it is seen. */
-export function higher(area: HTMLElement, children: readonly Element[]): boolean {
+function higher(area: HTMLElement, children: Iterable<Element>): boolean {
   const box = area.getBoundingClientRect(), scale = box.height / area.offsetHeight || 1, { paddingTop, paddingBottom } = getComputedStyle(area);
-  const bottoms = children.map((child) => child.getBoundingClientRect()).filter(({ height }) => height).map(({ bottom }) => bottom);
+  const bottoms = boxes(children).map((child) => child.getBoundingClientRect()).filter(({ height }) => height).map(({ bottom }) => bottom);
   const height = (Math.max(box.top, ...bottoms) - box.top) / scale + area.scrollTop - area.clientTop - parseFloat(paddingTop);
   return height > area.clientHeight - parseFloat(paddingTop) - parseFloat(paddingBottom) + .5;
 }
 
-/** Gives areas a tab stop while they scroll, as not every browser makes one. */
-export class TabStops {
-  private readonly own = new WeakSet<Element>();
+/**
+ * Whether an area has to scroll. set: applies it. An area that scrolls may be too narrow for the
+ * height of its children only because of its scroll bar, so it stops only if they fit without one.
+ */
+export function measureScroll(area: HTMLElement, children: Iterable<Element>, before: boolean, set: (scrolls: boolean) => void): boolean {
+  let scrolls = higher(area, children);
+  if (!scrolls && before) {
+    set(false);
+    scrolls = higher(area, children);
+  }
+  set(scrolls);
+  return scrolls;
+}
 
-  /** An area with a tabindex of its own keeps it. */
-  set(area: Element, scrolls: boolean) {
-    if (scrolls && !area.hasAttribute('tabindex')) {
-      area.setAttribute('tabindex', '0');
-      this.own.add(area);
-    } else if (!scrolls && this.own.delete(area)) area.removeAttribute('tabindex');
+/** Takes back a scroll to the side: what gets the focus causes it, also where nothing else can. */
+export function onlyDown(area: Element) {
+  if (area.scrollLeft && getComputedStyle(area).overflowX === 'hidden') area.scrollLeft = 0;
+}
+
+/**
+ * Gives an area a tab stop while it scrolls, as not every browser makes one. One with a tabindex of
+ * the page keeps that, and one with the focus keeps its stop until it loses it.
+ */
+export function tabStop(area: HTMLElement, scrolls: boolean) {
+  if (scrolls) {
+    if (!area.hasAttribute('tabindex')) { area.setAttribute('tabindex', '0'); area.setAttribute(MARK.stop, ''); }
+  } else if (area.hasAttribute(MARK.stop)) {
+    if (area.matches(':focus')) { area.addEventListener('blur', () => tabStop(area, area.matches(`[${MARK.scrolls}]`)), { once: true }); return; }
+    if (area.getAttribute('tabindex') === '0') area.removeAttribute('tabindex');
+    area.removeAttribute(MARK.stop);
   }
 }
 

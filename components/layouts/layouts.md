@@ -17,7 +17,7 @@ says where it stands and how large it is.
 - **Imported.** The application imports `@hivevm/facet/layout-<name>`. Until then, the attribute has
   no effect.
 - **Any child.** A child may be any element, and may have a layout itself. Text that stands in no
-  element is not arranged.
+  element is not arranged, and neither is a `<dialog>` or a popover, which the browser places.
 - **Your elements stay yours.** A layout changes no style, no class and no attribute that you write.
   What it has to note stands in attributes that start with `data-facet-`. A container that scrolls
   gets a `tabindex`, unless it has one. The order for the keyboard and for screen readers is the one
