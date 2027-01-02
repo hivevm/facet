@@ -432,7 +432,7 @@ names in `columns` how many it takes, also per width of the row: `sm` from 576 p
 
 `gap` is the distance between the lines. `align` and `justify` place the children in them, and
 `align-self` one child. The row takes the width of its container and none from its children,
-so in a dialog your CSS gives it one: `h5-row { width: 30rem; max-width: 100% }`.
+so in a dialog your CSS gives it one: `h5-dialog > h5-row { width: 30rem; max-width: 100% }`.
 
 ![Three sketches of the row. Twelve equal columns with a gutter of 24 pixels between them, and below
 them children that take 3, 6, and 3 columns, a child of 8 columns beside one that takes

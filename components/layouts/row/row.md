@@ -21,16 +21,17 @@ row and at its two ends.](../../../docs/layout-row.svg)
   item of both, in the anchor layout tied left and right.
 - The row is as wide as its container, whatever it holds. So a container that is only as wide as its
   content gets no width from it, and your CSS has to give the row one:
-  - in a dialog `width: 30rem; max-width: 100%`. Without it, the dialog shrinks to its least width.
+  - in a dialog `h5-dialog > h5-row { width: 30rem; max-width: 100% }`. Without it, the dialog
+    shrinks to its least width.
     Most dialogs stay narrower than `sm`, so there the value without a size counts;
-  - in a flex container `flex: 1`, as the row is 0 px wide there.
+  - in a flex container `flex: 1`, as the row is 0 px wide there. The actions of a dialog are one.
 - What the browser or Facet shows above the page, a dialog, a popover, or a snackbar, takes no
   column.
 - An element with `display: contents` is no column, and neither is what stands in it. Give `columns`
   to an element with a box.
 - Put a data table into a `div` and give that the `columns`. The attribute `columns` of
-  `<h5-data-table>` names the columns of the table. The table is as wide as its content,
-  until your CSS gives it `width: 100%`.
+  `<h5-data-table>` names the columns of the table, which fails with a number. The table is as wide
+  as its content, until your CSS gives it `width: 100%`.
 - A checkbox or a switch takes presses over the whole width of its column. Put it into a `div` where
   that is too much.
 
