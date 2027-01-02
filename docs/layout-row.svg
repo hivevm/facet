@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 644" width="1000" height="644" role="img" aria-labelledby="title desc">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 862" width="1000" height="862" role="img" aria-labelledby="title desc">
   <title id="title">The row: twelve columns, split by the width of the row</title>
-  <desc id="desc">Three sketches. First, a row with twelve equal columns and a gutter of 24 pixels between two of them, none at the edges: children that take 3, 6, and 3 columns, a child that takes 8 columns beside one without columns that takes what is left, and three children without columns with an equal part each. Second, the same three children with columns 12, md:6, and lg:4: one below the other in a narrow row, two in a line from 768 pixels, three in a line from 1024 pixels. Third, alignment: children of different heights at the start, in the center, and at the end of their line, and two children of 3 columns in the center of the row and at its two edges.</desc>
+  <desc id="desc">Four sketches. First, a row with twelve equal columns and a gutter of 24 pixels between two of them, none at the edges: children that take 3, 6, and 3 columns, a child that takes 8 columns beside one without columns that takes what is left, and three children without columns with an equal part each. Second, the same three children with columns 12, md:6, and lg:4: one below the other in a narrow row, two in a line from 768 pixels, three in a line from 1024 pixels. Third, alignment: children of different heights at the start, in the center, and at the end of their line, and two children of 3 columns in the center of the row and at its two edges. Fourth, a child of 4 columns after 4 empty ones, two children of 4 columns with 2 empty ones before each, and a child as wide as its content beside one that takes what is left.</desc>
   <style>
     text { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 13px; fill: #1b1d22; }
     .h { font-size: 16px; font-weight: 600; }
@@ -9,6 +9,7 @@
     .bg { fill: #ffffff; }
     .box { fill: #f1f3f6; stroke: #6b7280; stroke-width: 1.5; }
     .item { fill: #dbe7fb; stroke: #3d6fd1; stroke-width: 1.5; }
+    .gone { fill: none; stroke: #6b7280; stroke-width: 1.5; stroke-dasharray: 4 4; }
     .a { fill: #b4540a; font-weight: 600; }
     @media (prefers-color-scheme: dark) {
       text { fill: #e6e8ec; }
@@ -20,7 +21,7 @@
     .track { fill: #e3e7ed; }
     @media (prefers-color-scheme: dark) { .track { fill: #30343d; } }
   </style>
-  <rect class="bg" width="1000" height="644" rx="12"/>
+  <rect class="bg" width="1000" height="862" rx="12"/>
 
   <!-- 1: twelve columns -->
   <text class="h" x="24" y="34">1. Twelve columns, 24 px between two</text>
@@ -123,4 +124,33 @@
   <rect class="item" x="930.5" y="515" width="45.5" height="88"/>
   <text class="m" x="953.3" y="563" text-anchor="middle">3</text>
   <text class="m" x="758" y="624">justify="between"</text>
+
+  <!-- 4: offsets and auto -->
+  <text class="h" x="24" y="668">4. Columns left empty, and as wide as the content</text>
+  <rect class="box" x="24" y="684" width="952" height="158"/>
+  <rect class="track" x="24" y="685" width="57.3" height="156"/>
+  <rect class="track" x="105.3" y="685" width="57.3" height="156"/>
+  <rect class="track" x="186.7" y="685" width="57.3" height="156"/>
+  <rect class="track" x="268" y="685" width="57.3" height="156"/>
+  <rect class="track" x="349.3" y="685" width="57.3" height="156"/>
+  <rect class="track" x="430.7" y="685" width="57.3" height="156"/>
+  <rect class="track" x="512" y="685" width="57.3" height="156"/>
+  <rect class="track" x="593.3" y="685" width="57.3" height="156"/>
+  <rect class="track" x="674.7" y="685" width="57.3" height="156"/>
+  <rect class="track" x="756" y="685" width="57.3" height="156"/>
+  <rect class="track" x="837.3" y="685" width="57.3" height="156"/>
+  <rect class="track" x="918.7" y="685" width="57.3" height="156"/>
+  <rect class="gone" x="24" y="693" width="301.3" height="42"/>
+  <rect class="item" x="349.3" y="693" width="301.3" height="42"/>
+  <text class="m" x="500" y="719" text-anchor="middle">columns="4" offset="4"</text>
+  <rect class="gone" x="24" y="743" width="138.7" height="42"/>
+  <rect class="item" x="186.7" y="743" width="301.3" height="42"/>
+  <text class="m" x="337.3" y="769" text-anchor="middle">columns="4" offset="2"</text>
+  <rect class="gone" x="512" y="743" width="138.7" height="42"/>
+  <rect class="item" x="674.7" y="743" width="301.3" height="42"/>
+  <text class="m" x="825.3" y="769" text-anchor="middle">columns="4" offset="2"</text>
+  <rect class="item" x="24" y="793" width="170" height="42"/>
+  <text class="m" x="109" y="819" text-anchor="middle">columns="auto"</text>
+  <rect class="item" x="218" y="793" width="758" height="42"/>
+  <text x="597" y="819" text-anchor="middle">without columns: what is left</text>
 </svg>
